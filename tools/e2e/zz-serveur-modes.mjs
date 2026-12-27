@@ -1,0 +1,10 @@
+// Contrôle (jamais à fusionner) : Cloudflare imité, au moment d'une publication. Le mode est lu dans /tmp/zz-mode : A (11.12), B (11.13), pageB (page neuve, code ancien), pageA (page ancienne, code neuf), hasard.
+import fs from 'node:fs'; import http from 'node:http'; import https from 'node:https'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+import { fauxCloudflare } from '../faux-cloudflare.mjs'; import { publierCloudflare, RACINE } from './site-qui-demenage.mjs';
+const la = '/tmp/zz-dde4aa2'; fs.mkdirSync(la, { recursive: true }); execFileSync('git', ['-C', RACINE, 'archive', '-o', `${la}.tar`, 'dde4aa2527e554cbf48b5177f21b7363b2d772de']); execFileSync('tar', ['-xf', `${la}.tar`, '-C', la]);
+execFileSync(process.execPath, ['tools/build-cloudflare.mjs'], { cwd: la, env: { ...process.env, CF_PAGES: '1', CF_PAGES_BRANCH: 'site-cloudflare' }, stdio: 'inherit' });
+const hote = process.env.ZZ_TLS ? 'app.kalimati.ma' : '127.0.0.1'; const A = fauxCloudflare(path.join(la, '.vercel-site-cloudflare'), { hote }); const B = process.env.ZZ_TLS ? A : fauxCloudflare(publierCloudflare('zz-modes'), { hote }); fs.writeFileSync('/tmp/zz-mode', 'A');
+const rendre = (q, s) => { const mode = fs.readFileSync('/tmp/zz-mode', 'utf8').trim(); const page = /^\/(index\.html)?(\?|$)/.test(q.url);
+  const site = { A, B, pageB: page ? B : A, pageA: page ? A : B, hasard: Math.random() < 0.5 ? A : B }[mode]; const r = site(q.url, q.headers); if (mode !== 'A' && mode !== 'B' && r.code >= 400) fs.appendFileSync('/tmp/zz-refus', `${q.url} ${r.code}\n`);
+  s.writeHead(r.code, { ...r.entetes, server: 'cloudflare', ...(r.code === 304 ? {} : { 'content-length': r.corps.length }) }); s.end(q.method === 'HEAD' || r.code === 304 ? undefined : r.corps); };
+if (process.env.ZZ_TLS) https.createServer({ key: fs.readFileSync('/tmp/zz.key'), cert: fs.readFileSync('/tmp/zz.crt') }, rendre).listen(8443, '127.0.0.1', () => console.log('PRÊT')); else http.createServer(rendre).listen(8899, '127.0.0.1', () => console.log('PRÊT'));

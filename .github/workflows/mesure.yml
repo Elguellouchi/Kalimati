@@ -227,3 +227,53 @@ jobs:
         env:
           PHASE: son
           ZZ_REPETITION: '1'
+  melange:
+    if: ${{ contains(github.event.head_commit.message, '[melange]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [pixel-5-chromium, iphone-13-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: (node tools/e2e/zz-serveur-modes.mjs > /tmp/serveur.txt 2>&1 &) ; for i in $(seq 1 60); do grep -q PRÊT /tmp/serveur.txt && break; sleep 2; done; cat /tmp/serveur.txt
+      - run: npx playwright test tools/e2e/zz-melange.spec.mjs --project=${{ matrix.projet }} --reporter=list --retries=0 --workers=1
+  android:
+    if: ${{ contains(github.event.head_commit.message, '[android]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        fois: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/e2e/zz-qui-repond.mjs
+      - run: openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/zz.key -out /tmp/zz.crt -days 2 -subj /CN=app.kalimati.ma -addext subjectAltName=DNS:app.kalimati.ma 2>/dev/null
+      - run: (ZZ_TLS=1 node tools/e2e/zz-serveur-modes.mjs > /tmp/serveur.txt 2>&1 &) ; for i in $(seq 1 60); do grep -q PRÊT /tmp/serveur.txt && break; sleep 2; done; cat /tmp/serveur.txt
+      - name: la 11.12 installée à l'adresse app.kalimati.ma, servie par cette machine
+        run: npx playwright test tools/e2e/zz-passage.spec.mjs --project=pixel-5-chromium --reporter=list --retries=0
+        env:
+          PHASE: avant
+          ZZ_CARTE: '1'
+      - name: le même appareil ouvre le vrai site
+        run: npx playwright test tools/e2e/zz-passage.spec.mjs --project=pixel-5-chromium --reporter=list --retries=0
+        env:
+          PHASE: apres
