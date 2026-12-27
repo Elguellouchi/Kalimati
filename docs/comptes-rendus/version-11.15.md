@@ -67,7 +67,7 @@ Sur l'iPhone d'Aziz, en points de hauteur. Une rangée de mots en prend 109.
 ## Exigences faites
 - Phrase écrite une fois : téléphones, tablettes, ordinateur, droit et de côté.
 - Aucune carte ne change de case. Aucune nouvelle demande à internet. Aucun son touché.
-- Un essai permanent ouvre 12 écrans et 7 langues ou écritures : `tools/e2e/parler-une-phrase.spec.mjs`. Il échoue si la phrase se répète, si une rangée disparaît ou si une carte bouge.
+- Un essai permanent ouvre 14 écrans et 7 langues ou écritures : `tools/e2e/parler-une-phrase.spec.mjs`. Il échoue si la phrase se répète, si une rangée disparaît ou si une carte bouge.
 - Un contrôle vérifie que le code et les styles reconnaissent le même téléphone (`tools/test-lot-al-sty.mjs`).
 
 ## Exigences non faites et pourquoi
