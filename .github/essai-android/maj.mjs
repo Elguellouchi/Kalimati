@@ -48,14 +48,22 @@ async function parlerJeVeux(page, nom) {
   await page.locator('.home-grid .tile-talk').dispatchEvent('click');
   await page.locator('main .grid button.card[data-card-id="c-base-je-veux"]').first().waitFor({ timeout: 20_000 });
   const toutes = page.locator('main .grid button.card[data-card-id="c-base-je-veux"]');
-  const carte = toutes.filter({ visible: true }).first();
-  console.log(`${nom} : cartes « Je veux » dans la grille : ${await toutes.count()}, visibles : ${await toutes.filter({ visible: true }).count()}`);
-  try { await carte.click({ timeout: 8000 }); }
-  catch (e) {
-    console.log(`${nom} : toucher normal refusé par Playwright :`, String(e.message).split('\n').slice(0, 8).join(' | '));
-    await carte.click({ force: true });
-    console.log(`${nom} : touché sans attendre (force)`);
+  await toutes.filter({ visible: true }).first().waitFor({ timeout: 20_000 });
+  await pause(1500);
+  // Un vrai toucher d'Android, au milieu de la carte que l'écran montre (comme un doigt), sans passer par la page.
+  adb('shell', 'uiautomator', 'dump', '/sdcard/ecran.xml');
+  const xml = adb('shell', 'cat', '/sdcard/ecran.xml');
+  const noeud = [...xml.matchAll(/<node [^>]*>/g)].map((m) => m[0])
+    .find((nd) => /(content-desc|text)="Je veux[^"]*"/.test(nd) && /bounds="\[\d+,\d+\]\[\d+,\d+\]"/.test(nd));
+  let comment = 'doigt (input tap)';
+  if (noeud) {
+    const [x1, y1, x2, y2] = noeud.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);
+    adb('shell', 'input', 'tap', String(Math.round((x1 + x2) / 2)), String(Math.round((y1 + y2) / 2)));
+  } else {
+    comment = 'Playwright (carte introuvable pour Android)';
+    await toutes.filter({ visible: true }).first().click({ force: true });
   }
+  console.log(`${nom} : « Je veux » touché par ${comment}`);
   await page.waitForFunction(() => document.querySelectorAll('#strip-cards button.card').length === 1, null, { timeout: 10_000 });
   await pause(800);
   const lu = await page.evaluate(phraseRepetee);
@@ -115,14 +123,18 @@ try {
 
   // 3. Mode avion : on ferme et on rouvre.
   adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable');
-  await pause(3000);
-  note(adb('shell', 'settings', 'get', 'global', 'airplane_mode_on') === '1', 'mode avion allumé');
+  try { adb('shell', 'svc', 'wifi', 'disable'); adb('shell', 'svc', 'data', 'disable'); } catch { /* déjà coupé */ }
+  await pause(5000);
+  let reseau = 'coupé';
+  try { adb('shell', 'ping', '-c', '1', '-W', '3', '8.8.8.8'); reseau = 'ENCORE LÀ'; } catch { /* pas de réponse : bien */ }
+  note(adb('shell', 'settings', 'get', 'global', 'airplane_mode_on') === '1' && reseau === 'coupé', 'mode avion allumé, réseau coupé (ping sans réponse)', reseau);
   page = await ouvrir();
   await page.locator('.home-grid .tile-talk').waitFor({ timeout: 60_000 });
   const horsLigne = await page.evaluate(() => navigator.onLine);
   photo('11.15-mode-avion-accueil');
   const luAvion = await parlerJeVeux(page, '11.15-mode-avion-parler');
   note(luAvion.bande.length === 1 && luAvion.repetee.length === 0, 'mode avion : Parler s’ouvre et « Je veux » s’écrit une fois', `navigator.onLine=${horsLigne}`);
+  note(horsLigne === false, 'mode avion : la page se sait hors ligne', `navigator.onLine=${horsLigne}`);
   note(luAvion.images > 0 && luAvion.imagesCassees === 0, 'mode avion : images des cartes affichées', `${luAvion.images} images, ${luAvion.imagesCassees} cassées`);
   const apresAvion = await page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); return db.getSetting('essaiDossier'); });
   note(apresAvion === 'Yanis, enfant inventé, 11.12', 'mode avion : dossier toujours là');
@@ -130,7 +142,7 @@ try {
   note(false, 'déroulé de l’essai', String(e && e.message || e).split('\n')[0]);
   try { photo('erreur'); } catch { /* rien */ }
 } finally {
-  try { adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable'); } catch { /* rien */ }
+  try { adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable'); adb('shell', 'svc', 'wifi', 'enable'); } catch { /* rien */ }
   await device.close().catch(() => {});
 }
 const lignes = resultats.map((r) => `- ${r.ok ? '✅' : '❌'} ${r.quoi}${r.detail ? ' — ' + r.detail : ''}`).join('\n');
