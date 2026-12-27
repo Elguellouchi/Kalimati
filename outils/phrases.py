@@ -49,7 +49,10 @@ def lire(f, sr=16000):
 model = MMS_FA.get_model(with_star=False).eval(); D = MMS_FA.get_dict(star=None); INV = {v: k for k, v in D.items()}
 def glouton(e): 
     a = e.argmax(-1).tolist(); r = [a[0]] + [y for x, y in zip(a, a[1:]) if x != y]; return ''.join(INV[i] for i in r if i != 0)
-out = {}
+out = json.loads((ROOT / 'phrases_reperes.json').read_text('utf-8')) if (ROOT / 'phrases_reperes.json').exists() else {}
+DEJA = set(out)
+L = [x for x in L if x['cle'] not in DEJA]
+print('nouvelles phrases :', len(L), flush=True)
 def aligne(w, mots):
     with torch.inference_mode(): e, _ = model(w)
     e = torch.log_softmax(e, -1); T = e.shape[1]; pas = w.shape[1] / T / 16000
@@ -85,7 +88,7 @@ try:
         for x in L:
             r = out.get(x['cle'], {})
             if 'mots' in r: r.setdefault('mms', {})[lg] = lis(lire(next(iter(PH.glob(x['cle'] + '.*')))))
-        for f in sorted((ROOT / 'sons').glob('*')):
+        for f in [f for f in sorted((ROOT / 'sons').glob('*')) if 'sons/' + f.name not in DEJA]:
             out.setdefault('sons/' + f.name, {}).setdefault('mms', {})[lg] = lis(lire(f))
         print(lg, 'fini', flush=True)
         (ROOT / 'phrases_reperes.json').write_text(json.dumps(out, ensure_ascii=False, indent=0), 'utf-8')

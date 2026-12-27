@@ -1,2353 +1,3112 @@
 [
- {
-  "cle": "cv_37838373",
-  "src": "cv",
-  "id": "common_voice_zgh_37838373.mp3",
-  "lot": "validated",
-  "texte": "ⵙⵡⵉⵖ ⴰⵜⴰⵢ ⵎⵉⵏ ⵙⵙⴽⴽⵯⴰⵕ, ⵎⵉⵏⵣⵉ ⵅⵙⵖ ⴰⴷ ⵍⵓⵃⵖ ⵛⴰ ⴷⴳ ⵓⵙⵜⴰⵍ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-pack-the-menthe",
-   "shi|c-rural-atay",
-   "zgh|c-pack-the-menthe",
-   "zgh|c-rural-atay"
-  ]
- },
- {
-  "cle": "cv_37838376",
-  "src": "cv",
-  "id": "common_voice_zgh_37838376.mp3",
-  "lot": "validated",
-  "texte": "ⵉⴷⴷⴰ ⵖⵔ ⵡⵔⴷⵊⴰ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-actions-lire",
-   "zgh|c-actions-lire"
-  ]
- },
- {
-  "cle": "cv_37842522",
-  "src": "cv",
-  "id": "common_voice_zgh_37842522.mp3",
-  "lot": "validated",
-  "texte": "ⵓⵔ ⵜⵍⵍⵉⵏ ⴰⵎⴰⵏ.",
-  "region": "",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-boire-eau"
-  ]
- },
- {
-  "cle": "cv_38251016",
-  "src": "cv",
-  "id": "common_voice_zgh_38251016.mp3",
-  "lot": "validated",
-  "texte": "ⵜⴰⵙⵍⵎⴰⴷⵜ ⵏ ⵜⵎⴰⵣⵉⵖⵜ ⴰⵢⴷ ⴳⵉⵖ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-personnes-maitresse",
-   "zgh|c-personnes-maitresse"
-  ]
- },
- {
-  "cle": "cv_38267036",
-  "src": "cv",
-  "id": "common_voice_zgh_38267036.mp3",
-  "lot": "validated",
-  "texte": "ⵓⵔ ⵉⵢⵉ ⵢⴰⵖ ⵢⴰⵜ, ⵜⴰⵏⵎⵎⵉⵔⵜ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-merci"
-  ]
- },
- {
-  "cle": "cv_38267050",
-  "src": "cv",
-  "id": "common_voice_zgh_38267050.mp3",
-  "lot": "validated",
-  "texte": "ⵄⴰⴼⴰⴽ ⵉⵖ ⵓⵔ ⵜⵙⵡⵉⵏⴳⵎⵜ ⴳ ⵎⴰⵢⴰⴷ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-s-il-te-plait"
-  ]
- },
- {
-  "cle": "cv_38267088",
-  "src": "cv",
-  "id": "common_voice_zgh_38267088.mp3",
-  "lot": "validated",
-  "texte": "ⵓⵍⴰⵛ ⴰⵎⴰⵏ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-boire-eau",
-   "zgh|c-boire-eau"
-  ]
- },
- {
-  "cle": "cv_38267174",
-  "src": "cv",
-  "id": "common_voice_zgh_38267174.mp3",
-  "lot": "validated",
-  "texte": "ⵔⵉⵖ ⴰⴷ ⵉⵢⵉ ⵜⴻⵜⵜⵉⵔⵉⴷ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-je-veux",
-   "zgh|c-base-je-veux"
-  ]
- },
- {
-  "cle": "cv_38267176",
-  "src": "cv",
-  "id": "common_voice_zgh_38267176.mp3",
-  "lot": "validated",
-  "texte": "ⵉⴽⵛⵎ ⵙⴰⵎⵉ ⵙ ⵜⴳⵎⵎⵉ ⵍⵍⵉⵖ ⴷ ⵢⵓⵔⵔⵉ ⴳ ⵜⵉⵏⵎⵍ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-lieux-ecole"
-  ]
- },
- {
-  "cle": "cv_38267177",
-  "src": "cv",
-  "id": "common_voice_zgh_38267177.mp3",
-  "lot": "validated",
-  "texte": "ⵉⵙⵓⵍ ⴳ ⵜⴰⴷⴷⴰⵔⵜ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-lieux-maison"
-  ]
- },
- {
-  "cle": "cv_38267263",
-  "src": "cv",
-  "id": "common_voice_zgh_38267263.mp3",
-  "lot": "validated",
-  "texte": "ⵜⴰⵏⵎⵎⵉⵔⵜ ⵖⴼ ⵓⵙⵏⵓⴱⴳ ⵏⵏⵓⵏⵜ",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-merci",
-   "zgh|c-decrire-sur"
-  ]
- },
- {
-  "cle": "cv_38267282",
-  "src": "cv",
-  "id": "common_voice_zgh_38267282.mp3",
-  "lot": "validated",
-  "texte": "ⴰⵔ ⵜⵛⵜⵜⴰ ⵜⵎⵖⴰⵔⵜ ⴰⵖⵔⵓⵎ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-manger-pain"
-  ]
- },
- {
-  "cle": "cv_38267301",
-  "src": "cv",
-  "id": "common_voice_zgh_38267301.mp3",
-  "lot": "validated",
-  "texte": "ⵜⴰⵏⵎⵎⵉⵔⵜ ⵖⴼ ⵓⵙⵏⵓⴱⴳ ⵏⵏⵓⵏ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-decrire-sur"
-  ]
- },
- {
-  "cle": "cv_38280000",
-  "src": "cv",
-  "id": "common_voice_zgh_38280000.mp3",
-  "lot": "validated",
-  "texte": "ⵎⴰⵏⵉ ⴽⵯⵏⵜ?",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-ou-est-",
-   "zgh|c-base-ou-est-"
-  ]
- },
- {
-  "cle": "cv_38349587",
-  "src": "cv",
-  "id": "common_voice_zgh_38349587.mp3",
-  "lot": "validated",
-  "texte": "ⵏⵓⵙⵔ ⵜⵉⵀⵉⵔⵉⵜ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-lieux-voiture"
-  ]
- },
- {
-  "cle": "cv_40038194",
-  "src": "cv",
-  "id": "common_voice_zgh_40038194.mp3",
-  "lot": "validated",
-  "texte": "ⴰⵡⵉ ⵜⵜ ⴷⵉⴽ ⵄⴰⴼⴰⴽ.",
-  "region": "shi",
-  "age": "",
-  "sexe": "",
-  "cartes": [
-   "shi|c-base-s-il-te-plait"
-  ]
- },
- {
-  "cle": "cv_40038196",
-  "src": "cv",
-  "id": "common_voice_zgh_40038196.mp3",
-  "lot": "validated",
-  "texte": "ⵉⵙ ⵜⵖⵔⵉⵜ ⵜⴰⵙⴽⵍⴰ ⴳ ⵜⵙⴷⴰⵡⵉⵜ, ⵏⵖ ⴷ ⵓⵀⵓ?",
-  "region": "shi",
-  "age": "",
-  "sexe": "",
-  "cartes": [
-   "shi|c-base-non"
-  ]
- },
- {
-  "cle": "cv_40038293",
-  "src": "cv",
-  "id": "common_voice_zgh_40038293.mp3",
-  "lot": "validated",
-  "texte": "ⵡⴰⵏⵏⴰ ⵢⵓⴽⵔⵏ ⵜⴰⴼⵓⵍⵍⵓⵙⵜ, ⵉⵥⴹⴰⵕ ⴰⴷ ⵢⴰⴽⵯⵔ ⵜⴰⴼⵓⵏⴰⵙⵜ.",
-  "region": "shi",
-  "age": "",
-  "sexe": "",
-  "cartes": [
-   "shi|c-rural-tafunast",
-   "shi|c-rural-tayazidt"
-  ]
- },
- {
-  "cle": "cv_40038457",
-  "src": "cv",
-  "id": "common_voice_zgh_40038457.mp3",
-  "lot": "validated",
-  "texte": "ⵀⴰ ⵏⵏ ⵢⴰⵏ ⵓⵣⵉⵏⵣⴰⵔ ⵉⴽⵛⵎ ⴷⴷⵓ ⵓⵥⵕⵓ ⴰⵏⵏ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-decrire-sous"
-  ]
- },
- {
-  "cle": "cv_40038468",
-  "src": "cv",
-  "id": "common_voice_zgh_40038468.mp3",
-  "lot": "validated",
-  "texte": "ⵉⵏⵖⴰ ⵉⵢⵉ ⴱⴰⵀⵔⴰ ⵓⵎⴰⵔⴳ ⵏⵏⴽ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-j-ai-mal"
-  ]
- },
- {
-  "cle": "cv_40038498",
-  "src": "cv",
-  "id": "common_voice_zgh_40038498.mp3",
-  "lot": "validated",
-  "texte": "ⵔⴰⴷ ⵉⵍⴽⵎ ⴱⴰⴱⴰ ⵉⴳ ⵉⴳⴳⵔⴰ ⵡⴰⵢⵢⵓⵔ",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-personnes-papa",
-   "zgh|c-personnes-papa"
-  ]
- },
- {
-  "cle": "cv_40038508",
-  "src": "cv",
-  "id": "common_voice_zgh_40038508.mp3",
-  "lot": "validated",
-  "texte": "ⵇⵇⵍ ⵉⵎⵉⴽⴽ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-attends",
-   "shi|c-decrire-un-peu",
-   "zgh|c-decrire-un-peu"
-  ]
- },
- {
-  "cle": "cv_40038595",
-  "src": "cv",
-  "id": "common_voice_zgh_40038595.mp3",
-  "lot": "validated",
-  "texte": "ⵎⴰⵏⵉ ⴽⵯⵏ?",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-ou-est-",
-   "zgh|c-base-ou-est-"
-  ]
- },
- {
-  "cle": "cv_40039256",
-  "src": "cv",
-  "id": "common_voice_zgh_40039256.mp3",
-  "lot": "validated",
-  "texte": "ⴰⴷ ⵔⵡⵍⵏ ⵖⵔ ⵙⵎⵄⵓⵏ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-actions-lire"
-  ]
- },
- {
-  "cle": "cv_40039258",
-  "src": "cv",
-  "id": "common_voice_zgh_40039258.mp3",
-  "lot": "validated",
-  "texte": "ⵉⴳⴳⵯⴷ ⵣⵓⵏ ⴷ ⵜⴰⴼⵓⵍⵍⵓⵙⵜ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-rural-tayazidt"
-  ]
- },
- {
-  "cle": "cv_40039468",
-  "src": "cv",
-  "id": "common_voice_zgh_40039468.mp3",
-  "lot": "validated",
-  "texte": "ⵜⴰⵏⵎⵎⵉⵔⵜ, ⵏⴽⴽ ⵉⵙ ⴰⵔ ⴽⴰ ⵜⵜⴰⵏⵏⴰⵢⵖ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-merci"
-  ]
- },
- {
-  "cle": "cv_40040274",
-  "src": "cv",
-  "id": "common_voice_zgh_40040274.mp3",
-  "lot": "validated",
-  "texte": "ⵓⵔ ⴰⴷ ⴷⴳⴳⵉⵏ, ⴰⵛⴽⵓ ⵢⴰⴳⴳⵓⴳ ⴱⴰⵀⵔⴰ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-decrire-beaucoup"
-  ]
- },
- {
-  "cle": "cv_40040275",
-  "src": "cv",
-  "id": "common_voice_zgh_40040275.mp3",
-  "lot": "validated",
-  "texte": "ⵎⴰⵏⵉ ⴳ ⵜⵍⵍⴰⵎ?",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-ou-est-",
-   "zgh|c-base-ou-est-"
-  ]
- },
- {
-  "cle": "cv_40041093",
-  "src": "cv",
-  "id": "common_voice_zgh_40041093.mp3",
-  "lot": "validated",
-  "texte": "ⵔⵉⵖ ⴰⵏⵙⵎⴰⴷⴷⵓ ⵏ ⵓⴽⴼⴰⵢ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-je-veux",
-   "zgh|c-base-je-veux"
-  ]
- },
- {
-  "cle": "cv_40055153",
-  "src": "cv",
-  "id": "common_voice_zgh_40055153.mp3",
-  "lot": "validated",
-  "texte": "ⴷⴷⵓ ⵙ ⵜⵜⴰⵡⵉⵍ",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-decrire-sous"
-  ]
- },
- {
-  "cle": "cv_40055182",
-  "src": "cv",
-  "id": "common_voice_zgh_40055182.mp3",
-  "lot": "validated",
-  "texte": "ⵜⴰⵏⵎⵎⵉⵔⵜ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-merci"
-  ]
- },
- {
-  "cle": "cv_40055215",
-  "src": "cv",
-  "id": "common_voice_zgh_40055215.mp3",
-  "lot": "validated",
-  "texte": "ⵓⵔ ⴷⴰ ⵉⵜⵜⵓⵖⵓⵍ ⴰⵎⴰⵏ ⵖⴰⵙ ⴰⵖⵢⵓⵍ",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-boire-eau",
-   "zgh|c-boire-eau",
-   "zgh|c-rural-aghyul"
-  ]
- },
- {
-  "cle": "cv_40055268",
-  "src": "cv",
-  "id": "common_voice_zgh_40055268.mp3",
-  "lot": "validated",
-  "texte": "ⵓⵣⵣⵍⵏ ⵖⵔ ⵜⵣⵎⴰⵍⵜ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-actions-lire",
-   "zgh|c-actions-lire"
-  ]
- },
- {
-  "cle": "cv_40055269",
-  "src": "cv",
-  "id": "common_voice_zgh_40055269.mp3",
-  "lot": "validated",
-  "texte": "ⵉⵙ ⵜⵙⵙⵏⴷ ⵎⴰⵙⵉⵏ? \"ⵢⴰⵀ\" ⴰⴽⴰⴷ ⵉⵙⵙⵏ ⴰⴷ ⵉⴽⴽⴰⵜ ⴰⴳⴰⵏⴳⴰ ⵉ ⵉⵚⵡⴰⴱⵏ ⴳ ⵜⵄⵛⵓⵕⵜ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-base-oui"
-  ]
- },
- {
-  "cle": "cv_40064826",
-  "src": "cv",
-  "id": "common_voice_zgh_40064826.mp3",
-  "lot": "validated",
-  "texte": "ⵓⵔ ⵙⵙⵉⵏⵖ ⵎⴰⵏⵉ ⵙⴳ ⴷ ⵜⴷⴷⴰ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "female_feminine",
-  "cartes": [
-   "tzm|c-base-ou-est-"
-  ]
- },
- {
-  "cle": "cv_40064922",
-  "src": "cv",
-  "id": "common_voice_zgh_40064922.mp3",
-  "lot": "validated",
-  "texte": "ⵎⴰ ⴰⴷ ⵜⵔⵉⴷ ⴰⴷ ⵜ ⵜⵉⵙⵉⵏⴷ ⵖⴼ ⵜⵡⵓⵔⵉ ⵉⵏⵓ?",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "female_feminine",
-  "cartes": [
-   "zgh|c-decrire-sur"
-  ]
- },
- {
-  "cle": "cv_40064935",
-  "src": "cv",
-  "id": "common_voice_zgh_40064935.mp3",
-  "lot": "validated",
-  "texte": "ⵅⴼ ⵜⴰⵖⴰⵔⵜ ⵏ ⵚⵚⵃⵔⴰ ⵔⵏⴰⵏ ⵉⴽⵙⵙⴰⴱⵏ ⵉⴼⵍⵍⴰⵃⵏ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "female_feminine",
-  "cartes": [
-   "tzm|c-decrire-sur"
-  ]
- },
- {
-  "cle": "cv_40070940",
-  "src": "cv",
-  "id": "common_voice_zgh_40070940.mp3",
-  "lot": "validated",
-  "texte": "ⴰⵔ ⵉⵢⵉ ⴱⴰⵀⵔⴰ ⵉⵙⵉⴼⵊⵉⵊ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-decrire-beaucoup"
-  ]
- },
- {
-  "cle": "cv_40070970",
-  "src": "cv",
-  "id": "common_voice_zgh_40070970.mp3",
-  "lot": "other",
-  "texte": "ⵎⵎⵔⵖ ⴽⵉⴳⴰⵏ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-decrire-beaucoup"
-  ]
- },
- {
-  "cle": "cv_40070986",
-  "src": "cv",
-  "id": "common_voice_zgh_40070986.mp3",
-  "lot": "validated",
-  "texte": "ⵍⵍⴰⵀ ⴰⵔ ⵔⵉⵖ ⴰⴷ ⴷⵉⴽ ⵇⵛⵛⴱⵖ ⵢⴰⵏ ⵉⵎⵉⴽⴽ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-decrire-un-peu",
-   "zgh|c-decrire-un-peu"
-  ]
- },
- {
-  "cle": "cv_40071306",
-  "src": "cv",
-  "id": "common_voice_zgh_40071306.mp3",
-  "lot": "validated",
-  "texte": "ⴷⴷⵓⵢⴰⵜ ⵙ ⵜⴰⴷⴷⴰⵔⵜ ⵖⵉⴽⴽⴰ.",
-  "region": "tzm",
-  "age": "",
-  "sexe": "",
-  "cartes": [
-   "tzm|c-lieux-maison"
-  ]
- },
- {
-  "cle": "cv_40071307",
-  "src": "cv",
-  "id": "common_voice_zgh_40071307.mp3",
-  "lot": "validated",
-  "texte": "ⵎⴰⵏⵉ ⵙ ⵔⴰⴷ ⵜⴷⴷⵓ?",
-  "region": "tzm",
-  "age": "",
-  "sexe": "",
-  "cartes": [
-   "tzm|c-base-ou-est-"
-  ]
- },
- {
-  "cle": "cv_40080452",
-  "src": "cv",
-  "id": "common_voice_zgh_40080452.mp3",
-  "lot": "validated",
-  "texte": "ⵖⵔ ⵉ ⵓⵎⵙⴳⵏⴰⴼ!",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-actions-lire",
-   "zgh|c-actions-lire"
-  ]
- },
- {
-  "cle": "cv_40080491",
-  "src": "cv",
-  "id": "common_voice_zgh_40080491.mp3",
-  "lot": "other",
-  "texte": "ⵉⴼⵓⵍⵍⵓⵙⵏ ⵉⵔⴰⵏ ⵙⵙⵓⵇ ⵙⴳ ⵢⵉⴹ ⴰⵢⴷ ⵜⵜⵓⴽⵔⴰⴼⵏ",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-rural-ssug"
-  ]
- },
- {
-  "cle": "cv_40080564",
-  "src": "cv",
-  "id": "common_voice_zgh_40080564.mp3",
-  "lot": "validated",
-  "texte": "ⴰⴷ ⵜ ⵜⵀⵉⵢⵢⴰⴷ ⵏⵖ ⴷ ⵓⵀⵓ?",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-non"
-  ]
- },
- {
-  "cle": "cv_40080597",
-  "src": "cv",
-  "id": "common_voice_zgh_40080597.mp3",
-  "lot": "validated",
-  "texte": "ⴼⴽ ⵉⵢⵉ ⴷ ⴰⴼⵓⵙ ⵏⵏⴽ ⴰ ⵊⴰⵎⴰⵍ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-actions-donner",
-   "zgh|c-actions-donner"
-  ]
- },
- {
-  "cle": "cv_40087409",
-  "src": "cv",
-  "id": "common_voice_zgh_40087409.mp3",
-  "lot": "validated",
-  "texte": "ⵉⴼⵍ ⴼⴰⴹⵉⵍ ⵜⵉⵏⵎⵍ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-lieux-ecole"
-  ]
- },
- {
-  "cle": "cv_40087410",
-  "src": "cv",
-  "id": "common_voice_zgh_40087410.mp3",
-  "lot": "validated",
-  "texte": "ⵔⵉⵖ ⴰⴷ ⵜ ⴷⴰⵖ ⴰⵔⵎⵖ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-je-veux",
-   "zgh|c-base-je-veux"
-  ]
- },
- {
-  "cle": "cv_40097564",
-  "src": "cv",
-  "id": "common_voice_zgh_40097564.mp3",
-  "lot": "validated",
-  "texte": "ⴰⵔⴳⴰⵣ ⴰⵔ ⵉⵛⵜⵜⴰ ⵜⴰⴷⴼⴼⵓⵢⵜ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-manger-pomme"
-  ]
- },
- {
-  "cle": "cv_40097598",
-  "src": "cv",
-  "id": "common_voice_zgh_40097598.mp3",
-  "lot": "other",
-  "texte": "ⵕⵥⵎ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-actions-ouvrir"
-  ]
- },
- {
-  "cle": "cv_40097844",
-  "src": "cv",
-  "id": "common_voice_zgh_40097844.mp3",
-  "lot": "other",
-  "texte": "ⵉⵙⵙⴳⴳⵯⴷ ⵣⴰⵢⴷ ⵓⵍⵜⵎⴰⵙ ⵍⵍⵉ ⵉⵎⵥⵥⵉⵢⵏ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-encore"
-  ]
- },
- {
-  "cle": "cv_40097846",
-  "src": "cv",
-  "id": "common_voice_zgh_40097846.mp3",
-  "lot": "validated",
-  "texte": "ⴳ ⵓⵙⴰⵎⵎⵔ ⵓⵔ ⴷⴰ ⵉⴽⴽⴰⵜ ⴽⵉⴳⴰⵏ ⵏ ⵓⵏⵥⴰⵔ, ⴷⵔⵓⵙⵏ ⵡⴰⵎⴰⵏ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-decrire-beaucoup"
-  ]
- },
- {
-  "cle": "cv_40102774",
-  "src": "cv",
-  "id": "common_voice_zgh_40102774.mp3",
-  "lot": "validated",
-  "texte": "ⴱⴰⴱⴰ ⵉⵙⵎ ⴰⵙ ⵀⵎⵎⵓ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-personnes-papa",
-   "zgh|c-personnes-papa"
-  ]
- },
- {
-  "cle": "cv_40102789",
-  "src": "cv",
-  "id": "common_voice_zgh_40102789.mp3",
-  "lot": "validated",
-  "texte": "ⴱⴰⴱⴰ ⴰⵔ ⵜ ⵜⵜⵎⵔⵔⴰⵜⵏ ⵉⵅⵙⴰⵏ ⵔⴼⵓⴼⴰⵏ ⴰⵙ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-personnes-papa",
-   "zgh|c-personnes-papa"
-  ]
- },
- {
-  "cle": "cv_40105807",
-  "src": "cv",
-  "id": "common_voice_zgh_40105807.mp3",
-  "lot": "other",
-  "texte": "ⴰⵔ ⴷⵉⴳⵙ ⵜⵜⴳⴳⵏ ⴰⵥⴰⵡⴰⵏ, ⴰⵙⵔⵔⴰⴱⵓ ⵏ ⵉⴱⴰⵛⵛⵉⵅⵏ, ⴰⴷⵍⴰⵙ ⵏ ⵜⴽⵔⵔⵓⵙⵉⵏ ⵏ ⵉⵙⵔⴷⴰⵏ ⴷ ⵡⵓⵜⵛⵉⵜⵏ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-jouer-musique",
-   "zgh|c-jouer-musique"
-  ]
- },
- {
-  "cle": "cv_40105910",
-  "src": "cv",
-  "id": "common_voice_zgh_40105910.mp3",
-  "lot": "validated",
-  "texte": "ⵎⴰⵏⵉ ⴽ?",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-ou-est-",
-   "zgh|c-base-ou-est-"
-  ]
- },
- {
-  "cle": "cv_40110218",
-  "src": "cv",
-  "id": "common_voice_zgh_40110218.mp3",
-  "lot": "validated",
-  "texte": "ⴰⴼⵍⵍⴰ ⵏ ⵜⴰⴷⴷⴰⵔⵜ ⵉⵍⵍⴰ ⵓⵣⵓⵔ; ⴳⵏⵖ ⴷⵉⴳⵙ ⴳ ⵓⵏⴱⴷⵓ ⴷⴷⴰⵡ ⵢⵉⵜⵔⴰⵏ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-decrire-sous"
-  ]
- },
- {
-  "cle": "cv_40118238",
-  "src": "cv",
-  "id": "common_voice_zgh_40118238.mp3",
-  "lot": "validated",
-  "texte": "ⵎⴰⵏⵏⴰⴷ ⴷ ⴰⵎⵥⵥⵢⴰⵏ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-decrire-petit"
-  ]
- },
- {
-  "cle": "cv_40124019",
-  "src": "cv",
-  "id": "common_voice_zgh_40124019.mp3",
-  "lot": "other",
-  "texte": "ⵖⴰⵢⴷ ⵉⵣⵔⵉⵏ ⴰⴷ ⵍⵍⴰⵏⵜ ⵜⵉⵔⴰⵎ ⴷⵓⵙⵏⵉⵏ ⵉⵎⵎⴰ ⵖⵉⴽⴽⴰ ⵢⵓⵙⵉ ⵕⴱⴱⵉ ⵙⵙⵔ ⵏⵏⵙ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-personnes-maman"
-  ]
- },
- {
-  "cle": "cv_40126746",
-  "src": "cv",
-  "id": "common_voice_zgh_40126746.mp3",
-  "lot": "validated",
-  "texte": "ⵓⵔ ⴷⴰ ⵉⵜⵜⵓⵖⵓⵍ ⵓⵎⵣⵣⵓⵔ ⴰⵖⵢⵓⵍ",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-rural-aghyul"
-  ]
- },
- {
-  "cle": "cv_40126774",
-  "src": "cv",
-  "id": "common_voice_zgh_40126774.mp3",
-  "lot": "other",
-  "texte": "ⴼⴽ ⵉⵢⵉ ⴷ ⴰⴼⵓⵙ ⵏⵏⴽ, ⵔⴰⴷ ⴰⴽ ⵙⵓⵍ ⵙⵙⴼⵔⵓⵖ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-actions-donner",
-   "zgh|c-actions-donner"
-  ]
- },
- {
-  "cle": "cv_40135616",
-  "src": "cv",
-  "id": "common_voice_zgh_40135616.mp3",
-  "lot": "validated",
-  "texte": "ⵇⵇⵍ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-attends"
-  ]
- },
- {
-  "cle": "cv_40135628",
-  "src": "cv",
-  "id": "common_voice_zgh_40135628.mp3",
-  "lot": "validated",
-  "texte": "ⵓⵀⵓ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-non"
-  ]
- },
- {
-  "cle": "cv_40140127",
-  "src": "cv",
-  "id": "common_voice_zgh_40140127.mp3",
-  "lot": "validated",
-  "texte": "ⵡⴰⵍⵍⵉ ⵢⵓⴽⵔⵏ ⵜⴰⴳⵍⴰⵢⵜ ⴰ ⵔⴰⴷ ⵢⴰⴽⵯⵔ ⴰⵣⴳⵔ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-manger--uf",
-   "zgh|c-manger--uf"
-  ]
- },
- {
-  "cle": "cv_40140134",
-  "src": "cv",
-  "id": "common_voice_zgh_40140134.mp3",
-  "lot": "validated",
-  "texte": "ⵉⵏⵖⴰ ⵉⵢⵉ ⵉⵅⴼ ⵉⵏⵓ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-j-ai-mal"
-  ]
- },
- {
-  "cle": "cv_40156170",
-  "src": "cv",
-  "id": "common_voice_zgh_40156170.mp3",
-  "lot": "other",
-  "texte": "ⵉⵙ ⴷ ⵏⵜⵜⵏⵜⵉ ⴰⴷ ⴰⵙⵏⵜ ⵉⵏⵏⴰⵏ ⵢⴰⵀ?",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-base-oui"
-  ]
- },
- {
-  "cle": "cv_40156826",
-  "src": "cv",
-  "id": "common_voice_zgh_40156826.mp3",
-  "lot": "other",
-  "texte": "ⴽⴰⴷⴰ ⵡⴰⴽⴰⴷⴰ ⵏ ⵉⵎⴰⵛⵛⵉⵡⵏ ⵉⵙⴳⴳⴰⵏⵏ ⴰⴷ ⵉⵃⴹⴰⵏ ⴳ ⴷⴷⵓ ⵜⵉⵙⵉ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-decrire-sous"
-  ]
- },
- {
-  "cle": "cv_40165505",
-  "src": "cv",
-  "id": "common_voice_zgh_40165505.mp3",
-  "lot": "other",
-  "texte": "ⵓⵔ ⵉⵍⵍⵉ ⵎⴰⴷ ⴰⴽ ⵉⵏⵏⴰⵏ ⴰⵡⵙ ⵉⵢⵉ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-aide-moi",
-   "zgh|c-base-aide-moi"
-  ]
- },
- {
-  "cle": "cv_40173461",
-  "src": "cv",
-  "id": "common_voice_zgh_40173461.mp3",
-  "lot": "validated",
-  "texte": "ⵜⵏⵏⵙⵜⵎ ⴷ ⵜⴰⴷⴷⴰⵔⵜ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-lieux-maison"
-  ]
- },
- {
-  "cle": "cv_40173462",
-  "src": "cv",
-  "id": "common_voice_zgh_40173462.mp3",
-  "lot": "validated",
-  "texte": "ⵡⴰⵏⵏⴰ ⵉⵏⵏⴰⵏ ⵜⵔⵅⴰ ⵜⵎⵖⵔⴰ ⵢⴰⴳⵯⵎ ⴰⵙ ⴷ ⵖⴰⵔ ⴰⵎⴰⵏ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-boire-eau",
-   "zgh|c-boire-eau"
-  ]
- },
- {
-  "cle": "cv_40175398",
-  "src": "cv",
-  "id": "common_voice_zgh_40175398.mp3",
-  "lot": "validated",
-  "texte": "ⴰⴼⵓⵍⵍⵓⵙ ⵏⴳⵔ ⵜⴳⵯⵎⵎⴰ ⵓⵔ ⵉⵔⵉ ⵎⴰⵏⵉ",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-ou-est-",
-   "zgh|c-base-ou-est-"
-  ]
- },
- {
-  "cle": "cv_40180089",
-  "src": "cv",
-  "id": "common_voice_zgh_40180089.mp3",
-  "lot": "other",
-  "texte": "ⵕⵥⵎ ⴰ ⵜⵓⵎ ⵜⵉⴱⵔⵔⵉⵏⵜ ⵏ ⵓⵏⵡⴰⵍ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-actions-ouvrir"
-  ]
- },
- {
-  "cle": "cv_40370775",
-  "src": "cv",
-  "id": "common_voice_zgh_40370775.mp3",
-  "lot": "validated",
-  "texte": "ⴰⵔ ⴱⴰⵀⵔⴰ ⵉⵜⵜⵎⵔⴰⴳ ⵙⴰⵎⵉ.",
-  "region": "shi",
-  "age": "",
-  "sexe": "",
-  "cartes": [
-   "shi|c-decrire-beaucoup"
-  ]
- },
- {
-  "cle": "cv_40378247",
-  "src": "cv",
-  "id": "common_voice_zgh_40378247.mp3",
-  "lot": "other",
-  "texte": "ⵜⴰⵙⵍⵎⴰⴷⵜ ⵏ ⵜⵎⴰⵣⵉⵖⵜ ⴰⴷ ⴳⵉⵖ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-personnes-maitresse",
-   "zgh|c-personnes-maitresse"
-  ]
- },
- {
-  "cle": "cv_40378252",
-  "src": "cv",
-  "id": "common_voice_zgh_40378252.mp3",
-  "lot": "other",
-  "texte": "ⵓⵎⵉ ⵜⵓⵖⴰ ⵃⵎⴰⴷ ⴷ ⴰⵎⵥⵥⵢⴰⵏ, ⵉⵣⵎⵔ ⴰⴷ ⵢⴰⵇⵇⵍⴰⵢ ⵙ ⵡⴰⴷⴷⴰⴳⵏ ⴰⵜⵜⵓⵢⵏⵉⵏ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-decrire-petit"
-  ]
- },
- {
-  "cle": "cv_40378259",
-  "src": "cv",
-  "id": "common_voice_zgh_40378259.mp3",
-  "lot": "other",
-  "texte": "ⵀⴰ ⵏⵏ ⵜⵉⵀⵉⵔⵉⵜ ⵏⵏⵙ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-lieux-voiture"
-  ]
- },
- {
-  "cle": "cv_40382434",
-  "src": "cv",
-  "id": "common_voice_zgh_40382434.mp3",
-  "lot": "other",
-  "texte": "ⵉⵎⵙⴰⵡⴰⵍ ⵢⵉⴷⵙ ⵅⴼ ⵓⵖⴰⵡⴰⵙ.",
-  "region": "tzm",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "tzm|c-decrire-sur"
-  ]
- },
- {
-  "cle": "cv_40440455",
-  "src": "cv",
-  "id": "common_voice_zgh_40440455.mp3",
-  "lot": "other",
-  "texte": "ⴰⴷ ⵓⵔ ⵜⴻⵜⵜⵓⴷ ⴰⴷ ⵜⴰⵣⵏⴷ ⵜⴰⴱⵔⴰⵜ ⵍⵍⵉ ⵄⴰⴼⴰⴽ.",
-  "region": "shi",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-s-il-te-plait"
-  ]
- },
- {
-  "cle": "cv_40593348",
-  "src": "cv",
-  "id": "common_voice_zgh_40593348.mp3",
-  "lot": "other",
-  "texte": "ⴱⴰⴱⴰ ⵏⴽⴽⵉ ⴰⵏⵙⵔⴰⵎ ⴰⵢⴷ ⵉⴳⴰ.",
-  "region": "",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-personnes-papa"
-  ]
- },
- {
-  "cle": "cv_40916426",
-  "src": "cv",
-  "id": "common_voice_zgh_40916426.mp3",
-  "lot": "other",
-  "texte": "ⴰⵍⵙ ⵉⵢⵉ ⵣⴰ ⴼ ⵉⵅⴼ ⵏⵏⴽ ⵢⴰⵏ ⵉⵎⵉⴽⴽ?",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-decrire-un-peu"
-  ]
- },
- {
-  "cle": "cv_40934180",
-  "src": "cv",
-  "id": "common_voice_zgh_40934180.mp3",
-  "lot": "other",
-  "texte": "ⵔⵉⵖ ⵓⴽⴰⵏ ⴰⴷ ⴰⵎ ⵄⴰⵕⴷⵖ ⵙ ⵢⵉⵡⵉⵣ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "tzm|c-base-je-veux"
-  ]
- },
- {
-  "cle": "cv_40957121",
-  "src": "cv",
-  "id": "common_voice_zgh_40957121.mp3",
-  "lot": "validated",
-  "texte": "ⵜⴰⵎⵖⴰⵔⵜ ⵍⴰ ⵜⴻⵜⵜ ⴰⵖⵔⵓⵎ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "",
-  "cartes": [
-   "zgh|c-manger-pain"
-  ]
- },
- {
-  "cle": "cv_40957126",
-  "src": "cv",
-  "id": "common_voice_zgh_40957126.mp3",
-  "lot": "other",
-  "texte": "ⵉⵔⵖⴰ ⴽⵙⴽⵙⵓ, ⵉⵣⵔⴱ ⵓⴳⵯⵔⵔⴰⵎ",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "",
-  "cartes": [
-   "zgh|c-decrire-chaud"
-  ]
- },
- {
-  "cle": "cv_41218899",
-  "src": "cv",
-  "id": "common_voice_zgh_41218899.mp3",
-  "lot": "other",
-  "texte": "ⵉⵙⴰⵙⵜⴰⵏ ⵜⵓⵎ ⵖⴼ ⵓⵏⵛⴽⴽ ⴰⴷ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-decrire-sur"
-  ]
- },
- {
-  "cle": "cv_41603933",
-  "src": "cv",
-  "id": "common_voice_zgh_41603933.mp3",
-  "lot": "other",
-  "texte": "ⵜⴰⵢⵢⵓ ⵜⵟⵟⴰⴼ ⵢⴰⵜ ⵜⴰⴷⴷⴰⵔⵜ ⵎⵥⵥⵉⵏ ⵉⵍⵍⴰ ⵅⴼ ⵓⵖⴰⵔⴰⵙ",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "tzm|c-lieux-maison",
-   "tzm|c-decrire-sur"
-  ]
- },
- {
-  "cle": "cv_41616781",
-  "src": "cv",
-  "id": "common_voice_zgh_41616781.mp3",
-  "lot": "other",
-  "texte": "ⵖⵔ ⵉⵢⵉ ⴽⵉⵖ ⴷ ⵜⵓⵖⴰⵍⴷ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "tzm|c-actions-lire",
-   "zgh|c-actions-lire"
-  ]
- },
- {
-  "cle": "cv_41616795",
-  "src": "cv",
-  "id": "common_voice_zgh_41616795.mp3",
-  "lot": "other",
-  "texte": "ⵜⴰⵥⵔⵡⴰⵍⵜ ⵓⵔ ⵜⵖⵉⵢ ⴰⴷ ⵜⴷⴷⵓ ⵙ ⵜⵉⵏⵎⵍ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-lieux-ecole"
-  ]
- },
- {
-  "cle": "cv_41616796",
-  "src": "cv",
-  "id": "common_voice_zgh_41616796.mp3",
-  "lot": "other",
-  "texte": "ⴰⴷⵔ ⵉ ⵓⴱⵔⴰ ⵏⵏⴰ ⴰⵣⴳⴳⵯⴰⵖ, ⵜⵥⵕⴷ ⵉⴳ ⵓⵔ ⵜⵏⵙⵉ ⵜⵎⴰⵛⵉⵏⵜ ⵏⵏⴰ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-decrire-rouge",
-   "tzm|c-decrire-rouge"
-  ]
- },
- {
-  "cle": "cv_41633087",
-  "src": "cv",
-  "id": "common_voice_zgh_41633087.mp3",
-  "lot": "other",
-  "texte": "ⵉⵍⴳⴳⵯⴰⵖ ⵉⵎⵉⴽⴽ ⵓⴽⵍⵉⵎⴰ ⵏ ⵓⴷⵔⴰⵔ ⴳ ⵉⵣⵣⵍⵎⴹ ⵏ ⵓⵎⴰⵍⵓ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-decrire-un-peu"
-  ]
- },
- {
-  "cle": "cv_41633089",
-  "src": "cv",
-  "id": "common_voice_zgh_41633089.mp3",
-  "lot": "other",
-  "texte": "ⵜⴰⵄⵔⴰⴱⵜ ⵓⵔ ⵀⴷⴷⵔⵖ ⴰⵔⴰ, ⵎⴰ ⴷ ⴱⵍⵊⵃⵏⵉⵟ ⵓⵔ ⵜ-ⵜⵜⴰⵡⵉⵖ ⴰⵔⴰ",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-actions-ecrire",
-   "zgh|c-actions-ecrire"
-  ]
- },
- {
-  "cle": "cv_41633090",
-  "src": "cv",
-  "id": "common_voice_zgh_41633090.mp3",
-  "lot": "other",
-  "texte": "ⵎⵓⵏ ⴷ ⵓⵎⵣⵔⵔⵉ ⵅⴼ ⵓⵢⴼⴼⴰⵙ ⴰⵔ ⴰⵙⴰⵢⵙ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "tzm|c-decrire-sur"
-  ]
- },
- {
-  "cle": "cv_41846946",
-  "src": "cv",
-  "id": "common_voice_zgh_41846946.mp3",
-  "lot": "other",
-  "texte": "ⴰⵜⴰⵢ ⵉⵊⵎⵎⵔⵏ ⵢⵓⴼ ⵉⵢⵢⵉⵙ ⵉⵙⵎⵎⵔⵏ",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-pack-the-menthe",
-   "shi|c-rural-atay",
-   "zgh|c-pack-the-menthe",
-   "zgh|c-rural-atay"
-  ]
- },
- {
-  "cle": "cv_41846971",
-  "src": "cv",
-  "id": "common_voice_zgh_41846971.mp3",
-  "lot": "other",
-  "texte": "ⵜⴷⴷⴰ ⵙ ⵙⵙⵓⵇ ⵓⴼⵍⵍⴰ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-rural-ssug"
-  ]
- },
- {
-  "cle": "cv_41847001",
-  "src": "cv",
-  "id": "common_voice_zgh_41847001.mp3",
-  "lot": "other",
-  "texte": "ⵓⵜ ⴰⵖⵢⵓⵍ ⵅⴼ ⵡⴰⵍⵉⵎ, ⴰⵢ ⵉⵜⵜⵓ ⵜⵉⵎⵥⵉⵏ",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-rural-aghyul"
-  ]
- },
- {
-  "cle": "cv_41847021",
-  "src": "cv",
-  "id": "common_voice_zgh_41847021.mp3",
-  "lot": "other",
-  "texte": "ⵎⴽⴰⴷ ⴰⵡⴰ ⵉⵎⵇⵇⵓⵔ ⵓⴷⵍⵉⵙ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-decrire-grand"
-  ]
- },
- {
-  "cle": "cv_41849610",
-  "src": "cv",
-  "id": "common_voice_zgh_41849610.mp3",
-  "lot": "other",
-  "texte": "ⵔⵉⵖ ⴰⴷ ⵙⴰⵡⵍⵖ ⴷ ⵉⵍⵍⵉⴽ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-je-veux",
-   "zgh|c-base-je-veux"
-  ]
- },
- {
-  "cle": "cv_41849627",
-  "src": "cv",
-  "id": "common_voice_zgh_41849627.mp3",
-  "lot": "other",
-  "texte": "ⴰⵢⵜ ⵍⵎⴰⵏ ⴷ ⴰⵎⴰⵏ",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-boire-eau",
-   "zgh|c-boire-eau"
-  ]
- },
- {
-  "cle": "cv_41891182",
-  "src": "cv",
-  "id": "common_voice_zgh_41891182.mp3",
-  "lot": "other",
-  "texte": "ⵕⵥⵎ ⵜⴰⵎⵊⵊⴰⵊⵜ, ⵉⵖ ⴰⵙ ⵜⵓⴼⵉⵜ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-actions-ouvrir"
-  ]
- },
- {
-  "cle": "cv_41891201",
-  "src": "cv",
-  "id": "common_voice_zgh_41891201.mp3",
-  "lot": "other",
-  "texte": "ⵉⴷⵔⵓⵙ ⵓⵏⵥⴰⵔ ⴽⵉⴳⴰⵏ, ⵓⵔ ⵜⵍⵍⵉ ⵜⴰⴳⴰⵏⵜ ⴰⵀⴰ ⵜⴳⴳⵓⴷⵉ ⵜⵖⵓⵔⴰⵔⵜ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-decrire-beaucoup"
-  ]
- },
- {
-  "cle": "cv_41891207",
-  "src": "cv",
-  "id": "common_voice_zgh_41891207.mp3",
-  "lot": "other",
-  "texte": "ⵇⵇⵍ ⵉ ⵜⴳⵎⴰⵔⵜ, ⵜⵙⵖⵜ ⵉⵍⵍⵉⵙ",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "shi|c-base-attends"
-  ]
- },
- {
-  "cle": "cv_41891210",
-  "src": "cv",
-  "id": "common_voice_zgh_41891210.mp3",
-  "lot": "other",
-  "texte": "ⵓⵎⵎⵍⵖ ⵜ ⵓⴽⴰⵏ ⴰⴳⴰⴷⴰⵣ ⴰⴷ ⵉⵣⵔⵉⵏ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-rural-ssug"
-  ]
- },
- {
-  "cle": "cv_42682958",
-  "src": "cv",
-  "id": "common_voice_zgh_42682958.mp3",
-  "lot": "other",
-  "texte": "ⵜⵃⵕⵛⵎⵜ ⴱⴰⵀⵔⴰ.",
-  "region": "shi",
-  "age": "",
-  "sexe": "",
-  "cartes": [
-   "shi|c-decrire-beaucoup"
-  ]
- },
- {
-  "cle": "cv_42682992",
-  "src": "cv",
-  "id": "common_voice_zgh_42682992.mp3",
-  "lot": "other",
-  "texte": "ⵉⴽⴽⴰ ⴷ ⵓⵙⴱⴱⴰⴱ ⴰⴳⴰⴷⴰⵣ, ⵢⵉⵡⵉ ⴷ ⴳⵉⵙ ⵖⴰⵢⴷⴰ ⵢⵓⵙⵔ.",
-  "region": "shi",
-  "age": "twenties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "zgh|c-rural-ssug"
-  ]
- },
- {
-  "cle": "cv_42737569",
-  "src": "cv",
-  "id": "common_voice_zgh_42737569.mp3",
-  "lot": "other",
-  "texte": "ⵎⴰⵏⵉ ⴳ ⵉⵣⴷⵖ ⵡⴰⵏⴰ ⵏⵏⴽ?",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "",
-  "cartes": [
-   "tzm|c-base-ou-est-"
-  ]
- },
- {
-  "cle": "cv_42737588",
-  "src": "cv",
-  "id": "common_voice_zgh_42737588.mp3",
-  "lot": "other",
-  "texte": "ⵜⴰⴷⴷⴰⵔⵜ ⵉⵏⵓ ⵓⵔ ⵜⵣⴷⴷⵉⴳ ⴰⵎ ⵜⵉⵏⵏⵓⵏⵜ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "",
-  "cartes": [
-   "tzm|c-lieux-maison",
-   "zgh|c-lieux-maison"
-  ]
- },
- {
-  "cle": "cv_42737651",
-  "src": "cv",
-  "id": "common_voice_zgh_42737651.mp3",
-  "lot": "other",
-  "texte": "ⵅⴼ ⵓⵖⵢⵓⵍ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "",
-  "cartes": [
-   "tzm|c-decrire-sur"
-  ]
- },
- {
-  "cle": "cv_42737653",
-  "src": "cv",
-  "id": "common_voice_zgh_42737653.mp3",
-  "lot": "validated",
-  "texte": "ⴰⵢⵜ ⵎⴰⵏⵉ ⴰⴷ ⵜⴳⴰⵎ?",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "",
-  "cartes": [
-   "tzm|c-base-ou-est-"
-  ]
- },
- {
-  "cle": "cv_42737664",
-  "src": "cv",
-  "id": "common_voice_zgh_42737664.mp3",
-  "lot": "other",
-  "texte": "ⵢⵓⵣⵏ ⵙⴰⵎⵉ ⴽⵉⴳⴰⵏ ⵏ ⵜⴱⵔⴰⵜⵉⵏ ⵉ ⵍⴰⵢⵍⴰ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "",
-  "cartes": [
-   "tzm|c-decrire-beaucoup",
-   "zgh|c-decrire-beaucoup"
-  ]
- },
- {
-  "cle": "cv_42737714",
-  "src": "cv",
-  "id": "common_voice_zgh_42737714.mp3",
-  "lot": "other",
-  "texte": "ⵍⵉⵖ ⵜⴰⴷⴷⴰⵔⵜ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "",
-  "cartes": [
-   "tzm|c-lieux-maison",
-   "zgh|c-lieux-maison"
-  ]
- },
- {
-  "cle": "cv_42737730",
-  "src": "cv",
-  "id": "common_voice_zgh_42737730.mp3",
-  "lot": "other",
-  "texte": "ⵔⵉⵖ ⴰⴷ ⴰⵙ ⵛⵛⵖ ⵎⴰⵙ ⵎⴰⵛⵛ ⵉⴼⴼⵔⵜⵜⵍ ⵉⵢⵉ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "",
-  "cartes": [
-   "tzm|c-base-je-veux"
-  ]
- },
- {
-  "cle": "cv_42737734",
-  "src": "cv",
-  "id": "common_voice_zgh_42737734.mp3",
-  "lot": "other",
-  "texte": "ⵅⴼ ⵜⵙⵔⴷⵓⵏⵜ.",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "",
-  "cartes": [
-   "tzm|c-decrire-sur"
-  ]
- },
- {
-  "cle": "cv_42737736",
-  "src": "cv",
-  "id": "common_voice_zgh_42737736.mp3",
-  "lot": "other",
-  "texte": "ⵔⴰⴷ ⴷ ⵜⵙⵖⵎ ⵜⴰⵣⴰⵔⵜ?",
-  "region": "tzm",
-  "age": "twenties",
-  "sexe": "",
-  "cartes": [
-   "tzm|c-rural-tazart"
-  ]
- },
- {
-  "cle": "cv_43372142",
-  "src": "cv",
-  "id": "common_voice_zgh_43372142.mp3",
-  "lot": "other",
-  "texte": "ⵎⴰⵏⵉ ⵔⵉⵖ ⵎⴰⵏⵉ ⵎⵓ ⴳⵉⵖ.",
-  "region": "tzm",
-  "age": "thirties",
-  "sexe": "male_masculine",
-  "cartes": [
-   "tzm|c-base-je-veux",
-   "tzm|c-base-ou-est-"
-  ]
- },
- {
-  "cle": "tosd_10",
-  "src": "tosd",
-  "id": "10",
-  "lot": "subset_1",
-  "texte": "ⴰⵔⴰ ⵙ ⵜⵎⴰⵣⵉⵖⵜ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-actions-ecrire",
-   "zgh|c-actions-ecrire"
-  ]
- },
- {
-  "cle": "tosd_1011",
-  "src": "tosd",
-  "id": "1011",
-  "lot": "subset_1",
-  "texte": "ⵉⵔⵖⴰ ⴱⴰⵀⵔⴰ ⵓⵏⵣⵡⵉ ⴰⵙⵙ ⴰⴷ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-decrire-chaud",
-   "zgh|c-decrire-chaud"
-  ]
- },
- {
-  "cle": "tosd_1038",
-  "src": "tosd",
-  "id": "1038",
-  "lot": "subset_1",
-  "texte": "ⴳⵉⵖ ⴰⵏⴰⴼⴰⵍ ⵢⴰⵏ ⵉⵎⵉⴽⴽ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-decrire-un-peu",
-   "zgh|c-decrire-un-peu"
-  ]
- },
- {
-  "cle": "tosd_1094",
-  "src": "tosd",
-  "id": "1094",
-  "lot": "subset_1",
-  "texte": "ⵢⴰⵀ ⴷ ⵓⵀⵓ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-base-non",
-   "zgh|c-base-oui"
-  ]
- },
- {
-  "cle": "tosd_1211",
-  "src": "tosd",
-  "id": "1211",
-  "lot": "subset_1",
-  "texte": "ⵢⴰⵀ ⵢⴰⵀ ⵢⴰⵀ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-base-oui"
-  ]
- },
- {
-  "cle": "tosd_1252",
-  "src": "tosd",
-  "id": "1252",
-  "lot": "subset_1",
-  "texte": "ⴱⴱⵉ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-actions-couper",
-   "zgh|c-actions-couper"
-  ]
- },
- {
-  "cle": "tosd_1292",
-  "src": "tosd",
-  "id": "1292",
-  "lot": "subset_1",
-  "texte": "ⵜⵙⵖⵍ ⵉⵎⵎⵉ ⵜⵉⵔⵖⵉ ⵉⵏⵓ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-personnes-maman"
-  ]
- },
- {
-  "cle": "tosd_1333",
-  "src": "tosd",
-  "id": "1333",
-  "lot": "subset_1",
-  "texte": "ⵎⵇⵇⴰⵔ ⴷ ⵜⴰⵡⴰⴷⴰ ⴰⵔ ⴳⵉⵙ ⵙⵡⵉⵏⴳⵉⵎⵖ ⵎⴰⵏⵎⴽ ⵙ ⵔⴰⴷ ⵍⴽⵎⵖ ⴰⵙⵡⵉⵔ ⵍⵍⵉ ⴳⵉⵙ ⵔⵉⵖ...",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-base-je-veux",
-   "zgh|c-base-je-veux"
-  ]
- },
- {
-  "cle": "tosd_1371",
-  "src": "tosd",
-  "id": "1371",
-  "lot": "subset_1",
-  "texte": "ⴷⴷⵓ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-decrire-sous"
-  ]
- },
- {
-  "cle": "tosd_1395",
-  "src": "tosd",
-  "id": "1395",
-  "lot": "subset_1",
-  "texte": "ⵢⴰⵀ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-base-oui"
-  ]
- },
- {
-  "cle": "tosd_1427",
-  "src": "tosd",
-  "id": "1427",
-  "lot": "subset_1",
-  "texte": "ⵢⴰⵀ ⴰⵡⴰ ⵢⴰⵀ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-base-oui"
-  ]
- },
- {
-  "cle": "tosd_1428",
-  "src": "tosd",
-  "id": "1428",
-  "lot": "subset_1",
-  "texte": "ⵓⵔ ⵜⵓⴼⵉⵜ ⴰ ⵜⵖⴰⵎⴰⵜ ⵖ ⴱⵕⵕⴰ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-lieux-dehors",
-   "zgh|c-lieux-dehors"
-  ]
- },
- {
-  "cle": "tosd_1429",
-  "src": "tosd",
-  "id": "1429",
-  "lot": "subset_1",
-  "texte": "ⵉⵥⵉⵍ ⴽⵉⴳⴰⵏ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-decrire-beaucoup"
-  ]
- },
- {
-  "cle": "tosd_1447",
-  "src": "tosd",
-  "id": "1447",
-  "lot": "subset_1",
-  "texte": "ⵙⵡⵉⵖ ⴰⵜⴰⵢ ⵎⵉⵏ ⵙⵙⴽⴽⵯⴰⵕ, ⵎⵉⵏⵣⵉ ⵅⵙⵖ ⴰⴷ ⵍⵓⵃⵖ ⵛⴰ ⴷⴳ ⵓⵙⵜⴰⵍ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-pack-the-menthe",
-   "shi|c-rural-atay",
-   "zgh|c-pack-the-menthe",
-   "zgh|c-rural-atay"
-  ]
- },
- {
-  "cle": "tosd_1541",
-  "src": "tosd",
-  "id": "1541",
-  "lot": "subset_1",
-  "texte": "ⵎⴰ ⵖⴼ ⵜⵏⵏⴰⵎ ⵖⵉⴽ ⴰⵏⵏ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-decrire-sur"
-  ]
- },
- {
-  "cle": "tosd_1551",
-  "src": "tosd",
-  "id": "1551",
-  "lot": "subset_1",
-  "texte": "ⵉⵙ ⵓⴼⵉⵖ ⴰⴷ ⴼⴼⵉⵖ ⴰⵎⴰⵏ ⴰⴷ ⵖⵉⴷ?",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-boire-eau"
-  ]
- },
- {
-  "cle": "tosd_1561",
-  "src": "tosd",
-  "id": "1561",
-  "lot": "subset_1",
-  "texte": "ⵖⵔ ⵉ ⵓⵎⵙⴳⵏⴰⴼ!",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-actions-lire",
-   "zgh|c-actions-lire"
-  ]
- },
- {
-  "cle": "tosd_1587",
-  "src": "tosd",
-  "id": "1587",
-  "lot": "subset_2",
-  "texte": "- « ⵉⵢⵢⵉⵀ ⴰ ⵓⵛⵛⵏ ⴰ ⴳⵯⵎⴰⵏⵓ, ⵉⴳⴰ ⵍⵃⴰⵍ ⴰⵇⵎⵇⵓⵎ ⵏ ⵡⵓⵔⵖ  ⵉⵖⵯⵍⴰⵏ, ⵜⴼⵍ ⵉⵢⵉ ⵜ ⵉⴷ ⵜⴳⵍⵍⵉⵏⵜ ⵏ ⵊⴷⴷⴰ, ⵎⴰⵛⵛ ⵖⵉⵍⴰⴷ ⵉⵊⵍⴰ ⵉⵢⵉ, ⵎⴰⵜⵜⴰ ⵜⴰⵎⵓⴽⵔⵉⵙⵜ ⴰⴷ ⵖ ⵍⵍⵉⵖ, ⴳⵉⵖ ⵙⵓⵍ ⴰⵎⵥⵍⵓⴹ, ⵉⴹⵕ ⵉⵢⵉ ⵏⵏ ⵓⵇⵎⵇⵓⵎ ⴳ ⵡⴰⵏⵓ ⵎⴰⵜⵜⴰ ⵡⴰⴷ ⵔⴰⴷ ⵉⵢⵉ ⵜ ⵉⴷ  ⵢⴰⵙⵉ ? ».",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-personnes-mamie"
-  ]
- },
- {
-  "cle": "tosd_1600",
-  "src": "tosd",
-  "id": "1600",
-  "lot": "subset_2",
-  "texte": "- « ⵉⵢⵢⵉⵀ ⴰ ⵓⵛⵛⵏ ⴰ ⴳⵯⵎⴰⵏⵓ, ⵉⴳⴰ ⵍⵃⴰⵍ ⴰⵇⵎⵇⵓⵎ ⵏ ⵡⵓⵔⵖ  ⵉⵖⵯⵍⴰⵏ, ⵜⴼⵍ ⵉⵢⵉ ⵜ ⵉⴷ ⵜⴳⵍⵍⵉⵏⵜ ⵏ ⵊⴷⴷⴰ, ⵎⴰⵛⵛ ⵖⵉⵍⴰⴷ ⵉⵊⵍⴰ ⵉⵢⵉ, ⵎⴰⵜⵜⴰ ⵜⴰⵎⵓⴽⵔⵉⵙⵜ ⴰⴷ ⵖ ⵍⵍⵉⵖ, ⴳⵉⵖ ⵙⵓⵍ ⴰⵎⵥⵍⵓⴹ, ⵉⴹⵕ ⵉⵢⵉ ⵏⵏ ⵓⵇⵎⵇⵓⵎ ⴳ ⵡⴰⵏⵓ ⵎⴰⵜⵜⴰ ⵡⴰⴷ ⵔⴰ ⵉⵢⵉ ⵜ ⵉⴷ  ⵢⴰⵙⵉ ? ».",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-personnes-mamie"
-  ]
- },
- {
-  "cle": "tosd_1624",
-  "src": "tosd",
-  "id": "1624",
-  "lot": "subset_2",
-  "texte": "ⵎⴰⵛⵛ ⵢⴰⵏ ⵡⴰⵙⵙ ⴳ ⵡⵓⵙⵙⴰⵏ ⵏ ⵕⴱⴱⵉ, ⵉⴷⴷⴰ ⵡⴰⵡⵜⵉⵍ ⴰⴷ ⵉⵥⵥⵍ  ⴷⴷⵓ ⵏ ⵡⴰⵏⵓ ⵣⵓⵏⴷ ⵖⵉⴽⵍⵍⵉ ⴱⴷⴷⴰ ⵉⵎⵢⴰⵔ ⴰⴷ ⵜ ⵉⵙⴽⴰⵔ, ⵙⵉⵖ  ⵢⴰⵏⵏⴰⵢ ⵡⵓⵛⵛⵏ, ⵍⵍⵉ ⵉⴳⴰⵏ ⴰⵎⴰⴽⴰⵔ ⵏ ⵡⵓⵙⵓⵏ, ⴰⵔ ⵏⵏ ⵉⵜⵜⵖⴰⵡⴰⵍ ⴰⵏⵓ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-rural-anu",
-   "zgh|c-rural-anu"
-  ]
- },
- {
-  "cle": "tosd_1625",
-  "src": "tosd",
-  "id": "1625",
-  "lot": "subset_2",
-  "texte": "ⵢⴰⴳⴳⵯ ⵏⵏ ⵉⵍⵎⵎⴰ ⵡⴰⵡⵜⵉⵍ ⴷ ⵡⴰⵏⵓ, ⴰⵔ ⵉⵟⵟⵚⵚⴰ, ⵢⵉⵏⵉ ⵏⵏ ⵉ ⵡⵓⵛⵛⵏ :\n- « ⴰⵡⴰ ⵙⵎⵓⵇⵇⵍ ⵜⴰⵙⴳⴰ ⵜⴰⵥⵍⵎⴰⴹⵜ ».",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-actions-regarder"
-  ]
- },
- {
-  "cle": "tosd_1638",
-  "src": "tosd",
-  "id": "1638",
-  "lot": "subset_2",
-  "texte": "ⵎⴰⵛⵛ ⵢⴰⵏ ⵡⴰⵙⵙ ⴳ ⵡⵓⵙⵙⴰⵏ ⵏ ⵕⴱⴱⵉ, ⵉⴷⴷⴰ ⵡⴰⵡⵜⵉⵍ ⴰⴷ ⵉⵥⵥⵍ  ⴷⴷⵓ ⵏ ⵡⴰⵏⵓ ⵣⵓⵏⴷ ⵖⵉⴽⵍⵍⵉ ⴱⴷⴷⴰ ⵉⵎⵢⴰⵔ ⴰⴷ ⵜ ⵉⵙⴽⴰⵔ, ⵙⵉⵖ  ⵢⴰⵏⵏⴰⵢ ⵡⵓⵛⵛⵏ, ⵍⵍⵉ ⵉⴳⴰⵏ ⴰⵎⴰⴽⴰⵔ ⵏ ⵡⵓⵙⵓⵏ, ⴰⵔ ⵏⵏ ⵉⵜⵜⵖⴰⵡⴰⵍ ⴰⵏⵓ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-rural-anu",
-   "zgh|c-rural-anu"
-  ]
- },
- {
-  "cle": "tosd_1650",
-  "src": "tosd",
-  "id": "1650",
-  "lot": "subset_2",
-  "texte": "ⴰⵔ ⴰⴷⵍⵍⵉ ⵜⵜⵎⵓⵔⵔⵉ ⵜⵉⵜⵔⵉⵜ; ⵍⵍⵉ ⵉⴳⴰⵏ ⵜⴰⵎⵇⵇⵔⴰⵏⵜ ⵏ ⵜⴳⵍⴷⵓⵏⵉⵏ; ⴳ ⵜⵓⵔⵜⵉⵜ ⵏ ⵜⴳⴰⴷⵉⵔⵜ, ⵉⵎⵉⵍ ⵉⴱⵔⵉ ⵜⵜ ⵓⵙⵏⵏⴰⵏ ⵏ ⴽⵔⴰ ⵏ ⵓⵊⴷⴷⵉⴳ ⴳ ⵢⵉⴳⵏⵣⵉ ⵏⵏⵙ, ⵜⴹⵕ ⵏⵉⵜ ⵜⴳⵍⴷⵓⵏⵜ, ⵢⵓⴼⴼ ⵉⵍⵎⵎⴰ ⵢⵉⴳⵏⵣⵉ ⵏⵏⵙ, ⵎⴰⵛ ⵉⵟⴱⵉⴱⵏ ⵎⵇⵇⴰⵔ ⴰⵙ ⵙⵊⵊⵉⵏ ⴰⴱⵓⵊⵊ ⴰⵏⵏ, ⵎⴰⵛⵛ ⵜⴰⴳⵍⴷⵓⵏⵜ ⵜⵓⴹⵏ ⴱⴷⴷⴰ, ⵡⴰⵅⵅⴰ ⴰⵙ ⵉⵊⵊⵉ ⵢⵉⴳⵏⵣⵉ ⵏⵏⵙ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-lieux-parc"
-  ]
- },
- {
-  "cle": "tosd_1660",
-  "src": "tosd",
-  "id": "1660",
-  "lot": "subset_2",
-  "texte": "ⵢⴰⴳⴳⵯ ⵏⵏ ⵉⵍⵎⵎⴰ ⵡⴰⵡⵜⵉⵍ ⴷ ⵡⴰⵏⵓ, ⴰⵔ ⵉⵟⵟⵚⵚⴰ, ⵢⵉⵏⵉ ⵏⵏ ⵉ ⵡⵓⵛⵛⵏ :\n- « ⴰⵡⴰ ⵙⵎⵓⵇⵇⵍ ⵜⴰⵙⴳⴰ ⵜⴰⵥⵍⵎⴰⴹⵜ ».",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-actions-regarder"
-  ]
- },
- {
-  "cle": "tosd_194",
-  "src": "tosd",
-  "id": "194",
-  "lot": "subset_1",
-  "texte": "ⵜⵏⵏⵙⵜⵎ ⴷ ⵜⴰⴷⴷⴰⵔⵜ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-lieux-maison"
-  ]
- },
- {
-  "cle": "tosd_219",
-  "src": "tosd",
-  "id": "219",
-  "lot": "subset_1",
-  "texte": "ⵏⴽⴽⵉ ⵅⵍⵉⵖ ⵙ ⵉⵎⵉⴽⴽ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-decrire-un-peu",
-   "zgh|c-decrire-un-peu"
-  ]
- },
- {
-  "cle": "tosd_237",
-  "src": "tosd",
-  "id": "237",
-  "lot": "subset_1",
-  "texte": "ⴰⵡⵙⴰⵜ ⴰⵖ ⴰⴷ ⵢⵉⵍⵉ ⵓⵛⵏⵢⴰⵍ ⵏ ⵜⵎⴰⴳⵉⵜ ⵏⵏⵖ ⴰⵎⵎⴰⵙ ⵏ ⵉⵛⵏⵢⴰⵍⵏ ⵏ ⵓⵎⴰⴹⴰⵍ ⴳ ⵉⴷ ⵉⵎⵓⵊⵉ ⵏ ⴼⵉⵙⴱⵓⴽ. ⵜⴰⵏⵎⵎⵉⵔⵜ!",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-base-merci"
-  ]
- },
- {
-  "cle": "tosd_241",
-  "src": "tosd",
-  "id": "241",
-  "lot": "subset_1",
-  "texte": "ⴰⵔ ⴱⴰⵀⵔⴰ ⵉⵛⵜⵜⴰ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-decrire-beaucoup"
-  ]
- },
- {
-  "cle": "tosd_242",
-  "src": "tosd",
-  "id": "242",
-  "lot": "subset_1",
-  "texte": "ⵉⵍⵍⴰ ⵎⴰ ⵉⵔⴰⵏ ⴰⵔⵡⴰⵙⵙ ⴷ ⴽⵔⴰ ⵜⵓⵔⵜⵉⵜ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-lieux-parc"
-  ]
- },
- {
-  "cle": "tosd_246",
-  "src": "tosd",
-  "id": "246",
-  "lot": "subset_1",
-  "texte": "ⵏⵏⵓⵔⵣⵖ ⴰⴷ ⵙⵓⵍ ⵓⵔ ⵉⵙⴱⵉⴷⴷⴰⴷ ⵜⵓⵎ ⵜⵉⵀⵉⵔⵉⵜ ⵏⵏⵙ ⵎⵏⵉⴷ ⵏ ⵜⴰⴷⴷⴰⵔⵜ ⵉⵏⵓ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-lieux-voiture"
-  ]
- },
- {
-  "cle": "tosd_250",
-  "src": "tosd",
-  "id": "250",
-  "lot": "subset_1",
-  "texte": "ⵜⵎⵍⴰ ⵉⵢⵉ ⵉⵎⵎⴰ ⵎⴰⵏⵉⴽ ⵙ ⴰⵔ ⵙⵙⵓⵊⴰⴷⵖ ⵜⴰⵖⵍⵓⵙⵜ ⵉⵎⵎⵉⵎⵏ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-personnes-maman"
-  ]
- },
- {
-  "cle": "tosd_258",
-  "src": "tosd",
-  "id": "258",
-  "lot": "subset_1",
-  "texte": "ⴼⴽ ⵉⵢⵉ ⵜⵉⵡⵉⵏⴰⵙ ⵙ ⵜⵎⴰⵣⵉⵖⵜ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-actions-donner",
-   "zgh|c-actions-donner"
-  ]
- },
- {
-  "cle": "tosd_260",
-  "src": "tosd",
-  "id": "260",
-  "lot": "subset_1",
-  "texte": "ⵙ, ⵙⴰ, ⵙⵓ, ⵙⵉ, ⵙⴻ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-actions-boire",
-   "zgh|c-actions-boire"
-  ]
- },
- {
-  "cle": "tosd_267",
-  "src": "tosd",
-  "id": "267",
-  "lot": "subset_1",
-  "texte": "ⵄⴰⴼⴰⴽ ⴹⵎⵎⵚ ⴱⴰⵀⵔⴰ ⵜⴰⴼⵔⵉⵡⵉⵏ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-base-s-il-te-plait"
-  ]
- },
- {
-  "cle": "tosd_295",
-  "src": "tosd",
-  "id": "295",
-  "lot": "subset_1",
-  "texte": "ⵜⴰⵏⵎⵎⵉⵔⵜ ⴼ ⵜⵡⵉⵣⵉ ⵏⵏⴽ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-base-merci"
-  ]
- },
- {
-  "cle": "tosd_314",
-  "src": "tosd",
-  "id": "314",
-  "lot": "subset_1",
-  "texte": "ⴰⵔⴰ ⵉⵢⵉ ⵜⵜ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-actions-ecrire",
-   "zgh|c-actions-ecrire"
-  ]
- },
- {
-  "cle": "tosd_322",
-  "src": "tosd",
-  "id": "322",
-  "lot": "subset_1",
-  "texte": "ⵍⵉⵖ ⵜⴰⴷⴷⴰⵔⵜ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-lieux-maison"
-  ]
- },
- {
-  "cle": "tosd_346",
-  "src": "tosd",
-  "id": "346",
-  "lot": "subset_1",
-  "texte": "ⴼⴽ ⵉⵢⵉ ⵙ ⵜⵜⵉⵙⴰⵄ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-actions-donner",
-   "zgh|c-actions-donner"
-  ]
- },
- {
-  "cle": "tosd_404",
-  "src": "tosd",
-  "id": "404",
-  "lot": "subset_1",
-  "texte": "ⴰⴷ ⵜ ⵜⵀⵉⵢⵢⴰⴷ ⵏⵖ ⴷ ⵓⵀⵓ?",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-base-non"
-  ]
- },
- {
-  "cle": "tosd_466",
-  "src": "tosd",
-  "id": "466",
-  "lot": "subset_1",
-  "texte": "ⵙⵡⵉⵖ ⴰⵜⴰⵢ ⴰⵎⵔ ⵙⵙⴽⴽⵯⴰⵕ, ⴰⵛⴽⵓ ⵔⵉⵖ ⴰⴷ ⵍⵓⵃⵖ ⵢⴰⵏ ⵉⵎⵉⴽ ⴳ ⵓⵙⵜⴰⵍ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-pack-the-menthe",
-   "shi|c-rural-atay",
-   "zgh|c-pack-the-menthe",
-   "zgh|c-rural-atay"
-  ]
- },
- {
-  "cle": "tosd_5",
-  "src": "tosd",
-  "id": "5",
-  "lot": "subset_1",
-  "texte": "ⴰⴷ ⵏⵏ ⵓⵔ ⵜⵎⴰⵟⵍⵎ ⴼ ⵜⵉⵏⵎⵍ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-lieux-ecole"
-  ]
- },
- {
-  "cle": "tosd_558",
-  "src": "tosd",
-  "id": "558",
-  "lot": "subset_1",
-  "texte": "ⵜⵙⵖⴰ ⵉⵢⵉ ⴷ ⵉⵎⵎⵉ ⵢⴰⵜ ⵜⴽⴱⵔⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-personnes-maman"
-  ]
- },
- {
-  "cle": "tosd_574",
-  "src": "tosd",
-  "id": "574",
-  "lot": "subset_1",
-  "texte": "ⵜⴰⵏⵎⵎⵉⵔⵜ ⵖⴼ ⵜⵡⵉⵙⵉ ⵏⵏⴽ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-decrire-sur"
-  ]
- },
- {
-  "cle": "tosd_594",
-  "src": "tosd",
-  "id": "594",
-  "lot": "subset_1",
-  "texte": "ⵎⴰⵏⵏⴰⴷ ⴷ ⴰⵎⵥⵥⵢⴰⵏ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-decrire-petit"
-  ]
- },
- {
-  "cle": "tosd_603",
-  "src": "tosd",
-  "id": "603",
-  "lot": "subset_1",
-  "texte": "ⵕⵥⵎ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-actions-ouvrir"
-  ]
- },
- {
-  "cle": "tosd_607",
-  "src": "tosd",
-  "id": "607",
-  "lot": "subset_1",
-  "texte": "ⵉⴳⴳⵯⴷ ⵣⵓⵏ ⴷ ⵜⴰⴼⵓⵍⵍⵓⵙⵜ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-rural-tayazidt"
-  ]
- },
- {
-  "cle": "tosd_618",
-  "src": "tosd",
-  "id": "618",
-  "lot": "subset_1",
-  "texte": "ⵎⴰⵏ ⵉⴳⵔ ⴰ ⴳ ⵜⵖⵔⵉⴷ ⵜⴰⵣⵔⴰⵡⵜ ⵏⵏⴽ ⴳ ⵜⵙⴷⴰⵡⵉⵜ?",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-rural-iger"
-  ]
- },
- {
-  "cle": "tosd_622",
-  "src": "tosd",
-  "id": "622",
-  "lot": "subset_1",
-  "texte": "ⵙⵖⵉⵖ ⴷ ⵢⴰⵏ ⵓⴽⵔⴱⴰⵢ ⴰⵣⴳⵣⴰⵡ ⴰⵙⵙ ⴰ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-decrire-vert",
-   "zgh|c-decrire-vert"
-  ]
- },
- {
-  "cle": "tosd_736",
-  "src": "tosd",
-  "id": "736",
-  "lot": "subset_1",
-  "texte": "ⵉⴼⵍ ⴼⴰⴹⵉⵍ ⵜⵉⵏⵎⵍ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-lieux-ecole"
-  ]
- },
- {
-  "cle": "tosd_745",
-  "src": "tosd",
-  "id": "745",
-  "lot": "subset_1",
-  "texte": "ⵛⴽⴽ ⵙⵉ ⵎⴰⵏⵉ?",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-base-ou-est-",
-   "zgh|c-base-ou-est-"
-  ]
- },
- {
-  "cle": "tosd_778",
-  "src": "tosd",
-  "id": "778",
-  "lot": "subset_1",
-  "texte": "ⵔⵉⵖ ⴰⴷ ⵉⵢⵉ ⵜⴻⵜⵜⵉⵔⵉⴷ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-base-je-veux",
-   "zgh|c-base-je-veux"
-  ]
- },
- {
-  "cle": "tosd_791",
-  "src": "tosd",
-  "id": "791",
-  "lot": "subset_1",
-  "texte": "ⴰⵡⵉ ⴷ ⴰⵎⴰⵏ ⴰⴷ ⵙⵓⵖ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-boire-eau",
-   "zgh|c-boire-eau"
-  ]
- },
- {
-  "cle": "tosd_827",
-  "src": "tosd",
-  "id": "827",
-  "lot": "subset_1",
-  "texte": "ⴰⵡⵉ ⵜⵜ ⴷⵉⴽ ⵄⴰⴼⴰⴽ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-base-s-il-te-plait"
-  ]
- },
- {
-  "cle": "tosd_846",
-  "src": "tosd",
-  "id": "846",
-  "lot": "subset_1",
-  "texte": "ⵓⵔ ⵜⵓⴷⵉⴷ ⴰⴷ ⵜⵖⴰⵎⴰⴷ ⴳ ⴱⵕⵕⴰ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-lieux-dehors",
-   "zgh|c-lieux-dehors"
-  ]
- },
- {
-  "cle": "tosd_876",
-  "src": "tosd",
-  "id": "876",
-  "lot": "subset_1",
-  "texte": "ⴷⴷⵓ ⵖⵔ ⵉⴱⵔⴷⴰⵏ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-decrire-sous"
-  ]
- },
- {
-  "cle": "tosd_900",
-  "src": "tosd",
-  "id": "900",
-  "lot": "subset_1",
-  "texte": "ⵙⵖⵉⵖ ⴷ ⵢⴰⵏ ⵓⴱⵢⴰⵏⵓ ⵉ ⵉⵡⵉ ⴰⵎⵏⴰⵢ, ⵉⵙⵙⵓⵙⵎ ⵜ ⴱⴰⵀⵔⴰ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-decrire-beaucoup"
-  ]
- },
- {
-  "cle": "tosd_922",
-  "src": "tosd",
-  "id": "922",
-  "lot": "subset_1",
-  "texte": "ⴰⴷⵔ ⵉ ⵓⴱⵔⴰ ⵏⵏⴰ ⴰⵣⴳⴳⵯⴰⵖ, ⵜⵥⵕⴷ ⵉⴳ ⵓⵔ ⵜⵏⵙⵉ ⵜⵎⴰⵛⵉⵏⵜ ⵏⵏⴰ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-decrire-rouge",
-   "zgh|c-decrire-rouge"
-  ]
- },
- {
-  "cle": "tosd_941",
-  "src": "tosd",
-  "id": "941",
-  "lot": "subset_1",
-  "texte": "ⵢⴰⵀ, ⵉⵍⵍⴰ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-base-oui"
-  ]
- },
- {
-  "cle": "tosd_943",
-  "src": "tosd",
-  "id": "943",
-  "lot": "subset_1",
-  "texte": "ⴱⴱⵉ, ⴳⴳⵉ, ⴷⴷⵉ, ⴹⴹⵉ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-actions-couper",
-   "zgh|c-actions-couper"
-  ]
- },
- {
-  "cle": "tosd_954",
-  "src": "tosd",
-  "id": "954",
-  "lot": "subset_1",
-  "texte": "ⵙⴱⵉⴷⴷ ⵜⵉⵀⵉⵔⵉⵜ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "zgh|c-lieux-voiture"
-  ]
- },
- {
-  "cle": "tosd_974",
-  "src": "tosd",
-  "id": "974",
-  "lot": "subset_1",
-  "texte": "ⵖⵔ ⵉⵢⵉ ⴽⵉⵖ ⴷ ⵜⵓⵖⴰⵍⴷ.",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-actions-lire",
-   "zgh|c-actions-lire"
-  ]
- },
- {
-  "cle": "tosd_997",
-  "src": "tosd",
-  "id": "997",
-  "lot": "subset_1",
-  "texte": "ⵖⵔ ⵜⵓⵜⵍⴰⵢⵜ ⵏⵏⴽ ⴰ ⵎⴰⵙⵙ",
-  "region": "shi",
-  "age": "adulte",
-  "sexe": "male",
-  "cartes": [
-   "shi|c-actions-lire",
-   "zgh|c-actions-lire"
-  ]
- }
+{
+"cle": "cv_37838373",
+"src": "cv",
+"id": "common_voice_zgh_37838373.mp3",
+"lot": "validated",
+"texte": "ⵙⵡⵉⵖ ⴰⵜⴰⵢ ⵎⵉⵏ ⵙⵙⴽⴽⵯⴰⵕ, ⵎⵉⵏⵣⵉ ⵅⵙⵖ ⴰⴷ ⵍⵓⵃⵖ ⵛⴰ ⴷⴳ ⵓⵙⵜⴰⵍ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-pack-the-menthe",
+"shi|c-rural-atay",
+"zgh|c-pack-the-menthe",
+"zgh|c-rural-atay"
+]
+},
+{
+"cle": "cv_37838376",
+"src": "cv",
+"id": "common_voice_zgh_37838376.mp3",
+"lot": "validated",
+"texte": "ⵉⴷⴷⴰ ⵖⵔ ⵡⵔⴷⵊⴰ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-actions-lire",
+"zgh|c-actions-lire"
+]
+},
+{
+"cle": "cv_37842522",
+"src": "cv",
+"id": "common_voice_zgh_37842522.mp3",
+"lot": "validated",
+"texte": "ⵓⵔ ⵜⵍⵍⵉⵏ ⴰⵎⴰⵏ.",
+"region": "",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-boire-eau"
+]
+},
+{
+"cle": "cv_38251016",
+"src": "cv",
+"id": "common_voice_zgh_38251016.mp3",
+"lot": "validated",
+"texte": "ⵜⴰⵙⵍⵎⴰⴷⵜ ⵏ ⵜⵎⴰⵣⵉⵖⵜ ⴰⵢⴷ ⴳⵉⵖ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-personnes-maitresse",
+"zgh|c-personnes-maitresse"
+]
+},
+{
+"cle": "cv_38267036",
+"src": "cv",
+"id": "common_voice_zgh_38267036.mp3",
+"lot": "validated",
+"texte": "ⵓⵔ ⵉⵢⵉ ⵢⴰⵖ ⵢⴰⵜ, ⵜⴰⵏⵎⵎⵉⵔⵜ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-merci"
+]
+},
+{
+"cle": "cv_38267050",
+"src": "cv",
+"id": "common_voice_zgh_38267050.mp3",
+"lot": "validated",
+"texte": "ⵄⴰⴼⴰⴽ ⵉⵖ ⵓⵔ ⵜⵙⵡⵉⵏⴳⵎⵜ ⴳ ⵎⴰⵢⴰⴷ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-s-il-te-plait"
+]
+},
+{
+"cle": "cv_38267088",
+"src": "cv",
+"id": "common_voice_zgh_38267088.mp3",
+"lot": "validated",
+"texte": "ⵓⵍⴰⵛ ⴰⵎⴰⵏ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-boire-eau",
+"zgh|c-boire-eau"
+]
+},
+{
+"cle": "cv_38267174",
+"src": "cv",
+"id": "common_voice_zgh_38267174.mp3",
+"lot": "validated",
+"texte": "ⵔⵉⵖ ⴰⴷ ⵉⵢⵉ ⵜⴻⵜⵜⵉⵔⵉⴷ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-je-veux",
+"zgh|c-base-je-veux"
+]
+},
+{
+"cle": "cv_38267176",
+"src": "cv",
+"id": "common_voice_zgh_38267176.mp3",
+"lot": "validated",
+"texte": "ⵉⴽⵛⵎ ⵙⴰⵎⵉ ⵙ ⵜⴳⵎⵎⵉ ⵍⵍⵉⵖ ⴷ ⵢⵓⵔⵔⵉ ⴳ ⵜⵉⵏⵎⵍ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-lieux-ecole"
+]
+},
+{
+"cle": "cv_38267177",
+"src": "cv",
+"id": "common_voice_zgh_38267177.mp3",
+"lot": "validated",
+"texte": "ⵉⵙⵓⵍ ⴳ ⵜⴰⴷⴷⴰⵔⵜ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-lieux-maison"
+]
+},
+{
+"cle": "cv_38267263",
+"src": "cv",
+"id": "common_voice_zgh_38267263.mp3",
+"lot": "validated",
+"texte": "ⵜⴰⵏⵎⵎⵉⵔⵜ ⵖⴼ ⵓⵙⵏⵓⴱⴳ ⵏⵏⵓⵏⵜ",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-merci",
+"zgh|c-decrire-sur"
+]
+},
+{
+"cle": "cv_38267282",
+"src": "cv",
+"id": "common_voice_zgh_38267282.mp3",
+"lot": "validated",
+"texte": "ⴰⵔ ⵜⵛⵜⵜⴰ ⵜⵎⵖⴰⵔⵜ ⴰⵖⵔⵓⵎ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-manger-pain"
+]
+},
+{
+"cle": "cv_38267301",
+"src": "cv",
+"id": "common_voice_zgh_38267301.mp3",
+"lot": "validated",
+"texte": "ⵜⴰⵏⵎⵎⵉⵔⵜ ⵖⴼ ⵓⵙⵏⵓⴱⴳ ⵏⵏⵓⵏ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-decrire-sur"
+]
+},
+{
+"cle": "cv_38280000",
+"src": "cv",
+"id": "common_voice_zgh_38280000.mp3",
+"lot": "validated",
+"texte": "ⵎⴰⵏⵉ ⴽⵯⵏⵜ?",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-ou-est-",
+"zgh|c-base-ou-est-"
+]
+},
+{
+"cle": "cv_38349587",
+"src": "cv",
+"id": "common_voice_zgh_38349587.mp3",
+"lot": "validated",
+"texte": "ⵏⵓⵙⵔ ⵜⵉⵀⵉⵔⵉⵜ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-lieux-voiture"
+]
+},
+{
+"cle": "cv_40038194",
+"src": "cv",
+"id": "common_voice_zgh_40038194.mp3",
+"lot": "validated",
+"texte": "ⴰⵡⵉ ⵜⵜ ⴷⵉⴽ ⵄⴰⴼⴰⴽ.",
+"region": "shi",
+"age": "",
+"sexe": "",
+"cartes": [
+"shi|c-base-s-il-te-plait"
+]
+},
+{
+"cle": "cv_40038196",
+"src": "cv",
+"id": "common_voice_zgh_40038196.mp3",
+"lot": "validated",
+"texte": "ⵉⵙ ⵜⵖⵔⵉⵜ ⵜⴰⵙⴽⵍⴰ ⴳ ⵜⵙⴷⴰⵡⵉⵜ, ⵏⵖ ⴷ ⵓⵀⵓ?",
+"region": "shi",
+"age": "",
+"sexe": "",
+"cartes": [
+"shi|c-base-non"
+]
+},
+{
+"cle": "cv_40038293",
+"src": "cv",
+"id": "common_voice_zgh_40038293.mp3",
+"lot": "validated",
+"texte": "ⵡⴰⵏⵏⴰ ⵢⵓⴽⵔⵏ ⵜⴰⴼⵓⵍⵍⵓⵙⵜ, ⵉⵥⴹⴰⵕ ⴰⴷ ⵢⴰⴽⵯⵔ ⵜⴰⴼⵓⵏⴰⵙⵜ.",
+"region": "shi",
+"age": "",
+"sexe": "",
+"cartes": [
+"shi|c-rural-tafunast",
+"shi|c-rural-tayazidt"
+]
+},
+{
+"cle": "cv_40038457",
+"src": "cv",
+"id": "common_voice_zgh_40038457.mp3",
+"lot": "validated",
+"texte": "ⵀⴰ ⵏⵏ ⵢⴰⵏ ⵓⵣⵉⵏⵣⴰⵔ ⵉⴽⵛⵎ ⴷⴷⵓ ⵓⵥⵕⵓ ⴰⵏⵏ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-decrire-sous"
+]
+},
+{
+"cle": "cv_40038468",
+"src": "cv",
+"id": "common_voice_zgh_40038468.mp3",
+"lot": "validated",
+"texte": "ⵉⵏⵖⴰ ⵉⵢⵉ ⴱⴰⵀⵔⴰ ⵓⵎⴰⵔⴳ ⵏⵏⴽ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-j-ai-mal"
+]
+},
+{
+"cle": "cv_40038498",
+"src": "cv",
+"id": "common_voice_zgh_40038498.mp3",
+"lot": "validated",
+"texte": "ⵔⴰⴷ ⵉⵍⴽⵎ ⴱⴰⴱⴰ ⵉⴳ ⵉⴳⴳⵔⴰ ⵡⴰⵢⵢⵓⵔ",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-personnes-papa",
+"zgh|c-personnes-papa"
+]
+},
+{
+"cle": "cv_40038508",
+"src": "cv",
+"id": "common_voice_zgh_40038508.mp3",
+"lot": "validated",
+"texte": "ⵇⵇⵍ ⵉⵎⵉⴽⴽ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-attends",
+"shi|c-decrire-un-peu",
+"zgh|c-decrire-un-peu"
+]
+},
+{
+"cle": "cv_40038595",
+"src": "cv",
+"id": "common_voice_zgh_40038595.mp3",
+"lot": "validated",
+"texte": "ⵎⴰⵏⵉ ⴽⵯⵏ?",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-ou-est-",
+"zgh|c-base-ou-est-"
+]
+},
+{
+"cle": "cv_40039256",
+"src": "cv",
+"id": "common_voice_zgh_40039256.mp3",
+"lot": "validated",
+"texte": "ⴰⴷ ⵔⵡⵍⵏ ⵖⵔ ⵙⵎⵄⵓⵏ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-actions-lire"
+]
+},
+{
+"cle": "cv_40039258",
+"src": "cv",
+"id": "common_voice_zgh_40039258.mp3",
+"lot": "validated",
+"texte": "ⵉⴳⴳⵯⴷ ⵣⵓⵏ ⴷ ⵜⴰⴼⵓⵍⵍⵓⵙⵜ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-rural-tayazidt"
+]
+},
+{
+"cle": "cv_40039468",
+"src": "cv",
+"id": "common_voice_zgh_40039468.mp3",
+"lot": "validated",
+"texte": "ⵜⴰⵏⵎⵎⵉⵔⵜ, ⵏⴽⴽ ⵉⵙ ⴰⵔ ⴽⴰ ⵜⵜⴰⵏⵏⴰⵢⵖ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-merci"
+]
+},
+{
+"cle": "cv_40040274",
+"src": "cv",
+"id": "common_voice_zgh_40040274.mp3",
+"lot": "validated",
+"texte": "ⵓⵔ ⴰⴷ ⴷⴳⴳⵉⵏ, ⴰⵛⴽⵓ ⵢⴰⴳⴳⵓⴳ ⴱⴰⵀⵔⴰ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-decrire-beaucoup"
+]
+},
+{
+"cle": "cv_40040275",
+"src": "cv",
+"id": "common_voice_zgh_40040275.mp3",
+"lot": "validated",
+"texte": "ⵎⴰⵏⵉ ⴳ ⵜⵍⵍⴰⵎ?",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-ou-est-",
+"zgh|c-base-ou-est-"
+]
+},
+{
+"cle": "cv_40041093",
+"src": "cv",
+"id": "common_voice_zgh_40041093.mp3",
+"lot": "validated",
+"texte": "ⵔⵉⵖ ⴰⵏⵙⵎⴰⴷⴷⵓ ⵏ ⵓⴽⴼⴰⵢ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-je-veux",
+"zgh|c-base-je-veux"
+]
+},
+{
+"cle": "cv_40055153",
+"src": "cv",
+"id": "common_voice_zgh_40055153.mp3",
+"lot": "validated",
+"texte": "ⴷⴷⵓ ⵙ ⵜⵜⴰⵡⵉⵍ",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-decrire-sous"
+]
+},
+{
+"cle": "cv_40055182",
+"src": "cv",
+"id": "common_voice_zgh_40055182.mp3",
+"lot": "validated",
+"texte": "ⵜⴰⵏⵎⵎⵉⵔⵜ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-merci"
+]
+},
+{
+"cle": "cv_40055215",
+"src": "cv",
+"id": "common_voice_zgh_40055215.mp3",
+"lot": "validated",
+"texte": "ⵓⵔ ⴷⴰ ⵉⵜⵜⵓⵖⵓⵍ ⴰⵎⴰⵏ ⵖⴰⵙ ⴰⵖⵢⵓⵍ",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-boire-eau",
+"zgh|c-boire-eau",
+"zgh|c-rural-aghyul"
+]
+},
+{
+"cle": "cv_40055268",
+"src": "cv",
+"id": "common_voice_zgh_40055268.mp3",
+"lot": "validated",
+"texte": "ⵓⵣⵣⵍⵏ ⵖⵔ ⵜⵣⵎⴰⵍⵜ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-actions-lire",
+"zgh|c-actions-lire"
+]
+},
+{
+"cle": "cv_40055269",
+"src": "cv",
+"id": "common_voice_zgh_40055269.mp3",
+"lot": "validated",
+"texte": "ⵉⵙ ⵜⵙⵙⵏⴷ ⵎⴰⵙⵉⵏ? \"ⵢⴰⵀ\" ⴰⴽⴰⴷ ⵉⵙⵙⵏ ⴰⴷ ⵉⴽⴽⴰⵜ ⴰⴳⴰⵏⴳⴰ ⵉ ⵉⵚⵡⴰⴱⵏ ⴳ ⵜⵄⵛⵓⵕⵜ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-base-oui"
+]
+},
+{
+"cle": "cv_40064826",
+"src": "cv",
+"id": "common_voice_zgh_40064826.mp3",
+"lot": "validated",
+"texte": "ⵓⵔ ⵙⵙⵉⵏⵖ ⵎⴰⵏⵉ ⵙⴳ ⴷ ⵜⴷⴷⴰ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "female_feminine",
+"cartes": [
+"tzm|c-base-ou-est-"
+]
+},
+{
+"cle": "cv_40064922",
+"src": "cv",
+"id": "common_voice_zgh_40064922.mp3",
+"lot": "validated",
+"texte": "ⵎⴰ ⴰⴷ ⵜⵔⵉⴷ ⴰⴷ ⵜ ⵜⵉⵙⵉⵏⴷ ⵖⴼ ⵜⵡⵓⵔⵉ ⵉⵏⵓ?",
+"region": "tzm",
+"age": "twenties",
+"sexe": "female_feminine",
+"cartes": [
+"zgh|c-decrire-sur"
+]
+},
+{
+"cle": "cv_40064935",
+"src": "cv",
+"id": "common_voice_zgh_40064935.mp3",
+"lot": "validated",
+"texte": "ⵅⴼ ⵜⴰⵖⴰⵔⵜ ⵏ ⵚⵚⵃⵔⴰ ⵔⵏⴰⵏ ⵉⴽⵙⵙⴰⴱⵏ ⵉⴼⵍⵍⴰⵃⵏ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "female_feminine",
+"cartes": [
+"tzm|c-decrire-sur"
+]
+},
+{
+"cle": "cv_40070940",
+"src": "cv",
+"id": "common_voice_zgh_40070940.mp3",
+"lot": "validated",
+"texte": "ⴰⵔ ⵉⵢⵉ ⴱⴰⵀⵔⴰ ⵉⵙⵉⴼⵊⵉⵊ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-decrire-beaucoup"
+]
+},
+{
+"cle": "cv_40070970",
+"src": "cv",
+"id": "common_voice_zgh_40070970.mp3",
+"lot": "other",
+"texte": "ⵎⵎⵔⵖ ⴽⵉⴳⴰⵏ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-decrire-beaucoup"
+]
+},
+{
+"cle": "cv_40070986",
+"src": "cv",
+"id": "common_voice_zgh_40070986.mp3",
+"lot": "validated",
+"texte": "ⵍⵍⴰⵀ ⴰⵔ ⵔⵉⵖ ⴰⴷ ⴷⵉⴽ ⵇⵛⵛⴱⵖ ⵢⴰⵏ ⵉⵎⵉⴽⴽ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-decrire-un-peu",
+"zgh|c-decrire-un-peu"
+]
+},
+{
+"cle": "cv_40071306",
+"src": "cv",
+"id": "common_voice_zgh_40071306.mp3",
+"lot": "validated",
+"texte": "ⴷⴷⵓⵢⴰⵜ ⵙ ⵜⴰⴷⴷⴰⵔⵜ ⵖⵉⴽⴽⴰ.",
+"region": "tzm",
+"age": "",
+"sexe": "",
+"cartes": [
+"tzm|c-lieux-maison"
+]
+},
+{
+"cle": "cv_40071307",
+"src": "cv",
+"id": "common_voice_zgh_40071307.mp3",
+"lot": "validated",
+"texte": "ⵎⴰⵏⵉ ⵙ ⵔⴰⴷ ⵜⴷⴷⵓ?",
+"region": "tzm",
+"age": "",
+"sexe": "",
+"cartes": [
+"tzm|c-base-ou-est-"
+]
+},
+{
+"cle": "cv_40080452",
+"src": "cv",
+"id": "common_voice_zgh_40080452.mp3",
+"lot": "validated",
+"texte": "ⵖⵔ ⵉ ⵓⵎⵙⴳⵏⴰⴼ!",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-actions-lire",
+"zgh|c-actions-lire"
+]
+},
+{
+"cle": "cv_40080491",
+"src": "cv",
+"id": "common_voice_zgh_40080491.mp3",
+"lot": "other",
+"texte": "ⵉⴼⵓⵍⵍⵓⵙⵏ ⵉⵔⴰⵏ ⵙⵙⵓⵇ ⵙⴳ ⵢⵉⴹ ⴰⵢⴷ ⵜⵜⵓⴽⵔⴰⴼⵏ",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-rural-ssug"
+]
+},
+{
+"cle": "cv_40080564",
+"src": "cv",
+"id": "common_voice_zgh_40080564.mp3",
+"lot": "validated",
+"texte": "ⴰⴷ ⵜ ⵜⵀⵉⵢⵢⴰⴷ ⵏⵖ ⴷ ⵓⵀⵓ?",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-non"
+]
+},
+{
+"cle": "cv_40080597",
+"src": "cv",
+"id": "common_voice_zgh_40080597.mp3",
+"lot": "validated",
+"texte": "ⴼⴽ ⵉⵢⵉ ⴷ ⴰⴼⵓⵙ ⵏⵏⴽ ⴰ ⵊⴰⵎⴰⵍ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-actions-donner",
+"zgh|c-actions-donner"
+]
+},
+{
+"cle": "cv_40087409",
+"src": "cv",
+"id": "common_voice_zgh_40087409.mp3",
+"lot": "validated",
+"texte": "ⵉⴼⵍ ⴼⴰⴹⵉⵍ ⵜⵉⵏⵎⵍ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-lieux-ecole"
+]
+},
+{
+"cle": "cv_40087410",
+"src": "cv",
+"id": "common_voice_zgh_40087410.mp3",
+"lot": "validated",
+"texte": "ⵔⵉⵖ ⴰⴷ ⵜ ⴷⴰⵖ ⴰⵔⵎⵖ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-je-veux",
+"zgh|c-base-je-veux"
+]
+},
+{
+"cle": "cv_40097564",
+"src": "cv",
+"id": "common_voice_zgh_40097564.mp3",
+"lot": "validated",
+"texte": "ⴰⵔⴳⴰⵣ ⴰⵔ ⵉⵛⵜⵜⴰ ⵜⴰⴷⴼⴼⵓⵢⵜ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-manger-pomme"
+]
+},
+{
+"cle": "cv_40097598",
+"src": "cv",
+"id": "common_voice_zgh_40097598.mp3",
+"lot": "other",
+"texte": "ⵕⵥⵎ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-actions-ouvrir"
+]
+},
+{
+"cle": "cv_40097844",
+"src": "cv",
+"id": "common_voice_zgh_40097844.mp3",
+"lot": "other",
+"texte": "ⵉⵙⵙⴳⴳⵯⴷ ⵣⴰⵢⴷ ⵓⵍⵜⵎⴰⵙ ⵍⵍⵉ ⵉⵎⵥⵥⵉⵢⵏ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-encore"
+]
+},
+{
+"cle": "cv_40097846",
+"src": "cv",
+"id": "common_voice_zgh_40097846.mp3",
+"lot": "validated",
+"texte": "ⴳ ⵓⵙⴰⵎⵎⵔ ⵓⵔ ⴷⴰ ⵉⴽⴽⴰⵜ ⴽⵉⴳⴰⵏ ⵏ ⵓⵏⵥⴰⵔ, ⴷⵔⵓⵙⵏ ⵡⴰⵎⴰⵏ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-decrire-beaucoup"
+]
+},
+{
+"cle": "cv_40102774",
+"src": "cv",
+"id": "common_voice_zgh_40102774.mp3",
+"lot": "validated",
+"texte": "ⴱⴰⴱⴰ ⵉⵙⵎ ⴰⵙ ⵀⵎⵎⵓ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-personnes-papa",
+"zgh|c-personnes-papa"
+]
+},
+{
+"cle": "cv_40102789",
+"src": "cv",
+"id": "common_voice_zgh_40102789.mp3",
+"lot": "validated",
+"texte": "ⴱⴰⴱⴰ ⴰⵔ ⵜ ⵜⵜⵎⵔⵔⴰⵜⵏ ⵉⵅⵙⴰⵏ ⵔⴼⵓⴼⴰⵏ ⴰⵙ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-personnes-papa",
+"zgh|c-personnes-papa"
+]
+},
+{
+"cle": "cv_40105807",
+"src": "cv",
+"id": "common_voice_zgh_40105807.mp3",
+"lot": "other",
+"texte": "ⴰⵔ ⴷⵉⴳⵙ ⵜⵜⴳⴳⵏ ⴰⵥⴰⵡⴰⵏ, ⴰⵙⵔⵔⴰⴱⵓ ⵏ ⵉⴱⴰⵛⵛⵉⵅⵏ, ⴰⴷⵍⴰⵙ ⵏ ⵜⴽⵔⵔⵓⵙⵉⵏ ⵏ ⵉⵙⵔⴷⴰⵏ ⴷ ⵡⵓⵜⵛⵉⵜⵏ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-jouer-musique",
+"zgh|c-jouer-musique"
+]
+},
+{
+"cle": "cv_40105910",
+"src": "cv",
+"id": "common_voice_zgh_40105910.mp3",
+"lot": "validated",
+"texte": "ⵎⴰⵏⵉ ⴽ?",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-ou-est-",
+"zgh|c-base-ou-est-"
+]
+},
+{
+"cle": "cv_40110218",
+"src": "cv",
+"id": "common_voice_zgh_40110218.mp3",
+"lot": "validated",
+"texte": "ⴰⴼⵍⵍⴰ ⵏ ⵜⴰⴷⴷⴰⵔⵜ ⵉⵍⵍⴰ ⵓⵣⵓⵔ; ⴳⵏⵖ ⴷⵉⴳⵙ ⴳ ⵓⵏⴱⴷⵓ ⴷⴷⴰⵡ ⵢⵉⵜⵔⴰⵏ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-decrire-sous"
+]
+},
+{
+"cle": "cv_40118238",
+"src": "cv",
+"id": "common_voice_zgh_40118238.mp3",
+"lot": "validated",
+"texte": "ⵎⴰⵏⵏⴰⴷ ⴷ ⴰⵎⵥⵥⵢⴰⵏ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-decrire-petit"
+]
+},
+{
+"cle": "cv_40124019",
+"src": "cv",
+"id": "common_voice_zgh_40124019.mp3",
+"lot": "other",
+"texte": "ⵖⴰⵢⴷ ⵉⵣⵔⵉⵏ ⴰⴷ ⵍⵍⴰⵏⵜ ⵜⵉⵔⴰⵎ ⴷⵓⵙⵏⵉⵏ ⵉⵎⵎⴰ ⵖⵉⴽⴽⴰ ⵢⵓⵙⵉ ⵕⴱⴱⵉ ⵙⵙⵔ ⵏⵏⵙ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-personnes-maman"
+]
+},
+{
+"cle": "cv_40126746",
+"src": "cv",
+"id": "common_voice_zgh_40126746.mp3",
+"lot": "validated",
+"texte": "ⵓⵔ ⴷⴰ ⵉⵜⵜⵓⵖⵓⵍ ⵓⵎⵣⵣⵓⵔ ⴰⵖⵢⵓⵍ",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-rural-aghyul"
+]
+},
+{
+"cle": "cv_40126774",
+"src": "cv",
+"id": "common_voice_zgh_40126774.mp3",
+"lot": "other",
+"texte": "ⴼⴽ ⵉⵢⵉ ⴷ ⴰⴼⵓⵙ ⵏⵏⴽ, ⵔⴰⴷ ⴰⴽ ⵙⵓⵍ ⵙⵙⴼⵔⵓⵖ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-actions-donner",
+"zgh|c-actions-donner"
+]
+},
+{
+"cle": "cv_40135616",
+"src": "cv",
+"id": "common_voice_zgh_40135616.mp3",
+"lot": "validated",
+"texte": "ⵇⵇⵍ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-attends"
+]
+},
+{
+"cle": "cv_40135628",
+"src": "cv",
+"id": "common_voice_zgh_40135628.mp3",
+"lot": "validated",
+"texte": "ⵓⵀⵓ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-non"
+]
+},
+{
+"cle": "cv_40140127",
+"src": "cv",
+"id": "common_voice_zgh_40140127.mp3",
+"lot": "validated",
+"texte": "ⵡⴰⵍⵍⵉ ⵢⵓⴽⵔⵏ ⵜⴰⴳⵍⴰⵢⵜ ⴰ ⵔⴰⴷ ⵢⴰⴽⵯⵔ ⴰⵣⴳⵔ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-manger--uf",
+"zgh|c-manger--uf"
+]
+},
+{
+"cle": "cv_40140134",
+"src": "cv",
+"id": "common_voice_zgh_40140134.mp3",
+"lot": "validated",
+"texte": "ⵉⵏⵖⴰ ⵉⵢⵉ ⵉⵅⴼ ⵉⵏⵓ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-j-ai-mal"
+]
+},
+{
+"cle": "cv_40156170",
+"src": "cv",
+"id": "common_voice_zgh_40156170.mp3",
+"lot": "other",
+"texte": "ⵉⵙ ⴷ ⵏⵜⵜⵏⵜⵉ ⴰⴷ ⴰⵙⵏⵜ ⵉⵏⵏⴰⵏ ⵢⴰⵀ?",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-base-oui"
+]
+},
+{
+"cle": "cv_40156826",
+"src": "cv",
+"id": "common_voice_zgh_40156826.mp3",
+"lot": "other",
+"texte": "ⴽⴰⴷⴰ ⵡⴰⴽⴰⴷⴰ ⵏ ⵉⵎⴰⵛⵛⵉⵡⵏ ⵉⵙⴳⴳⴰⵏⵏ ⴰⴷ ⵉⵃⴹⴰⵏ ⴳ ⴷⴷⵓ ⵜⵉⵙⵉ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-decrire-sous"
+]
+},
+{
+"cle": "cv_40165505",
+"src": "cv",
+"id": "common_voice_zgh_40165505.mp3",
+"lot": "other",
+"texte": "ⵓⵔ ⵉⵍⵍⵉ ⵎⴰⴷ ⴰⴽ ⵉⵏⵏⴰⵏ ⴰⵡⵙ ⵉⵢⵉ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-aide-moi",
+"zgh|c-base-aide-moi"
+]
+},
+{
+"cle": "cv_40173461",
+"src": "cv",
+"id": "common_voice_zgh_40173461.mp3",
+"lot": "validated",
+"texte": "ⵜⵏⵏⵙⵜⵎ ⴷ ⵜⴰⴷⴷⴰⵔⵜ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-lieux-maison"
+]
+},
+{
+"cle": "cv_40173462",
+"src": "cv",
+"id": "common_voice_zgh_40173462.mp3",
+"lot": "validated",
+"texte": "ⵡⴰⵏⵏⴰ ⵉⵏⵏⴰⵏ ⵜⵔⵅⴰ ⵜⵎⵖⵔⴰ ⵢⴰⴳⵯⵎ ⴰⵙ ⴷ ⵖⴰⵔ ⴰⵎⴰⵏ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-boire-eau",
+"zgh|c-boire-eau"
+]
+},
+{
+"cle": "cv_40175398",
+"src": "cv",
+"id": "common_voice_zgh_40175398.mp3",
+"lot": "validated",
+"texte": "ⴰⴼⵓⵍⵍⵓⵙ ⵏⴳⵔ ⵜⴳⵯⵎⵎⴰ ⵓⵔ ⵉⵔⵉ ⵎⴰⵏⵉ",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-ou-est-",
+"zgh|c-base-ou-est-"
+]
+},
+{
+"cle": "cv_40180089",
+"src": "cv",
+"id": "common_voice_zgh_40180089.mp3",
+"lot": "other",
+"texte": "ⵕⵥⵎ ⴰ ⵜⵓⵎ ⵜⵉⴱⵔⵔⵉⵏⵜ ⵏ ⵓⵏⵡⴰⵍ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-actions-ouvrir"
+]
+},
+{
+"cle": "cv_40370775",
+"src": "cv",
+"id": "common_voice_zgh_40370775.mp3",
+"lot": "validated",
+"texte": "ⴰⵔ ⴱⴰⵀⵔⴰ ⵉⵜⵜⵎⵔⴰⴳ ⵙⴰⵎⵉ.",
+"region": "shi",
+"age": "",
+"sexe": "",
+"cartes": [
+"shi|c-decrire-beaucoup"
+]
+},
+{
+"cle": "cv_40378247",
+"src": "cv",
+"id": "common_voice_zgh_40378247.mp3",
+"lot": "other",
+"texte": "ⵜⴰⵙⵍⵎⴰⴷⵜ ⵏ ⵜⵎⴰⵣⵉⵖⵜ ⴰⴷ ⴳⵉⵖ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-personnes-maitresse",
+"zgh|c-personnes-maitresse"
+]
+},
+{
+"cle": "cv_40378252",
+"src": "cv",
+"id": "common_voice_zgh_40378252.mp3",
+"lot": "other",
+"texte": "ⵓⵎⵉ ⵜⵓⵖⴰ ⵃⵎⴰⴷ ⴷ ⴰⵎⵥⵥⵢⴰⵏ, ⵉⵣⵎⵔ ⴰⴷ ⵢⴰⵇⵇⵍⴰⵢ ⵙ ⵡⴰⴷⴷⴰⴳⵏ ⴰⵜⵜⵓⵢⵏⵉⵏ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-decrire-petit"
+]
+},
+{
+"cle": "cv_40378259",
+"src": "cv",
+"id": "common_voice_zgh_40378259.mp3",
+"lot": "other",
+"texte": "ⵀⴰ ⵏⵏ ⵜⵉⵀⵉⵔⵉⵜ ⵏⵏⵙ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-lieux-voiture"
+]
+},
+{
+"cle": "cv_40382434",
+"src": "cv",
+"id": "common_voice_zgh_40382434.mp3",
+"lot": "other",
+"texte": "ⵉⵎⵙⴰⵡⴰⵍ ⵢⵉⴷⵙ ⵅⴼ ⵓⵖⴰⵡⴰⵙ.",
+"region": "tzm",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"tzm|c-decrire-sur"
+]
+},
+{
+"cle": "cv_40440455",
+"src": "cv",
+"id": "common_voice_zgh_40440455.mp3",
+"lot": "other",
+"texte": "ⴰⴷ ⵓⵔ ⵜⴻⵜⵜⵓⴷ ⴰⴷ ⵜⴰⵣⵏⴷ ⵜⴰⴱⵔⴰⵜ ⵍⵍⵉ ⵄⴰⴼⴰⴽ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-s-il-te-plait"
+]
+},
+{
+"cle": "cv_40593348",
+"src": "cv",
+"id": "common_voice_zgh_40593348.mp3",
+"lot": "other",
+"texte": "ⴱⴰⴱⴰ ⵏⴽⴽⵉ ⴰⵏⵙⵔⴰⵎ ⴰⵢⴷ ⵉⴳⴰ.",
+"region": "",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-personnes-papa"
+]
+},
+{
+"cle": "cv_40916426",
+"src": "cv",
+"id": "common_voice_zgh_40916426.mp3",
+"lot": "other",
+"texte": "ⴰⵍⵙ ⵉⵢⵉ ⵣⴰ ⴼ ⵉⵅⴼ ⵏⵏⴽ ⵢⴰⵏ ⵉⵎⵉⴽⴽ?",
+"region": "tzm",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-decrire-un-peu"
+]
+},
+{
+"cle": "cv_40934180",
+"src": "cv",
+"id": "common_voice_zgh_40934180.mp3",
+"lot": "other",
+"texte": "ⵔⵉⵖ ⵓⴽⴰⵏ ⴰⴷ ⴰⵎ ⵄⴰⵕⴷⵖ ⵙ ⵢⵉⵡⵉⵣ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"tzm|c-base-je-veux"
+]
+},
+{
+"cle": "cv_40957121",
+"src": "cv",
+"id": "common_voice_zgh_40957121.mp3",
+"lot": "validated",
+"texte": "ⵜⴰⵎⵖⴰⵔⵜ ⵍⴰ ⵜⴻⵜⵜ ⴰⵖⵔⵓⵎ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "",
+"cartes": [
+"zgh|c-manger-pain"
+]
+},
+{
+"cle": "cv_40957126",
+"src": "cv",
+"id": "common_voice_zgh_40957126.mp3",
+"lot": "other",
+"texte": "ⵉⵔⵖⴰ ⴽⵙⴽⵙⵓ, ⵉⵣⵔⴱ ⵓⴳⵯⵔⵔⴰⵎ",
+"region": "tzm",
+"age": "twenties",
+"sexe": "",
+"cartes": [
+"zgh|c-decrire-chaud"
+]
+},
+{
+"cle": "cv_41218899",
+"src": "cv",
+"id": "common_voice_zgh_41218899.mp3",
+"lot": "other",
+"texte": "ⵉⵙⴰⵙⵜⴰⵏ ⵜⵓⵎ ⵖⴼ ⵓⵏⵛⴽⴽ ⴰⴷ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-decrire-sur"
+]
+},
+{
+"cle": "cv_41603933",
+"src": "cv",
+"id": "common_voice_zgh_41603933.mp3",
+"lot": "other",
+"texte": "ⵜⴰⵢⵢⵓ ⵜⵟⵟⴰⴼ ⵢⴰⵜ ⵜⴰⴷⴷⴰⵔⵜ ⵎⵥⵥⵉⵏ ⵉⵍⵍⴰ ⵅⴼ ⵓⵖⴰⵔⴰⵙ",
+"region": "tzm",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"tzm|c-lieux-maison",
+"tzm|c-decrire-sur"
+]
+},
+{
+"cle": "cv_41616781",
+"src": "cv",
+"id": "common_voice_zgh_41616781.mp3",
+"lot": "other",
+"texte": "ⵖⵔ ⵉⵢⵉ ⴽⵉⵖ ⴷ ⵜⵓⵖⴰⵍⴷ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"tzm|c-actions-lire",
+"zgh|c-actions-lire"
+]
+},
+{
+"cle": "cv_41616795",
+"src": "cv",
+"id": "common_voice_zgh_41616795.mp3",
+"lot": "other",
+"texte": "ⵜⴰⵥⵔⵡⴰⵍⵜ ⵓⵔ ⵜⵖⵉⵢ ⴰⴷ ⵜⴷⴷⵓ ⵙ ⵜⵉⵏⵎⵍ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-lieux-ecole"
+]
+},
+{
+"cle": "cv_41616796",
+"src": "cv",
+"id": "common_voice_zgh_41616796.mp3",
+"lot": "other",
+"texte": "ⴰⴷⵔ ⵉ ⵓⴱⵔⴰ ⵏⵏⴰ ⴰⵣⴳⴳⵯⴰⵖ, ⵜⵥⵕⴷ ⵉⴳ ⵓⵔ ⵜⵏⵙⵉ ⵜⵎⴰⵛⵉⵏⵜ ⵏⵏⴰ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-decrire-rouge",
+"tzm|c-decrire-rouge"
+]
+},
+{
+"cle": "cv_41633087",
+"src": "cv",
+"id": "common_voice_zgh_41633087.mp3",
+"lot": "other",
+"texte": "ⵉⵍⴳⴳⵯⴰⵖ ⵉⵎⵉⴽⴽ ⵓⴽⵍⵉⵎⴰ ⵏ ⵓⴷⵔⴰⵔ ⴳ ⵉⵣⵣⵍⵎⴹ ⵏ ⵓⵎⴰⵍⵓ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-decrire-un-peu"
+]
+},
+{
+"cle": "cv_41633089",
+"src": "cv",
+"id": "common_voice_zgh_41633089.mp3",
+"lot": "other",
+"texte": "ⵜⴰⵄⵔⴰⴱⵜ ⵓⵔ ⵀⴷⴷⵔⵖ ⴰⵔⴰ, ⵎⴰ ⴷ ⴱⵍⵊⵃⵏⵉⵟ ⵓⵔ ⵜ-ⵜⵜⴰⵡⵉⵖ ⴰⵔⴰ",
+"region": "tzm",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-actions-ecrire",
+"zgh|c-actions-ecrire"
+]
+},
+{
+"cle": "cv_41633090",
+"src": "cv",
+"id": "common_voice_zgh_41633090.mp3",
+"lot": "other",
+"texte": "ⵎⵓⵏ ⴷ ⵓⵎⵣⵔⵔⵉ ⵅⴼ ⵓⵢⴼⴼⴰⵙ ⴰⵔ ⴰⵙⴰⵢⵙ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"tzm|c-decrire-sur"
+]
+},
+{
+"cle": "cv_41846946",
+"src": "cv",
+"id": "common_voice_zgh_41846946.mp3",
+"lot": "other",
+"texte": "ⴰⵜⴰⵢ ⵉⵊⵎⵎⵔⵏ ⵢⵓⴼ ⵉⵢⵢⵉⵙ ⵉⵙⵎⵎⵔⵏ",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-pack-the-menthe",
+"shi|c-rural-atay",
+"zgh|c-pack-the-menthe",
+"zgh|c-rural-atay"
+]
+},
+{
+"cle": "cv_41846971",
+"src": "cv",
+"id": "common_voice_zgh_41846971.mp3",
+"lot": "other",
+"texte": "ⵜⴷⴷⴰ ⵙ ⵙⵙⵓⵇ ⵓⴼⵍⵍⴰ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-rural-ssug"
+]
+},
+{
+"cle": "cv_41847001",
+"src": "cv",
+"id": "common_voice_zgh_41847001.mp3",
+"lot": "other",
+"texte": "ⵓⵜ ⴰⵖⵢⵓⵍ ⵅⴼ ⵡⴰⵍⵉⵎ, ⴰⵢ ⵉⵜⵜⵓ ⵜⵉⵎⵥⵉⵏ",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-rural-aghyul"
+]
+},
+{
+"cle": "cv_41847021",
+"src": "cv",
+"id": "common_voice_zgh_41847021.mp3",
+"lot": "other",
+"texte": "ⵎⴽⴰⴷ ⴰⵡⴰ ⵉⵎⵇⵇⵓⵔ ⵓⴷⵍⵉⵙ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-decrire-grand"
+]
+},
+{
+"cle": "cv_41849610",
+"src": "cv",
+"id": "common_voice_zgh_41849610.mp3",
+"lot": "other",
+"texte": "ⵔⵉⵖ ⴰⴷ ⵙⴰⵡⵍⵖ ⴷ ⵉⵍⵍⵉⴽ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-je-veux",
+"zgh|c-base-je-veux"
+]
+},
+{
+"cle": "cv_41849627",
+"src": "cv",
+"id": "common_voice_zgh_41849627.mp3",
+"lot": "other",
+"texte": "ⴰⵢⵜ ⵍⵎⴰⵏ ⴷ ⴰⵎⴰⵏ",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-boire-eau",
+"zgh|c-boire-eau"
+]
+},
+{
+"cle": "cv_41891182",
+"src": "cv",
+"id": "common_voice_zgh_41891182.mp3",
+"lot": "other",
+"texte": "ⵕⵥⵎ ⵜⴰⵎⵊⵊⴰⵊⵜ, ⵉⵖ ⴰⵙ ⵜⵓⴼⵉⵜ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-actions-ouvrir"
+]
+},
+{
+"cle": "cv_41891201",
+"src": "cv",
+"id": "common_voice_zgh_41891201.mp3",
+"lot": "other",
+"texte": "ⵉⴷⵔⵓⵙ ⵓⵏⵥⴰⵔ ⴽⵉⴳⴰⵏ, ⵓⵔ ⵜⵍⵍⵉ ⵜⴰⴳⴰⵏⵜ ⴰⵀⴰ ⵜⴳⴳⵓⴷⵉ ⵜⵖⵓⵔⴰⵔⵜ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-decrire-beaucoup"
+]
+},
+{
+"cle": "cv_41891207",
+"src": "cv",
+"id": "common_voice_zgh_41891207.mp3",
+"lot": "other",
+"texte": "ⵇⵇⵍ ⵉ ⵜⴳⵎⴰⵔⵜ, ⵜⵙⵖⵜ ⵉⵍⵍⵉⵙ",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"shi|c-base-attends"
+]
+},
+{
+"cle": "cv_41891210",
+"src": "cv",
+"id": "common_voice_zgh_41891210.mp3",
+"lot": "other",
+"texte": "ⵓⵎⵎⵍⵖ ⵜ ⵓⴽⴰⵏ ⴰⴳⴰⴷⴰⵣ ⴰⴷ ⵉⵣⵔⵉⵏ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-rural-ssug"
+]
+},
+{
+"cle": "cv_42682958",
+"src": "cv",
+"id": "common_voice_zgh_42682958.mp3",
+"lot": "other",
+"texte": "ⵜⵃⵕⵛⵎⵜ ⴱⴰⵀⵔⴰ.",
+"region": "shi",
+"age": "",
+"sexe": "",
+"cartes": [
+"shi|c-decrire-beaucoup"
+]
+},
+{
+"cle": "cv_42682992",
+"src": "cv",
+"id": "common_voice_zgh_42682992.mp3",
+"lot": "other",
+"texte": "ⵉⴽⴽⴰ ⴷ ⵓⵙⴱⴱⴰⴱ ⴰⴳⴰⴷⴰⵣ, ⵢⵉⵡⵉ ⴷ ⴳⵉⵙ ⵖⴰⵢⴷⴰ ⵢⵓⵙⵔ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": [
+"zgh|c-rural-ssug"
+]
+},
+{
+"cle": "cv_42737569",
+"src": "cv",
+"id": "common_voice_zgh_42737569.mp3",
+"lot": "other",
+"texte": "ⵎⴰⵏⵉ ⴳ ⵉⵣⴷⵖ ⵡⴰⵏⴰ ⵏⵏⴽ?",
+"region": "tzm",
+"age": "twenties",
+"sexe": "",
+"cartes": [
+"tzm|c-base-ou-est-"
+]
+},
+{
+"cle": "cv_42737588",
+"src": "cv",
+"id": "common_voice_zgh_42737588.mp3",
+"lot": "other",
+"texte": "ⵜⴰⴷⴷⴰⵔⵜ ⵉⵏⵓ ⵓⵔ ⵜⵣⴷⴷⵉⴳ ⴰⵎ ⵜⵉⵏⵏⵓⵏⵜ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "",
+"cartes": [
+"tzm|c-lieux-maison",
+"zgh|c-lieux-maison"
+]
+},
+{
+"cle": "cv_42737651",
+"src": "cv",
+"id": "common_voice_zgh_42737651.mp3",
+"lot": "other",
+"texte": "ⵅⴼ ⵓⵖⵢⵓⵍ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "",
+"cartes": [
+"tzm|c-decrire-sur"
+]
+},
+{
+"cle": "cv_42737653",
+"src": "cv",
+"id": "common_voice_zgh_42737653.mp3",
+"lot": "validated",
+"texte": "ⴰⵢⵜ ⵎⴰⵏⵉ ⴰⴷ ⵜⴳⴰⵎ?",
+"region": "tzm",
+"age": "twenties",
+"sexe": "",
+"cartes": [
+"tzm|c-base-ou-est-"
+]
+},
+{
+"cle": "cv_42737664",
+"src": "cv",
+"id": "common_voice_zgh_42737664.mp3",
+"lot": "other",
+"texte": "ⵢⵓⵣⵏ ⵙⴰⵎⵉ ⴽⵉⴳⴰⵏ ⵏ ⵜⴱⵔⴰⵜⵉⵏ ⵉ ⵍⴰⵢⵍⴰ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "",
+"cartes": [
+"tzm|c-decrire-beaucoup",
+"zgh|c-decrire-beaucoup"
+]
+},
+{
+"cle": "cv_42737714",
+"src": "cv",
+"id": "common_voice_zgh_42737714.mp3",
+"lot": "other",
+"texte": "ⵍⵉⵖ ⵜⴰⴷⴷⴰⵔⵜ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "",
+"cartes": [
+"tzm|c-lieux-maison",
+"zgh|c-lieux-maison"
+]
+},
+{
+"cle": "cv_42737730",
+"src": "cv",
+"id": "common_voice_zgh_42737730.mp3",
+"lot": "other",
+"texte": "ⵔⵉⵖ ⴰⴷ ⴰⵙ ⵛⵛⵖ ⵎⴰⵙ ⵎⴰⵛⵛ ⵉⴼⴼⵔⵜⵜⵍ ⵉⵢⵉ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "",
+"cartes": [
+"tzm|c-base-je-veux"
+]
+},
+{
+"cle": "cv_42737734",
+"src": "cv",
+"id": "common_voice_zgh_42737734.mp3",
+"lot": "other",
+"texte": "ⵅⴼ ⵜⵙⵔⴷⵓⵏⵜ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "",
+"cartes": [
+"tzm|c-decrire-sur"
+]
+},
+{
+"cle": "cv_42737736",
+"src": "cv",
+"id": "common_voice_zgh_42737736.mp3",
+"lot": "other",
+"texte": "ⵔⴰⴷ ⴷ ⵜⵙⵖⵎ ⵜⴰⵣⴰⵔⵜ?",
+"region": "tzm",
+"age": "twenties",
+"sexe": "",
+"cartes": [
+"tzm|c-rural-tazart"
+]
+},
+{
+"cle": "cv_43372142",
+"src": "cv",
+"id": "common_voice_zgh_43372142.mp3",
+"lot": "other",
+"texte": "ⵎⴰⵏⵉ ⵔⵉⵖ ⵎⴰⵏⵉ ⵎⵓ ⴳⵉⵖ.",
+"region": "tzm",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": [
+"tzm|c-base-je-veux",
+"tzm|c-base-ou-est-"
+]
+},
+{
+"cle": "tosd_10",
+"src": "tosd",
+"id": "10",
+"lot": "subset_1",
+"texte": "ⴰⵔⴰ ⵙ ⵜⵎⴰⵣⵉⵖⵜ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-actions-ecrire",
+"zgh|c-actions-ecrire"
+]
+},
+{
+"cle": "tosd_1011",
+"src": "tosd",
+"id": "1011",
+"lot": "subset_1",
+"texte": "ⵉⵔⵖⴰ ⴱⴰⵀⵔⴰ ⵓⵏⵣⵡⵉ ⴰⵙⵙ ⴰⴷ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-decrire-chaud",
+"zgh|c-decrire-chaud"
+]
+},
+{
+"cle": "tosd_1038",
+"src": "tosd",
+"id": "1038",
+"lot": "subset_1",
+"texte": "ⴳⵉⵖ ⴰⵏⴰⴼⴰⵍ ⵢⴰⵏ ⵉⵎⵉⴽⴽ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-decrire-un-peu",
+"zgh|c-decrire-un-peu"
+]
+},
+{
+"cle": "tosd_1094",
+"src": "tosd",
+"id": "1094",
+"lot": "subset_1",
+"texte": "ⵢⴰⵀ ⴷ ⵓⵀⵓ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-base-non",
+"zgh|c-base-oui"
+]
+},
+{
+"cle": "tosd_1211",
+"src": "tosd",
+"id": "1211",
+"lot": "subset_1",
+"texte": "ⵢⴰⵀ ⵢⴰⵀ ⵢⴰⵀ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-base-oui"
+]
+},
+{
+"cle": "tosd_1252",
+"src": "tosd",
+"id": "1252",
+"lot": "subset_1",
+"texte": "ⴱⴱⵉ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-actions-couper",
+"zgh|c-actions-couper"
+]
+},
+{
+"cle": "tosd_1292",
+"src": "tosd",
+"id": "1292",
+"lot": "subset_1",
+"texte": "ⵜⵙⵖⵍ ⵉⵎⵎⵉ ⵜⵉⵔⵖⵉ ⵉⵏⵓ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-personnes-maman"
+]
+},
+{
+"cle": "tosd_1333",
+"src": "tosd",
+"id": "1333",
+"lot": "subset_1",
+"texte": "ⵎⵇⵇⴰⵔ ⴷ ⵜⴰⵡⴰⴷⴰ ⴰⵔ ⴳⵉⵙ ⵙⵡⵉⵏⴳⵉⵎⵖ ⵎⴰⵏⵎⴽ ⵙ ⵔⴰⴷ ⵍⴽⵎⵖ ⴰⵙⵡⵉⵔ ⵍⵍⵉ ⴳⵉⵙ ⵔⵉⵖ...",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-base-je-veux",
+"zgh|c-base-je-veux"
+]
+},
+{
+"cle": "tosd_1371",
+"src": "tosd",
+"id": "1371",
+"lot": "subset_1",
+"texte": "ⴷⴷⵓ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-decrire-sous"
+]
+},
+{
+"cle": "tosd_1395",
+"src": "tosd",
+"id": "1395",
+"lot": "subset_1",
+"texte": "ⵢⴰⵀ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-base-oui"
+]
+},
+{
+"cle": "tosd_1427",
+"src": "tosd",
+"id": "1427",
+"lot": "subset_1",
+"texte": "ⵢⴰⵀ ⴰⵡⴰ ⵢⴰⵀ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-base-oui"
+]
+},
+{
+"cle": "tosd_1428",
+"src": "tosd",
+"id": "1428",
+"lot": "subset_1",
+"texte": "ⵓⵔ ⵜⵓⴼⵉⵜ ⴰ ⵜⵖⴰⵎⴰⵜ ⵖ ⴱⵕⵕⴰ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-lieux-dehors",
+"zgh|c-lieux-dehors"
+]
+},
+{
+"cle": "tosd_1429",
+"src": "tosd",
+"id": "1429",
+"lot": "subset_1",
+"texte": "ⵉⵥⵉⵍ ⴽⵉⴳⴰⵏ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-decrire-beaucoup"
+]
+},
+{
+"cle": "tosd_1447",
+"src": "tosd",
+"id": "1447",
+"lot": "subset_1",
+"texte": "ⵙⵡⵉⵖ ⴰⵜⴰⵢ ⵎⵉⵏ ⵙⵙⴽⴽⵯⴰⵕ, ⵎⵉⵏⵣⵉ ⵅⵙⵖ ⴰⴷ ⵍⵓⵃⵖ ⵛⴰ ⴷⴳ ⵓⵙⵜⴰⵍ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-pack-the-menthe",
+"shi|c-rural-atay",
+"zgh|c-pack-the-menthe",
+"zgh|c-rural-atay"
+]
+},
+{
+"cle": "tosd_1541",
+"src": "tosd",
+"id": "1541",
+"lot": "subset_1",
+"texte": "ⵎⴰ ⵖⴼ ⵜⵏⵏⴰⵎ ⵖⵉⴽ ⴰⵏⵏ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-decrire-sur"
+]
+},
+{
+"cle": "tosd_1551",
+"src": "tosd",
+"id": "1551",
+"lot": "subset_1",
+"texte": "ⵉⵙ ⵓⴼⵉⵖ ⴰⴷ ⴼⴼⵉⵖ ⴰⵎⴰⵏ ⴰⴷ ⵖⵉⴷ?",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-boire-eau"
+]
+},
+{
+"cle": "tosd_1561",
+"src": "tosd",
+"id": "1561",
+"lot": "subset_1",
+"texte": "ⵖⵔ ⵉ ⵓⵎⵙⴳⵏⴰⴼ!",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-actions-lire",
+"zgh|c-actions-lire"
+]
+},
+{
+"cle": "tosd_1587",
+"src": "tosd",
+"id": "1587",
+"lot": "subset_2",
+"texte": "- « ⵉⵢⵢⵉⵀ ⴰ ⵓⵛⵛⵏ ⴰ ⴳⵯⵎⴰⵏⵓ, ⵉⴳⴰ ⵍⵃⴰⵍ ⴰⵇⵎⵇⵓⵎ ⵏ ⵡⵓⵔⵖ  ⵉⵖⵯⵍⴰⵏ, ⵜⴼⵍ ⵉⵢⵉ ⵜ ⵉⴷ ⵜⴳⵍⵍⵉⵏⵜ ⵏ ⵊⴷⴷⴰ, ⵎⴰⵛⵛ ⵖⵉⵍⴰⴷ ⵉⵊⵍⴰ ⵉⵢⵉ, ⵎⴰⵜⵜⴰ ⵜⴰⵎⵓⴽⵔⵉⵙⵜ ⴰⴷ ⵖ ⵍⵍⵉⵖ, ⴳⵉⵖ ⵙⵓⵍ ⴰⵎⵥⵍⵓⴹ, ⵉⴹⵕ ⵉⵢⵉ ⵏⵏ ⵓⵇⵎⵇⵓⵎ ⴳ ⵡⴰⵏⵓ ⵎⴰⵜⵜⴰ ⵡⴰⴷ ⵔⴰⴷ ⵉⵢⵉ ⵜ ⵉⴷ  ⵢⴰⵙⵉ ? ».",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-personnes-mamie"
+]
+},
+{
+"cle": "tosd_1600",
+"src": "tosd",
+"id": "1600",
+"lot": "subset_2",
+"texte": "- « ⵉⵢⵢⵉⵀ ⴰ ⵓⵛⵛⵏ ⴰ ⴳⵯⵎⴰⵏⵓ, ⵉⴳⴰ ⵍⵃⴰⵍ ⴰⵇⵎⵇⵓⵎ ⵏ ⵡⵓⵔⵖ  ⵉⵖⵯⵍⴰⵏ, ⵜⴼⵍ ⵉⵢⵉ ⵜ ⵉⴷ ⵜⴳⵍⵍⵉⵏⵜ ⵏ ⵊⴷⴷⴰ, ⵎⴰⵛⵛ ⵖⵉⵍⴰⴷ ⵉⵊⵍⴰ ⵉⵢⵉ, ⵎⴰⵜⵜⴰ ⵜⴰⵎⵓⴽⵔⵉⵙⵜ ⴰⴷ ⵖ ⵍⵍⵉⵖ, ⴳⵉⵖ ⵙⵓⵍ ⴰⵎⵥⵍⵓⴹ, ⵉⴹⵕ ⵉⵢⵉ ⵏⵏ ⵓⵇⵎⵇⵓⵎ ⴳ ⵡⴰⵏⵓ ⵎⴰⵜⵜⴰ ⵡⴰⴷ ⵔⴰ ⵉⵢⵉ ⵜ ⵉⴷ  ⵢⴰⵙⵉ ? ».",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-personnes-mamie"
+]
+},
+{
+"cle": "tosd_1624",
+"src": "tosd",
+"id": "1624",
+"lot": "subset_2",
+"texte": "ⵎⴰⵛⵛ ⵢⴰⵏ ⵡⴰⵙⵙ ⴳ ⵡⵓⵙⵙⴰⵏ ⵏ ⵕⴱⴱⵉ, ⵉⴷⴷⴰ ⵡⴰⵡⵜⵉⵍ ⴰⴷ ⵉⵥⵥⵍ  ⴷⴷⵓ ⵏ ⵡⴰⵏⵓ ⵣⵓⵏⴷ ⵖⵉⴽⵍⵍⵉ ⴱⴷⴷⴰ ⵉⵎⵢⴰⵔ ⴰⴷ ⵜ ⵉⵙⴽⴰⵔ, ⵙⵉⵖ  ⵢⴰⵏⵏⴰⵢ ⵡⵓⵛⵛⵏ, ⵍⵍⵉ ⵉⴳⴰⵏ ⴰⵎⴰⴽⴰⵔ ⵏ ⵡⵓⵙⵓⵏ, ⴰⵔ ⵏⵏ ⵉⵜⵜⵖⴰⵡⴰⵍ ⴰⵏⵓ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-rural-anu",
+"zgh|c-rural-anu"
+]
+},
+{
+"cle": "tosd_1625",
+"src": "tosd",
+"id": "1625",
+"lot": "subset_2",
+"texte": "ⵢⴰⴳⴳⵯ ⵏⵏ ⵉⵍⵎⵎⴰ ⵡⴰⵡⵜⵉⵍ ⴷ ⵡⴰⵏⵓ, ⴰⵔ ⵉⵟⵟⵚⵚⴰ, ⵢⵉⵏⵉ ⵏⵏ ⵉ ⵡⵓⵛⵛⵏ :\n- « ⴰⵡⴰ ⵙⵎⵓⵇⵇⵍ ⵜⴰⵙⴳⴰ ⵜⴰⵥⵍⵎⴰⴹⵜ ».",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-actions-regarder"
+]
+},
+{
+"cle": "tosd_1638",
+"src": "tosd",
+"id": "1638",
+"lot": "subset_2",
+"texte": "ⵎⴰⵛⵛ ⵢⴰⵏ ⵡⴰⵙⵙ ⴳ ⵡⵓⵙⵙⴰⵏ ⵏ ⵕⴱⴱⵉ, ⵉⴷⴷⴰ ⵡⴰⵡⵜⵉⵍ ⴰⴷ ⵉⵥⵥⵍ  ⴷⴷⵓ ⵏ ⵡⴰⵏⵓ ⵣⵓⵏⴷ ⵖⵉⴽⵍⵍⵉ ⴱⴷⴷⴰ ⵉⵎⵢⴰⵔ ⴰⴷ ⵜ ⵉⵙⴽⴰⵔ, ⵙⵉⵖ  ⵢⴰⵏⵏⴰⵢ ⵡⵓⵛⵛⵏ, ⵍⵍⵉ ⵉⴳⴰⵏ ⴰⵎⴰⴽⴰⵔ ⵏ ⵡⵓⵙⵓⵏ, ⴰⵔ ⵏⵏ ⵉⵜⵜⵖⴰⵡⴰⵍ ⴰⵏⵓ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-rural-anu",
+"zgh|c-rural-anu"
+]
+},
+{
+"cle": "tosd_1650",
+"src": "tosd",
+"id": "1650",
+"lot": "subset_2",
+"texte": "ⴰⵔ ⴰⴷⵍⵍⵉ ⵜⵜⵎⵓⵔⵔⵉ ⵜⵉⵜⵔⵉⵜ; ⵍⵍⵉ ⵉⴳⴰⵏ ⵜⴰⵎⵇⵇⵔⴰⵏⵜ ⵏ ⵜⴳⵍⴷⵓⵏⵉⵏ; ⴳ ⵜⵓⵔⵜⵉⵜ ⵏ ⵜⴳⴰⴷⵉⵔⵜ, ⵉⵎⵉⵍ ⵉⴱⵔⵉ ⵜⵜ ⵓⵙⵏⵏⴰⵏ ⵏ ⴽⵔⴰ ⵏ ⵓⵊⴷⴷⵉⴳ ⴳ ⵢⵉⴳⵏⵣⵉ ⵏⵏⵙ, ⵜⴹⵕ ⵏⵉⵜ ⵜⴳⵍⴷⵓⵏⵜ, ⵢⵓⴼⴼ ⵉⵍⵎⵎⴰ ⵢⵉⴳⵏⵣⵉ ⵏⵏⵙ, ⵎⴰⵛ ⵉⵟⴱⵉⴱⵏ ⵎⵇⵇⴰⵔ ⴰⵙ ⵙⵊⵊⵉⵏ ⴰⴱⵓⵊⵊ ⴰⵏⵏ, ⵎⴰⵛⵛ ⵜⴰⴳⵍⴷⵓⵏⵜ ⵜⵓⴹⵏ ⴱⴷⴷⴰ, ⵡⴰⵅⵅⴰ ⴰⵙ ⵉⵊⵊⵉ ⵢⵉⴳⵏⵣⵉ ⵏⵏⵙ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-lieux-parc"
+]
+},
+{
+"cle": "tosd_1660",
+"src": "tosd",
+"id": "1660",
+"lot": "subset_2",
+"texte": "ⵢⴰⴳⴳⵯ ⵏⵏ ⵉⵍⵎⵎⴰ ⵡⴰⵡⵜⵉⵍ ⴷ ⵡⴰⵏⵓ, ⴰⵔ ⵉⵟⵟⵚⵚⴰ, ⵢⵉⵏⵉ ⵏⵏ ⵉ ⵡⵓⵛⵛⵏ :\n- « ⴰⵡⴰ ⵙⵎⵓⵇⵇⵍ ⵜⴰⵙⴳⴰ ⵜⴰⵥⵍⵎⴰⴹⵜ ».",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-actions-regarder"
+]
+},
+{
+"cle": "tosd_194",
+"src": "tosd",
+"id": "194",
+"lot": "subset_1",
+"texte": "ⵜⵏⵏⵙⵜⵎ ⴷ ⵜⴰⴷⴷⴰⵔⵜ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-lieux-maison"
+]
+},
+{
+"cle": "tosd_219",
+"src": "tosd",
+"id": "219",
+"lot": "subset_1",
+"texte": "ⵏⴽⴽⵉ ⵅⵍⵉⵖ ⵙ ⵉⵎⵉⴽⴽ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-decrire-un-peu",
+"zgh|c-decrire-un-peu"
+]
+},
+{
+"cle": "tosd_237",
+"src": "tosd",
+"id": "237",
+"lot": "subset_1",
+"texte": "ⴰⵡⵙⴰⵜ ⴰⵖ ⴰⴷ ⵢⵉⵍⵉ ⵓⵛⵏⵢⴰⵍ ⵏ ⵜⵎⴰⴳⵉⵜ ⵏⵏⵖ ⴰⵎⵎⴰⵙ ⵏ ⵉⵛⵏⵢⴰⵍⵏ ⵏ ⵓⵎⴰⴹⴰⵍ ⴳ ⵉⴷ ⵉⵎⵓⵊⵉ ⵏ ⴼⵉⵙⴱⵓⴽ. ⵜⴰⵏⵎⵎⵉⵔⵜ!",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-base-merci"
+]
+},
+{
+"cle": "tosd_241",
+"src": "tosd",
+"id": "241",
+"lot": "subset_1",
+"texte": "ⴰⵔ ⴱⴰⵀⵔⴰ ⵉⵛⵜⵜⴰ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-decrire-beaucoup"
+]
+},
+{
+"cle": "tosd_242",
+"src": "tosd",
+"id": "242",
+"lot": "subset_1",
+"texte": "ⵉⵍⵍⴰ ⵎⴰ ⵉⵔⴰⵏ ⴰⵔⵡⴰⵙⵙ ⴷ ⴽⵔⴰ ⵜⵓⵔⵜⵉⵜ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-lieux-parc"
+]
+},
+{
+"cle": "tosd_246",
+"src": "tosd",
+"id": "246",
+"lot": "subset_1",
+"texte": "ⵏⵏⵓⵔⵣⵖ ⴰⴷ ⵙⵓⵍ ⵓⵔ ⵉⵙⴱⵉⴷⴷⴰⴷ ⵜⵓⵎ ⵜⵉⵀⵉⵔⵉⵜ ⵏⵏⵙ ⵎⵏⵉⴷ ⵏ ⵜⴰⴷⴷⴰⵔⵜ ⵉⵏⵓ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-lieux-voiture"
+]
+},
+{
+"cle": "tosd_250",
+"src": "tosd",
+"id": "250",
+"lot": "subset_1",
+"texte": "ⵜⵎⵍⴰ ⵉⵢⵉ ⵉⵎⵎⴰ ⵎⴰⵏⵉⴽ ⵙ ⴰⵔ ⵙⵙⵓⵊⴰⴷⵖ ⵜⴰⵖⵍⵓⵙⵜ ⵉⵎⵎⵉⵎⵏ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-personnes-maman"
+]
+},
+{
+"cle": "tosd_258",
+"src": "tosd",
+"id": "258",
+"lot": "subset_1",
+"texte": "ⴼⴽ ⵉⵢⵉ ⵜⵉⵡⵉⵏⴰⵙ ⵙ ⵜⵎⴰⵣⵉⵖⵜ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-actions-donner",
+"zgh|c-actions-donner"
+]
+},
+{
+"cle": "tosd_260",
+"src": "tosd",
+"id": "260",
+"lot": "subset_1",
+"texte": "ⵙ, ⵙⴰ, ⵙⵓ, ⵙⵉ, ⵙⴻ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-actions-boire",
+"zgh|c-actions-boire"
+]
+},
+{
+"cle": "tosd_267",
+"src": "tosd",
+"id": "267",
+"lot": "subset_1",
+"texte": "ⵄⴰⴼⴰⴽ ⴹⵎⵎⵚ ⴱⴰⵀⵔⴰ ⵜⴰⴼⵔⵉⵡⵉⵏ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-base-s-il-te-plait"
+]
+},
+{
+"cle": "tosd_295",
+"src": "tosd",
+"id": "295",
+"lot": "subset_1",
+"texte": "ⵜⴰⵏⵎⵎⵉⵔⵜ ⴼ ⵜⵡⵉⵣⵉ ⵏⵏⴽ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-base-merci"
+]
+},
+{
+"cle": "tosd_314",
+"src": "tosd",
+"id": "314",
+"lot": "subset_1",
+"texte": "ⴰⵔⴰ ⵉⵢⵉ ⵜⵜ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-actions-ecrire",
+"zgh|c-actions-ecrire"
+]
+},
+{
+"cle": "tosd_322",
+"src": "tosd",
+"id": "322",
+"lot": "subset_1",
+"texte": "ⵍⵉⵖ ⵜⴰⴷⴷⴰⵔⵜ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-lieux-maison"
+]
+},
+{
+"cle": "tosd_346",
+"src": "tosd",
+"id": "346",
+"lot": "subset_1",
+"texte": "ⴼⴽ ⵉⵢⵉ ⵙ ⵜⵜⵉⵙⴰⵄ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-actions-donner",
+"zgh|c-actions-donner"
+]
+},
+{
+"cle": "tosd_404",
+"src": "tosd",
+"id": "404",
+"lot": "subset_1",
+"texte": "ⴰⴷ ⵜ ⵜⵀⵉⵢⵢⴰⴷ ⵏⵖ ⴷ ⵓⵀⵓ?",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-base-non"
+]
+},
+{
+"cle": "tosd_466",
+"src": "tosd",
+"id": "466",
+"lot": "subset_1",
+"texte": "ⵙⵡⵉⵖ ⴰⵜⴰⵢ ⴰⵎⵔ ⵙⵙⴽⴽⵯⴰⵕ, ⴰⵛⴽⵓ ⵔⵉⵖ ⴰⴷ ⵍⵓⵃⵖ ⵢⴰⵏ ⵉⵎⵉⴽ ⴳ ⵓⵙⵜⴰⵍ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-pack-the-menthe",
+"shi|c-rural-atay",
+"zgh|c-pack-the-menthe",
+"zgh|c-rural-atay"
+]
+},
+{
+"cle": "tosd_5",
+"src": "tosd",
+"id": "5",
+"lot": "subset_1",
+"texte": "ⴰⴷ ⵏⵏ ⵓⵔ ⵜⵎⴰⵟⵍⵎ ⴼ ⵜⵉⵏⵎⵍ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-lieux-ecole"
+]
+},
+{
+"cle": "tosd_558",
+"src": "tosd",
+"id": "558",
+"lot": "subset_1",
+"texte": "ⵜⵙⵖⴰ ⵉⵢⵉ ⴷ ⵉⵎⵎⵉ ⵢⴰⵜ ⵜⴽⴱⵔⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-personnes-maman"
+]
+},
+{
+"cle": "tosd_574",
+"src": "tosd",
+"id": "574",
+"lot": "subset_1",
+"texte": "ⵜⴰⵏⵎⵎⵉⵔⵜ ⵖⴼ ⵜⵡⵉⵙⵉ ⵏⵏⴽ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-decrire-sur"
+]
+},
+{
+"cle": "tosd_594",
+"src": "tosd",
+"id": "594",
+"lot": "subset_1",
+"texte": "ⵎⴰⵏⵏⴰⴷ ⴷ ⴰⵎⵥⵥⵢⴰⵏ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-decrire-petit"
+]
+},
+{
+"cle": "tosd_603",
+"src": "tosd",
+"id": "603",
+"lot": "subset_1",
+"texte": "ⵕⵥⵎ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-actions-ouvrir"
+]
+},
+{
+"cle": "tosd_607",
+"src": "tosd",
+"id": "607",
+"lot": "subset_1",
+"texte": "ⵉⴳⴳⵯⴷ ⵣⵓⵏ ⴷ ⵜⴰⴼⵓⵍⵍⵓⵙⵜ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-rural-tayazidt"
+]
+},
+{
+"cle": "tosd_618",
+"src": "tosd",
+"id": "618",
+"lot": "subset_1",
+"texte": "ⵎⴰⵏ ⵉⴳⵔ ⴰ ⴳ ⵜⵖⵔⵉⴷ ⵜⴰⵣⵔⴰⵡⵜ ⵏⵏⴽ ⴳ ⵜⵙⴷⴰⵡⵉⵜ?",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-rural-iger"
+]
+},
+{
+"cle": "tosd_622",
+"src": "tosd",
+"id": "622",
+"lot": "subset_1",
+"texte": "ⵙⵖⵉⵖ ⴷ ⵢⴰⵏ ⵓⴽⵔⴱⴰⵢ ⴰⵣⴳⵣⴰⵡ ⴰⵙⵙ ⴰ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-decrire-vert",
+"zgh|c-decrire-vert"
+]
+},
+{
+"cle": "tosd_736",
+"src": "tosd",
+"id": "736",
+"lot": "subset_1",
+"texte": "ⵉⴼⵍ ⴼⴰⴹⵉⵍ ⵜⵉⵏⵎⵍ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-lieux-ecole"
+]
+},
+{
+"cle": "tosd_745",
+"src": "tosd",
+"id": "745",
+"lot": "subset_1",
+"texte": "ⵛⴽⴽ ⵙⵉ ⵎⴰⵏⵉ?",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-base-ou-est-",
+"zgh|c-base-ou-est-"
+]
+},
+{
+"cle": "tosd_778",
+"src": "tosd",
+"id": "778",
+"lot": "subset_1",
+"texte": "ⵔⵉⵖ ⴰⴷ ⵉⵢⵉ ⵜⴻⵜⵜⵉⵔⵉⴷ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-base-je-veux",
+"zgh|c-base-je-veux"
+]
+},
+{
+"cle": "tosd_791",
+"src": "tosd",
+"id": "791",
+"lot": "subset_1",
+"texte": "ⴰⵡⵉ ⴷ ⴰⵎⴰⵏ ⴰⴷ ⵙⵓⵖ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-boire-eau",
+"zgh|c-boire-eau"
+]
+},
+{
+"cle": "tosd_827",
+"src": "tosd",
+"id": "827",
+"lot": "subset_1",
+"texte": "ⴰⵡⵉ ⵜⵜ ⴷⵉⴽ ⵄⴰⴼⴰⴽ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-base-s-il-te-plait"
+]
+},
+{
+"cle": "tosd_846",
+"src": "tosd",
+"id": "846",
+"lot": "subset_1",
+"texte": "ⵓⵔ ⵜⵓⴷⵉⴷ ⴰⴷ ⵜⵖⴰⵎⴰⴷ ⴳ ⴱⵕⵕⴰ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-lieux-dehors",
+"zgh|c-lieux-dehors"
+]
+},
+{
+"cle": "tosd_876",
+"src": "tosd",
+"id": "876",
+"lot": "subset_1",
+"texte": "ⴷⴷⵓ ⵖⵔ ⵉⴱⵔⴷⴰⵏ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-decrire-sous"
+]
+},
+{
+"cle": "tosd_900",
+"src": "tosd",
+"id": "900",
+"lot": "subset_1",
+"texte": "ⵙⵖⵉⵖ ⴷ ⵢⴰⵏ ⵓⴱⵢⴰⵏⵓ ⵉ ⵉⵡⵉ ⴰⵎⵏⴰⵢ, ⵉⵙⵙⵓⵙⵎ ⵜ ⴱⴰⵀⵔⴰ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-decrire-beaucoup"
+]
+},
+{
+"cle": "tosd_922",
+"src": "tosd",
+"id": "922",
+"lot": "subset_1",
+"texte": "ⴰⴷⵔ ⵉ ⵓⴱⵔⴰ ⵏⵏⴰ ⴰⵣⴳⴳⵯⴰⵖ, ⵜⵥⵕⴷ ⵉⴳ ⵓⵔ ⵜⵏⵙⵉ ⵜⵎⴰⵛⵉⵏⵜ ⵏⵏⴰ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-decrire-rouge",
+"zgh|c-decrire-rouge"
+]
+},
+{
+"cle": "tosd_941",
+"src": "tosd",
+"id": "941",
+"lot": "subset_1",
+"texte": "ⵢⴰⵀ, ⵉⵍⵍⴰ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-base-oui"
+]
+},
+{
+"cle": "tosd_943",
+"src": "tosd",
+"id": "943",
+"lot": "subset_1",
+"texte": "ⴱⴱⵉ, ⴳⴳⵉ, ⴷⴷⵉ, ⴹⴹⵉ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-actions-couper",
+"zgh|c-actions-couper"
+]
+},
+{
+"cle": "tosd_954",
+"src": "tosd",
+"id": "954",
+"lot": "subset_1",
+"texte": "ⵙⴱⵉⴷⴷ ⵜⵉⵀⵉⵔⵉⵜ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"zgh|c-lieux-voiture"
+]
+},
+{
+"cle": "tosd_974",
+"src": "tosd",
+"id": "974",
+"lot": "subset_1",
+"texte": "ⵖⵔ ⵉⵢⵉ ⴽⵉⵖ ⴷ ⵜⵓⵖⴰⵍⴷ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-actions-lire",
+"zgh|c-actions-lire"
+]
+},
+{
+"cle": "tosd_997",
+"src": "tosd",
+"id": "997",
+"lot": "subset_1",
+"texte": "ⵖⵔ ⵜⵓⵜⵍⴰⵢⵜ ⵏⵏⴽ ⴰ ⵎⴰⵙⵙ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": [
+"shi|c-actions-lire",
+"zgh|c-actions-lire"
+]
+},
+{
+"cle": "cv_41603888",
+"src": "cv",
+"id": "common_voice_zgh_41603888.mp3",
+"lot": "validated",
+"texte": "ⴰⴷ ⵏⴼⴹⵔ ⴷⵉⴳⵙ, ⵏⵣⴰⵢⴷ ⵙ ⴱⵓⴳⴰⴼⵔ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40170600",
+"src": "cv",
+"id": "common_voice_zgh_40170600.mp3",
+"lot": "validated",
+"texte": "ⵓⵔ ⵉⵔⵉ ⵜⵓⵎ ⴰⴷ ⵢⵓⵔⴰⵔ ⴰⴳⵓⵍⴼ ⴰⴽⴷ ⴱⴰⴱⴰⵙ ⵏ ⵎⴰⵔⵉ.",
+"region": "",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_38250785",
+"src": "cv",
+"id": "common_voice_zgh_38250785.mp3",
+"lot": "validated",
+"texte": "ⵉⵙⵏⴼⵍ ⵜⵓⴷⵔⵜ ⵏⵏⴽ.",
+"region": "shi",
+"age": "",
+"sexe": "",
+"cartes": []
+},
+{
+"cle": "cv_40039460",
+"src": "cv",
+"id": "common_voice_zgh_40039460.mp3",
+"lot": "validated",
+"texte": "ⵡⵉ ⵉⴱⵖⴰⵏ ⴰⴷ ⵉⵜⵛ ⴰⴱⵖⵔⵉⵔ, ⵉⵔⵥ ⵜⵉⵎⵍⵍⴰⵍⵉⵏ",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40039469",
+"src": "cv",
+"id": "common_voice_zgh_40039469.mp3",
+"lot": "validated",
+"texte": "ⵓⵔ ⵙⵙⴼⵍⴷⵖ ⵉ ⵎⴰ ⵜⵏⵏⵉⴷ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40038458",
+"src": "cv",
+"id": "common_voice_zgh_40038458.mp3",
+"lot": "validated",
+"texte": "ⵙⴰⵎⵉ ⵜⵓⵖⴰ ⵜ ⵉⵅⵙ ⴰⴷ ⵉⵙⵙⵏⴼⵍ ⵜⵓⴷⵔⵜ ⵏⵏⵙ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40039257",
+"src": "cv",
+"id": "common_voice_zgh_40039257.mp3",
+"lot": "validated",
+"texte": "ⵉⵙⵏⴼⵍ ⵜⵓⴷⵔⵜ ⵏⵏⵓⵏ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40041091",
+"src": "cv",
+"id": "common_voice_zgh_40041091.mp3",
+"lot": "validated",
+"texte": "ⵏⴰⵔⴰ ⴰⵎⴰⴳⵔⴰⴷ ⵏⵏⵖ ⵉⴹⴳⴰⵎ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40041095",
+"src": "cv",
+"id": "common_voice_zgh_40041095.mp3",
+"lot": "validated",
+"texte": "ⵢⵓⴳⵔ ⵃⵎⵎⵉ ⴰⵥⵔⵡⴰⵍ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40055167",
+"src": "cv",
+"id": "common_voice_zgh_40055167.mp3",
+"lot": "validated",
+"texte": "ⴷⴰⵖ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40055177",
+"src": "cv",
+"id": "common_voice_zgh_40055177.mp3",
+"lot": "validated",
+"texte": "ⵏⵏⵔⴰⵏⵜⵏ ⵏⵉⵜ ⴷⴰⵖ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40055233",
+"src": "cv",
+"id": "common_voice_zgh_40055233.mp3",
+"lot": "validated",
+"texte": "ⵉⴽⵯⵔⵎ ⴱⴰⵀⵔⴰ ⵓⵃⴰⵏⵓ ⵉⵏⵓ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_38267175",
+"src": "cv",
+"id": "common_voice_zgh_38267175.mp3",
+"lot": "validated",
+"texte": "ⵏⵜⵜⴰ ⴰⵔ ⵉⵜⵜⵓⵔⴰⵔ ⴷ ⵡⴰⵢⴷⵉ ⵏⵏⵙ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40070943",
+"src": "cv",
+"id": "common_voice_zgh_40070943.mp3",
+"lot": "validated",
+"texte": "ⵅⵙⵖ ⴰⴷ ⵎⵎⵙⵍⴰⵢⵖ ⴰⴽⴷ ⵉⵍⵍⵉⴽ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40070964",
+"src": "cv",
+"id": "common_voice_zgh_40070964.mp3",
+"lot": "validated",
+"texte": "ⴰⵟⵟⴰⵚ ⵉ ⵉⵚⵎⵎⴹ ⵓⵃⴰⵏⵓ ⵉⵏⵓ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40070972",
+"src": "cv",
+"id": "common_voice_zgh_40070972.mp3",
+"lot": "validated",
+"texte": "ⵏⴰⵔⴰ ⴰⵎⵏⵏⵉ ⵏⵏⵖ ⵉⴹⴳⴰⵎ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40071006",
+"src": "cv",
+"id": "common_voice_zgh_40071006.mp3",
+"lot": "validated",
+"texte": "ⵉⴳⵯⵏ ⴰⵔ ⴰⵣⴰⵍ, ⴰⵔ ⵉⵜⵜⴰⵣⵣⴰⵍ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40071058",
+"src": "cv",
+"id": "common_voice_zgh_40071058.mp3",
+"lot": "validated",
+"texte": "ⵢⵓⴼ ⵉⵢⵉ ⵉⵖ ⴷⴷⵉⵖ ⴰⴷ ⴳⵓⵏⵖ ⵖⵉⵍⴰ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40092928",
+"src": "cv",
+"id": "common_voice_zgh_40092928.mp3",
+"lot": "validated",
+"texte": "ⴰⴷ ⵓⴽⴰⵏ ⵜⴻⵜⵜⵔⵙ ⵜⴰⵢⵢⵓ ⴳ ⵉⴳⴳⵉ ⵏ ⴽⵔⴰ ⵜⴽⵍⵓ ⵏⵉⵜ ⵙ ⵓⴽⵍⵓ ⵏⵏⵙ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40092935",
+"src": "cv",
+"id": "common_voice_zgh_40092935.mp3",
+"lot": "validated",
+"texte": "ⵎⵎⴰⵖⵏ ⴰⴽⴷ ⵣⵉⵔⵉ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40146464",
+"src": "cv",
+"id": "common_voice_zgh_40146464.mp3",
+"lot": "validated",
+"texte": "ⵓⵔ ⴳⵉⴽ ⵜⵓⵔⵓ ⵣⵣⵉⵜ ⴰⵇⵇⴰ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40156305",
+"src": "cv",
+"id": "common_voice_zgh_40156305.mp3",
+"lot": "validated",
+"texte": "ⵙⵙⴼⵍⴷⵖ ⵉ ⴽⵔⴰ ⴷⴰ ⵉⵜⵜⵓⵙⵓ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40173402",
+"src": "cv",
+"id": "common_voice_zgh_40173402.mp3",
+"lot": "validated",
+"texte": "ⴱⵓ ⵓⵙⵔⴷⵓⵏ ⵉⵄⵙⵙⴰ, ⴱⵓ ⵓⵖⵢⵓⵍ ⵉⴳⵏ",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40180035",
+"src": "cv",
+"id": "common_voice_zgh_40180035.mp3",
+"lot": "validated",
+"texte": "ⵙⴰⵎⵉ ⵓⵔ ⵉⴳⴳⵉ ⵛⴰ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40180073",
+"src": "cv",
+"id": "common_voice_zgh_40180073.mp3",
+"lot": "validated",
+"texte": "ⵏⵎⵎⴰⴳⴳⴰⵔ ⴰⴽⴷ ⵓⵙⵍⵎⴰⴷ ⵏⵏⵖ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40180106",
+"src": "cv",
+"id": "common_voice_zgh_40180106.mp3",
+"lot": "validated",
+"texte": "ⵉⵙⵏⴼⵍ ⵜⵓⴷⵔⵜ ⵏⵏⵓⵏⵜ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40378257",
+"src": "cv",
+"id": "common_voice_zgh_40378257.mp3",
+"lot": "validated",
+"texte": "ⵍⴰ ⵉⵜⵜⵓⵔⴰⵔ ⴰⴽⴷ ⵓⴱⵍⵀⴰⵡ ⵏⵏⵙ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40404261",
+"src": "cv",
+"id": "common_voice_zgh_40404261.mp3",
+"lot": "validated",
+"texte": "ⵜⵉⴳⵎⵎⵉ ⵜⴰⵔ ⵜⴰⵎⵖⴰⵔⵜ ⵣⵓⵏ ⴷ ⵓⵔⵜⵉ ⵡⴰⵔ ⴰⴳⴰⴷⵉⵔ",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40140058",
+"src": "cv",
+"id": "common_voice_zgh_40140058.mp3",
+"lot": "other",
+"texte": "ⵉⵙⵙⵉⵔⴷ ⵙⴰⵎⵉ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40156245",
+"src": "cv",
+"id": "common_voice_zgh_40156245.mp3",
+"lot": "other",
+"texte": "ⴰⵙⵉⵏⴰⴳ, ⵜⵉⵏⵎⵍ, ⴰⵎⵎⴰⵙ ⴰⵙⴳⵏⴰⴼ",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40165591",
+"src": "cv",
+"id": "common_voice_zgh_40165591.mp3",
+"lot": "other",
+"texte": "ⴰⵥⵔⵡⴰⵍ: ⵓⵔ ⴷⵉⴳⵙ ⴰⵡⴷ ⵢⴰⵜ ⵜⵎⵓⴽⵔⵉⵙⵜ, ⴰ ⵅⴰⵍⵜⵉ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40167968",
+"src": "cv",
+"id": "common_voice_zgh_40167968.mp3",
+"lot": "other",
+"texte": "ⵉⵔⵡⴰⵙ ⵉⵙ ⵓⵙⵔⵖ ⴰⴷ ⴳⵏⵖ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40180048",
+"src": "cv",
+"id": "common_voice_zgh_40180048.mp3",
+"lot": "other",
+"texte": "ⵉⵙⵙⵉⵔⴷ ⵜⵓⵎ ⵉ ⵓⴱⵍⵀⴰⵡ ⵏⵏⵙ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_40368163",
+"src": "cv",
+"id": "common_voice_zgh_40368163.mp3",
+"lot": "other",
+"texte": "ⵉⴱⴱⵉ ⴳⵉⴳⵉ ⵡⴰⴱⵉⴱⴰ ⵖ ⵉⴳⵓⵥⵥⴰⵏ.",
+"region": "shi",
+"age": "thirties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_41084297",
+"src": "cv",
+"id": "common_voice_zgh_41084297.mp3",
+"lot": "other",
+"texte": "ⴳⵏⵖ ⵉⴹⴳⴰⵎ ⵣⵉⴽⴽ.",
+"region": "tzm",
+"age": "twenties",
+"sexe": "",
+"cartes": []
+},
+{
+"cle": "cv_41633105",
+"src": "cv",
+"id": "common_voice_zgh_41633105.mp3",
+"lot": "other",
+"texte": "ⵎⴰ ⵔⴰⴷ ⵉⴳⵯⵏ ⵖ ⵖⵉⴷ?",
+"region": "tzm",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_41647534",
+"src": "cv",
+"id": "common_voice_zgh_41647534.mp3",
+"lot": "other",
+"texte": "ⵎⴰ ⵔⴰⴷ ⵢⴰⵎⵥ ⴰⴼⵇⵇⵉⵔ ⴰⵔ ⴷ ⵉⵙⵎⵉⴹ ⵓⵣⴽⴽⵉⴼ?",
+"region": "shi",
+"age": "",
+"sexe": "",
+"cartes": []
+},
+{
+"cle": "cv_41849611",
+"src": "cv",
+"id": "common_voice_zgh_41849611.mp3",
+"lot": "other",
+"texte": "ⵎⴰⵔⵉ ⵜⵓⵖⴰ ⵜⵜ ⵜⵥⵥⵍ ⴼ ⵢⵉⵅⴼ ⵏⵏⵙ ⵉⴳⴳⵉ ⵏ ⵍⵉⵥⴰⵕ ⵏ ⵜⵉⵙⵉ.",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "cv_42584804",
+"src": "cv",
+"id": "common_voice_zgh_42584804.mp3",
+"lot": "other",
+"texte": "ⵉⵙⵙⵓⵙⵎ ⵜ ⴱⴰⵀⵔⴰ ⴰⴷ ⵉⴳⴳⴰⵏ ⴷⴷⵓ ⵏ ⵉⵥⵏⵥⴰⵕⵏ ⵏ ⵜⴼⵓⴽⵜ",
+"region": "shi",
+"age": "twenties",
+"sexe": "male_masculine",
+"cartes": []
+},
+{
+"cle": "tosd_344",
+"src": "tosd",
+"id": "344",
+"lot": "subset_1",
+"texte": "ⵏⵏⴰⵏ ⵉⵎⵣⵡⵓⵔⴰ: ⵢⴰⵜ ⵙ ⵢⴰⵜ ⵓⵔ ⴷ ⵢⴰⵜ ⵖⴼ ⵢⴰⵜ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_369",
+"src": "tosd",
+"id": "369",
+"lot": "subset_1",
+"texte": "ⵉⵙⵙⵓⵙⵎ ⴰⵖ ⴱⴰⴱⵔⴰ ⵖ ⵜⵣⵍⵖⴰ ⵏ ⵜⵉⵔⵔⴰ ⴰⴷ ⵏⵎⵎⵉⵇⵇⵉⵔ ⴷ ⵓⵎⴰⵏⴳⴰⵍ ⴰⵅⴰⵜⴰⵔ ⵎⴰⵙⵙ ⴱⵕⴰⵀⵉⵎ ⵍⴽⴰⵡⵏⵉ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_502",
+"src": "tosd",
+"id": "502",
+"lot": "subset_1",
+"texte": "ⵏⵎⵎⴰⴳⴳⴰⵔ ⴰⴽⴷ ⵓⵙⵍⵎⴰⴷ ⵏⵏⵖ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_503",
+"src": "tosd",
+"id": "503",
+"lot": "subset_1",
+"texte": "ⴰⵔⴰ ⴰⵡⴰⵍ ⵏⵏⴽ ⵜⵙⴰⵡⵍⴷ ⵙⵉⵙ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_579",
+"src": "tosd",
+"id": "579",
+"lot": "subset_1",
+"texte": "ⴱⴱⵉⵏ ⵉⴼⴰⴷⴷⵏ ⵉⵏⵓ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_602",
+"src": "tosd",
+"id": "602",
+"lot": "subset_1",
+"texte": "ⵀⴰ ⵏⵏ ⵢⴰⵏ ⵓⵣⵉⵏⵣⴰⵔ ⵉⴽⵛⵎ ⴷⴷⵓ ⵓⵥⵕⵓ ⴰⵏⵏ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_641",
+"src": "tosd",
+"id": "641",
+"lot": "subset_1",
+"texte": "ⵀⴰ ⵏⵏ ⵢⴰⵏ ⵓⵣⵉⵏⵣⴰⵔ ⵉⴽⵛⵎ ⴷⴷⵓ ⵓⵥⵕⵓ ⴰⵏⵏ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_666",
+"src": "tosd",
+"id": "666",
+"lot": "subset_1",
+"texte": "ⵉⴱⴱⵉ ⴳⵉⴳⵉ ⵡⴰⴱⵉⴱⴰ ⵖ ⵉⴳⵓⵥⵥⴰⵏ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_667",
+"src": "tosd",
+"id": "667",
+"lot": "subset_1",
+"texte": "ⵉⵔⵡⴰⵙ ⵉⵙ ⵓⵙⵔⵖ ⴰⴷ ⴳⵏⵖ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_793",
+"src": "tosd",
+"id": "793",
+"lot": "subset_1",
+"texte": "ⵉⴱⴱⵉ ⵉⵣⴷⵉ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_822",
+"src": "tosd",
+"id": "822",
+"lot": "subset_1",
+"texte": "ⵓⵖⴰⵍⵏ ⴰⴽⴽⵯ ⴳⵏ ⵉⵖⴷ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_996",
+"src": "tosd",
+"id": "996",
+"lot": "subset_1",
+"texte": "ⵏⵏⵔⴰⵏⵜⵏ ⵏⵉⵜ ⴷⴰⵖ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1144",
+"src": "tosd",
+"id": "1144",
+"lot": "subset_1",
+"texte": "ⵢⴰⵀ ⵉⵍⵍⴰ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1197",
+"src": "tosd",
+"id": "1197",
+"lot": "subset_1",
+"texte": "ⵎⴰ ⵖⴼ ⵉⵔⴰ ⵜⵓⵎ ⴰⴷ ⴷ ⴰⵛⴽⵖ ⵙ ⵖⵉⴷ?",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1199",
+"src": "tosd",
+"id": "1199",
+"lot": "subset_1",
+"texte": "ⵉⴽⴽⴰ ⵜⵜ ⵉⵏⵏ ⵙⴰⵎⵉ ⵜⵉⵍⴼⴰⵏⵉⴷⵉⵏ ⴽⴰ ⵉⵛⵜⵜⴰ ⴼⴰⴷ ⴰⴷ ⵉⴳⵓⵏ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1288",
+"src": "tosd",
+"id": "1288",
+"lot": "subset_1",
+"texte": "ⵢⵓⴼ ⵉⵢⵉ ⵉⵖ ⴷⴷⵉⵖ ⴰⴷ ⴳⵓⵏⵖ ⵖⵉⵍⴰ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1387",
+"src": "tosd",
+"id": "1387",
+"lot": "subset_1",
+"texte": "ⴱⴱⵉⵖ ⴰⵏⵙ ⵜⵏⵜ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1503",
+"src": "tosd",
+"id": "1503",
+"lot": "subset_1",
+"texte": "ⴰⵔ ⵏⵙⵏⵉⵎⵎⵉⵔ ⴳⵯⵎⴰⵜⵏⵖ ⵎⴰⵙⵙ ⵄⴰⴱⴷⵓⵍⵍⴰⵀ ⵍⵍⵉ ⴰⵖ ⴷⵉⵙ ⵉⵙⵎⴰⵇⵇⴰⵔⵏ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1540",
+"src": "tosd",
+"id": "1540",
+"lot": "subset_1",
+"texte": "ⵙⵙⴼⵍⴷⵖ ⵉ ⴽⵔⴰ ⴷⴰ ⵉⵜⵜⵓⵙⵓ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1546",
+"src": "tosd",
+"id": "1546",
+"lot": "subset_1",
+"texte": "ⴰⴳⵔⵓ ⴳ ⵡⴰⵏⵓ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1560",
+"src": "tosd",
+"id": "1560",
+"lot": "subset_1",
+"texte": "ⵓⴼⵉⵖ ⵏⵏ ⵢⴰⵏ ⵓⴽⵕⵥⵎⵉⵡ ⴳ ⴷⴷⵓ ⵏ ⵢⴰⵏ ⵓⵊⴰⵇⵊⴰ ⴳ ⵢⵉⵍⵍ ⴰⵙⵙⴼⴰⵏⵏ, ⵉⵎⵉⴽ ⵙ ⵓⵔ ⵉⵢⵉ ⵉⴱⴱⵉ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1568",
+"src": "tosd",
+"id": "1568",
+"lot": "subset_2",
+"texte": "ⵉⵙⴽⵔ ⵡⴰⵡⵜⵉⵍ ⴰⴳⴰⵢⵢⵓ ⴳ ⵓⵔ ⵍⵍⵉⵏ ⵉⵎⵣⴳⴰⵏ, ⵣⵓⵏⴷ ⴰⴽⴽⵯ ⵉⵖ  ⴰⵙ ⵓⵔ ⵉⵙⵙⴼⵍⴷ, ⵉⵙⴽⵔ ⵣⵓⵏⴷ ⵉⵖ ⵜ ⵜⴰⵖ ⵜⴳⵓⴹⵉ, ⵉⵏⴽⵔ ⴰⵔ  ⵉⴽⴽⴰⵜ ⵓⴷⵎ ⵏⵏⵙ ⴰⵔ ⵉⵜⵜⵉⵏⵉ :",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1570",
+"src": "tosd",
+"id": "1570",
+"lot": "subset_2",
+"texte": "ⵉⵙⵙⵓⵙⵎ ⵜ ⴱⴰⵀⵔⴰ ⴰⴷ ⵉⴳⴳⴰⵏ ⴷⴷⵓ ⵏ ⵉⵥⵏⵥⴰⵕⵏ ⵏ ⵜⴼⵓⴽⵜ, ⵜⴰⵎⴰ ⵏ ⵡⴰⵏⵓ ⵍⵍⵉ ⵢⴰⵥⵏ ⵉ ⵜⴳⵎⵎⵉ ⵏⵏⵙ, ⴰⵛⴽⵓ ⵉⵎⵢⴰⵔ ⴰ ⵉⵜⵜⵥⵥⵍ  ⵜⴰⵎⴰ ⵏⵏⵙ, ⵉⵙⵙⴰⵖⴷ ⵉⵎⵣⴳⴰⵏ ⵏⵏⵙ ⴱⴰⵀⵔⴰ ⵖⵣⵣⵉⴼⵏⵉⵏ, ⴰⴼⴰⴷ  ⴰⴷ ⵜⵏ ⵜⵙⵙⵔⵖ ⵜⴼⵓⴽⵜ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1597",
+"src": "tosd",
+"id": "1597",
+"lot": "subset_2",
+"texte": "ⴰⴷⴰⵍ ⵏ ⴷⴷⵓ ⵡⴰⵎⴰⵏ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1601",
+"src": "tosd",
+"id": "1601",
+"lot": "subset_2",
+"texte": "ⴰⴷⴰⵍ ⵏ ⴷⴷⵓ ⵡⴰⵎⴰⵏ",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1606",
+"src": "tosd",
+"id": "1606",
+"lot": "subset_2",
+"texte": "- « ⵢⵓⴼ ⵓⴽⴰⵏ ⴰⵡⵜⵉⵍ ⴰⵎⵢⴰ».",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1641",
+"src": "tosd",
+"id": "1641",
+"lot": "subset_2",
+"texte": "ⵉⵇⵇⵍ ⵉⵍⵎⵎⴰ ⵉⵣⵎ ⴰ ⵍⵍⵉⵖ ⵜⵜ ⵢⵉⵡⵉ ⵡⵓⴷⴰⴷ ⴳ ⵜⵓⴳⴰ, ⵢⴰⵣⵣⵍ ⴷ ⵎⵏⵉⴷ ⴰⵔ ⵜ ⵉⵏⵏ ⵉⵜⵜⵖⴰⵡⴰⵍ, ⵃⵎⴰ ⴰⴷ ⵜ ⵢⴰⵎⵥ, ⵎⴰⵛⵛ ⵉⵙⵙⴼⵍⴷ ⴰⵙ ⵡⴰⵡⵜⵉⵍ ⵉⵏⴽⵔ ⴷ ⴳ ⵉⵟⵟⵚ ⵏⵏⵙ, ⵜⵉⵍⵉ ⵜⵖⵉⵢⵢⵉⵜ ⴳ ⵓⵥⵕⵓ, ⵢⴰⵣⵣⵍ ⵉⵍⵎⵎⴰ ⵡⴰⵡⵜⵉⵍ ⵙ ⵜⴰⴷⴷⴰⵔⵜ ⵏⵏⵙ, ⵉⵇⵇⵏ ⵜⵜ ⵉⴷ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1654",
+"src": "tosd",
+"id": "1654",
+"lot": "subset_2",
+"texte": "ⵉⵇⵇⵍ ⵉⵍⵎⵎⴰ ⵉⵣⵎ ⴰ ⵍⵍⵉⵖ ⵜⵜ ⵢⵉⵡⵉ ⵡⵓⴷⴰⴷ ⴳ ⵜⵓⴳⴰ, ⵢⴰⵣⵣⵍ ⴷ ⵎⵏⵉⴷ ⴰⵔ ⵜ ⵉⵏⵏ ⵉⵜⵜⵖⴰⵡⴰⵍ, ⵃⵎⴰ ⴰⴷ ⵜ ⵢⴰⵎⵥ, ⵎⴰⵛⵛ ⵉⵙⵙⴼⵍⴷ ⴰⵙ ⵡⴰⵡⵜⵉⵍ ⵉⵏⴽⵔ ⴷ ⴳ ⵉⵟⵟⵚ ⵏⵏⵙ, ⵜⵉⵍⵉ ⵜⵖⵉⵢⵢⵉⵜ ⴳ ⵓⵥⵕⵓ, ⵢⴰⵣⵣⵍ ⵉⵍⵎⵎⴰ ⵡⴰⵡⵜⵉⵍ ⵙ ⵜⴰⴷⴷⴰⵔⵜ ⵏⵏⵙ, ⵉⵇⵇⵏ ⵜⵜ ⵉⴷ.",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1706",
+"src": "tosd",
+"id": "1706",
+"lot": "subset_2",
+"texte": "ⵉⵙⵙⴼⵍⴷ ⵓⴽⴰⵏ ⵡⵓⵛⵛⵏ ⵎⴰⵙ ⵏⵏ ⵉⴹⵕ ⵓⵇⵎⵇⵓⵎ ⴳ ⵡⴰⵏⵓ, ⴰⴽⵯⵉⵏⵜ ⴷ  ⵡⴰⵍⵍⵏ ⵏⵏⵙ, ⵉⵙⴰⵇⵙⴰ ⴰⵡⵜⵉⵍ ⵉⵏⵏⴰ ⴰⵙ :",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+},
+{
+"cle": "tosd_1731",
+"src": "tosd",
+"id": "1731",
+"lot": "subset_2",
+"texte": "ⵉⵙⵙⴼⵍⴷ ⵓⴽⴰⵏ ⵡⵓⵛⵛⵏ ⵎⴰⵙ ⵏⵏ ⵉⴹⵕ ⵓⵇⵎⵇⵓⵎ ⴳ ⵡⴰⵏⵓ, ⴰⴽⵯⵉⵏⵜ ⴷ  ⵡⴰⵍⵍⵏ ⵏⵏⵙ, ⵉⵙⴰⵇⵙⴰ ⴰⵡⵜⵉⵍ ⵉⵏⵏⴰ ⴰⵙ :",
+"region": "shi",
+"age": "adulte",
+"sexe": "male",
+"cartes": []
+}
 ]
