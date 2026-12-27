@@ -5,5 +5,9 @@
  "tzm_word-list_1973_01 début reçu": "b'version https://git-lfs.github.com/spec/v1\\noid sha256:4869c5bd6cf8b76a4cba81247b64a4de14bde0bd0e4ea401902f7578fe15f2ca\\nsize 17673428\\n'",
  "https://archive.phonetics.ucla.edu/Language/TZM/tzm_conversation_1980_01.html": 31435,
  "https://archive.phonetics.ucla.edu/Language/TZM/tzm_conversation_1980_01.wav": 133,
- "tzm_conversation_1980_01 début reçu": "b'version https://git-lfs.github.com/spec/v1\\noid sha256:fd2f954703260555148b78ef6b79f7825a489ece92fd7dbb33ebdf57d1802be6\\nsize 56203982\\n'"
+ "tzm_conversation_1980_01 début reçu": "b'version https://git-lfs.github.com/spec/v1\\noid sha256:fd2f954703260555148b78ef6b79f7825a489ece92fd7dbb33ebdf57d1802be6\\nsize 56203982\\n'",
+ "https://archive.phonetics.ucla.edu/Language/TZM/tzm_word-list_1973_01.mp3": 132,
+ "tzm_word-list_1973_01.mp3 début": "version https://git-lfs.github.com/spec/v1\noid sha256:d09d9126bed341299c089e9beeeb0966340839b90fa03a08af6efc6c121966b0\nsize 3207089\n",
+ "https://archive.phonetics.ucla.edu/Language/TZM/tzm_conversation_1980_01.mp3": 133,
+ "tzm_conversation_1980_01.mp3 début": "version https://git-lfs.github.com/spec/v1\noid sha256:ee24964c8310577785dd7805cb70955c6ccd1c72af7168c6aabb85e055d6bcbf\nsize 10196624\n"
 }
