@@ -969,6 +969,36 @@
 505.8,
 506.1
 ]
+},
+"shi__jouer-b.mp3": {
+"parler": "shi",
+"fr": "Jouer",
+"mot": "ⵓⵔⴰⵔ",
+"source": "cv_40378257.mp3",
+"coupe": [
+0.875,
+1.133
+]
+},
+"tzm__dormir-c.mp3": {
+"parler": "tzm",
+"fr": "Dormir",
+"mot": "ⴳⵏ",
+"source": "conte4.opus",
+"coupe": [
+11.438,
+11.655
+]
+},
+"tzm__dormir-d.mp3": {
+"parler": "tzm",
+"fr": "Dormir",
+"mot": "ⴳⵏ",
+"source": "conte4.opus",
+"coupe": [
+11.438,
+11.7
+]
 }
 },
 "mots_possibles": {
