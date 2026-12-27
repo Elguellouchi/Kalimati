@@ -14,7 +14,7 @@ const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8' }).trim();
 const resultats = [];
 const note = (ok, quoi, detail = '') => { resultats.push({ ok, quoi, detail }); console.log(`${ok ? 'RÉUSSI' : 'ÉCHEC '} ${quoi}${detail ? ' — ' + detail : ''}`); };
 let n = 0;
-const photo = (nom) => writeFileSync(join(IMAGES, `${String(++n).padStart(2, '0')}-${nom}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p']));
+const photo = (nom) => { try { execFileSync('adb', ['shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS']); } catch { /* rien */ } writeFileSync(join(IMAGES, `${String(++n).padStart(2, '0')}-${nom}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'])); };
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const [device] = await android.devices();
@@ -22,7 +22,9 @@ if (!device) throw new Error('aucun téléphone simulé');
 console.log('Téléphone :', device.model(), '· Android', adb('shell', 'getprop', 'ro.build.version.release'),
   '· WebView', adb('shell', 'dumpsys', 'package', 'com.google.android.webview').match(/versionName=(\S+)/)?.[1] || '?');
 
+const fermerMessages = () => { try { adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS'); } catch { /* rien */ } };
 async function ouvrir() {
+  fermerMessages();
   adb('shell', 'am', 'force-stop', PKG);
   await pause(1000);
   adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1');
@@ -51,6 +53,7 @@ async function parlerJeVeux(page, nom) {
   await toutes.filter({ visible: true }).first().waitFor({ timeout: 20_000 });
   await pause(1500);
   // Un vrai toucher d'Android, au milieu de la carte que l'écran montre (comme un doigt), sans passer par la page.
+  fermerMessages();
   adb('shell', 'uiautomator', 'dump', '/sdcard/ecran.xml');
   const xml = adb('shell', 'cat', '/sdcard/ecran.xml');
   const noeud = [...xml.matchAll(/<node [^>]*>/g)].map((m) => m[0])
@@ -73,6 +76,9 @@ async function parlerJeVeux(page, nom) {
 
 try {
   // 1. La 11.12, comme chez les testeurs aujourd'hui.
+  // Le téléphone simulé est lent : Android y affiche parfois « Pixel Launcher isn't responding » par-dessus tout.
+  // Ce message vient du lanceur d'Android, pas de Kalimati : on le cache pour qu'il ne gêne pas les touchers.
+  adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
   try { adb('uninstall', PKG); } catch { /* pas encore là */ }
   adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable');
   console.log(adb('install', APK_ANCIEN));
@@ -105,6 +111,7 @@ try {
   note(/Success/.test(sortie), 'mise à jour 11.12 → 11.15 acceptée par Android', sortie.split('\n').pop());
   page = await ouvrir();
   await page.locator('.home-grid .tile-talk').waitFor({ timeout: 60_000 });
+  await pause(3000);
   photo('11.15-accueil-apres-mise-a-jour');
   const versionApres = (await page.locator('.app-version').first().textContent()).trim();
   note(/11\.15/.test(versionApres), 'la 11.15 s’ouvre sur l’accueil, sans premier démarrage', versionApres);
