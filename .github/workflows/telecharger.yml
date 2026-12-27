@@ -8,11 +8,12 @@ permissions:
 jobs:
   telecharger:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: python3 outils/telecharger.py
-      - run: |
+      - run: timeout 900 python3 -u outils/telecharger.py
+      - if: always()
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -m "Enregistrements téléchargés, avec auteur et licence [skip ci]" && git push
