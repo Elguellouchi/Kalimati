@@ -296,4 +296,18 @@ function variables(theme, sombre) {
   assert.equal(decl('body.calm-screen::after', '@media print').display, 'none', 'C02-26');
   ok('Une feuille imprimée est toujours noire sur blanc (C01-19, C02-26)');
 }
+
+// ---------- 9. 11.15 : la phrase une seule fois, la place aux mots (demande d'Aziz du 27/12/2026) ----------
+{
+  // Le code et la feuille de style reconnaissent le même téléphone : sinon la barre des temps part d'un côté et sa place de l'autre.
+  const strip = read('modules/strip-controller.js');
+  const code = strip.match(/const ecranTelephone = [\s\S]*?matchMedia\('([^']+)'\)/)?.[1].split(', ');
+  assert.deepEqual(code, ['(max-width: 600px)', '(max-width: 1000px) and (max-height: 500px)']);
+  const cote = `@media (min-width: 601px) and ${code[1]}`;
+  assert.ok(REGLES.some((r) => r.contexte === cote && r.selecteurs.some((s) => s.includes('.board-scroll'))), `la feuille de style suit le code : ${cote}`);
+  // Le cadre « Ta phrase » est parti de l'écran, des styles et des textes : rien ne peut le ramener selon la hauteur du téléphone.
+  assert.ok(!REGLES.some((r) => r.selecteurs.some((s) => /\.talk-(phrase|accord)/.test(s))), 'aucun style pour un cadre qui répète la phrase');
+  for (const f of ['modules/views.js', 'modules/strip-controller.js']) assert.doesNotMatch(read(f), /talk-phrase|talk-accord/, f);
+  ok('Parler : même reconnaissance du téléphone dans le code et dans les styles, aucun cadre qui répète la phrase (11.15)');
+}
 console.log('test-lot-al-sty : OK');
