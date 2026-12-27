@@ -1099,6 +1099,86 @@
 490.355,
 490.71
 ]
+},
+"tzm__manger-a.mp3": {
+"parler": "tzm",
+"fr": "Manger",
+"mot": "ⵞⵞ",
+"source": "tzm_word-list_1973_01.opus",
+"coupe": [
+40.45,
+40.94
+]
+},
+"tzm__manger-b.mp3": {
+"parler": "tzm",
+"fr": "Manger",
+"mot": "ⵞⵞ",
+"source": "tzm_word-list_1973_01.opus",
+"coupe": [
+40.725,
+40.94
+]
+},
+"tzm__papa-u1.mp3": {
+"parler": "tzm",
+"fr": "Papa",
+"mot": "ⴱⴱⴰ",
+"source": "tzm_word-list_1973_01.opus",
+"coupe": [
+43.21,
+43.7
+]
+},
+"tzm__papa-u2.mp3": {
+"parler": "tzm",
+"fr": "Papa",
+"mot": "ⴱⴱⴰ",
+"source": "tzm_word-list_1973_01.opus",
+"coupe": [
+45.02,
+45.49
+]
+},
+"tzm__oui-a.mp3": {
+"parler": "tzm",
+"fr": "Oui",
+"mot": "ⵉⵢⵢⵀ",
+"source": "tzm_conversation_1980_01.opus",
+"coupe": [
+25.725,
+26.02
+]
+},
+"tzm__oui-b.mp3": {
+"parler": "tzm",
+"fr": "Oui",
+"mot": "ⵉⵢⵢⵀ",
+"source": "tzm_conversation_1980_01.opus",
+"coupe": [
+224.31,
+224.74
+]
+},
+"tzm__oui-c.mp3": {
+"parler": "tzm",
+"fr": "Oui",
+"mot": "ⵉⵢⵢⵀ",
+"source": "tzm_conversation_1980_01.opus",
+"coupe": [
+176.09,
+176.44
+]
+},
+"tzm__regarder.mp3": {
+"parler": "tzm",
+"fr": "Regarder",
+"mot": "ⵔⴰⵄⴰ",
+"source": "tzm_conversation_1980_01.opus",
+"coupe": [
+246.8,
+247.05
+]
 }
 },
 "mots_possibles": {
