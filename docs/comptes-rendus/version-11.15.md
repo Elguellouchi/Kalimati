@@ -80,10 +80,17 @@ Restent, vus pendant ce travail et pas changés :
 6. Les images de Parler sur la fiche App Store (iPhone et iPad) montrent encore le cadre. À refaire avec cette version.
 
 ## Tests lancés et résultat
-@@TESTS@@
+- Contrôles du code : 157 sur 157.
+- Navigateurs : 6 groupes sur 6, 1 176 essais passés, aucun raté (bce9b7c, run 52154115154).
+- Même chose sur 13168e1, qui agrandit seulement les boutons Hier, Maintenant et Après : 5 groupes sur 6 passés, 992 essais, aucun raté (run 52155248193). La machine de GitHub du groupe 2 s'est bloquée avant de commencer. Ce groupe est relancé à part, puis tout repasse sur la version finale de la branche.
+- L'essai permanent rate 6 fois sur 6 sur l'ancien écran, et passe 6 fois sur 6 sur le nouveau, dans trois navigateurs.
+- Boutons de Parler : 108 passages (18 langues et écritures, 3 écrans, types iPhone et Android), 1 188 touchers sur 1 188 réussis.
+- Application iPhone et Android : fabriquées sans erreur, sans signature, jamais envoyées (run 52153869794).
 
 ## Vérifié sur quels appareils
-@@APPAREILS@@
+- Navigateurs du type iPhone et Android, 15 tailles d'écran. Images avant et après regardées une par une.
+- La vraie application dans l'iPhone 17 simulé d'Apple : 1 rangée entière en 11.13 après « Je veux », 3 en 11.15. Les mesures sont les mêmes que dans les navigateurs.
+- Dans l'iPad simulé d'Apple, seul l'ancien écran a été vu : 0 puis 1 rangée entière. Le nouvel écran de l'iPad est vérifié dans les navigateurs seulement.
 - Pas vérifié : un vrai téléphone.
 
 ## Questions pour Aziz
