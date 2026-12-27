@@ -1079,6 +1079,26 @@
 2.36,
 2.515
 ]
+},
+"tzm__stp-b.mp3": {
+"parler": "tzm",
+"fr": "S'il te plaît",
+"mot": "ⵄⴰⴼⴰⴽ",
+"source": "tzm-s-il-te-plait-1.ogg",
+"coupe": [
+0.22,
+0.715
+]
+},
+"tzm__stp-c.mp3": {
+"parler": "tzm",
+"fr": "S'il te plaît",
+"mot": "ⵄⴰⴼⴰⴽ",
+"source": "conte3.opus",
+"coupe": [
+490.355,
+490.71
+]
 }
 },
 "mots_possibles": {
