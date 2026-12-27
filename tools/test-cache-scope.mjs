@@ -152,7 +152,7 @@ assert.deepEqual([...new Set(copying.opened)], ['kalimati-v11-15'], 'le worker p
 
 const trialInstalling = runInstall({ pathname: '/Kalimati/essai/sw.js' });
 await trialInstalling.install;
-assert.deepEqual([...new Set(trialInstalling.opened)], ['kalimati-essai-v11-13'], 'le worker d’essai installe seulement son cache séparé');
+assert.deepEqual([...new Set(trialInstalling.opened)], ['kalimati-essai-v11-15'], 'le worker d’essai installe seulement son cache séparé');
 
 const fallbackDownloads = [];
 const fallback = runInstall({
@@ -214,7 +214,7 @@ function activateWorker(pathname, keys) {
 const mainKeys = [
   'kalimati-v11-15',
   'kalimati-v10-46',
-  'kalimati-essai-v11-13',
+  'kalimati-essai-v11-15',
   'kalimati-essai-v10-46',
   'kalimati-amazigh-voices-fr',
   'autre-cache',
@@ -223,7 +223,7 @@ const main = await activateWorker('/Kalimati/sw.js', mainKeys);
 assert.deepEqual(main.deleted, ['kalimati-v10-46'], 'la version principale conserve le cache d’essai, les voix amazighes et les caches étrangers');
 
 const trialKeys = [
-  'kalimati-essai-v11-13',
+  'kalimati-essai-v11-15',
   'kalimati-essai-v10-46',
   'kalimati-v11-15',
   'kalimati-v10-46',
