@@ -1,0 +1,23 @@
+name: Images de l'écran Parler
+# Branche de contrôle, jamais à fusionner. Tout tourne sur la machine d'essai : aucun accès au site en ligne.
+on: { push: { branches: [essai-parler], paths: ['tools/e2e/zz-images.spec.mjs'] } }
+permissions: { contents: write }
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { SORTIE: /tmp/tout }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && mkdir -p /tmp/tout && npx playwright install --with-deps webkit
+      - run: CODE=apres npx playwright test tools/e2e/zz-images.spec.mjs --project=iphone-13-webkit --reporter=line --workers=2 --fully-parallel
+      - run: git checkout 7c605b8 -- css modules style.css && CODE=avant npx playwright test tools/e2e/zz-images.spec.mjs --project=iphone-13-webkit --reporter=line --workers=2 --fully-parallel
+      - if: always()
+        run: |
+          cd /tmp/tout && git init -q -b "sortie-parler-images-${GITHUB_RUN_NUMBER}"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Images de Parler, contrôle ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})"
+          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "sortie-parler-images-${GITHUB_RUN_NUMBER}"
