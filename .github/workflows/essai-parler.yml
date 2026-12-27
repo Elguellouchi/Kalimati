@@ -1,0 +1,23 @@
+name: Essai de l'écran Parler
+# Branche de contrôle, jamais à fusionner. Tout tourne sur la machine d'essai : aucun accès au site en ligne.
+on: { push: { branches: [essai-parler] } }
+permissions: { contents: read }
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        code: [avant, apres]
+        projet: [iphone-13-webkit, pixel-5-chromium, chromium-sans-caches]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - if: matrix.code == 'avant'
+        run: git checkout 7c605b8 -- css modules style.css
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'iphone-13-webkit' && 'webkit' || 'chromium' }}
+      - run: npx playwright test tools/e2e/parler-une-phrase.spec.mjs --project=${{ matrix.projet }} --reporter=list --workers=3 --fully-parallel
