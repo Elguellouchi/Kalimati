@@ -24,13 +24,3 @@ for n, x in AT.items():
     out[n] = {**x, 'attendu_lettres': at, 'entendu': g, 'rang': o.index(x['mot']) + 1, 'sur': len(o), 'ecart': round(s[[v for v in o if v != x['mot']][0]] - s[x['mot']], 2), 'premiers': o[:3]}
 (ROOT / 'mots_entendus.json').write_text(json.dumps(out, ensure_ascii=False, indent=0), 'utf-8')
 print(sum(v['rang'] == 1 for v in out.values()), 'sur', len(out), 'au premier rang', flush=True)
-del model
-try:
-    from transformers import Wav2Vec2ForCTC, AutoProcessor
-    M = 'facebook/mms-1b-all'
-    pr = AutoProcessor.from_pretrained(M, target_lang='shi'); mo = Wav2Vec2ForCTC.from_pretrained(M, target_lang='shi', ignore_mismatched_sizes=True).eval()
-    for n in out:
-        i = pr(lire(D2 / n)[0].numpy(), sampling_rate=16000, return_tensors='pt')
-        with torch.inference_mode(): out[n]['mms_shi'] = pr.decode(mo(**i).logits.argmax(-1)[0])
-    (ROOT / 'mots_entendus.json').write_text(json.dumps(out, ensure_ascii=False, indent=0), 'utf-8')
-except Exception as err: print('lecteur tachelhit', repr(err)[:300], flush=True)

@@ -396,257 +396,191 @@
 "mot": "ⵜⴰⵣⴰⵔⵜ",
 "source": "cv_42737736"
 },
-"tzm__c-decrire-beaucoup__phrase.mp3": {
-"parler": "tzm",
-"fr": "Beaucoup",
-"mot": "ⴽⵉⴳⴰⵏ",
-"source": "cv_42737664"
+"shi__c-base-je-veux__tosd_778.mp3": {
+"parler": "shi",
+"fr": "Je veux",
+"mot": "ⵔⵉⵖ",
+"source": "tosd_778"
 },
-"tzm__c-decrire-rouge__phrase.mp3": {
-"parler": "tzm",
-"fr": "Rouge",
-"mot": "ⴰⵣⴳⴳⵯⴰⵖ",
-"source": "cv_41616796"
+"shi__c-base-je-veux__cv_41849610.mp3": {
+"parler": "shi",
+"fr": "Je veux",
+"mot": "ⵔⵉⵖ",
+"source": "cv_41849610"
 },
-"tzm__c-decrire-jaune__matin.mp3": {
-"parler": "tzm",
-"fr": "Jaune",
-"mot": "ⴰⵡⵔⴰⵖ",
-"source": "enregistrement du matin"
+"shi__c-base-je-veux__cv_38267174.mp3": {
+"parler": "shi",
+"fr": "Je veux",
+"mot": "ⵔⵉⵖ",
+"source": "cv_38267174"
 },
-"tzm__c-manger-pomme__matin.mp3": {
-"parler": "tzm",
-"fr": "Pomme",
-"mot": "ⵜⵜⴼⴼⴰⵃ",
-"source": "enregistrement du matin"
+"shi__c-base-je-veux__cv_40041093.mp3": {
+"parler": "shi",
+"fr": "Je veux",
+"mot": "ⵔⵉⵖ",
+"source": "cv_40041093"
 },
-"tzm__c-rural-tamment__matin.mp3": {
-"parler": "tzm",
-"fr": "Miel",
-"mot": "ⵜⴰⵎⵎⵏⵜ",
-"source": "enregistrement du matin"
+"shi__c-base-je-veux__cv_40087410.mp3": {
+"parler": "shi",
+"fr": "Je veux",
+"mot": "ⵔⵉⵖ",
+"source": "cv_40087410"
 },
-"tzm__c-rural-tafunast__matin.mp3": {
-"parler": "tzm",
-"fr": "Vache",
-"mot": "ⵜⴰⴼⵓⵏⴰⵙⵜ",
-"source": "enregistrement du matin"
+"shi__c-personnes-papa__cv_40102789.mp3": {
+"parler": "shi",
+"fr": "Papa",
+"mot": "ⴱⴰⴱⴰ",
+"source": "cv_40102789"
 },
-"tzm__c-rural-tayazidt__matin.mp3": {
-"parler": "tzm",
-"fr": "Poule",
-"mot": "ⵜⴰⴼⵓⵍⵍⵓⵙⵜ",
-"source": "enregistrement du matin"
+"shi__c-personnes-papa__cv_40038498.mp3": {
+"parler": "shi",
+"fr": "Papa",
+"mot": "ⴱⴰⴱⴰ",
+"source": "cv_40038498"
 },
-"tzm__c-rural-ikerri__matin.mp3": {
-"parler": "tzm",
-"fr": "Mouton",
-"mot": "ⴰⵃⵓⵍⵉ",
-"source": "enregistrement du matin"
+"zgh__c-personnes-papa__cv_40593348.mp3": {
+"parler": "zgh",
+"fr": "Papa",
+"mot": "ⴱⴰⴱⴰ",
+"source": "cv_40593348"
 },
-"tzm__c-decrire-froid__matin.mp3": {
-"parler": "tzm",
-"fr": "Froid",
-"mot": "ⵉⵇⵔⴼ",
-"source": "enregistrement du matin"
-},
-"tzm__c-decrire-rouge__matin.mp3": {
-"parler": "tzm",
-"fr": "Rouge",
-"mot": "ⴰⵣⴳⴳⵯⴰⵖ",
-"source": "enregistrement du matin"
-},
-"tzm__c-base-non__matin.mp3": {
-"parler": "tzm",
-"fr": "Non",
-"mot": "ⵓⵀⵓ",
-"source": "enregistrement du matin"
-},
-"tzm__c-boire-eau__matin.mp3": {
-"parler": "tzm",
-"fr": "Eau",
-"mot": "ⴰⵎⴰⵏ",
-"source": "enregistrement du matin"
-},
-"tzm__c-lieux-voiture__matin.mp3": {
-"parler": "tzm",
-"fr": "Voiture",
-"mot": "ⵟⵟⵓⵏⵓⴱⵉⵍ",
-"source": "enregistrement du matin"
-},
-"tzm__c-decrire-petit__matin.mp3": {
-"parler": "tzm",
-"fr": "Petit",
-"mot": "ⵉⵎⵥⵥⵉ",
-"source": "enregistrement du matin"
-},
-"tzm__c-rural-anu__matin.mp3": {
-"parler": "tzm",
+"shi__c-rural-anu__tosd_1624.mp3": {
+"parler": "shi",
 "fr": "Puits",
 "mot": "ⴰⵏⵓ",
-"source": "enregistrement du matin"
+"source": "tosd_1624"
 },
-"tzm__c-manger-pain__matin.mp3": {
-"parler": "tzm",
-"fr": "Pain",
-"mot": "ⴰⵖⵔⵓⵎ",
-"source": "enregistrement du matin"
+"zgh__c-decrire-petit__tosd_594.mp3": {
+"parler": "zgh",
+"fr": "Petit",
+"mot": "ⴰⵎⵥⵥⵢⴰⵏ",
+"source": "tosd_594"
 },
-"tzm__c-rural-aghyul__matin.mp3": {
-"parler": "tzm",
-"fr": "Âne",
-"mot": "ⴰⵖⵢⵓⵍ",
-"source": "enregistrement du matin"
+"zgh__c-decrire-petit__cv_40378252.mp3": {
+"parler": "zgh",
+"fr": "Petit",
+"mot": "ⴰⵎⵥⵥⵢⴰⵏ",
+"source": "cv_40378252"
 },
-"tzm__c-rural-taghatt__matin.mp3": {
-"parler": "tzm",
-"fr": "Chèvre",
-"mot": "ⵜⴰⵖⴰⵟⵟ",
-"source": "enregistrement du matin"
+"zgh__c-base-oui__tosd_1094.mp3": {
+"parler": "zgh",
+"fr": "Oui",
+"mot": "ⵢⴰⵀ",
+"source": "tosd_1094"
 },
-"tzm__c-base-bonjour__matin.mp3": {
-"parler": "tzm",
-"fr": "Bonjour",
-"mot": "ⵙⴰⵍⴰⵎ",
-"source": "enregistrement du matin"
+"zgh__c-base-oui__tosd_1211.mp3": {
+"parler": "zgh",
+"fr": "Oui",
+"mot": "ⵢⴰⵀ",
+"source": "tosd_1211"
 },
-"tzm__c-decrire-chaud__matin.mp3": {
-"parler": "tzm",
-"fr": "Chaud",
-"mot": "ⵉⵃⵎⴰ",
-"source": "enregistrement du matin"
-},
-"shi__c-rural-tala__matin.mp3": {
+"shi__c-personnes-maitresse__cv_40378247.mp3": {
 "parler": "shi",
-"fr": "Source d'eau",
-"mot": "ⴰⵖⴱⴰⵍⵓ",
-"source": "enregistrement du matin"
+"fr": "Maîtresse",
+"mot": "ⵜⴰⵙⵍⵎⴰⴷⵜ",
+"source": "cv_40378247"
 },
-"shi__c-rural-adrar__matin.mp3": {
+"shi__c-base-s-il-te-plait__cv_40038194.mp3": {
 "parler": "shi",
-"fr": "Montagne",
-"mot": "ⴰⴷⵔⴰⵔ",
-"source": "enregistrement du matin"
+"fr": "S'il te plaît",
+"mot": "ⵄⴰⴼⴰⴽ",
+"source": "cv_40038194"
 },
-"shi__c-rural-tazart__matin.mp3": {
+"shi__c-base-s-il-te-plait__cv_40440455.mp3": {
 "parler": "shi",
-"fr": "Figues",
-"mot": "ⵜⴰⵣⴰⵔⵜ",
-"source": "enregistrement du matin"
+"fr": "S'il te plaît",
+"mot": "ⵄⴰⴼⴰⴽ",
+"source": "cv_40440455"
 },
-"shi__c-manger-pain__matin.mp3": {
+"shi__c-base-ou-est-__cv_38280000.mp3": {
 "parler": "shi",
-"fr": "Pain",
-"mot": "ⴰⵖⵔⵓⵎ",
-"source": "enregistrement du matin"
+"fr": "Où est ?",
+"mot": "ⵎⴰⵏⵉ",
+"source": "cv_38280000"
 },
-"shi__c-lieux-maison__matin.mp3": {
+"shi__c-base-ou-est-__cv_40040275.mp3": {
 "parler": "shi",
+"fr": "Où est ?",
+"mot": "ⵎⴰⵏⵉ",
+"source": "cv_40040275"
+},
+"shi__c-base-ou-est-__cv_40175398.mp3": {
+"parler": "shi",
+"fr": "Où est ?",
+"mot": "ⵎⴰⵏⵉ",
+"source": "cv_40175398"
+},
+"tzm__c-lieux-maison__cv_42737714.mp3": {
+"parler": "tzm",
 "fr": "Maison",
-"mot": "ⵜⵉⴳⵎⵎⵉ",
-"source": "enregistrement du matin"
+"mot": "ⵜⴰⴷⴷⴰⵔⵜ",
+"source": "cv_42737714"
 },
-"shi__c-rural-aghyul__matin.mp3": {
+"tzm__c-lieux-maison__cv_40071306.mp3": {
+"parler": "tzm",
+"fr": "Maison",
+"mot": "ⵜⴰⴷⴷⴰⵔⵜ",
+"source": "cv_40071306"
+},
+"tzm__c-base-je-veux__cv_42737730.mp3": {
+"parler": "tzm",
+"fr": "Je veux",
+"mot": "ⵔⵉⵖ",
+"source": "cv_42737730"
+},
+"tzm__c-base-je-veux__cv_40934180.mp3": {
+"parler": "tzm",
+"fr": "Je veux",
+"mot": "ⵔⵉⵖ",
+"source": "cv_40934180"
+},
+"tzm__c-base-ou-est-__cv_42737569.mp3": {
+"parler": "tzm",
+"fr": "Où est ?",
+"mot": "ⵎⴰⵏⵉ",
+"source": "cv_42737569"
+},
+"tzm__c-base-ou-est-__cv_43372142.mp3": {
+"parler": "tzm",
+"fr": "Où est ?",
+"mot": "ⵎⴰⵏⵉ",
+"source": "cv_43372142"
+},
+"zgh__c-manger-pain__cv_40957121.mp3": {
+"parler": "zgh",
+"fr": "Pain",
+"mot": "ⴰⵖⵔⵓⵎ",
+"source": "cv_40957121"
+},
+"zgh__c-actions-regarder__tosd_1625.mp3": {
+"parler": "zgh",
+"fr": "Regarder",
+"mot": "ⵙⵎⵓⵇⵇⵍ",
+"source": "tosd_1625"
+},
+"shi__c-actions-ouvrir__cv_40097598.mp3": {
 "parler": "shi",
-"fr": "Âne",
-"mot": "ⴰⵖⵢⵓⵍ",
-"source": "enregistrement du matin"
-},
-"shi__c-base-bonjour__matin.mp3": {
-"parler": "shi",
-"fr": "Bonjour",
-"mot": "ⴰⵣⵓⵍ",
-"source": "enregistrement du matin"
-},
-"rif__c-actions-dormir__matin.mp3": {
-"parler": "rif",
-"fr": "Dormir",
-"mot": "ⵟⵟⵚ",
-"source": "enregistrement du matin"
-},
-"rif__c-boire-eau__matin.mp3": {
-"parler": "rif",
-"fr": "Eau",
-"mot": "ⴰⵎⴰⵏ",
-"source": "enregistrement du matin"
-},
-"rif__c-actions-manger__matin.mp3": {
-"parler": "rif",
-"fr": "Manger",
-"mot": "ⵛⵛ",
-"source": "enregistrement du matin"
-},
-"rif__c-besoins-dormir__matin.mp3": {
-"parler": "rif",
-"fr": "Dormir",
-"mot": "ⵟⵟⵚ",
-"source": "enregistrement du matin"
-},
-"rif__c-actions-boire__matin.mp3": {
-"parler": "rif",
-"fr": "Boire",
-"mot": "ⵙⵓ",
-"source": "enregistrement du matin"
-},
-"rif__c-personnes-maman__matin.mp3": {
-"parler": "rif",
-"fr": "Maman",
-"mot": "ⵢⵎⵎⴰ",
-"source": "enregistrement du matin"
-},
-"zgh__c-base-merci__matin.mp3": {
-"parler": "zgh",
-"fr": "Merci",
-"mot": "ⵜⴰⵏⵎⵎⵉⵔⵜ",
-"source": "enregistrement du matin"
-},
-"zgh__c-rural-adrar__matin.mp3": {
-"parler": "zgh",
-"fr": "Montagne",
-"mot": "ⴰⴷⵔⴰⵔ",
-"source": "enregistrement du matin"
-},
-"zgh__c-actions-ouvrir__matin.mp3": {
-"parler": "zgh",
 "fr": "Ouvrir",
 "mot": "ⵕⵥⵎ",
-"source": "enregistrement du matin"
+"source": "cv_40097598"
 },
-"zgh__c-base-attends__matin.mp3": {
-"parler": "zgh",
-"fr": "Attends",
-"mot": "ⵇⵇⵍ",
-"source": "enregistrement du matin"
+"shi__c-personnes-mamie__tosd_1587.mp3": {
+"parler": "shi",
+"fr": "Mamie",
+"mot": "ⵊⴷⴷⴰ",
+"source": "tosd_1587"
 },
-"zgh__c-base-non__matin.mp3": {
-"parler": "zgh",
-"fr": "Non",
-"mot": "ⵓⵀⵓ",
-"source": "enregistrement du matin"
+"shi__c-actions-lire__tosd_1561.mp3": {
+"parler": "shi",
+"fr": "Lire",
+"mot": "ⵖⵔ",
+"source": "tosd_1561"
 },
-"zgh__c-rural-tazart__matin.mp3": {
+"zgh__c-rural-aghyul__cv_40055215.mp3": {
 "parler": "zgh",
-"fr": "Figues",
-"mot": "ⵜⴰⵣⴰⵔⵜ",
-"source": "enregistrement du matin"
-},
-"zgh__c-rural-iger__matin.mp3": {
-"parler": "zgh",
-"fr": "Champs / Jardin",
-"mot": "ⵉⴳⵔ",
-"source": "enregistrement du matin"
-},
-"zgh__c-base-bonjour__matin.mp3": {
-"parler": "zgh",
-"fr": "Bonjour",
-"mot": "ⴰⵣⵓⵍ",
-"source": "enregistrement du matin"
-},
-"zgh__c-base-encore__matin.mp3": {
-"parler": "zgh",
-"fr": "Encore",
-"mot": "ⵔⵏⵓ",
-"source": "enregistrement du matin"
+"fr": "Âne",
+"mot": "ⴰⵖⵢⵓⵍ",
+"source": "cv_40055215"
 }
 },
 "mots_possibles": {
@@ -777,7 +711,7 @@
 "ⴰⵣⵎⵎⵓⵔ",
 "ⴰⵣⵔⵇⵉ",
 "ⴰⵣⵣⵍ",
-"ⴱⴰⴱⴰ",
+"ⴱⴱⴰ",
 "ⴱⴱⴰ ⵃⵍⵍⵓ",
 "ⴱⴱⵉ",
 "ⴱⴷⴷⵍ",
@@ -928,6 +862,7 @@
 "ⵙⵔ",
 "ⵙⵙⵉⵔⴷ",
 "ⵙⵙⵓⵇ",
+"ⵛⵓⴽⵔⴰⵏ",
 "ⵛⵛ",
 "ⵛⵡⴰⵢⵜ",
 "ⵜⴰⴷⴷⴰⵔⵜ",
@@ -1042,7 +977,6 @@
 "ⵜⴰⵔⴷⴰ",
 "ⵜⴰⵖⴰⴹⵜ",
 "ⵜⴰⵙⵍⵎⴰⴷⵜ",
-"ⵜⴰⵢⴰⵥⵉⴹⵜ",
 "ⵜⴰⵣⴰⵔⵜ",
 "ⵜⴰⵣⴳⵓⵜ",
 "ⵜⵉⴽⵍⵉⵍⵜ",
