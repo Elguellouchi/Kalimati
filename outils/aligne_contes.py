@@ -17,7 +17,9 @@ for n in ('tzm_word-list_1973_01', 'tzm_conversation_1980_01'):
         journal[u] = len(b); (U / f'{n}.{ext}').write_bytes(b); time.sleep(8)
     f = U / f'{n}.wav'
     if f.exists():
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(f), '-ac', '1', '-ar', '22050', '-sample_fmt', 's16', str(f.with_suffix('.flac'))], check=True); f.unlink()
+        ko = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(f), '-ac', '1', '-ar', '22050', '-sample_fmt', 's16', str(f.with_suffix('.flac'))]).returncode
+        if ko: journal[n + ' début reçu'] = repr(f.read_bytes()[:600]); f.unlink(); f.with_suffix('.flac').unlink(missing_ok=True); continue
+        f.unlink()
         journal[n] = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(f.with_suffix('.flac'))], capture_output=True, text=True).stdout.strip()
 (U / 'journal.json').write_text(json.dumps(journal, ensure_ascii=False, indent=1), 'utf-8'); print(journal, flush=True)
 
