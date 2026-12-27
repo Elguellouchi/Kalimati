@@ -1,6 +1,6 @@
 name: Essai de l'écran Parler
 # Branche de contrôle, jamais à fusionner. Tout tourne sur la machine d'essai : aucun accès au site en ligne.
-on: { push: { branches: [essai-parler] } }
+on: { push: { branches: [essai-parler], paths: ['tools/e2e/parler-une-phrase.spec.mjs', 'css/**', 'modules/**'] } }
 permissions: { contents: read }
 jobs:
   essai:
