@@ -1059,6 +1059,46 @@
 "licence": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Zgh-tazart_%E2%B5%9C%E2%B4%B0%E2%B5%A3%E2%B4%B0%E2%B5%94%E2%B5%9C.ogg",
 "changements": "silences coupés, souffle réduit, volume réglé"
+},
+"tzm__rouge-cvA__phrase.mp3": {
+"parler": "tzm",
+"fr": "Rouge",
+"mot": "ⴰⵣⴳⴳⵯⴰⵖ",
+"source": "cv_41616796",
+"auteur": "Common Voice",
+"licence": "CC0",
+"page": "",
+"changements": "essai"
+},
+"tzm__rouge-cvB__phrase.mp3": {
+"parler": "tzm",
+"fr": "Rouge",
+"mot": "ⴰⵣⴳⴳⵯⴰⵖ",
+"source": "cv_41616796",
+"auteur": "Common Voice",
+"licence": "CC0",
+"page": "",
+"changements": "essai"
+},
+"tzm__rouge-cvC__phrase.mp3": {
+"parler": "tzm",
+"fr": "Rouge",
+"mot": "ⴰⵣⴳⴳⵯⴰⵖ",
+"source": "cv_41616796",
+"auteur": "Common Voice",
+"licence": "CC0",
+"page": "",
+"changements": "essai"
+},
+"tzm__rouge-jaou-azugwagh__matin.mp3": {
+"parler": "tzm",
+"fr": "Rouge",
+"mot": "ⴰⵣⵓⴳⵯⴰⵖ",
+"source": "tzm-rouge-1",
+"auteur": "Ismail Jaou (voix) ; Anass Sedrati (mise en ligne)",
+"licence": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tzm_%E2%B4%B0%E2%B5%A3%E2%B5%93%E2%B4%B3%E2%B5%AF%E2%B4%B0%E2%B5%96.ogg",
+"changements": "silences coupés, souffle réduit, volume réglé"
 }
 },
 "mots_possibles": {
@@ -1187,6 +1227,7 @@
 "ⴰⵣⴳⴳⵯⴰⵖ",
 "ⴰⵣⵉⵣⴰⵡ",
 "ⴰⵣⵎⵎⵓⵔ",
+"ⴰⵣⵓⴳⵯⴰⵖ",
 "ⴰⵣⵔⵇⵉ",
 "ⴰⵣⵣⵍ",
 "ⴱⴱⴰ",
