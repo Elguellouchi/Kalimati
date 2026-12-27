@@ -37,3 +37,4 @@ for n in ('tzm_word-list_1973_01', 'tzm_conversation_1980_01'):
             S = sp[k:k + len(m)]; k += len(m); Q.append([num, qui, b, m, round(S[0].start * .02, 2), round(S[-1].end * .02, 2), round(float(np.mean([s.score for s in S])), 3)])
         res[n]['mots'] = Q; print(n, len(Q), float(np.mean([x[6] for x in Q])), flush=True)
 (R / 'ucla_reperes.json').write_text(json.dumps(res, ensure_ascii=False), 'utf-8')
+# relancé : l'envoi du résultat avait croisé un autre envoi
