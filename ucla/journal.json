@@ -9,5 +9,9 @@
  "https://archive.phonetics.ucla.edu/Language/TZM/tzm_word-list_1973_01.mp3": 132,
  "tzm_word-list_1973_01.mp3 début": "version https://git-lfs.github.com/spec/v1\noid sha256:d09d9126bed341299c089e9beeeb0966340839b90fa03a08af6efc6c121966b0\nsize 3207089\n",
  "https://archive.phonetics.ucla.edu/Language/TZM/tzm_conversation_1980_01.mp3": 133,
- "tzm_conversation_1980_01.mp3 début": "version https://git-lfs.github.com/spec/v1\noid sha256:ee24964c8310577785dd7805cb70955c6ccd1c72af7168c6aabb85e055d6bcbf\nsize 10196624\n"
+ "tzm_conversation_1980_01.mp3 début": "version https://git-lfs.github.com/spec/v1\noid sha256:ee24964c8310577785dd7805cb70955c6ccd1c72af7168c6aabb85e055d6bcbf\nsize 10196624\n",
+ "dépôt officiel, tzm_word-list_1973_01.mp3": 3207089,
+ "tzm_word-list_1973_01": "{\n    \"programs\": [\n\n    ],\n    \"stream_groups\": [\n\n    ],\n    \"streams\": [\n        {\n            \"sample_rate\": \"44100\",\n            \"channels\": 1\n        }\n    ],\n    \"format\": {\n        \"duration\": \"200.437500\",\n        \"bit_rate\": \"128003\"\n    }\n}\n",
+ "dépôt officiel, tzm_conversation_1980_01.mp3": 10196624,
+ "tzm_conversation_1980_01": "{\n    \"programs\": [\n\n    ],\n    \"stream_groups\": [\n\n    ],\n    \"streams\": [\n        {\n            \"sample_rate\": \"44100\",\n            \"channels\": 1\n        }\n    ],\n    \"format\": {\n        \"duration\": \"637.283250\",\n        \"bit_rate\": \"128001\"\n    }\n}\n"
 }
