@@ -1,0 +1,41 @@
+2026-12-27 18:58:14.403 App[21121:65741] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/61FE0442-371A-460E-8B16-FA46A7884FD0/Library/Cookies/ma.kalimati.app.binarycookies
+⚡️  Loading app at capacitor://localhost...
+SplashScreen.hideSplash: SplashScreen was automatically hidden after default timeout. You should call `SplashScreen.hide()` as soon as your web app is loaded (or increase the timeout). Read more at https://capacitorjs.com/docs/apis/splash-screen#hiding-the-splash-screen
+⚡️  WebView loaded
+⚡️  To Native ->  TextToSpeech stop 21642131
+⚡️  TO JS undefined
+⚡️  To Native ->  TextToSpeech stop 21642132
+⚡️  TO JS undefined
+⚡️  [log] - ESSAI vide-fr {"ecran":[402,874],"marges":[62,34],"rangees":3,"barre":[70,73],"outils":[151,56],"titre":[217,24],"cadre":null,"onglets":[249,54],"grille":[311,445],"oups":[710,56],"menu":[766,74]}
+⚡️  To Native ->  Haptics impact 21642133
+⚡️  To Native ->  TextToSpeech stop 21642134
+⚡️  TO JS undefined
+⚡️  TO JS undefined
+⚡️  [log] - ESSAI jeveux-fr {"ecran":[402,874],"marges":[62,34],"rangees":3,"barre":[70,73],"outils":[151,56],"titre":[217,24],"cadre":null,"onglets":[249,54],"grille":[311,445],"oups":[710,56],"menu":[766,74]}
+⚡️  To Native ->  TextToSpeech stop 21642135
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 21642136
+⚡️  To Native ->  TextToSpeech stop 21642137
+⚡️  TO JS undefined
+⚡️  TO JS undefined
+⚡️  [log] - ESSAI deux-fr {"ecran":[402,874],"marges":[62,34],"rangees":2,"barre":[70,73],"outils":[151,56],"titre":[217,24],"cadre":null,"onglets":[249,54],"grille":[311,226],"oups":[625,56],"menu":[766,74]}
+⚡️  WebView loaded
+⚡️  To Native ->  TextToSpeech stop 63465522
+⚡️  TO JS undefined
+⚡️  To Native ->  TextToSpeech stop 63465523
+⚡️  TO JS undefined
+⚡️  [log] - ESSAI vide-dr {"ecran":[402,874],"marges":[62,34],"rangees":3,"barre":[70,73],"outils":[151,56],"titre":[217,24],"cadre":null,"onglets":[249,54],"grille":[311,445],"oups":[710,56],"menu":[766,74]}
+⚡️  To Native ->  Haptics impact 63465524
+⚡️  To Native ->  TextToSpeech stop 63465525
+⚡️  TO JS undefined
+⚡️  TO JS undefined
+⚡️  [log] - ESSAI jeveux-dr {"ecran":[402,874],"marges":[62,34],"rangees":3,"barre":[70,73],"outils":[151,56],"titre":[217,24],"cadre":null,"onglets":[249,54],"grille":[311,445],"oups":[710,56],"menu":[766,74]}
+⚡️  To Native ->  TextToSpeech stop 63465526
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 63465527
+⚡️  TO JS undefined
+⚡️  To Native ->  TextToSpeech stop 63465528
+⚡️  TO JS undefined
+⚡️  [log] - ESSAI deux-dr {"ecran":[402,874],"marges":[62,34],"rangees":2,"barre":[70,73],"outils":[151,56],"titre":[217,24],"cadre":null,"onglets":[249,54],"grille":[311,226],"oups":[625,56],"menu":[766,74]}
+⚡️  [log] - ESSAI FIN {}
+ma.kalimati.app: 21121
