@@ -8,12 +8,13 @@ import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache } from './support.mjs'
 
 // [écran, largeur, hauteur, rangées entières exigées après « Je veux », marges de l'iPhone : haut, droite, bas, gauche]
 const TELEPHONES = [
-  ['iPhone SE', 375, 667, 3], ['iPhone, barres de Safari', 390, 664, 3], ['iPhone 13', 390, 844, 3, [47, 0, 34, 0]],
+  ['petit iPhone', 320, 568, 2], ['petit Android', 360, 640, 3], ['iPhone SE', 375, 667, 3], ['iPhone, barres de Safari', 390, 664, 3], ['iPhone 13', 390, 844, 3, [47, 0, 34, 0]],
   ['iPhone 17, celui d’Aziz', 402, 874, 3, [62, 0, 34, 0]], ['grand iPhone', 440, 956, 3, [62, 0, 34, 0]], ['grand Android', 412, 915, 3, [24, 0, 24, 0]],
 ];
+const AZIZ = TELEPHONES.find(([nom]) => nom.includes('Aziz'));
 const COUCHES = [['iPhone 17 tenu de côté', 874, 402, 1, [0, 62, 21, 62]], ['iPhone SE tenu de côté', 667, 375, 1]];
 const LARGES = [['iPad mini', 744, 1133, 2], ['iPad', 820, 1180, 2], ['iPad couché', 1180, 820, 1], ['ordinateur', 1280, 800, 1]];
-const LANGUES = [['français', 'fr'], ['darija, lettres arabes', 'dr', { darijaScript: 'arabe' }], ['arabe', 'ar'], ['amazigh', 'zgh', { amazighScript: 'both' }], ['anglais', 'en'], ['allemand', 'de']];
+const LANGUES = [['français', 'fr'], ['darija, lettres arabes', 'dr', { darijaScript: 'arabe' }], ['darija, lettres latines', 'dr', { darijaScript: 'latin' }], ['arabe', 'ar'], ['amazigh', 'zgh', { amazighScript: 'both' }], ['anglais', 'en'], ['allemand', 'de']];
 
 // Dans la page : les rangées entières et touchables, la place de la première carte, et les endroits où la phrase est écrite hors de la barre.
 function lireParler() {
@@ -27,11 +28,13 @@ function lireParler() {
     const cle = getComputedStyle(el).gridRowStart;
     rangees.set(cle, [...(rangees.get(cle) || []), touchable(el, 4)]);
   }
+  // Les petites voyelles de l'arabe ne comptent pas : « أُرِيدُ » et « أريد » sont le même mot à l'écran.
+  const texte = (t) => t.replace(/[\u0640\u064B-\u065F\u0670]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
   const bande = [...document.querySelectorAll('#strip-cards .label')].map((n) => n.textContent.replace(/\s+/g, ' ').trim());
-  const phrase = bande.join(' ').toLowerCase();
+  const phrase = texte(bande.join(' '));
   const repetee = !phrase ? [] : [...document.querySelectorAll('body *')]
     .filter((el) => !el.closest('#strip, .grid, .talk-rail, .suggest-row, script, style') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
-    .filter((el) => el.textContent.replace(/\s+/g, ' ').toLowerCase().includes(phrase) && touchable(el)).map((el) => `${el.tagName}.${el.className} « ${el.textContent.trim()} »`);
+    .filter((el) => texte(el.textContent).includes(phrase) && touchable(el)).map((el) => `${el.tagName}.${el.className} « ${el.textContent.trim()} »`);
   return { bande, repetee, entieres: [...rangees.values()].filter((r) => r.every(Boolean)).length, haut: Math.round(boite(grille.querySelector('button.card[data-card-id]')).top), defile: document.querySelector('.board-scroll').scrollTop + document.getElementById('view').scrollTop,
     deborde: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 }
@@ -92,12 +95,12 @@ test('une phrase c — dans la langue de l’enfant, sens de lecture compris', a
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   for (const [nom, lang, reglages = {}] of LANGUES) {
     await page.evaluate(async (valeurs) => { const db = await import(new URL('db.js', location.href).href); for (const [cle, valeur] of Object.entries(valeurs)) await db.setSetting(cle, valeur); }, { lang, ...reglages });
-    for (const ecran of [TELEPHONES[3], COUCHES[0], LARGES[1]]) { await ouvrir(page, ecran); await verifier(page, ecran, `${nom}, ${ecran[0]}`, { bouge: ecran === LARGES[1] }); }
+    for (const ecran of [AZIZ, COUCHES[0], LARGES[1]]) { await ouvrir(page, ecran); await verifier(page, ecran, `${nom}, ${ecran[0]}`, { bouge: ecran === LARGES[1] }); }
   }
 });
 
 test('une phrase d — dire, effacer, remettre et « Je montre » : tout se fait depuis la barre', async ({ page }) => {
-  await ouvrir(page, TELEPHONES[3]);
+  await ouvrir(page, AZIZ);
   await poserLeMot(page, 'c-base-je-veux', 1);
   for (const id of ['btn-play', 'btn-back', 'btn-clear']) { const r = await page.locator(`#${id}`).boundingBox(); expect(Math.min(r.width, r.height), id).toBeGreaterThanOrEqual(44); }
   await page.locator('#btn-play').click();
@@ -112,7 +115,16 @@ test('une phrase d — dire, effacer, remettre et « Je montre » : tout se fait
   expect((await page.evaluate(lireParler)).repetee).toEqual([]);
 });
 
-test('une phrase e — le bouton de la barre des temps écrit la phrase seulement quand elle dit plus que la barre', async ({ page }) => {
+test('une phrase e — sans Internet : le message est écrit une fois, Toilettes, Pause et Aide gardent leurs mots', async ({ page }) => {
+  for (const ecran of [TELEPHONES[0], AZIZ, COUCHES[0]]) {
+    await ouvrir(page, ecran);
+    await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false }); window.dispatchEvent(new Event('offline')); });
+    await expect(page.locator('#offline-banner')).toBeVisible(); await expect(page.locator('#net-pill')).toBeHidden();
+    for (const id of ['toilet', 'kid-pause', 'kid-aide']) expect((await page.locator(`#${id}`).boundingBox()).width, `${ecran[0]} : ${id}`).toBeGreaterThanOrEqual(54);
+  }
+});
+
+test('une phrase f — le bouton de la barre des temps écrit la phrase seulement quand elle dit plus que la barre', async ({ page }) => {
   await ouvrir(page, LARGES[1]);
   await poserLeMot(page, 'c-base-je-veux', 1);
   const bouton = page.locator('#morph-slot .coach-sentence');
