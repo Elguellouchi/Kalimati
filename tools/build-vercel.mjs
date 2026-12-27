@@ -15,7 +15,6 @@ import { cp, lstat, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:f
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FILES, DIRS, checkSite, isPublished, requireSource } from './site-files.mjs';
-import { fairePaquets } from './paquets.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TEXT_FILE = /\.(?:html?|js|mjs|css|json|webmanifest|svg|xml|txt|csv)$/i;
@@ -61,7 +60,8 @@ for (const name of DIRS) await cp(resolve(ROOT, name), resolve(appDir, name), { 
 await normalizeTree(appDir);
 const checked = await checkSite(appDir);
 // Version légère (11.13) : les paquets se font en dernier, sur les fichiers tels qu'ils partent.
-const paquets = fairePaquets(appDir);
+// Version de secours (11.17) : sans paquets, l'application redemande ses fichiers au site, comme en 11.12.
+const paquets = null;
 
 if (mode === 'preview') {
   // Page d'accueil de l'aperçu : renvoie vers /essai/ (aucun script, aucune requête externe).
