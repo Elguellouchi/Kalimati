@@ -1092,7 +1092,7 @@
 "entendu": "trajam",
 "rang": 1,
 "sur": 93,
-"ecart": 6.78,
+"ecart": 6.77,
 "premiers": [
 "ⵔⴰⵊⴰ",
 "ⴰⵔⵥⵎ",
@@ -2156,6 +2156,46 @@
 "premiers": [
 "ⴷ",
 "ⴷⴷⵓ",
+"ⵙⵓ"
+]
+},
+"tzm__stp-b.mp3": {
+"parler": "tzm",
+"fr": "S'il te plaît",
+"mot": "ⵄⴰⴼⴰⴽ",
+"source": "tzm-s-il-te-plait-1.ogg",
+"coupe": [
+0.22,
+0.715
+],
+"attendu_lettres": "'afak",
+"entendu": "'afk",
+"rang": 1,
+"sur": 99,
+"ecart": 7.93,
+"premiers": [
+"ⵄⴰⴼⴰⴽ",
+"ⴳ",
+"ⴰⵜⴰⵢ"
+]
+},
+"tzm__stp-c.mp3": {
+"parler": "tzm",
+"fr": "S'il te plaît",
+"mot": "ⵄⴰⴼⴰⴽ",
+"source": "conte3.opus",
+"coupe": [
+490.355,
+490.71
+],
+"attendu_lettres": "'afak",
+"entendu": "yaty",
+"rang": 6,
+"sur": 99,
+"ecart": -5.63,
+"premiers": [
+"ⴰⵜⴰⵢ",
+"ⵙⴰⴼⵉ",
 "ⵙⵓ"
 ]
 }
