@@ -762,6 +762,7 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
 @media (min-width: 601px) {
   .morph-slot > .coach { flex-direction: row; align-items: center; gap: 10px; }
   .morph-slot .coach-row, .morph-slot .coach-tenses { flex: none; }
+  .morph-slot .coach-tense { min-height: 44px; } /* 42 avant : la ligne en fait déjà 44 */
   .morph-slot .coach-sentence { flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; justify-content: center; }
 }
 

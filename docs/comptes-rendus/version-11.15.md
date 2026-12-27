@@ -32,6 +32,7 @@ Mesurées dans de vrais navigateurs, type iPhone et type Android : 18 langues et
 - **Le gros bouton « Dire la phrase »** : c'est le bouton ▶ de la barre.
 - **« Effacer » puis « Remettre »** : ce sont ↩ et ✕ dans la barre. Un deuxième toucher sur ✕ remet la phrase pendant 4 secondes.
 - **« manger → mange »**, la forme du mot dans la phrase : parti de l'écran. La carte de la barre montre déjà la bonne forme.
+- **Une longue phrase d'un seul regard :** sur téléphone, la barre montre deux mots à la fois. Il faut la faire glisser pour lire le reste. C'était déjà ainsi sur les téléphones de moins de 800 points.
 
 ## Ce que coûtent les autres éléments
 Sur l'iPhone d'Aziz, en points de hauteur. Une rangée de mots en prend 109.
