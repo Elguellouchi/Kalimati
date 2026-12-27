@@ -1,0 +1,30 @@
+[pixel-5-chromium] › lot-l-design.spec.mjs:108:1 › L1-b — le compteur 0/4 est caché pour l’enfant, visible pour le parent
+[pixel-5-chromium] › lot-l-design.spec.mjs:116:1 › L1-c — le choix des raccourcis est réglable et gardé après rechargement
+[pixel-5-chromium] › lot-l-design.spec.mjs:130:1 › L1-d — toucher Pause ouvre une carte plein écran et note la demande
+[pixel-5-chromium] › lot-l-design.spec.mjs:145:1 › L1-e — Fermer ramène à l’écran d’avant sans perdre la phrase
+[pixel-5-chromium] › lot-l-design.spec.mjs:158:1 › L1-f — carte Pause en arabe (RTL) et en Doux sombre, contraste ≥ 4,5:1
+[pixel-5-chromium] › lot-l-design.spec.mjs:179:1 › L1-g — 5 espaces pour l’enfant, 6 avec Progrès pour le parent
+[pixel-5-chromium] › lot-l-design.spec.mjs:197:1 › L2-a — la zone image a la même surface sur toutes les cartes (moins de 25 % d’écart)
+[pixel-5-chromium] › lot-l-design.spec.mjs:217:1 › L2-b — aucun libellé coupé au milieu d’un mot, ponctuation insécable (FR, DR, AR)
+[pixel-5-chromium] › lot-l-design.spec.mjs:241:1 › L2-c — trois rangées complètes visibles à 390 × 664
+[pixel-5-chromium] › lot-l-design.spec.mjs:270:1 › L2-d — le choix touché reçoit un rond vert coché, les autres s’estompent
+[pixel-5-chromium] › lot-l-design.spec.mjs:326:1 › L3-a — chaque étape de Ma journée a une case « Fini » ≥ 56 px
+[pixel-5-chromium] › lot-l-design.spec.mjs:340:1 › L3-b — cocher l’étape 1 met l’étape 2 en « Maintenant » et met à jour l’Accueil
+[pixel-5-chromium] › lot-l-design.spec.mjs:357:1 › L3-c — la coche survit au rechargement le même jour et disparaît le lendemain
+[pixel-5-chromium] › lot-l-design.spec.mjs:376:1 › L3-d — le ciel suit l’heure du téléphone (matin, soir, nuit)
+[pixel-5-chromium] › lot-l-design.spec.mjs:392:1 › L3-e — le jardin grandit une fois par jour, jamais ne recule
+[pixel-5-chromium] › lot-l-design.spec.mjs:444:1 › L4-a — cinq grands ronds « Je me sens » ≥ 120 px, sans chevauchement
+[pixel-5-chromium] › lot-l-design.spec.mjs:473:1 › L4-b — aucun rond rouge et contraste du mot ≥ 4,5:1 (clair et sombre)
+[pixel-5-chromium] › lot-l-design.spec.mjs:494:1 › L4-c — toucher « Triste » dit la phrase et note l’émotion dans le journal
+[pixel-5-chromium] › lot-l-design.spec.mjs:505:1 › L4-d — « Beaucoup » dit la phrase avec « très »
+[pixel-5-chromium] › lot-l-design.spec.mjs:514:1 › L4-e — la fiche « Sur moi » se remplit en mode parent et s’affiche pour l’enfant
+[pixel-5-chromium] › lot-l-design.spec.mjs:541:1 › L5-a — « Pluie » démarre un vrai son local, fermer l’arrête
+[pixel-5-chromium] › lot-l-design.spec.mjs:572:1 › L5-b — mode « moins de choses » : aucune animation, suggestions masquées
+[pixel-5-chromium] › lot-l-design.spec.mjs:593:1 › L6-a/b — un chiffre juste, une comparaison neutre et une courbe qui s’arrête aujourd’hui
+[pixel-5-chromium] › lot-l-design.spec.mjs:617:1 › L6-c — état vide honnête : 3 jours → message, aucune courbe vide
+[pixel-5-chromium] › lot-l-design.spec.mjs:630:1 › L6-d — les 3 filtres d’objectifs affichent des nombres cohérents
+[pixel-5-chromium] › lot-l-design.spec.mjs:651:1 › L6-e — premier lancement : un seul bouton principal, visible, promesse exacte
+[pixel-5-chromium] › lot-l-design.spec.mjs:667:1 › L7-a — la page Découvrir tient sans défilement horizontal à 390 et 1280
+[pixel-5-chromium] › lot-l-design.spec.mjs:687:1 › L7-b — aucune requête vers un autre domaine sur la page Découvrir
+[pixel-5-chromium] › lot-l-design.spec.mjs:700:1 › L7-c — la page arabe est en RTL et garde les 9 sections
+[pixel-5-chromium] › lot-l-design.spec.mjs:77:1 › L1-a — trois raccourcis et le cadenas, une ligne sans chevauchement (FR et AR)

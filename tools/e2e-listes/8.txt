@@ -1,0 +1,25 @@
+[pixel-5-chromium] › lot-ae-sans-francais.spec.mjs:103:1 › jeux : le pictogramme du mot, pas l’emoji du téléphone
+[pixel-5-chromium] › lot-ae-sans-francais.spec.mjs:113:1 › « Trouve l’intrus » : au moins trois images, même au premier niveau
+[pixel-5-chromium] › lot-ae-sans-francais.spec.mjs:120:3 › ar : une étape de la journée n’est jamais dite en français
+[pixel-5-chromium] › lot-ae-sans-francais.spec.mjs:120:3 › dr : une étape de la journée n’est jamais dite en français
+[pixel-5-chromium] › lot-ae-sans-francais.spec.mjs:38:3 › ar : accueil et espaces de l’enfant sans français
+[pixel-5-chromium] › lot-ae-sans-francais.spec.mjs:38:3 › dr : accueil et espaces de l’enfant sans français
+[pixel-5-chromium] › lot-ae-sans-francais.spec.mjs:53:1 › retour au français : l’écran reprend ses textes
+[pixel-5-chromium] › lot-ae-sans-francais.spec.mjs:92:3 › puzzle B.14 : aucune pièce vide
+[pixel-5-chromium] › lot-ae-sans-francais.spec.mjs:92:3 › puzzle B.2 : aucune pièce vide
+[iphone-13-webkit] › safari-reel.spec.mjs:205:3 › Lot K — vrai Safari 390 × 664 › a — Parler au repos : au moins 3 rangées complètes
+[iphone-13-webkit] › safari-reel.spec.mjs:212:3 › Lot K — vrai Safari 390 × 664 › b — Parler après 1 puis 3 cartes : 3 rangées et phrase lisible
+[iphone-13-webkit] › safari-reel.spec.mjs:230:3 › Lot K — vrai Safari 390 × 664 › c — chaque carte visible a son image et son libellé, aucune coupée en haut
+[iphone-13-webkit] › safari-reel.spec.mjs:242:3 › Lot K — vrai Safari 390 × 664 › d — Bulles : 3 bulles visibles dans le cadre (clair, sombre, mouvement réduit)
+[iphone-13-webkit] › safari-reel.spec.mjs:266:3 › Lot K — vrai Safari 390 × 664 › e — Lexique : ni liste de mots ni défilement au chargement
+[iphone-13-webkit] › safari-reel.spec.mjs:289:3 › Lot K — vrai Safari 390 × 664 › f — Chercher un mot : rien avant une lettre, 50 résultats puis « Voir plus »
+[iphone-13-webkit] › safari-reel.spec.mjs:320:3 › Lot K — vrai Safari 390 × 664 › g — barre du haut en mode parent : aucune pilule ni texte coupé à 390 px
+[iphone-13-webkit] › safari-reel.spec.mjs:349:3 › Lot K — vrai Safari 390 × 664 › h — en bas de Parler : SUGGESTIONS et « Options adultes » entiers (FR et AR)
+[pixel-5-chromium] › critical-flows.spec.mjs:111:1 › f — remise en ordre automatique : retour visible même si les cartes sont déjà ordonnées
+[pixel-5-chromium] › critical-flows.spec.mjs:16:1 › a — ouverture à froid : la grille « Parler » s’affiche en moins de 3 s
+[pixel-5-chromium] › critical-flows.spec.mjs:22:1 › b — trois cartes touchées : la phrase contient les trois cartes
+[pixel-5-chromium] › critical-flows.spec.mjs:30:1 › c — rechargement : les cartes de l’enfant sont toujours là
+[pixel-5-chromium] › critical-flows.spec.mjs:60:1 › e — grille Parler/Manger : colonnes exactes et cartes sans chevauchement
+[iphone-13-webkit] › measure-session.spec.mjs:166:1 › séance : démarrage, journal tagué, minuteur, reprise et fin
+[iphone-13-webkit] › measure-session.spec.mjs:255:1 › séances : historique, filtre d’activité, trait de phase, CSV et 390 px
+[iphone-13-webkit] › trial-offline.spec.mjs:9:1 › hors ligne d’essai — l’application et une carte neutre persistent dans le cache isolé

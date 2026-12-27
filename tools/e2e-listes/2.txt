@@ -1,0 +1,26 @@
+[iphone-13-webkit] › theme-doux.spec.mjs:431:1 › Lot 9 — un téléphone neuf démarre en Doux
+[iphone-13-webkit] › theme-doux.spec.mjs:449:1 › Lot 9 — un téléphone v10.45 sans marqueur lexique ni thème passe une seule fois en Doux dès le premier affichage
+[iphone-13-webkit] › theme-doux.spec.mjs:474:1 › Lot 9 — des données IndexedDB seules n’empêchent pas le thème Doux par défaut ni sa note de migration
+[iphone-13-webkit] › theme-doux.spec.mjs:495:1 › Lot 9 — un thème valide déjà enregistré est conservé sans historique
+[iphone-13-webkit] › theme-doux.spec.mjs:512:1 › Lot 9 — les clés physiques essai-kalimati-* sont reconnues
+[iphone-13-webkit] › theme-doux.spec.mjs:533:1 › Lot 9 — une détection indisponible n’empêche pas le thème Doux et rend l’écran visible
+[iphone-13-webkit] › theme-doux.spec.mjs:559:1 › Lot 9 — l’invitation parent propose Doux sans créer d’historique avec « Plus tard »
+[iphone-13-webkit] › theme-doux.spec.mjs:577:1 › Lot 9 — « Essayer » applique Doux, enregistre le vrai choix, préserve les médias et masque définitivement l’invitation
+[iphone-13-webkit] › theme-doux.spec.mjs:608:1 › Lot 9 — chaque filtre de lecture reste à 12 %, laisse toucher les cartes et ne change aucune donnée
+[iphone-13-webkit] › theme-doux.spec.mjs:644:1 › Lot J bis — en Doux sombre, la zone image d’une carte de Parler garde un fond clair
+[iphone-13-webkit] › theme-doux.spec.mjs:683:1 › Lot 9 — le filtre est masqué à l’impression et l’historique apparaît sous le graphique Mots dits
+[iphone-13-webkit] › theme-doux.spec.mjs:705:1 › Lot 9 — seuls les repères actifs sont colorés et les couleurs Doux restent cohérentes
+[iphone-13-webkit] › theme-doux.spec.mjs:758:1 › Lot 9 — les six espaces respectent contraste AA, absence de rouge, surfaces mates et ombres discrètes en clair et sombre
+[iphone-13-webkit] › theme-doux.spec.mjs:786:1 › Lot K — Progrès complètement chargé : même audit Doux en clair et en sombre (K5)
+[iphone-13-webkit] › theme-doux.spec.mjs:813:1 › Lot K bis — coin calme, feuille « Mode adulte » : contraste, rouge et ombres en Doux clair et sombre (KB1)
+[iphone-13-webkit] › theme-doux.spec.mjs:861:1 › Lot 9 — les impressions CAA et porte-clés utilisent les couleurs Doux sans texte peu contrasté
+[iphone-13-webkit] › theme-doux.spec.mjs:951:1 › Lot 9 — les points de catégorie du Lexique reprennent exactement les couleurs Doux
+[iphone-13-webkit] › theme-doux.spec.mjs:982:1 › Lot 9 — les six espaces tiennent dans 390 px sans défilement horizontal sur tous les profils
+[iphone-13-webkit] › theme-doux.spec.mjs:998:1 › Lot 9 — le mode Doux neutralise les confettis et les animations, même quand « mouvement réduit » est coupé
+[pixel-5-chromium] › lexique.spec.mjs:108:1 › 4 — mouvement réduit : la fiche des formes s’ouvre sans animation
+[pixel-5-chromium] › lexique.spec.mjs:39:1 › 1 — lexique réel : ~1 000 mots, aucun relu clinique, fonctions et catégorie en darija
+[pixel-5-chromium] › lexique.spec.mjs:63:1 › 2 — formes darija : bouton et fiche en mode parent seulement, arabe de droite à gauche
+[pixel-5-chromium] › lexique.spec.mjs:87:1 › 3 — garde-fou : une catégorie de mots neufs reste invisible pour l’enfant
+[iphone-13-webkit] › offline.spec.mjs:13:1 › e — réseau coupé : l’application s’ouvre encore
+[iphone-13-webkit] › offline.spec.mjs:32:1 › les images d’étapes (robinet fermé, mains sous l’eau) s’affichent aussi réseau coupé
+[iphone-13-webkit] › voix-lisibles.spec.mjs:35:1 › chaque son darija livré est lu en entier par ce navigateur

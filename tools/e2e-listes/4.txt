@@ -1,0 +1,26 @@
+[iphone-13-webkit] › utterance-log.spec.mjs:272:1 › 50 touches acceptées, rejet rapide et frontière de phrase
+[iphone-13-webkit] › utterance-log.spec.mjs:302:1 › coach et modèle sont journalisés une fois
+[iphone-13-webkit] › utterance-log.spec.mjs:322:1 › parent, Explorer, secours, texte en images et jeu sont exclus
+[iphone-13-webkit] › utterance-log.spec.mjs:358:1 › lieu et scène stables inclus, extra et repli toilette exclus
+[iphone-13-webkit] › utterance-log.spec.mjs:416:1 › désactivation, réactivation, effacement et exclusions synchro/sauvegarde
+[iphone-13-webkit] › utterance-log.spec.mjs:454:1 › 4b — page parent, statistiques, fonctions et graphique accessible
+[iphone-13-webkit] › utterance-log.spec.mjs:528:1 › 4b — réglage et effacement confirmé en deux touchers
+[iphone-13-webkit] › utterance-log.spec.mjs:557:1 › 4b — un chargement ancien ne rétablit pas un réglage récent
+[iphone-13-webkit] › utterance-log.spec.mjs:587:1 › 4b — verrouillage bloquant et largeur iPhone sans débordement
+[iphone-13-webkit] › utterance-log.spec.mjs:644:1 › 4c — CSV : nom générique, BOM, CRLF, colonnes et libellés neutres
+[iphone-13-webkit] › utterance-log.spec.mjs:709:1 › 4c — PDF : feuille temporaire, titre générique et nettoyage après impression
+[iphone-13-webkit] › utterance-log.spec.mjs:748:1 › 4c — sauvegarde : opt-in explicite et restauration fusionnée
+[iphone-13-webkit] › print.spec.mjs:43:3 › impression 2 colonnes, arabe
+[iphone-13-webkit] › print.spec.mjs:43:3 › impression 2 colonnes, français
+[iphone-13-webkit] › print.spec.mjs:43:3 › impression 4 colonnes, arabe
+[iphone-13-webkit] › print.spec.mjs:43:3 › impression 4 colonnes, français
+[iphone-13-webkit] › print.spec.mjs:43:3 › impression 5 colonnes, arabe
+[iphone-13-webkit] › print.spec.mjs:43:3 › impression 5 colonnes, français
+[iphone-13-webkit] › mot-entier.spec.mjs:117:1 › mot entier c — « Je veux jouer au trampoline », touché pour de vrai : mot entier, visible, grille à la même place, mots rapides entiers
+[iphone-13-webkit] › mot-entier.spec.mjs:95:3 › mot entier a — à 320 points de large, la barre de Parler ne coupe aucun mot : français ; darija, lettres arabes ; darija, lettres latines ; arabe ; amazigh shi, deux écritures ; amazigh tzm, deux écritures ; amazigh rif, deux écritures ; amazigh zgh, deux écritures ; amazigh zgh, lettres latines ; amazigh zgh, tifinagh
+[iphone-13-webkit] › mot-entier.spec.mjs:95:3 › mot entier a — à 360 points de large, la barre de Parler ne coupe aucun mot : français ; darija, lettres arabes ; darija, lettres latines ; arabe ; amazigh shi, deux écritures ; amazigh tzm, deux écritures ; amazigh rif, deux écritures ; amazigh zgh, deux écritures ; amazigh zgh, lettres latines ; amazigh zgh, tifinagh
+[iphone-13-webkit] › mot-entier.spec.mjs:95:3 › mot entier b — à 320 points de large, la barre de Parler ne coupe aucun mot : anglais ; espagnol ; allemand ; italien ; portugais ; néerlandais ; turc ; chinois
+[iphone-13-webkit] › obf.spec.mjs:100:1 › L13-07 c — un fichier illisible : message calme, aucun rouge, aucune alerte
+[iphone-13-webkit] › obf.spec.mjs:17:1 › L13-07 a — exporter la grille en .obf et en .obz
+[iphone-13-webkit] › obf.spec.mjs:50:1 › L13-07 b — importer un .obf : une nouvelle grille s’ajoute, rien n’est effacé
+[pixel-5-chromium] › lot-af-ordre-des-sons.spec.mjs:42:1 › Lot AF : le mot en entier, puis le bravo, en darija, en français et en arabe

@@ -1,0 +1,25 @@
+[iphone-13-webkit] › trial-isolation.spec.mjs:108:1 › isolation des cartes — une carte d’essai neutre reste absente du site principal
+[iphone-13-webkit] › trial-isolation.spec.mjs:119:1 › isolation du stockage — IndexedDB, localStorage et sessionStorage ont leurs propres espaces
+[iphone-13-webkit] › trial-isolation.spec.mjs:185:1 › badge d’essai — absent du site principal et visible seulement en mode parent d’essai
+[iphone-13-webkit] › trial-isolation.spec.mjs:201:1 › cloud d’essai — Mode équipe actif, commandes grisées et aucun départ Supabase
+[iphone-13-webkit] › trial-isolation.spec.mjs:303:1 › clé magique d’essai — le fragment est purgé sans stockage ni transport
+[iphone-13-webkit] › trial-isolation.spec.mjs:330:1 › /essai redirige vers /essai/
+[iphone-13-webkit] › trial-isolation.spec.mjs:339:1 › service workers — le worker principal réel ignore /essai/ et les deux caches coexistent
+[iphone-13-webkit] › trial-isolation.spec.mjs:372:1 › G0 navigateur — le worker principal actuel ignore /essai/ sans worker d’essai
+[iphone-13-webkit] › trial-isolation.spec.mjs:441:1 › G0 — un worker principal v10.45 déjà actif met encore /essai/ dans son cache
+[iphone-13-webkit] › trial-isolation.spec.mjs:97:1 › isolation des cartes — une carte principale neutre reste absente de l’essai
+[pixel-5-chromium] › lot-aa-manques.spec.mjs:162:1 › L AA-e2e a — mode enfant : aucun élément du Lot AA sur l’accueil
+[pixel-5-chromium] › lot-aa-manques.spec.mjs:175:1 › L AA-e2e b — cabinet : import avec dossiers existants, AVS, bilan collectif, aucun mot à retirer
+[pixel-5-chromium] › lot-aa-manques.spec.mjs:227:1 › L AA-e2e c — plan préparé : reprise de la fiche, ajout d’un objectif et d’une fiche, garde locale, envoi
+[pixel-5-chromium] › lot-aa-manques.spec.mjs:300:1 › L AA-e2e d — plan sans fiche : choisir un objectif et une fiche, envoyer, retrait du dossier efface le brouillon
+[pixel-5-chromium] › lot-aa-manques.spec.mjs:344:1 › L AA-e2e e — porte Ateliers guidés : note corrigée en français, darija (2 écritures) et arabe
+[pixel-5-chromium] › lot-aa-manques.spec.mjs:379:1 › L AA-e2e f — Espace Pro : rôle Psychologue proposé, numéro avec ADELI, aucun appel Supabase
+[pixel-5-chromium] › lot-aa-manques.spec.mjs:409:1 › L AA-e2e g — Progrès : onglet Résumé 60 s en premier, 3 graphiques dessinés, onglets cliquables
+[pixel-5-chromium] › lot-aa-manques.spec.mjs:438:1 › L AA-e2e h — profil psy : 3 graphiques dans le résumé et dans l’impression
+[iphone-13-webkit] › word-of-week.spec.mjs:42:3 › mot de la semaine — caché sans fiche relue (contenus non relus affichés : non)
+[iphone-13-webkit] › word-of-week.spec.mjs:42:3 › mot de la semaine — caché sans fiche relue (contenus non relus affichés : oui)
+[iphone-13-webkit] › word-of-week.spec.mjs:59:3 › mot de la semaine — contenu relu
+[iphone-13-webkit] › word-of-week.spec.mjs:59:3 › mot de la semaine — contenus non relus affichés
+[iphone-13-webkit] › qr.spec.mjs:102:1 › L15-07 c — texte abîmé ou incomplet : message calme, aucun rouge, rien ajouté
+[iphone-13-webkit] › qr.spec.mjs:43:1 › L15-07 a — envoyer la grille « Manger » : QR visible et texte de secours
+[iphone-13-webkit] › qr.spec.mjs:58:1 › L15-07 b — recevoir le texte collé : même grille, rien d’effacé, gardée après redémarrage

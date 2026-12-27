@@ -1,0 +1,25 @@
+[pixel-5-chromium] › lot-ag-parcours-sans-francais.spec.mjs:136:3 › ar : histoire jusqu’à la fin, ami gagné, album, jardin vide
+[pixel-5-chromium] › lot-ag-parcours-sans-francais.spec.mjs:136:3 › dr : histoire jusqu’à la fin, ami gagné, album, jardin vide
+[pixel-5-chromium] › lot-ag-parcours-sans-francais.spec.mjs:181:3 › ar : langue changée sans recharger, puis autocollant, album et masque
+[pixel-5-chromium] › lot-ag-parcours-sans-francais.spec.mjs:181:3 › dr : langue changée sans recharger, puis autocollant, album et masque
+[pixel-5-chromium] › lot-ag-parcours-sans-francais.spec.mjs:217:3 › ar : aide, pause, toilettes, coin calme, bande de phrase et cadenas
+[pixel-5-chromium] › lot-ag-parcours-sans-francais.spec.mjs:217:3 › dr : aide, pause, toilettes, coin calme, bande de phrase et cadenas
+[pixel-5-chromium] › lot-ag-parcours-sans-francais.spec.mjs:66:3 › ar : un jeu joué jusqu’à la cinquième étoile, erreurs comprises
+[pixel-5-chromium] › lot-ag-parcours-sans-francais.spec.mjs:66:3 › dr : un jeu joué jusqu’à la cinquième étoile, erreurs comprises
+[pixel-5-chromium] › lot-ag-parcours-sans-francais.spec.mjs:95:3 › ar : cinq étoiles hors des jeux, autocollant, jardin, habits de Nour, fin de la routine
+[pixel-5-chromium] › lot-ag-parcours-sans-francais.spec.mjs:95:3 › dr : cinq étoiles hors des jeux, autocollant, jardin, habits de Nour, fin de la routine
+[iphone-13-webkit] › parler-une-phrase.spec.mjs:102:1 › une phrase d — dire, effacer, remettre et « Je montre » : tout se fait depuis la barre
+[iphone-13-webkit] › parler-une-phrase.spec.mjs:118:1 › une phrase e — sans Internet : le message est écrit une fois, Toilettes, Pause et Aide gardent leurs mots
+[iphone-13-webkit] › parler-une-phrase.spec.mjs:127:1 › une phrase f — le bouton de la barre des temps écrit la phrase seulement quand elle dit plus que la barre
+[iphone-13-webkit] › parler-une-phrase.spec.mjs:77:1 › une phrase a — téléphones tenus droit : phrase écrite une fois, trois rangées de mots, aucune carte ne bouge
+[iphone-13-webkit] › parler-une-phrase.spec.mjs:86:1 › une phrase b — tablettes, ordinateur et téléphones tenus de côté : phrase écrite une fois, des mots à toucher
+[iphone-13-webkit] › parler-une-phrase.spec.mjs:92:1 › une phrase c — dans la langue de l’enfant, sens de lecture compris
+[pixel-5-chromium] › lot-am-espaces.spec.mjs:105:1 › L AM-e2e b — deux espaces, un seul dossier : lecture du psychologue, sons, échelle, et tout reste après fermeture
+[pixel-5-chromium] › lot-am-espaces.spec.mjs:162:1 › L AM-e2e c — le plan revient : le psychologue et l’orthophoniste ajoutent, la famille lit, répond, et rien ne s’efface
+[pixel-5-chromium] › lot-am-espaces.spec.mjs:223:1 › L AM-e2e d — en arabe : les deux espaces et le partage, sans un mot de français, de droite à gauche
+[pixel-5-chromium] › lot-am-espaces.spec.mjs:272:1 › L AM-e2e e — une famille qui commence : pas de dessin vide, pas de comparaison, et rien ne casse
+[pixel-5-chromium] › lot-am-espaces.spec.mjs:300:1 › L AM-e2e f — dans l’application iPhone : fiche, plan et feuille passent par le partage du téléphone
+[pixel-5-chromium] › lot-am-espaces.spec.mjs:68:1 › L AM-e2e a — la famille choisit pour qui est la fiche ; chacun ne reçoit que ce qui sert à son métier
+[pixel-5-chromium] › dessins-non-dits.spec.mjs:35:1 › darija : « آه غلطت » joue le son validé, la voix du téléphone se tait
+[pixel-5-chromium] › dessins-non-dits.spec.mjs:53:1 › Parler dans les 15 langues : aucun bouton ne montre deux fois le même dessin
+[pixel-5-chromium] › dessins-non-dits.spec.mjs:84:1 › Parler dans les 15 langues : chaque mot rapide et chaque question sont dits sans leur dessin

@@ -1,0 +1,26 @@
+[iphone-13-webkit] › version-legere.spec.mjs:165:1 › appareil neuf : moins de cent demandes, chaque son identique à l’octet près ; rouvrir n’en demande presque aucune ; tout marche sans internet
+[iphone-13-webkit] › version-legere.spec.mjs:237:1 › darija : « آه غلطت » joue le son validé, sorti d’un paquet : première ouverture, réouverture, sans internet
+[iphone-13-webkit] › version-legere.spec.mjs:342:3 › première visite rechargée aussitôt (1) : l’application s’ouvre sans longue attente ; navigateur fermé puis rouvert, la copie se fait
+[iphone-13-webkit] › version-legere.spec.mjs:342:3 › première visite rechargée aussitôt (2) : l’application s’ouvre sans longue attente ; navigateur fermé puis rouvert, la copie se fait
+[iphone-13-webkit] › version-legere.spec.mjs:342:3 › première visite rechargée aussitôt (3) : l’application s’ouvre sans longue attente ; navigateur fermé puis rouvert, la copie se fait
+[iphone-13-webkit] › version-legere.spec.mjs:363:1 › mise à jour : seuls les fichiers changés arrivent, sans rechargement pendant l’usage ; ensuite une seule version partout
+[iphone-13-webkit] › version-legere.spec.mjs:406:1 › fermer puis rouvrir aussitôt, pendant que la nouvelle version prend la place : la page et son code sont de la même version
+[iphone-13-webkit] › version-legere.spec.mjs:420:1 › lien d’essai (/essai/) : la version légère y est active aussi, avec ses propres armoires
+[iphone-13-webkit] › version-legere.spec.mjs:447:1 › une version publiée qui ne démarre pas : « Réessayer » suffit à recevoir la correction
+[iphone-13-webkit] › version-legere.spec.mjs:481:1 › une famille en 11.12 : elle passe à la version légère sans redemander ses sons, son dossier est là
+[iphone-13-webkit] › version-legere.spec.mjs:524:1 › réseau coupé au milieu des paquets : l’application s’ouvre, puis finit ce qui manque, sans tout refaire
+[iphone-13-webkit] › version-legere.spec.mjs:552:1 › un son manquant sur le site, une copie abîmée ou un site en panne n’empêchent jamais l’ouverture
+[pixel-5-chromium] › demenagement-cloudflare.spec.mjs:112:1 › appareil neuf, chez Cloudflare : tout arrive, puis tout marche sans internet, même par /index.html
+[pixel-5-chromium] › demenagement-cloudflare.spec.mjs:130:1 › famille installée depuis Vercel : arrêt de Vercel, certificat en attente, puis Cloudflare ; son dossier est là à chaque étape
+[pixel-5-chromium] › demenagement-cloudflare.spec.mjs:154:1 › pendant le changement d’adresse, les deux hébergeurs répondent tour à tour : une seule version, le dossier est là
+[pixel-5-chromium] › demenagement-cloudflare.spec.mjs:166:1 › à l’instant d’une publication, page neuve et code ancien : « Réessayer » s’affiche et suffit, le dossier est là
+[pixel-5-chromium] › demenagement-cloudflare.spec.mjs:176:1 › Vercel s’arrête pendant une première installation : Cloudflare la termine, sans rien garder de faux
+[pixel-5-chromium] › demenagement-cloudflare.spec.mjs:188:1 › famille restée sur l’ancienne adresse, Vercel arrêté : elle sauvegarde, puis retrouve son dossier à la nouvelle adresse
+[iphone-13-webkit] › son-delai.spec.mjs:190:3 › Lot K — délai du son › premier toucher à froid et toucher répété
+[iphone-13-webkit] › son-delai.spec.mjs:228:3 › Lot K — délai du son › KB2 — après 3 s de repos, une catégorie jamais ouverte parle au premier toucher
+[iphone-13-webkit] › son-delai.spec.mjs:242:3 › Lot K — délai du son › KB2 — catégorie jamais ouverte, réseau ralenti 800 ms après 5 s de repos
+[iphone-13-webkit] › son-delai.spec.mjs:259:3 › Lot K — délai du son › réseau ralenti (800 ms sur les mp3) : aucun toucher muet > 400 ms
+[iphone-13-webkit] › premier-reglage.spec.mjs:17:1 › L14-07 a — premier lancement : langue, 1 à 3 mots, grille prête
+[iphone-13-webkit] › premier-reglage.spec.mjs:64:1 › L14-07 b — fiche de réglage : un vrai PDF A4, fabriqué sans réseau
+[iphone-13-webkit] › premier-reglage.spec.mjs:93:1 › L14-07 c — lien de partage : structure seule, import en nouvelle grille
+[pixel-5-chromium] › lot-l-offline.spec.mjs:21:1 › L8.7 — sans réseau, Parler, raccourcis, Pause, Ma journée, Je me sens, Sur moi et Coin calme

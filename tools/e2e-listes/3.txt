@@ -1,0 +1,26 @@
+[pixel-5-chromium] › accessibility-autism.spec.mjs:110:1 › TAcc-02 — le coin calme ne disparaît pas quand la grille défile (390×320 et 1000×400)
+[pixel-5-chromium] › accessibility-autism.spec.mjs:139:1 › TAcc-03 — le coin calme est une fenêtre nommée, Échap ferme et le focus revient
+[pixel-5-chromium] › accessibility-autism.spec.mjs:156:1 › TAcc-04 — un appui à côté du panneau ferme le coin calme
+[pixel-5-chromium] › accessibility-autism.spec.mjs:165:1 › TAcc-05 — « 😌 Je suis calme » ferme le coin calme après un court merci
+[pixel-5-chromium] › accessibility-autism.spec.mjs:199:1 › TAcc-06 — les cibles de l’enfant font au moins 44 × 44 pixels
+[pixel-5-chromium] › accessibility-autism.spec.mjs:232:1 › TAcc-06 bis — « Oups, je me suis trompé » est sur le téléphone, sans déplacer une carte
+[pixel-5-chromium] › accessibility-autism.spec.mjs:253:1 › TAcc-07 — les cibles gardent au moins 8 pixels entre elles et ne se chevauchent pas
+[pixel-5-chromium] › accessibility-autism.spec.mjs:300:1 › TAcc-08 — Tab atteint une carte et les flèches déplacent le focus avec un anneau visible
+[pixel-5-chromium] › accessibility-autism.spec.mjs:324:1 › TAcc-09 — au clavier, Entrée ouvre le coin calme et Échap le ferme
+[pixel-5-chromium] › accessibility-autism.spec.mjs:334:1 › TAcc-10 — le bouton Pause est caché à l’enfant et visible au parent
+[pixel-5-chromium] › accessibility-autism.spec.mjs:346:1 › TAcc-11 — en pause, la grille est gelée, la voix coupée et la barre d’aides cachée
+[pixel-5-chromium] › accessibility-autism.spec.mjs:388:1 › TAcc-12 — le parent met en pause et reprend avec le même bouton
+[pixel-5-chromium] › accessibility-autism.spec.mjs:414:1 › TAcc-13 — « Mots dits » est lisible, sans mot interdit et sans envoi
+[pixel-5-chromium] › accessibility-autism.spec.mjs:426:1 › TAcc-14 — l’export CSV reste local et porte un nom neutre
+[pixel-5-chromium] › accessibility-autism.spec.mjs:450:1 › TAcc-15 — la grille imprimée tient sur A4 et garde des cases d’au moins 3 cm
+[pixel-5-chromium] › accessibility-autism.spec.mjs:510:1 › TAcc-16 — le thème Doux garde un contraste lisible et aucun rouge, clair et sombre
+[pixel-5-chromium] › accessibility-autism.spec.mjs:598:1 › TAcc-17 — le voile de lecture ne reçoit pas les touchers et l’historique plafonne à 50
+[pixel-5-chromium] › accessibility-autism.spec.mjs:632:1 › TAcc-18 — un changement d’écran ne déplace jamais les cartes sans l’adulte
+[pixel-5-chromium] › accessibility-autism.spec.mjs:87:1 › TAcc-01 — le coin calme reste visible et nommé dans les cinq espaces de l’enfant
+[pixel-5-chromium] › lot-aj-lettres.spec.mjs:54:3 › ar : la voix dit le nom de la lettre, la syllabe d’un coup, ou le son tenu
+[pixel-5-chromium] › lot-aj-lettres.spec.mjs:54:3 › dr : la voix dit le nom de la lettre, la syllabe d’un coup, ou le son tenu
+[pixel-5-chromium] › lot-aj-lettres.spec.mjs:68:1 › une carte déjà rangée prend le mot corrigé, une carte changée par la famille reste comme elle est
+[pixel-5-chromium] › lot-aj-lettres.spec.mjs:89:1 › texte et son vont ensemble : casser, sauter, dessin, puzzle, trampoline, aussi pour une activité déjà choisie
+[pixel-5-chromium] › lot-ai-routines-darija.spec.mjs:49:1 › darija : chaque étape des routines s’affiche et se dit en darija quand elle existe
+[pixel-5-chromium] › lot-ai-routines-darija.spec.mjs:64:1 › arabe : les étapes restent en arabe classique
+[pixel-5-chromium] › lot-ad-voix-darija.spec.mjs:11:1 › Lot AD : « Trouve le même » en darija dit « كاس » (voix arabe), en français « verre » (voix française)
