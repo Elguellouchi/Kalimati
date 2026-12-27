@@ -575,22 +575,6 @@ body .screen.home .app-version {
   .talk > .board-scroll > .grid .card > .visual { --vs: clamp(34px, 12vw, 52px); }
 }
 
-/* ---------- E03 : la phrase en cours, en grand sous le titre ---------- */
-.talk > .talk-phrase {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 4px 12px 10px;
-  padding: 14px 16px 16px;
-  background: var(--surface);
-  border: 1.5px solid var(--line);
-  border-radius: 22px;
-  box-shadow: var(--shadow-1);
-}
-/* Un panneau vide ne doit jamais laisser un cadre blanc : `display: flex`
-   l’emportait sur l’attribut `hidden`. */
-.talk > .talk-phrase[hidden] { display: none; }
-
 /* E04 : en mode adulte, les cartes restent propres comme la maquette. Le cadre
    pointillé (repère « carte modifiable ») ne s’affiche qu’au survol ou au clavier. */
 body.parent .talk > .board-scroll > .grid .card:not(.add) { outline: 0; }
@@ -620,39 +604,6 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
   font-weight: 800;
   line-height: 1;
 }
-.talk-phrase-kicker {
-  margin: 0;
-  font-family: var(--font-clinic);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: .1em;
-  color: var(--muted);
-}
-.talk-phrase-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px;
-}
-.talk-phrase-cards { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; min-width: 0; }
-.talk-phrase-mini { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; min-width: 44px; }
-.talk-phrase-mini > .visual { --vs: 40px; }
-.talk-phrase-mini > img { width: 40px; height: 40px; object-fit: cover; border-radius: 18%; }
-.talk-phrase-mini > .label { font-size: 13.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
-.talk-phrase-text { margin-block: 0 2px; margin-inline: auto 0; font-size: 14px; font-weight: 600; color: var(--muted); }
-.talk-phrase-actions { display: flex; gap: 10px; }
-.talk-phrase-actions .btn { min-height: 52px; border-radius: 999px; font-size: 16px; }
-.talk-phrase-say { flex: 1 1 60%; }
-.talk-phrase-clear { flex: 0 1 auto; white-space: nowrap; }
-
-/* E03 : l’accord appliqué, sous les boutons, avec sa pastille « accord ». */
-.talk-accord { display: flex; align-items: center; gap: 10px; margin-top: 2px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-low, var(--surface)); }
-.talk-accord-badge { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--info-fill); color: var(--info-ink); font-size: 12px; font-weight: 800; }
-.talk-accord-text { flex: 1; min-width: 0; }
-.talk-accord-text b { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
-.talk-accord-text small { display: block; margin-top: 1px; font-size: 12px; color: var(--muted); }
-.talk-accord-chip { flex: none; border-radius: 999px; background: var(--info-fill); color: var(--info-ink); font-size: 12px; font-weight: 800; padding: 4px 10px; }
 
 /* SUGGESTIONS (E03) : trois pastilles lisibles sous la phrase, pas une rangée de mini-cartes. */
 .talk > .board-scroll > .suggest-row:not([hidden]) {
@@ -767,10 +718,31 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
 @media (prefers-reduced-motion: reduce) { .talk-gram { transition: none; } }
 
 /* ==========================================================================
-   Lot K (K1) — sur téléphone, la grille passe d'abord
-   La phrase reste dans la barre du haut. Le grand cadre « TA PHRASE », la bande
-   de routine et le sous-titre ne prennent plus la place des images.
+   Lot K (K1), puis 11.15 — la grille passe d'abord
+   La phrase de l'enfant est écrite une seule fois : dans la barre du haut, toujours visible, avec ▶, ↩ et ✕.
+   Le grand cadre « TA PHRASE » (Lot I, E03) la répétait sous le titre. Il était caché sous 800 points de haut
+   seulement : sur un iPhone plus grand, une tablette ou un téléphone tenu de côté, il ne restait qu'une rangée
+   et demie de mots, ou aucune. Il est retiré partout. Aucune règle ne dépend plus de la hauteur du téléphone.
+   Contrôle : tools/e2e/parler-une-phrase.spec.mjs.
    ========================================================================== */
+
+/* Coach « Hier / Maintenant / Après » : une seule pastille, sur la ligne des onglets, quand modules/strip-controller.js
+   reconnaît un téléphone. Son trait est une ombre : 44 points comme les onglets, la grille ne descend pas au premier mot. */
+.talk > .talk-cats > .coach-inline {
+  flex: none; align-self: center; display: inline-flex; flex-direction: row; align-items: center;
+  height: 44px; max-width: 62vw; margin-inline-start: 2px; padding: 0 12px;
+  border: 0; box-shadow: inset 0 0 0 1.5px var(--line); border-radius: 999px; background: var(--brand-soft);
+  overflow: hidden; white-space: nowrap;
+}
+.talk > .talk-cats > .coach-inline .coach-sentence {
+  display: inline-flex; flex-direction: row; align-items: center; gap: 0; width: auto; min-height: 44px;
+  padding: 0; border: 0; background: transparent;
+}
+.talk > .talk-cats > .coach-inline .coach-sentence strong {
+  font-size: 12.5px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis;
+}
+.talk > .talk-cats > .coach-inline .coach-sentence small { display: none; }
+
 @media (max-width: 600px) {
   /* Titre et sous-titre : une ligne chacun au plus. */
   .talk-head { padding: 2px 12px 0; align-items: center; }
@@ -779,51 +751,54 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
     margin-top: 0; font-size: 13.5px; line-height: 1.2;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  /* Coach « Hier / Maintenant / Après » : une seule pastille, sur la ligne des onglets. */
-  .talk > .talk-cats > .coach-inline {
-    flex: none; align-self: center; display: inline-flex; align-items: center;
-    height: 47px; max-width: 62vw; margin-inline-start: 2px; padding: 0 12px;
-    border: 1.5px solid var(--line); border-radius: 999px; background: var(--brand-soft);
-    overflow: hidden; white-space: nowrap;
-  }
-  .talk > .talk-cats > .coach-inline .coach-sentence {
-    display: inline-flex; flex-direction: row; align-items: center; gap: 0; min-height: 44px;
-    padding: 0; border: 0; background: transparent;
-  }
-  .talk > .talk-cats > .coach-inline .coach-sentence strong {
-    font-size: 12.5px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis;
-  }
-  .talk > .talk-cats > .coach-inline .coach-sentence small { display: none; }
+  /* Pour l'enfant, la barre dit déjà « Touchez une image » puis montre les mots : le sous-titre laisse sa ligne aux images,
+     avant et après le premier mot. Avant, il partait au premier mot, et toutes les cartes montaient sous le doigt. */
+  body:not(.parent) .talk-sub { display: none; }
+  /* La barre vide a déjà la hauteur d'une carte (54 points), pour la même raison. */
+  :root .top #strip-cards { box-sizing: content-box; min-height: 54px; }
 }
 
-/* Lot I (E03) : le grand cadre « TA PHRASE » s'affiche quand la hauteur le permet
-   (390 × 844, application installée). Sur un écran plus court (390 × 664, barres de
-   Safari visibles ; 393 × 727, Pixel 5), il ne reste pas assez de place pour trois
-   rangées de cartes (exigence K1) : la phrase reste alors lisible dans la barre du
-   haut et le sous-titre s'efface. Mesuré : sous 800 px de haut, le cadre vide la
-   zone qui défile et la grille devient intouchable. */
-@media (max-width: 600px) and (max-height: 799px) {
-  body:not(.parent) .view:has(> .talk:not(.modeling)) .talk-phrase { display: none !important; }
-  .talk.has-phrase .talk-sub { display: none; }
+/* ---------- Tablette et ordinateur : la barre des temps tient sur une ligne ---------- */
+@media (min-width: 601px) {
+  .morph-slot > .coach { flex-direction: row; align-items: center; gap: 10px; }
+  .morph-slot .coach-row, .morph-slot .coach-tenses { flex: none; }
+  .morph-slot .coach-sentence { flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; justify-content: center; }
 }
 
-/* Lot I (correction) : sur un téléphone, une phrase de huit mots ne doit jamais
-   repousser la grille hors de l'écran (constat Pixel 393 × 851). Les mots restent
-   sur une seule ligne qui défile, et le panneau garde une hauteur bornée. */
-@media (max-width: 600px) {
-  .talk > .talk-phrase { max-height: 42vh; max-height: 42dvh; overflow-y: auto; }
-  .talk > .talk-phrase .talk-phrase-cards {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-bottom: 4px;
-    overscroll-behavior-x: contain;
+/* Écran large et peu haut (iPad couché, ordinateur) : le titre sur une ligne, des cartes moins hautes. */
+@media (min-width: 601px) and (min-height: 501px) and (max-height: 900px) {
+  body:not(.parent) .talk-head-text { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+  body:not(.parent) .talk > .board-scroll > .grid .card { aspect-ratio: 1 / .85; }
+}
+
+/* ---------- Téléphone tenu de côté (11.15) ----------
+   Même écran fixe que debout (style.css, v10.30) : la phrase en haut, les onglets, et la grille prend tout le reste.
+   Avant, la mise en page des tablettes n'y laissait voir aucun mot. Aucune carte ne change de case.
+   Mêmes limites que ecranTelephone() dans modules/strip-controller.js. */
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  body:not(.parent):has(.view > .talk:not(.modeling)) .top { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding-block: 4px 2px; }
+  body:not(.parent):has(.view > .talk:not(.modeling)) .top .measure-timer { grid-column: 1 / -1; }
+  body:not(.parent):has(.view > .talk:not(.modeling)) .phrase { padding-block: 3px; }
+  body:not(.parent):has(.view > .talk:not(.modeling)) .strip-btn.clear .clear-label { display: none; }
+  /* Les trois aides et le cadenas passent à côté de la phrase : l'image au-dessus du mot. */
+  body:not(.parent):has(.view > .talk:not(.modeling)) .util-rail .util:not(#lock) { flex: 0 0 auto; flex-direction: column; gap: 3px; min-width: 56px; padding: 0 7px; }
+  body:not(.parent):has(.view > .talk:not(.modeling)) .util-rail .util:not(#lock) .util-label { font-size: 11px; }
+  body:not(.parent):has(.view > .talk:not(.modeling)) #spaces { min-height: 0; padding-block: 2px; }
+  body:not(.parent):has(.view > .talk:not(.modeling)) #spaces .space-btn { flex-direction: row; gap: 6px; min-height: 44px; }
+
+  body:not(.parent) .view:has(> .talk:not(.modeling)) { overflow: hidden; display: flex; flex-direction: column; }
+  body:not(.parent) .view > .talk:not(.modeling) { flex: 1 1 auto; min-height: 0; max-width: none; display: flex; flex-direction: column; gap: 0; padding: 0; }
+  body:not(.parent) .view > .talk:not(.modeling) > * { flex: 0 0 auto; }
+  /* Le menu du bas dit déjà « Parler » ; le titre reste lu par le téléphone. */
+  body:not(.parent) .talk:not(.modeling) > .talk-head { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  body:not(.parent) .talk:not(.modeling) > :is(.friend-banner, .talk-start, .talk-board-head),
+  body:not(.parent) .talk:not(.modeling) > .board-scroll > .talk-rail { display: none !important; }
+  body:not(.parent) .talk:not(.modeling) > .talk-cats { position: static; border-bottom: 0; background: transparent; padding-block: 2px 4px; }
+  body:not(.parent) .view > .talk:not(.modeling) > .board-scroll {
+    flex: 1 1 auto; min-height: 0; overflow: hidden auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   }
-  .talk > .talk-phrase .talk-phrase-mini { flex: none; }
-  .talk > .talk-phrase .talk-phrase-text {
-    max-width: 100%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  body:not(.parent) .talk:not(.modeling) > .board-scroll > .grid .card { aspect-ratio: auto; height: 92px; padding: 6px 4px 4px; }
+  body:not(.parent) .talk:not(.modeling) > .board-scroll > .grid .card > .visual { flex: 0 1 42px; height: 42px; min-height: 26px; }
+  body:not(.parent) .talk:not(.modeling) > .board-scroll > .grid .card .label { font-size: 15px; padding-top: 2px; }
+  body:not(.parent):not(.paused) .talk:not(.modeling) > .board-scroll > .oups-ligne { display: flex; justify-content: center; padding: 6px 12px; }
 }

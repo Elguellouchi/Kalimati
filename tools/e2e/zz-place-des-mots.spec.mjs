@@ -18,7 +18,7 @@ const REGLAGES = [
   ...['simple', 'scolaire', 'contraste', 'doux'].flatMap((theme) => [{ nom: `thème ${theme}`, theme }, { nom: `thème ${theme}, sombre`, theme, sombre: true }]),
   { nom: 'texte plus grand', stock: { 'kalimati-large-text': '1' } }, { nom: 'majuscules', classe: 'uppercase' },
   ...[2, 3, 5].map((n) => ({ nom: `${n} colonnes`, base: { cols: n } })), { nom: 'mode Simple', base: { talkMode: 'simple' } }, { nom: 'mode Aide', base: { talkMode: 'aide' } },
-  { nom: 'bandeau pas d’Internet', montrer: '#offline-banner' }, { nom: 'rappel toilettes', rappel: true }, { nom: 'arabe, thème contraste', theme: 'contraste', base: { lang: 'ar' } }, { nom: 'darija, texte plus grand', stock: { 'kalimati-large-text': '1' }, base: { lang: 'dr', darijaScript: 'arabe' } },
+  { nom: 'sans Internet', coupe: true }, { nom: 'rappel toilettes', base: { toiletReminder: { interval: 60, next: 1 } } }, { nom: 'sans Internet, darija', coupe: true, base: { lang: 'dr' } }, { nom: 'arabe, thème contraste', theme: 'contraste', base: { lang: 'ar' } }, { nom: 'darija, texte plus grand', stock: { 'kalimati-large-text': '1' }, base: { lang: 'dr', darijaScript: 'arabe' } },
 ];
 const CHOIX = { 'langues-a': LANGUES.slice(0, 9), 'langues-b': LANGUES.slice(9), reglages: REGLAGES }[QUOI];
 
@@ -35,10 +35,14 @@ export function mesurer() {
   const liste = [...rangees.values()];
   const part = (r) => Math.max(0, Math.min(r.b, bas) - Math.max(r.t, haut)) / (r.b - r.t);
   const parts = {};
-  for (const [nom, s] of Object.entries({ barre: '.top .phrase', outils: '.util-rail', coach: '#morph-slot', rappel: '#reminder', internet: '#offline-banner', titre: '.talk-title', sousTitre: '.talk-sub', tete: '.talk-head', cadre: '.talk-phrase', departs: '.talk-start', ami: '.talk > .friend-banner', onglets: '.talk-cats', titreDossier: '.talk-board-head', oups: '.oups-ligne', barreRapide: '.talk-rail', menu: '#spaces' })) { const r = rect(q(s)); if (r) parts[nom] = [Math.round(r.top), Math.round(r.height)]; }
+  for (const [nom, s] of Object.entries({ barre: '.top .phrase', outils: '.util-rail', pilule: '#net-pill', coach: '#morph-slot', rappel: '#reminder', internet: '#offline-banner', titre: '.talk-title', sousTitre: '.talk-sub', tete: '.talk-head', cadre: '.talk-phrase', departs: '.talk-start', ami: '.talk > .friend-banner', onglets: '.talk-cats', titreDossier: '.talk-board-head', oups: '.oups-ligne', barreRapide: '.talk-rail', menu: '#spaces' })) { const r = rect(q(s)); if (r) parts[nom] = [Math.round(r.top), Math.round(r.height)]; }
   const coach = q('.coach-sentence'); const rc = rect(coach); const rangee = coach?.closest('.talk-cats')?.getBoundingClientRect();
+  const phrase = [...document.querySelectorAll('#strip-cards .label')].map((n) => n.textContent.trim()).join(' ').toLowerCase();
+  const visible = (el) => { const r = rect(el); if (!r) return false; const x = Math.min(Math.max(r.left + r.width / 2, 1), innerWidth - 1); const y = r.top + r.height / 2; if (y < 0 || y > innerHeight) return false; const t = document.elementFromPoint(x, y); return Boolean(t && (el.contains(t) || t.contains(el))); };
+  const ailleurs = phrase ? [...document.querySelectorAll('body *')].filter((el) => !el.closest('#strip, .grid, .talk-rail, script, style') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && el.textContent.toLowerCase().includes(phrase) && visible(el)).map((el) => el.className || el.tagName) : [];
+  const touchables = [...grille.querySelectorAll('button.card[data-card-id]')].filter((el) => el.style.visibility !== 'hidden' && visible(el)).length;
   const premier = rect(grille.querySelector('button.card[data-card-id="c-base-je-veux"]'));
-  return { rangees: Math.round(liste.reduce((n, r) => n + part(r), 0) * 100) / 100, entieres: liste.filter((r) => part(r) > 0.985).length, zone: Math.round(bas - Math.max(haut, Math.min(...liste.map((r) => r.t)))), haut: Math.round(haut), bas: Math.round(bas), carte: Math.round(liste[0].b - liste[0].t),
+  return { ailleurs, touchables, rangees: Math.round(liste.reduce((n, r) => n + part(r), 0) * 100) / 100, entieres: liste.filter((r) => part(r) > 0.985).length, zone: Math.round(bas - Math.max(haut, Math.min(...liste.map((r) => r.t)))), haut: Math.round(haut), bas: Math.round(bas), carte: Math.round(liste[0].b - liste[0].t),
     y: premier && Math.round(premier.top - (premier.top % 0 || 0)), defile: Math.round(q('#view').scrollTop), cadre: rect(q('.talk-phrase')) ? 1 : 0, coach: rc ? (rangee ? (rc.left < rangee.right - 8 && rc.right > rangee.left + 8 ? 'dans les onglets' : 'hors écran') : 'sous la barre') : '', coachTexte: coach?.textContent || '', bande: [...document.querySelectorAll('#strip-cards .label')].map((n) => n.textContent).join(' '), parts };
 }
 
@@ -52,7 +56,7 @@ for (const [ecran, w, h, marges] of ECRANS) test(`${ecran} ${w}x${h}`, async ({ 
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: v.sombre ? 'dark' : 'light' });
     await page.evaluate(async (reglage) => {
       const db = await import(new URL('db.js', location.href).href);
-      const base = { lang: 'fr', cols: 4, talkMode: 'coach', darijaScript: 'arabe', amazighScript: 'both', ...reglage.base };
+      const base = { lang: 'fr', cols: 4, talkMode: 'coach', darijaScript: 'arabe', amazighScript: 'both', toiletReminder: { interval: 0, next: 0 }, ...reglage.base };
       for (const [k, x] of Object.entries(base)) await db.setSetting(k, x);
       const S = window.KalimatiStorage; S.setItem('kalimati-theme-migrated', 'i1'); S.setItem('kalimati-theme', reglage.theme || 'doux'); S.setItem('kalimati-large-text', reglage.stock?.['kalimati-large-text'] || '0');
     }, v);
@@ -62,15 +66,14 @@ for (const [ecran, w, h, marges] of ECRANS) test(`${ecran} ${w}x${h}`, async ({ 
     await expect(jeVeux).toBeAttached();
     await page.evaluate(async (r) => {
       if (r.classe) document.body.classList.add(r.classe);
-      if (r.montrer) document.querySelector(r.montrer).hidden = false;
-      if (r.rappel) { const b = document.getElementById('reminder'); b.hidden = false; b.innerHTML = '<span>🚽 C’est l’heure des toilettes ?</span><button type="button" class="btn primary">On y va</button><button type="button" class="btn ghost">Dans 15 minutes</button>'; }
+      if (r.coupe) { Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false }); window.dispatchEvent(new Event('offline')); }
       await document.fonts.ready;
     }, v);
     await page.waitForTimeout(250);
     const etats = { vide: await page.evaluate(mesurer) };
     await jeVeux.dispatchEvent('click'); await expect(page.locator('#strip-cards button.card')).toHaveCount(1); await page.waitForTimeout(250);
     etats.un = await page.evaluate(mesurer);
-    if (['français', 'arabe', 'darija arabe', 'thème doux', 'thème doux, sombre'].includes(v.nom)) await page.screenshot({ path: `${SORTIE}/${CODE}-${info.project.name.slice(0, 6)}-${w}x${h}-${v.nom.replace(/[^\p{L}\d]+/gu, '-')}.jpg`, type: 'jpeg', quality: 60, scale: 'css' });
+    if (['français', 'arabe', 'darija arabe', 'thème doux', 'thème doux, sombre', 'anglais', 'zgh', 'thème contraste', 'thème scolaire', 'rappel toilettes', 'sans Internet', '2 colonnes', 'texte plus grand'].includes(v.nom)) await page.screenshot({ path: `${SORTIE}/${CODE}-${info.project.name.slice(0, 6)}-${w}x${h}-${v.nom.replace(/[^\p{L}\d]+/gu, '-')}.jpg`, type: 'jpeg', quality: 60, scale: 'css' });
     const autres = await page.$$eval('main .grid button.card[data-card-id]', (els) => els.filter((e) => e.style.visibility !== 'hidden').slice(4, 11).map((e) => e.dataset.cardId));
     for (const id of autres) { await page.locator(`main .grid button.card[data-card-id="${id}"]`).first().dispatchEvent('click'); await page.waitForTimeout(60); }
     await page.waitForTimeout(300);

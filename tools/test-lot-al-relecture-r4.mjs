@@ -189,7 +189,7 @@ await check('R4-03 : « Retirer du cabinet », un double toucher ne retire pas l
 });
 await check('R4-04 : option « 2 touchers sur ✕ », un double toucher tremblé n’efface pas la phrase ; deux vrais touchers, oui', async () => {
   await db.setSetting('touch', { confirmClear: true }); await (await M('aac-plus')).loadAacPlus();
-  const pieces = Object.fromEntries(['strip', 'strip-cards', 'btn-lang', 'btn-play', 'btn-back', 'btn-clear', 'morph-slot', 'suggest-row', 'talk-sub', 'talk-phrase'].map((id) => { const n = new Faux('div'); n.id = id; return [id, n]; }));
+  const pieces = Object.fromEntries(['strip', 'strip-cards', 'btn-lang', 'btn-play', 'btn-back', 'btn-clear', 'morph-slot', 'suggest-row', 'talk-sub'].map((id) => { const n = new Faux('div'); n.id = id; return [id, n]; }));
   montrer(new Faux('main')).append(...Object.values(pieces)); const carte = (card) => { const n = new Faux('button'); n.dataset.cardId = card.id; return n; };
   const card = { id: 'c-1', cat: 'base', fr: 'Encore', emoji: '➕' };
   const state = { strip: [{ card, word: 'Encore' }], playing: -1, lang: 'fr', parent: false, cards: [card], space: 'talk', modeling: false, model: [], talkMode: 'simple', onlyReviewed: false, amazighScript: 'both', twin: null };

@@ -205,7 +205,7 @@ const steps = {
     await pick('actions', 'Manger');
     await pick('manger', 'Chips');
     // La rangée de suggestions vit au bas de la zone qui défile. On la remonte pour
-    // montrer, dans la même image, « TA PHRASE » et les trois mots proposés.
+    // montrer, dans la même image, la phrase de la barre et les trois mots proposés.
     await page.evaluate(() => {
       const board = document.querySelector('.talk > .board-scroll');
       if (board) board.scrollTop = board.scrollHeight;

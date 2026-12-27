@@ -31,7 +31,6 @@ export const TEXTES = [
   ["🖨️ Imprimer / PDF le tableau CAA","🖨️ طباعة لوحة التواصل / PDF"],
   ["{0} · grille","{0} · الشبكة"],
   ["Chercher un mot","البحث عن كلمة"],
-  ["Ta phrase","جملتك"],
   ["✓ {0} mot{1} relu{2}","✓ {0} كلمة{1} تمت مراجعتها{2}"],
   ["⚠ {0} masqué{1}","⚠ {0} مخفية{1}"],
   ["🎙️ {0} sans voix","🎙️ {0} بدون صوت"],

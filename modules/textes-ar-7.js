@@ -250,7 +250,6 @@ export const TEXTES = [
   ["La carte n'a pas pu être enregistrée. Libérez de la place dans le téléphone, puis réessayez.","تعذر حفظ البطاقة. وفروا مساحة في الهاتف، ثم أعيدوا المحاولة."],
   ["La feuille n'a pas pu être préparée. Réessayez dans un instant.","لم نتمكن من تحضير الورقة. أعيدوا المحاولة بعد لحظة."],
   ["Tableau de communication CAA","لوحة التواصل بالصور"],
-  ["La forme du mot dans cette phrase","شكل الكلمة في هذه الجملة"],
   ["🎙️ {0} cartes enregistrées par vous.","🎙️ بطاقات سجلتموها بصوتكم: {0}."],
   ["🎙️ 1 carte enregistrée par vous.","🎙️ بطاقة واحدة سجلتموها بصوتكم."],
   ["Écrivez au moins le mot en français.","اكتبوا الكلمة بالفرنسية على الأقل."],
