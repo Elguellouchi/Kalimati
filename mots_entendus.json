@@ -871,7 +871,7 @@
 "attendu_lettres": "salam",
 "entendu": "salam",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 18.37,
 "premiers": [
 "ⵙⴰⵍⴰⵎ",
@@ -891,7 +891,7 @@
 "attendu_lettres": "righ",
 "entendu": "kereg",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 5.98,
 "premiers": [
 "ⵔⵉⵖ",
@@ -911,7 +911,7 @@
 "attendu_lettres": "uhu",
 "entendu": "ho",
 "rang": 2,
-"sur": 99,
+"sur": 100,
 "ecart": -0.48,
 "premiers": [
 "ⴳ",
@@ -931,7 +931,7 @@
 "attendu_lettres": "mani",
 "entendu": "manis",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 11.74,
 "premiers": [
 "ⵎⴰⵏⵉ",
@@ -951,7 +951,7 @@
 "attendu_lettres": "aman",
 "entendu": "amn",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 7.64,
 "premiers": [
 "ⴰⵎⴰⵏ",
@@ -971,7 +971,7 @@
 "attendu_lettres": "ihma",
 "entendu": "ehma",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 7.33,
 "premiers": [
 "ⵉⵃⵎⴰ",
@@ -991,7 +991,7 @@
 "attendu_lettres": "iqrf",
 "entendu": "iqqref",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 14.84,
 "premiers": [
 "ⵉⵇⵔⴼ",
@@ -1011,7 +1011,7 @@
 "attendu_lettres": "awragh",
 "entendu": "aeurag",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 8.82,
 "premiers": [
 "ⴰⵡⵔⴰⵖ",
@@ -1031,7 +1031,7 @@
 "attendu_lettres": "imzzi",
 "entendu": "imezziy",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 12.46,
 "premiers": [
 "ⵉⵎⵥⵥⵉ",
@@ -1051,12 +1051,12 @@
 "attendu_lettres": "azggwagh",
 "entendu": "zgeag",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 5.52,
 "premiers": [
 "ⴰⵣⴳⴳⵯⴰⵖ",
 "ⴳ",
-"ⵖⵔ"
+"ⴰⵣⵓⴳⵯⴰⵖ"
 ]
 },
 "tzm__c-lieux-maison.mp3": {
@@ -1071,7 +1071,7 @@
 "attendu_lettres": "taddart",
 "entendu": "saddrt",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 8.88,
 "premiers": [
 "ⵜⴰⴷⴷⴰⵔⵜ",
@@ -1091,7 +1091,7 @@
 "attendu_lettres": "ttunubil",
 "entendu": "tonubil",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 9.84,
 "premiers": [
 "ⵟⵟⵓⵏⵓⴱⵉⵍ",
@@ -1111,7 +1111,7 @@
 "attendu_lettres": "aghrum",
 "entendu": "akarom",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 1.84,
 "premiers": [
 "ⴰⵖⵔⵓⵎ",
@@ -1131,7 +1131,7 @@
 "attendu_lettres": "ttffah",
 "entendu": "tfe",
 "rang": 7,
-"sur": 99,
+"sur": 100,
 "ecart": -6.61,
 "premiers": [
 "ⴷ",
@@ -1151,7 +1151,7 @@
 "attendu_lettres": "aghyul",
 "entendu": "agyun",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 7.14,
 "premiers": [
 "ⴰⵖⵢⵓⵍ",
@@ -1171,7 +1171,7 @@
 "attendu_lettres": "anu",
 "entendu": "ano",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 5.7,
 "premiers": [
 "ⴰⵏⵓ",
@@ -1191,7 +1191,7 @@
 "attendu_lettres": "ahuli",
 "entendu": "ahori",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 6.9,
 "premiers": [
 "ⴰⵃⵓⵍⵉ",
@@ -1211,7 +1211,7 @@
 "attendu_lettres": "tafunast",
 "entendu": "safunst",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 17.92,
 "premiers": [
 "ⵜⴰⴼⵓⵏⴰⵙⵜ",
@@ -1231,7 +1231,7 @@
 "attendu_lettres": "taghatt",
 "entendu": "teggat",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 4.27,
 "premiers": [
 "ⵜⴰⵖⴰⵟⵟ",
@@ -1251,7 +1251,7 @@
 "attendu_lettres": "tammnt",
 "entendu": "tament",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 11.21,
 "premiers": [
 "ⵜⴰⵎⵎⵏⵜ",
@@ -1271,7 +1271,7 @@
 "attendu_lettres": "tafullust",
 "entendu": "tafullust",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 15.4,
 "premiers": [
 "ⵜⴰⴼⵓⵍⵍⵓⵙⵜ",
@@ -1291,7 +1291,7 @@
 "attendu_lettres": "tazart",
 "entendu": "tazzart",
 "rang": 1,
-"sur": 99,
+"sur": 100,
 "ecart": 7.13,
 "premiers": [
 "ⵜⴰⵣⴰⵔⵜ",
@@ -2117,6 +2117,86 @@
 "ⵜⴰⵣⴰⵔⵜ",
 "ⵜⴰⴷⴷⴰⵔⵜ",
 "ⵜⴰⴽⵓⵔⵜ"
+]
+},
+"tzm__rouge-cvA__phrase.mp3": {
+"parler": "tzm",
+"fr": "Rouge",
+"mot": "ⴰⵣⴳⴳⵯⴰⵖ",
+"source": "cv_41616796",
+"auteur": "Common Voice",
+"licence": "CC0",
+"page": "",
+"changements": "essai",
+"attendu_lettres": "azggwagh",
+"entendu": "nezgax",
+"rang": 2,
+"sur": 100,
+"ecart": -0.11,
+"premiers": [
+"ⴰⵣⵓⴳⵯⴰⵖ",
+"ⴰⵣⴳⴳⵯⴰⵖ",
+"ⵜⴰⵣⴰⵔⵜ"
+]
+},
+"tzm__rouge-cvB__phrase.mp3": {
+"parler": "tzm",
+"fr": "Rouge",
+"mot": "ⴰⵣⴳⴳⵯⴰⵖ",
+"source": "cv_41616796",
+"auteur": "Common Voice",
+"licence": "CC0",
+"page": "",
+"changements": "essai",
+"attendu_lettres": "azggwagh",
+"entendu": "nazgar",
+"rang": 2,
+"sur": 100,
+"ecart": -2.27,
+"premiers": [
+"ⴰⵣⵓⴳⵯⴰⵖ",
+"ⴰⵣⴳⴳⵯⴰⵖ",
+"ⵜⴰⵣⴰⵔⵜ"
+]
+},
+"tzm__rouge-cvC__phrase.mp3": {
+"parler": "tzm",
+"fr": "Rouge",
+"mot": "ⴰⵣⴳⴳⵯⴰⵖ",
+"source": "cv_41616796",
+"auteur": "Common Voice",
+"licence": "CC0",
+"page": "",
+"changements": "essai",
+"attendu_lettres": "azggwagh",
+"entendu": "nazgar",
+"rang": 3,
+"sur": 100,
+"ecart": -2.26,
+"premiers": [
+"ⴰⵣⵓⴳⵯⴰⵖ",
+"ⵜⴰⵣⴰⵔⵜ",
+"ⴰⵣⴳⴳⵯⴰⵖ"
+]
+},
+"tzm__rouge-jaou-azugwagh__matin.mp3": {
+"parler": "tzm",
+"fr": "Rouge",
+"mot": "ⴰⵣⵓⴳⵯⴰⵖ",
+"source": "tzm-rouge-1",
+"auteur": "Ismail Jaou (voix) ; Anass Sedrati (mise en ligne)",
+"licence": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tzm_%E2%B4%B0%E2%B5%A3%E2%B5%93%E2%B4%B3%E2%B5%AF%E2%B4%B0%E2%B5%96.ogg",
+"changements": "silences coupés, souffle réduit, volume réglé",
+"attendu_lettres": "azugwagh",
+"entendu": "zgeag",
+"rang": 3,
+"sur": 100,
+"ecart": -7.28,
+"premiers": [
+"ⴰⵣⴳⴳⵯⴰⵖ",
+"ⴳ",
+"ⴰⵣⵓⴳⵯⴰⵖ"
 ]
 }
 }
