@@ -1,0 +1,187 @@
+name: Android signé pour Google Play
+
+# Fabrique le fichier Android (.aab) de Kalimati, signé avec la clé d'envoi d'Aziz,
+# pour qu'il le dépose lui-même dans la Play Console. Rien n'est envoyé à Google ici.
+#
+# Deux façons de tourner :
+# - Les deux secrets existent (ANDROID_UPLOAD_KEYSTORE_BASE64 et ANDROID_UPLOAD_KEYSTORE_PASSWORD) :
+#   le fichier est signé avec la clé d'Aziz et rangé dans « Artifacts » de cette exécution, 7 jours.
+# - Ils n'existent pas, ou « essai » est coché : une clé jetable est créée sur la machine de GitHub,
+#   toute la chaîne est essayée, puis la clé est effacée. Ce fichier-là n'est JAMAIS rangé :
+#   envoyé à Google, il deviendrait la clé d'envoi de l'application.
+#
+# La clé et son mot de passe ne sont jamais écrits dans un journal, un fichier du dépôt ou un message.
+# La clé de la Play Console reste chez Google (« signature des applications par Google Play »).
+
+on:
+  push:
+    branches: [android-aab-signe-11.15]
+    paths:
+      - '.github/workflows/android-play.yml'
+      - '.github/scripts/signer-aab.sh'
+      - 'mobile/**'
+  workflow_dispatch:
+    inputs:
+      essai:
+        description: "Essai avec une clé jetable (le fichier n'est pas gardé)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-play-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ATTENDU_PAQUET: ma.kalimati.app
+      # Certificat de la clé d'envoi d'Aziz, celui que Google a reçu avec la 11.12 (1112) le 26/12/2026.
+      EMPREINTE_GOOGLE: '85:7B:AE:F6:C0:55:E9:F5:59:97:E7:AA:7B:96:BE:1E:EA:79:7F:31:BC:6E:E8:3A:E9:75:14:6E:69:6A:E4:92'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Choisir la clé (celle d'Aziz, ou une clé jetable pour l'essai)
+        id: mode
+        env:
+          KS_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          KS_PW: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+          ESSAI: ${{ github.event.inputs.essai }}
+        run: |
+          set -euo pipefail
+          if [ "${ESSAI:-false}" != "true" ] && [ -n "${KS_B64}" ] && [ -n "${KS_PW}" ]; then
+            echo "mode=vrai" >> "$GITHUB_OUTPUT"
+            echo "Clé d'envoi d'Aziz trouvée dans les secrets : le fichier sera signé avec elle et gardé 7 jours."
+          else
+            echo "mode=essai" >> "$GITHUB_OUTPUT"
+            echo "Pas de clé d'Aziz (ou essai demandé) : essai avec une clé jetable. Le fichier signé ne sera PAS gardé."
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Installer la coque
+        working-directory: mobile
+        run: npm ci
+      - name: Copier l'application et synchroniser Android
+        working-directory: mobile
+        run: npm run build:www && npx cap sync android
+      - name: Fabriquer le fichier .aab (pas encore signé)
+        working-directory: mobile/android
+        run: ./gradlew bundleRelease --no-daemon --stacktrace
+
+      - name: Poser la clé sur la machine (dossier temporaire)
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+          KS_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          KS_PW_SECRET: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          KS="$RUNNER_TEMP/cle-envoi.pfx"
+          if [ "$MODE" = "vrai" ]; then
+            # Même chemin que la clé d'Aziz : un texte base64 (avec ou sans retours à la ligne) remis en fichier.
+            printf '%s' "$KS_B64" | sed '1s/^\xEF\xBB\xBF//' | tr -d '\r\n ' | base64 -d > "$KS"
+            printf '%s' "$KS_PW_SECRET" | sed '1s/^\xEF\xBB\xBF//' | tr -d '\r\n' > "$RUNNER_TEMP/mdp"
+          else
+            # Clé jetable, faite comme celle du PC d'Aziz : un fichier PKCS12 (.pfx), une seule entrée, un mot de passe.
+            PW="$(openssl rand -hex 24)"
+            echo "::add-mask::$PW"
+            printf '%s' "$PW" > "$RUNNER_TEMP/mdp"
+            openssl req -x509 -newkey rsa:4096 -sha256 -days 10950 -nodes \
+              -subj "/CN=Kalimati essai jetable/O=Kalimati/C=MA" \
+              -keyout "$RUNNER_TEMP/k.pem" -out "$RUNNER_TEMP/c.pem" 2>/dev/null
+            openssl pkcs12 -export -inkey "$RUNNER_TEMP/k.pem" -in "$RUNNER_TEMP/c.pem" \
+              -name "kalimati-upload" -passout file:"$RUNNER_TEMP/mdp" \
+              -keypbe AES-256-CBC -certpbe AES-256-CBC -macalg sha256 -out "$RUNNER_TEMP/cle.pfx"
+            # Puis le même trajet que la vraie clé : en base64, puis remise en fichier.
+            base64 -w 76 "$RUNNER_TEMP/cle.pfx" | tr -d '\r\n ' | base64 -d > "$KS"
+            shred -u "$RUNNER_TEMP/k.pem" "$RUNNER_TEMP/c.pem" "$RUNNER_TEMP/cle.pfx"
+          fi
+          test -s "$KS" || { echo "::error::Le secret ANDROID_UPLOAD_KEYSTORE_BASE64 ne donne pas de fichier."; exit 1; }
+
+      - name: Signer, effacer la clé, puis vérifier le fichier
+        id: verif
+        env:
+          KS_FILE: ${{ runner.temp }}/cle-envoi.pfx
+          KS_PW_FILE: ${{ runner.temp }}/mdp
+          AAB: mobile/android/app/build/outputs/bundle/release/app-release.aab
+        # Le script efface la clé et le mot de passe juste après la signature,
+        # avant de télécharger bundletool (empreinte SHA-256 vérifiée).
+        run: bash .github/scripts/signer-aab.sh
+
+      - name: Même certificat que celui reçu par Google
+        if: steps.mode.outputs.mode == 'vrai'
+        env:
+          EMPREINTE: ${{ steps.verif.outputs.empreinte }}
+        run: |
+          echo "Empreinte du fichier : $EMPREINTE"
+          echo "Empreinte chez Google : $EMPREINTE_GOOGLE"
+          [ "$EMPREINTE" = "$EMPREINTE_GOOGLE" ] || { echo "::error::Ce n'est pas la clé que Google connaît : Google refuserait le fichier."; exit 1; }
+
+      - name: Mêmes permissions que la 1112 (11.12)
+        env:
+          PERMS: ${{ steps.verif.outputs.permissions }}
+          NUMERO: ${{ steps.verif.outputs.numero }}
+          VERSION: ${{ steps.verif.outputs.version }}
+        run: |
+          echo "Permissions : $PERMS"
+          [ "$PERMS" = "CAMERA,INTERNET,MODIFY_AUDIO_SETTINGS,RECORD_AUDIO,VIBRATE" ] || { echo "::error::Permissions différentes de la 1112."; exit 1; }
+          [ "$NUMERO" = "1115" ] && [ "$VERSION" = "11.15" ] || { echo "::error::Numéro ou version inattendus : $NUMERO / $VERSION"; exit 1; }
+
+      - name: Effacer la clé de la machine
+        if: always()
+        run: |
+          for f in "$RUNNER_TEMP/cle-envoi.pfx" "$RUNNER_TEMP/mdp" "$RUNNER_TEMP/k.pem" "$RUNNER_TEMP/c.pem" "$RUNNER_TEMP/cle.pfx"; do
+            [ -e "$f" ] && shred -u "$f" || true
+          done
+          ls "$RUNNER_TEMP"
+
+      - name: Nommer le fichier pour Google Play
+        if: steps.mode.outputs.mode == 'vrai'
+        run: |
+          mkdir -p sortie
+          cp mobile/android/app/build/outputs/bundle/release/app-release.aab \
+            "sortie/kalimati-${{ steps.verif.outputs.version }}-${{ steps.verif.outputs.numero }}-google-play.aab"
+          ls -l sortie
+
+      - name: Ranger le fichier signé (7 jours)
+        if: steps.mode.outputs.mode == 'vrai'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kalimati-${{ steps.verif.outputs.version }}-google-play
+          path: sortie/*.aab
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Résumé
+        if: always()
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+        run: |
+          {
+            echo "## Fichier Android pour Google Play"
+            echo ""
+            if [ "$MODE" = "vrai" ]; then
+              echo "Signé avec la clé d'envoi d'Aziz. À télécharger plus bas, dans **Artifacts** (gardé 7 jours)."
+            else
+              echo "**Essai avec une clé jetable, effacée.** Aucun fichier gardé : il ne faut jamais l'envoyer à Google."
+            fi
+            echo ""
+            echo "- Nom : ${{ steps.verif.outputs.paquet }}"
+            echo "- Numéro (versionCode) : ${{ steps.verif.outputs.numero }}"
+            echo "- Version : ${{ steps.verif.outputs.version }}"
+            echo "- Android visé : ${{ steps.verif.outputs.cible }}"
+            echo "- Empreinte SHA-256 du certificat d'envoi : ${{ steps.verif.outputs.empreinte }}"
+          } >> "$GITHUB_STEP_SUMMARY"
