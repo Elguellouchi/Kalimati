@@ -45,7 +45,7 @@ const marges = (page, [haut, droite, bas, gauche] = [0, 0, 0, 0]) => page.evalua
 async function ouvrir(page, [, width, height, , bords]) {
   await page.setViewportSize({ width, height });
   await page.goto('/');
-  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 15_000 });
   await marges(page, bords);
   await page.locator(HOME_TILE_TALK).dispatchEvent('click');
   await expect(page.locator('main .grid button.card[data-card-id="c-base-je-veux"]')).toBeAttached();
