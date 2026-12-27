@@ -1092,7 +1092,7 @@
 "entendu": "trajam",
 "rang": 1,
 "sur": 93,
-"ecart": 6.77,
+"ecart": 6.78,
 "premiers": [
 "ⵔⴰⵊⴰ",
 "ⴰⵔⵥⵎ",
@@ -2197,6 +2197,166 @@
 "ⴰⵜⴰⵢ",
 "ⵙⴰⴼⵉ",
 "ⵙⵓ"
+]
+},
+"tzm__manger-a.mp3": {
+"parler": "tzm",
+"fr": "Manger",
+"mot": "ⵛⵛ",
+"source": "tzm_word-list_1973_01.opus",
+"coupe": [
+40.45,
+40.94
+],
+"attendu_lettres": "shsh",
+"entendu": "icch",
+"rang": 1,
+"sur": 99,
+"ecart": 3.67,
+"premiers": [
+"ⵛⵛ",
+"ⴷ",
+"ⵓⵀⵓ"
+]
+},
+"tzm__manger-b.mp3": {
+"parler": "tzm",
+"fr": "Manger",
+"mot": "ⵛⵛ",
+"source": "tzm_word-list_1973_01.opus",
+"coupe": [
+40.725,
+40.94
+],
+"attendu_lettres": "shsh",
+"entendu": "c",
+"rang": 11,
+"sur": 99,
+"ecart": -6.59,
+"premiers": [
+"ⴳ",
+"ⴷ",
+"ⵙⵓ"
+]
+},
+"tzm__papa-u1.mp3": {
+"parler": "tzm",
+"fr": "Papa",
+"mot": "ⴱⴱⴰ",
+"source": "tzm_word-list_1973_01.opus",
+"coupe": [
+43.21,
+43.7
+],
+"attendu_lettres": "bba",
+"entendu": "ba",
+"rang": 1,
+"sur": 99,
+"ecart": 4.77,
+"premiers": [
+"ⴱⴱⴰ",
+"ⴷ",
+"ⴳ"
+]
+},
+"tzm__papa-u2.mp3": {
+"parler": "tzm",
+"fr": "Papa",
+"mot": "ⴱⴱⴰ",
+"source": "tzm_word-list_1973_01.opus",
+"coupe": [
+45.02,
+45.49
+],
+"attendu_lettres": "bba",
+"entendu": "ba",
+"rang": 1,
+"sur": 99,
+"ecart": 6.26,
+"premiers": [
+"ⴱⴱⴰ",
+"ⴱⴱⵉ",
+"ⴷ"
+]
+},
+"tzm__oui-a.mp3": {
+"parler": "tzm",
+"fr": "Oui",
+"mot": "ⵉⵢⵢⵀ",
+"source": "tzm_conversation_1980_01.opus",
+"coupe": [
+25.725,
+26.02
+],
+"attendu_lettres": "iyyh",
+"entendu": "iye",
+"rang": 1,
+"sur": 99,
+"ecart": 0.42,
+"premiers": [
+"ⵉⵢⵢⵀ",
+"ⴷ",
+"ⴳ"
+]
+},
+"tzm__oui-b.mp3": {
+"parler": "tzm",
+"fr": "Oui",
+"mot": "ⵉⵢⵢⵀ",
+"source": "tzm_conversation_1980_01.opus",
+"coupe": [
+224.31,
+224.74
+],
+"attendu_lettres": "iyyh",
+"entendu": "aye",
+"rang": 2,
+"sur": 99,
+"ecart": -0.16,
+"premiers": [
+"ⴰⵏⵓ",
+"ⵉⵢⵢⵀ",
+"ⴰⵔⵓ"
+]
+},
+"tzm__oui-c.mp3": {
+"parler": "tzm",
+"fr": "Oui",
+"mot": "ⵉⵢⵢⵀ",
+"source": "tzm_conversation_1980_01.opus",
+"coupe": [
+176.09,
+176.44
+],
+"attendu_lettres": "iyyh",
+"entendu": "eyaj",
+"rang": 1,
+"sur": 99,
+"ecart": 0.01,
+"premiers": [
+"ⵉⵢⵢⵀ",
+"ⴳ",
+"ⴷ"
+]
+},
+"tzm__regarder.mp3": {
+"parler": "tzm",
+"fr": "Regarder",
+"mot": "ⵔⴰⵄⴰ",
+"source": "tzm_conversation_1980_01.opus",
+"coupe": [
+246.8,
+247.05
+],
+"attendu_lettres": "ra'a",
+"entendu": "train",
+"rang": 23,
+"sur": 100,
+"ecart": -5.21,
+"premiers": [
+"ⴰⴷⵔⴰⵔ",
+"ⴰⵜⴰⵢ",
+"ⴷ"
 ]
 }
 }
