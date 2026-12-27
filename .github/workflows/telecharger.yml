@@ -1,0 +1,18 @@
+name: Enregistrements amazighs libres
+on:
+  push:
+    branches: [amazigh-enregistrements]
+    paths: ['liste.json', 'outils/telecharger.py', '.github/workflows/telecharger.yml']
+permissions:
+  contents: write
+jobs:
+  telecharger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 outils/telecharger.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -m "Enregistrements téléchargés, avec auteur et licence [skip ci]" && git push
