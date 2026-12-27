@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   passage:
-    name: ${{ matrix.p.ancienne }} vers ${{ matrix.p.neuve }}, ${{ matrix.projet }}
+    name: ${{ matrix.p.ancienne }} vers ${{ matrix.p.neuve }}, ${{ matrix.projet }}, ${{ matrix.machine }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -19,11 +19,9 @@ jobs:
       fail-fast: false
       matrix:
         projet: [iphone-13-webkit]
+        machine: [1, 2, 3]
         p:
-          - { de: ed9ce1a13c81865ee414259c57dfc2139329d8f0, ancienne: v11.13, vers: c0d46db764b511de0723d625a95f7b97e72973b4, neuve: v11.15 }
-          - { de: c0d46db764b511de0723d625a95f7b97e72973b4, ancienne: v11.15, vers: c3f735919de4dfbd4cd3c19cf7679864f55b9bdb, neuve: v11.16 }
           - { de: c0d46db764b511de0723d625a95f7b97e72973b4, ancienne: v11.15, vers: 9ffbb7c684fdee4f6d15c0b30761afd3d626d0e2, neuve: v11.17 }
-          - { de: ed9ce1a13c81865ee414259c57dfc2139329d8f0, ancienne: v11.13, vers: c3f735919de4dfbd4cd3c19cf7679864f55b9bdb, neuve: v11.16 }
           - { de: c3f735919de4dfbd4cd3c19cf7679864f55b9bdb, ancienne: v11.16, vers: 9ffbb7c684fdee4f6d15c0b30761afd3d626d0e2, neuve: v11.17 }
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +37,7 @@ jobs:
       - name: cinq passages
         run: |
           rate=0
-          for k in 1 2 3 4 5; do echo "LIGNE ===== passage $k"; rm -f /tmp/zz-bascule; export ZZ_PROFIL=/tmp/zz-profil-$k
+          for k in 1 2 3 4 5 6 7 8; do echo "LIGNE ===== passage $k"; rm -f /tmp/zz-bascule; export ZZ_PROFIL=/tmp/zz-profil-$k
             PHASE=avant npx playwright test tools/e2e/zz-passage.spec.mjs --project=${{ matrix.projet }} --reporter=list --retries=0 || rate=$((rate+1))
             touch /tmp/zz-bascule
             PHASE=apres npx playwright test tools/e2e/zz-passage.spec.mjs --project=${{ matrix.projet }} --reporter=list --retries=0 || rate=$((rate+1)); rm -rf "$ZZ_PROFIL"
