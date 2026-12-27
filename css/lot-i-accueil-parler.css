@@ -755,7 +755,7 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
      avant et après le premier mot. Avant, il partait au premier mot, et toutes les cartes montaient sous le doigt. */
   body:not(.parent) .talk-sub { display: none; }
   /* La barre vide a déjà la hauteur d'une carte (54 points), pour la même raison. */
-  :root .top #strip-cards { box-sizing: content-box; min-height: 54px; }
+  :root .top #strip-cards, :root .top .strip.empty #strip-cards { box-sizing: content-box; min-height: 54px; }
 }
 
 /* ---------- Tablette et ordinateur : la barre des temps tient sur une ligne ---------- */
