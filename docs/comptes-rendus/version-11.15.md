@@ -1,10 +1,18 @@
 # Version 11.15 — Parler : la phrase écrite une seule fois, la place aux mots
 
-**Préparée seulement, sur la branche `parler-une-phrase`.** Rien n'est en ligne. Aziz n'a pas encore dit oui.
+**En ligne depuis le 27 décembre 2026 à 21 h 52**, sur app.kalimati.ma. Aziz a dit oui à 20 h 14. Rien n'est envoyé à Apple pour examen, rien pour Android.
 
 Partie de la 11.13 (`publier-11.13`, 7c605b8). Le numéro 11.14 reste réservé au secours.
 
 La demande d'Aziz, le 27 décembre 2026, avec une image de son iPhone : « Quand j'appuie sur je veux. Ça s'affiche deux fois en haut et en bas et la zone de choix devient trop retricis ».
+
+## Publication (27 décembre 2026)
+- Aziz : « Oui, publie la 11.15 » à 20 h 14, puis « Publie maintenant » à 21 h 42.
+- **Site app.kalimati.ma : 21 h 52**, commit `c0d46db`. 5 069 adresses comparées, 0 écart (run 52176981351).
+- De la 11.13 à la 11.15 sur le vrai site : six appareils vides, trois type iPhone et trois type Android. Tous sont en 11.15 à la deuxième ouverture, dossier intact, 4 537 fichiers gardés tous justes, sans internet aussi (run 52176411957).
+- L'écran Parler sur le vrai site : « Je veux » et « بغيت » écrits une seule fois, trois rangées de mots entières.
+- **TestFlight : reçue par Apple à 22 h 27**, numéro 1115.22, même commit `c0d46db` (run 52177520077). Rien envoyé pour examen.
+- Pas vérifié : un vrai téléphone.
 
 ## Ce qui change pour la famille
 - Dans Parler, la phrase de l'enfant est écrite une seule fois : dans la barre du haut.
@@ -78,11 +86,13 @@ Restent, vus pendant ce travail et pas changés :
 4. Le message « Pas d'Internet » n'existe qu'en français et en arabe. En amazigh, « Pause » et « Aide » sont aussi en français.
 5. En amazigh et en portugais, sur téléphone, le mot du bouton Toilettes est plus large que le bouton.
 6. Les images de Parler sur la fiche App Store (iPhone et iPad) montrent encore le cadre. À refaire avec cette version.
+7. Sur iPad, la petite ligne « 1 mot dans ta phrase » est coupée sous les boutons Hier, Maintenant et Après. Déjà là en 11.13. À corriger à la prochaine version, pas dans celle-ci : elle reste celle qui a été essayée.
 
 ## Tests lancés et résultat
 - Contrôles du code : 157 sur 157.
 - Navigateurs : 6 groupes sur 6, 1 176 essais passés, aucun raté (bce9b7c, run 52154115154).
-- Même chose sur 13168e1, qui agrandit seulement les boutons Hier, Maintenant et Après : 5 groupes sur 6 passés, 992 essais, aucun raté (run 52155248193). La machine de GitHub du groupe 2 s'est bloquée avant de commencer. Ce groupe est relancé à part, puis tout repasse sur la version finale de la branche.
+- Même chose sur 13168e1, qui agrandit seulement les boutons Hier, Maintenant et Après : 5 groupes sur 6 passés, 992 essais, aucun raté (run 52155248193). La machine de GitHub du groupe 2 s'est bloquée avant de commencer. Refait à part : 184 essais passés, aucun raté (run 52160220982).
+- Version exacte à publier, c0d46db : 6 groupes sur 6, 1 176 essais passés, aucun raté (run 52160224444).
 - L'essai permanent rate 6 fois sur 6 sur l'ancien écran, et passe 6 fois sur 6 sur le nouveau, dans trois navigateurs.
 - Boutons de Parler : 108 passages (18 langues et écritures, 3 écrans, types iPhone et Android), 1 188 touchers sur 1 188 réussis.
 - Application iPhone et Android : fabriquées sans erreur, sans signature, jamais envoyées (run 52153869794).
@@ -93,5 +103,10 @@ Restent, vus pendant ce travail et pas changés :
 - Dans l'iPad simulé d'Apple, seul l'ancien écran a été vu : 0 puis 1 rangée entière. Le nouvel écran de l'iPad est vérifié dans les navigateurs seulement.
 - Pas vérifié : un vrai téléphone.
 
+## Si la 11.15 pose problème
+- L'écran Parler : secours 11.16 (branche `secours-11.16`), le contenu de la 11.13.
+- L'ouverture de l'application : secours 11.17 (branche `secours-11.17`), la 11.15 sans la version légère du site.
+- Le secours 11.14 a un numéro trop petit : ne plus l'utiliser.
+
 ## Questions pour Aziz
-- Publier la 11.15 : le site, puis TestFlight ?
+- Aucune.
