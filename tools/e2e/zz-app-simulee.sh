@@ -16,14 +16,15 @@ for groupe in "iPhone 17|iPhone 16 Pro|iPhone 17 Pro" "iPad (A16)|iPad Air 11-in
   for code in avant apres; do
     rm -rf "$APP/public"; cp -R "/tmp/www-$code" "$APP/public"
     xcrun simctl uninstall "$UDID" ma.kalimati.app 2>/dev/null; xcrun simctl install "$UDID" "$APP"
-    J="$SORTIE/$code-$COURT.log"; : > "$J"; xcrun simctl launch --console-pty "$UDID" ma.kalimati.app > "$J" 2>&1 &
-    P=$!; vus=0
-    for i in $(seq 1 240); do
-      n=$(grep -ac 'ESSAI ' "$J"); if [ "$n" -gt "$vus" ]; then vus=$((vus+1)); q=$(grep -a 'ESSAI ' "$J" | sed -n "${vus}p" | sed -E 's/.*ESSAI ([A-Za-z-]+).*/\1/'); [ "$q" = FIN ] && break; xcrun simctl io "$UDID" screenshot "$SORTIE/$code-$COURT-$q.png" >/dev/null 2>&1; fi
-      [ "$i" = 60 ] && [ "$vus" = 0 ] && { xcrun simctl io "$UDID" screenshot "$SORTIE/$code-$COURT-sans-journal.png"; }
-      sleep 0.5
+    xcrun simctl launch "$UDID" ma.kalimati.app; debut=$SECONDS; vus=""
+    DOC="$(xcrun simctl get_app_container "$UDID" ma.kalimati.app data)/Documents"; echo "dossier $DOC"
+    while [ $((SECONDS-debut)) -lt 150 ]; do
+      for f in "$DOC"/essai-*.json; do [ -e "$f" ] || continue; q=$(basename "$f" .json); q=${q#essai-}; case " $vus " in *" $q "*) continue;; esac
+        vus="$vus $q"; [ "$q" = FIN ] || xcrun simctl io "$UDID" screenshot "$SORTIE/$code-$COURT-$q.png" >/dev/null 2>&1; cp "$f" "$SORTIE/$code-$COURT-$q.json"; echo "$code $NOM $q à $((SECONDS-debut)) s : $(cat "$f")"; done
+      case " $vus " in *" FIN "*) break;; esac; sleep 1
     done
-    kill $P 2>/dev/null; xcrun simctl terminate "$UDID" ma.kalimati.app 2>/dev/null; grep -a 'ESSAI ' "$J" | cut -c1-700 | sed "s/^/$code $NOM /"
+    [ -n "$vus" ] || xcrun simctl io "$UDID" screenshot "$SORTIE/$code-$COURT-aucun-signal.png"
+    xcrun simctl terminate "$UDID" ma.kalimati.app 2>/dev/null
   done
   xcrun simctl shutdown "$UDID"
 done

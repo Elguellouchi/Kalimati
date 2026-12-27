@@ -2,10 +2,11 @@
 // Contrôle seulement (jamais à fusionner) : l'application construite ouvre Parler et touche les mots toute seule, sur un dossier vide.
 ;(async () => {
   const p = (ms) => new Promise((r) => { setTimeout(r, ms); });
-  const dire = (quoi, x) => console.log(`ESSAI ${quoi} ${JSON.stringify(x || {})}`);
+  // Le résultat est écrit dans un fichier de l'application : la machine d'essai le lit, puis prend l'image.
+  const dire = async (quoi, x) => { console.log(`ESSAI ${quoi}`); const F = window.Capacitor?.Plugins?.Filesystem; try { await F.writeFile({ path: `essai-${quoi}.json`, data: JSON.stringify(x || {}), directory: 'DOCUMENTS', encoding: 'utf8' }); } catch (e) { console.log(`ESSAI raté ${e}`); } };
   const tour = Number(sessionStorage.getItem('essai') || 0);
   const LANGUES = ['fr', 'dr'];
-  if (tour >= LANGUES.length) { dire('FIN'); return; }
+  if (tour >= LANGUES.length) { await dire('FIN'); return; }
   const lire = () => {
     const r = (s) => { const e = typeof s === 'string' ? document.querySelector(s) : s; if (!e || getComputedStyle(e).display === 'none') return null; const b = e.getBoundingClientRect(); return b.height ? [Math.round(b.top), Math.round(b.height)] : null; };
     const rang = new Map();
@@ -17,12 +18,12 @@
   await p(3000);
   document.querySelector('.home-grid .tile-talk').click();
   while (!document.querySelector('main .grid button.card[data-card-id="c-base-je-veux"]')) await p(200);
-  await p(2500); dire(`vide-${LANGUES[tour]}`, lire()); await p(6000);
+  await p(2500); await dire(`vide-${LANGUES[tour]}`, lire()); await p(7000);
   document.querySelector('main .grid button.card[data-card-id="c-base-je-veux"]').click();
-  await p(2500); dire(`jeveux-${LANGUES[tour]}`, lire()); await p(6000);
+  await p(2500); await dire(`jeveux-${LANGUES[tour]}`, lire()); await p(7000);
   document.querySelector('.talk-cat[data-cat="jouer"]').click(); await p(500);
   document.querySelector('main .grid button.card[data-card-id="c-jouer-trampoline"]').click();
-  await p(2500); dire(`deux-${LANGUES[tour]}`, lire()); await p(6000);
+  await p(2500); await dire(`deux-${LANGUES[tour]}`, lire()); await p(7000);
   sessionStorage.setItem('essai', String(tour + 1));
-  if (tour + 1 < LANGUES.length) { const db = await import(new URL('db.js', location.href).href); await db.setSetting('lang', LANGUES[tour + 1]); location.reload(); } else dire('FIN');
+  if (tour + 1 < LANGUES.length) { const db = await import(new URL('db.js', location.href).href); await db.setSetting('lang', LANGUES[tour + 1]); location.reload(); } else await dire('FIN');
 })();
