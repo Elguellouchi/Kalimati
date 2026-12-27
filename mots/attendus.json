@@ -440,6 +440,16 @@
 "page": "https://huggingface.co/datasets/Tamazight-NLP/TOSD (ligne 922)",
 "changements": "mot découpé dans la phrase, souffle réduit, volume réglé"
 },
+"shi__c-decrire-sous.mp3": {
+"parler": "shi",
+"fr": "Sous",
+"mot": "ⴷⴷⵓ",
+"source": "cv_40038457",
+"auteur": "Bénévole anonyme, Common Voice 22 (Mozilla)",
+"licence": "CC0",
+"page": "https://huggingface.co/datasets/fsicoli/common_voice_22_0 (common_voice_zgh_40038457.mp3)",
+"changements": "mot découpé dans l’enregistrement, souffle réduit, volume réglé"
+},
 "shi__c-decrire-sur.mp3": {
 "parler": "shi",
 "fr": "Sur",
@@ -720,6 +730,16 @@
 "page": "https://mulosige.soas.ac.uk/zadraqa-the-ruling-bird/",
 "changements": "mot découpé dans l’enregistrement, souffle réduit, volume réglé ; forme dite : « tgn »"
 },
+"tzm__c-actions-manger.mp3": {
+"parler": "tzm",
+"fr": "Manger",
+"mot": "ⵛⵛ",
+"source": "tzm_word-list_1973_01",
+"auteur": "UCLA Phonetics Lab Archive ; locuteur non nommé, âge non dit sur la page",
+"licence": "CC BY-NC 2.0",
+"page": "https://archive.phonetics.ucla.edu/Language/TZM/tzm_word-list_1973_01.html",
+"changements": "mot découpé dans l’enregistrement, souffle réduit, volume réglé"
+},
 "tzm__c-base-au-revoir.mp3": {
 "parler": "tzm",
 "fr": "Au revoir",
@@ -739,6 +759,16 @@
 "licence": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Tzm_%E2%B5%99%E2%B4%B0%E2%B5%8D%E2%B4%B0%E2%B5%8E.ogg",
 "changements": "silences coupés, souffle réduit, volume réglé"
+},
+"tzm__c-base-encore.mp3": {
+"parler": "tzm",
+"fr": "Encore",
+"mot": "ⵣⴰⵢⴷ",
+"source": "conte3",
+"auteur": "Fadma Tainsirt, conteuse ; recueil de Lhoussain Simour pour MULOSIGE (« Multilingual Locals and Significant Geographies: for a new approach to world literature », financé par l’European Research Council)",
+"licence": "CC BY 4.0",
+"page": "https://mulosige.soas.ac.uk/fawdent-the-unwanted-sister/",
+"changements": "mot découpé dans l’enregistrement, souffle réduit, volume réglé ; forme dite : « anninzayd »"
 },
 "tzm__c-base-fini.mp3": {
 "parler": "tzm",
@@ -779,6 +809,16 @@
 "licence": "CC0",
 "page": "https://huggingface.co/datasets/fsicoli/common_voice_22_0 (common_voice_zgh_40071307.mp3)",
 "changements": "mot découpé dans la phrase, souffle réduit, volume réglé"
+},
+"tzm__c-base-oui.mp3": {
+"parler": "tzm",
+"fr": "Oui",
+"mot": "ⵉⵢⵢⵀ",
+"source": "tzm_conversation_1980_01",
+"auteur": "UCLA Phonetics Lab Archive ; deux personnes d’Immouzzer et d’El Hajeb, non nommées",
+"licence": "CC BY-NC 2.0",
+"page": "https://archive.phonetics.ucla.edu/Language/TZM/tzm_conversation_1980_01.html",
+"changements": "mot découpé dans l’enregistrement, souffle réduit, volume réglé"
 },
 "tzm__c-base-s-il-te-plait.mp3": {
 "parler": "tzm",
@@ -870,6 +910,16 @@
 "page": "https://commons.wikimedia.org/wiki/File:Tzm_%E2%B4%B0%E2%B5%A3%E2%B5%93%E2%B4%B3%E2%B5%AF%E2%B4%B0%E2%B5%96.ogg",
 "changements": "silences coupés, souffle réduit, volume réglé"
 },
+"tzm__c-decrire-sous.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4",
+"auteur": "Fadma Tainsirt, conteuse ; recueil de Lhoussain Simour pour MULOSIGE (« Multilingual Locals and Significant Geographies: for a new approach to world literature », financé par l’European Research Council)",
+"licence": "CC BY 4.0",
+"page": "https://mulosige.soas.ac.uk/zadraqa-the-ruling-bird/",
+"changements": "mot découpé dans l’enregistrement, souffle réduit, volume réglé"
+},
 "tzm__c-decrire-sur.mp3": {
 "parler": "tzm",
 "fr": "Sur",
@@ -949,6 +999,16 @@
 "licence": "CC BY 4.0",
 "page": "https://mulosige.soas.ac.uk/mlalija-the-orphaned-princess/",
 "changements": "mot découpé dans l’enregistrement, souffle réduit, volume réglé ; forme dite : « immans »"
+},
+"tzm__c-personnes-papa.mp3": {
+"parler": "tzm",
+"fr": "Papa",
+"mot": "ⴱⴱⴰ",
+"source": "tzm_word-list_1973_01",
+"auteur": "UCLA Phonetics Lab Archive ; locuteur non nommé, âge non dit sur la page",
+"licence": "CC BY-NC 2.0",
+"page": "https://archive.phonetics.ucla.edu/Language/TZM/tzm_word-list_1973_01.html",
+"changements": "mot découpé dans l’enregistrement, souffle réduit, volume réglé"
 },
 "tzm__c-rural-aghi.mp3": {
 "parler": "tzm",
@@ -1140,6 +1200,16 @@
 "page": "https://huggingface.co/datasets/Tamazight-NLP/TOSD (ligne 997)",
 "changements": "mot découpé dans la phrase, souffle réduit, volume réglé"
 },
+"zgh__c-actions-manger.mp3": {
+"parler": "zgh",
+"fr": "Manger",
+"mot": "ⵛⵛ",
+"source": "tzm_word-list_1973_01",
+"auteur": "UCLA Phonetics Lab Archive ; locuteur non nommé, âge non dit sur la page",
+"licence": "CC BY-NC 2.0",
+"page": "https://archive.phonetics.ucla.edu/Language/TZM/tzm_word-list_1973_01.html",
+"changements": "mot découpé dans l’enregistrement, souffle réduit, volume réglé"
+},
 "zgh__c-actions-ouvrir.mp3": {
 "parler": "zgh",
 "fr": "Ouvrir",
@@ -1204,11 +1274,11 @@
 "parler": "zgh",
 "fr": "Encore",
 "mot": "ⵔⵏⵓ",
-"source": "cv_40055167",
-"auteur": "Bénévole anonyme, Common Voice 22 (Mozilla)",
-"licence": "CC0",
-"page": "https://huggingface.co/datasets/fsicoli/common_voice_22_0 (common_voice_zgh_40055167.mp3)",
-"changements": "mot découpé dans l’enregistrement, souffle réduit, volume réglé"
+"source": "zgh-encore-1",
+"auteur": "Common Voice 19.0 (Mozilla), bénévole anonyme",
+"licence": "CC0-1.0",
+"page": "https://huggingface.co/datasets/MathematicianNLPer/commonvoice-tamazight",
+"changements": "silences coupés, souffle réduit, volume réglé"
 },
 "zgh__c-base-je-veux.mp3": {
 "parler": "zgh",
@@ -1349,6 +1419,16 @@
 "licence": "Apache-2.0",
 "page": "https://huggingface.co/datasets/Tamazight-NLP/TOSD (ligne 922)",
 "changements": "mot découpé dans la phrase, souffle réduit, volume réglé"
+},
+"zgh__c-decrire-sous.mp3": {
+"parler": "zgh",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4",
+"auteur": "Fadma Tainsirt, conteuse ; recueil de Lhoussain Simour pour MULOSIGE (« Multilingual Locals and Significant Geographies: for a new approach to world literature », financé par l’European Research Council)",
+"licence": "CC BY 4.0",
+"page": "https://mulosige.soas.ac.uk/zadraqa-the-ruling-bird/",
+"changements": "mot découpé dans l’enregistrement, souffle réduit, volume réglé"
 },
 "zgh__c-decrire-un-peu.mp3": {
 "parler": "zgh",
