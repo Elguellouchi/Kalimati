@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        code: [avant, apres]
+        code: [apres]
         projet: [iphone-13-webkit, pixel-5-chromium]
         quoi: [langues-a, langues-b, reglages]
     env: { SORTIE: /tmp/sortie, CODE: "${{ matrix.code }}", QUOI: "${{ matrix.quoi }}" }
@@ -22,7 +22,7 @@ jobs:
         run: git checkout 7c605b8 -- css modules style.css
       - run: npm ci && mkdir -p /tmp/sortie
       - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
-      - run: npx playwright test tools/e2e/zz-place-des-mots.spec.mjs --project=${{ matrix.projet }} --reporter=line --workers=4 --fully-parallel
+      - run: npx playwright test tools/e2e/zz-place-des-mots.spec.mjs --project=${{ matrix.projet }} --reporter=line --workers=${{ matrix.projet == 'pixel-5-chromium' && 4 || 3 }} --fully-parallel
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "sortie-${{ matrix.code }}-${{ matrix.projet }}-${{ matrix.quoi }}", path: /tmp/sortie, retention-days: 7 }

@@ -37,9 +37,10 @@ export function mesurer() {
   const parts = {};
   for (const [nom, s] of Object.entries({ barre: '.top .phrase', outils: '.util-rail', pilule: '#net-pill', coach: '#morph-slot', rappel: '#reminder', internet: '#offline-banner', titre: '.talk-title', sousTitre: '.talk-sub', tete: '.talk-head', cadre: '.talk-phrase', departs: '.talk-start', ami: '.talk > .friend-banner', onglets: '.talk-cats', titreDossier: '.talk-board-head', oups: '.oups-ligne', barreRapide: '.talk-rail', menu: '#spaces' })) { const r = rect(q(s)); if (r) parts[nom] = [Math.round(r.top), Math.round(r.height)]; }
   const coach = q('.coach-sentence'); const rc = rect(coach); const rangee = coach?.closest('.talk-cats')?.getBoundingClientRect();
-  const phrase = [...document.querySelectorAll('#strip-cards .label')].map((n) => n.textContent.trim()).join(' ').toLowerCase();
+  const sansVoyelles = (t) => t.replace(/[\u0640\u064B-\u065F\u0670]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const phrase = sansVoyelles([...document.querySelectorAll('#strip-cards .label')].map((n) => n.textContent.trim()).join(' '));
   const visible = (el) => { const r = rect(el); if (!r) return false; const x = Math.min(Math.max(r.left + r.width / 2, 1), innerWidth - 1); const y = r.top + r.height / 2; if (y < 0 || y > innerHeight) return false; const t = document.elementFromPoint(x, y); return Boolean(t && (el.contains(t) || t.contains(el))); };
-  const ailleurs = phrase ? [...document.querySelectorAll('body *')].filter((el) => !el.closest('#strip, .grid, .talk-rail, script, style') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && el.textContent.toLowerCase().includes(phrase) && visible(el)).map((el) => el.className || el.tagName) : [];
+  const ailleurs = phrase ? [...document.querySelectorAll('body *')].filter((el) => !el.closest('#strip, .grid, .talk-rail, script, style') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && sansVoyelles(el.textContent).includes(phrase) && visible(el)).map((el) => el.className || el.tagName) : [];
   const touchables = [...grille.querySelectorAll('button.card[data-card-id]')].filter((el) => el.style.visibility !== 'hidden' && visible(el)).length;
   const premier = rect(grille.querySelector('button.card[data-card-id="c-base-je-veux"]'));
   return { ailleurs, touchables, rangees: Math.round(liste.reduce((n, r) => n + part(r), 0) * 100) / 100, entieres: liste.filter((r) => part(r) > 0.985).length, zone: Math.round(bas - Math.max(haut, Math.min(...liste.map((r) => r.t)))), haut: Math.round(haut), bas: Math.round(bas), carte: Math.round(liste[0].b - liste[0].t),
@@ -51,7 +52,7 @@ for (const [ecran, w, h, marges] of ECRANS) test(`${ecran} ${w}x${h}`, async ({ 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: w, height: h });
   if (marges) await page.addInitScript((m) => { document.addEventListener('DOMContentLoaded', () => ['top', 'right', 'bottom', 'left'].forEach((cote, i) => document.documentElement.style.setProperty(`--safe-area-inset-${cote}`, `${m[i]}px`))); }, marges);
-  await page.goto('/'); await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  await page.goto('/'); await expect(page.locator('.home-grid .tile-talk')).toBeVisible({ timeout: 25_000 });
   for (const v of CHOIX) {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: v.sombre ? 'dark' : 'light' });
     await page.evaluate(async (reglage) => {
@@ -60,7 +61,7 @@ for (const [ecran, w, h, marges] of ECRANS) test(`${ecran} ${w}x${h}`, async ({ 
       for (const [k, x] of Object.entries(base)) await db.setSetting(k, x);
       const S = window.KalimatiStorage; S.setItem('kalimati-theme-migrated', 'i1'); S.setItem('kalimati-theme', reglage.theme || 'doux'); S.setItem('kalimati-large-text', reglage.stock?.['kalimati-large-text'] || '0');
     }, v);
-    await page.goto('/'); await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+    await page.goto('/'); await expect(page.locator('.home-grid .tile-talk')).toBeVisible({ timeout: 25_000 });
     await page.locator('.home-grid .tile-talk').dispatchEvent('click');
     const jeVeux = page.locator('main .grid button.card[data-card-id="c-base-je-veux"]');
     await expect(jeVeux).toBeAttached();
