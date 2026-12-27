@@ -516,6 +516,12 @@ html.motion-reduced *::after {
 
 .net-pill svg { color: currentColor; }
 
+/* 11.15 : sur téléphone, le bandeau bleu dit déjà la même chose juste dessous. La pilule en plus écrasait Toilettes, Pause et Aide :
+   il ne restait que trois bouts de boutons, sans leurs mots. */
+@media (max-width: 600px), (max-width: 1000px) and (max-height: 500px) {
+  #net-pill { display: none !important; }
+}
+
 /* ---------- 9. Panneau parent : une barre de pilules, pas une grande plaque ---------- */
 body #parent-bar {
   padding: 0 12px 8px;

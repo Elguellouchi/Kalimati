@@ -29,8 +29,9 @@ import { recordUtterance } from './utterance-log.js';
 import { h } from './util.js';
 
 // Lot AE : une seule écriture à la fois. Darija en lettres arabes : la phrase arabe seule.
+const DEUX_ECRITURES = '  ·  ';
 const darijaSentence = ({ sentenceDr, sentenceAr }) => (getDarijaScript() === 'latin'
-  ? [sentenceDr, sentenceAr].filter(Boolean).join('  ·  ') : (sentenceAr || sentenceDr));
+  ? [sentenceDr, sentenceAr].filter(Boolean).join(DEUX_ECRITURES) : (sentenceAr || sentenceDr));
 // Lot AL (A08-64) : toute panne attrapée va au journal, sans aucun mot de l'enfant.
 const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/strip-controller.js', sev: 'warn' });
 
@@ -230,10 +231,13 @@ export function createStripController(app) {
     zgh: [['past', '⏪ Iḍelli'], ['present', '⏺ Dɣi'], ['future', '⏩ Deffir']],
   };
 
-  // 11.15 : ce bouton n'écrit la phrase que si elle dit plus que la barre (« … et regarder le dessin animé »). Pareille, elle serait à l'écran deux fois.
+  // 11.15 : ce bouton n'écrit la phrase que si elle dit plus que la barre (« … et regarder le dessin animé »). Pareille, elle serait à
+  // l'écran deux fois. Les petites voyelles de l'arabe ne comptent pas (« أُرِيدُ » est « أريد ») ; en darija latine, seule l'écriture arabe reste.
   const texteDuCoach = (main, inflected, dessin) => {
-    const pareil = (texte) => String(texte || '').replace(/\s+/g, ' ').trim().toLowerCase();
-    return pareil(main) === pareil(motsDeLaPhrase(state.strip, inflected, label).join(' ')) ? `🔊 ${texteParler('direPhrase', state.lang)}` : `${dessin} ${main}`;
+    const pareil = (texte) => String(texte || '').replace(/[\u0640\u064B-\u065F\u0670]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const barre = pareil(motsDeLaPhrase(state.strip, inflected, label).join(' '));
+    const enPlus = String(main || '').split(DEUX_ECRITURES).filter((texte) => pareil(texte) && pareil(texte) !== barre).join(DEUX_ECRITURES);
+    return enPlus ? `${dessin} ${enPlus}` : `🔊 ${texteParler('direPhrase', state.lang)}`;
   };
 
   // v10.19 : barre « Quand ? » repensée : trois grands moments et la phrase naturelle

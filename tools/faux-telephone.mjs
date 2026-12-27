@@ -17,7 +17,7 @@ export const attendre = (ms = 0) => new Promise((r) => { setTimeout(r, ms); });
 
 // ---------- Le site ----------
 // `change(fichiers)` modifie le contenu avant la publication : c'est une nouvelle version. `leger: false` : publiée comme avant la 11.13.
-export function petitSite({ version = 'v11-13', change = null, leger = true, dossier = '', sw = SW, modules = 30, sons = 120, images = 40 } = {}) {
+export function petitSite({ version = 'v11-15', change = null, leger = true, dossier = '', sw = SW, modules = 30, sons = 120, images = 40 } = {}) {
   const fichiers = new Map(); const point = version.replaceAll('-', '.').replace('.', '.');
   const poser = (nom, corps) => fichiers.set(nom, Buffer.from(corps));
   const noms = Array.from({ length: modules }, (_, i) => `modules/m${i}.js`);
