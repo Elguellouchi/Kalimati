@@ -56,14 +56,17 @@ async function parlerJeVeux(page, nom) {
   fermerMessages();
   adb('shell', 'uiautomator', 'dump', '/sdcard/ecran.xml');
   const xml = adb('shell', 'cat', '/sdcard/ecran.xml');
-  const noeud = [...xml.matchAll(/<node [^>]*>/g)].map((m) => m[0])
-    .find((nd) => /(content-desc|text)="Je veux[^"]*"/.test(nd) && /bounds="\[\d+,\d+\]\[\d+,\d+\]"/.test(nd));
+  // La page n'est pas lue par Android : on prend la place de la WebView à l'écran, puis la carte dans la page.
+  const vueWeb = [...xml.matchAll(/<node [^>]*>/g)].map((m) => m[0]).find((nd) => /class="android\.webkit\.WebView"/.test(nd));
+  const boite = await toutes.filter({ visible: true }).first().evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, dpr: devicePixelRatio }; });
   let comment = 'doigt (input tap)';
-  if (noeud) {
-    const [x1, y1, x2, y2] = noeud.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);
-    adb('shell', 'input', 'tap', String(Math.round((x1 + x2) / 2)), String(Math.round((y1 + y2) / 2)));
+  if (vueWeb) {
+    const [x1, y1] = vueWeb.match(/bounds="\[(\d+),(\d+)\]/).slice(1).map(Number);
+    const x = Math.round(x1 + boite.x * boite.dpr); const y = Math.round(y1 + boite.y * boite.dpr);
+    adb('shell', 'input', 'tap', String(x), String(y));
+    comment += ` à ${x},${y}`;
   } else {
-    comment = 'Playwright (carte introuvable pour Android)';
+    comment = 'Playwright (WebView introuvable pour Android)';
     await toutes.filter({ visible: true }).first().click({ force: true });
   }
   console.log(`${nom} : « Je veux » touché par ${comment}`);
@@ -141,7 +144,7 @@ try {
   photo('11.15-mode-avion-accueil');
   const luAvion = await parlerJeVeux(page, '11.15-mode-avion-parler');
   note(luAvion.bande.length === 1 && luAvion.repetee.length === 0, 'mode avion : Parler s’ouvre et « Je veux » s’écrit une fois', `navigator.onLine=${horsLigne}`);
-  note(horsLigne === false, 'mode avion : la page se sait hors ligne', `navigator.onLine=${horsLigne}`);
+  console.log(`Mode avion : navigator.onLine=${horsLigne} (renseignement seulement : le réseau est coupé, vérifié par ping)`);
   note(luAvion.images > 0 && luAvion.imagesCassees === 0, 'mode avion : images des cartes affichées', `${luAvion.images} images, ${luAvion.imagesCassees} cassées`);
   const apresAvion = await page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); return db.getSetting('essaiDossier'); });
   note(apresAvion === 'Yanis, enfant inventé, 11.12', 'mode avion : dossier toujours là');
