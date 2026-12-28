@@ -1,0 +1,35 @@
+name: Images App Store de la 11.15
+
+# Lot AC : fabrique les captures d'écran des fiches App Store et Google Play depuis la vraie
+# application (iPhone 6,9 pouces et iPad 13 pouces, français et arabe), puis les range dans la
+# branche « images-app-store-11.15-<numéro> ». Aucun envoi vers un store.
+on: { push: { branches: [captures-app-store-11.15] } }
+
+permissions:
+  contents: write
+
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - name: Prendre les captures
+        run: npx playwright test -c tools/store-shots/playwright.config.mjs
+      - name: Ranger les captures dans une branche à part
+        run: |
+          set -e
+          mkdir -p /tmp/out && cp -r store-shots /tmp/out/
+          cd /tmp/out
+          b="images-app-store-11.15-${GITHUB_RUN_NUMBER}" && git init -q -b "$b"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf "Captures Kalimati pour les stores, fabriquées depuis %s (%s).\n" "$GITHUB_SHA" "$(date -u +%F)" > LISEZMOI.txt
+          git add -A && git commit -q -m "Captures pour les stores depuis ${GITHUB_SHA::7}"
+          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$b"
