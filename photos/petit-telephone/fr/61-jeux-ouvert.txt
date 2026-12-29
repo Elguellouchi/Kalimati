@@ -1,0 +1,35 @@
+HEADER | top | 0 | 0 | 375 | 187 | FR Réglages parent Toilettes 0/4 Sauvegarde · jamais
+BUTTON | strip-btn play | 208 | 19 | 52 | 52 | 
+BUTTON | strip-btn | 264 | 23 | 44 | 44 | 
+BUTTON | strip-btn lang | 312 | 23 | 44 | 44 | FR
+BUTTON | pb-head parent-pill | 12 | 89 | 146 | 44 | Réglages parent
+BUTTON | toilet util kid-shortcut | 12 | 139 | 114 | 44 | Toilettes 0/4
+BUTTON | lock util round | 132 | 139 | 44 | 44 | 
+BUTTON | util backup-pill | 164 | 89 | 166 | 44 | Sauvegarde · jamais
+MAIN | view | 0 | 195 | 375 | 398 | Jeux  Choisis une activité avec mon enfant  🗣️ Mon parcours de voix Le ballon q
+H2 | kid-title | 16 | 209 | 343 | 30 | Jeux
+P | kid-sub | 16 | 243 | 343 | 23 | Choisis une activité avec mon enfant
+BUTTON | section-tile big ortho voice-path | 16 | 280 | 343 | 88 | 🗣️ Mon parcours de voix Le ballon qui gonfle quand je parle
+BUTTON | garden-btn | 286 | 383 | 73 | 44 | 🌱 0
+BUTTON | section-tile kid-tile | 16 | 441 | 166 | 97 | 👀 Je regarde Reconnaître les objets de la maison
+BUTTON | section-tile kid-tile | 194 | 441 | 166 | 97 | 🙌 J’imite Faire pareil
+BUTTON | section-tile kid-tile | 16 | 550 | 166 | 92 | 🗣️ Je parle Demander
+BUTTON | section-tile kid-tile | 194 | 550 | 166 | 92 | 🍽️ Je fais seul Routines
+BUTTON | section-tile kid-tile | 16 | 654 | 166 | 92 | 🤝 Avec les autres Social
+BUTTON | section-tile kid-tile | 194 | 654 | 166 | 92 | 🔤 Lettres et nombres École
+BUTTON | section-tile big ateliers-entry | 16 | 772 | 343 | 130 | 🛠️ Ateliers Miroir, syllabes, écriture
+BUTTON |  | 26 | 926 | 194 | 44 | 👩‍⚕️ Psychologue / Thérapeute
+BUTTON | active | 220 | 926 | 129 | 44 | 👨‍👧 Papa / Maman
+BUTTON |  | 26 | 970 | 159 | 44 | 👩‍🏫 Enseignant(e)
+BUTTON |  | 185 | 970 | 164 | 44 | 🗣️ Orthophoniste
+BUTTON |  | 26 | 1024 | 82 | 44 | 🧩 Cabinet
+BUTTON | active | 108 | 1024 | 79 | 44 | 🏠 Maison
+BUTTON |  | 187 | 1024 | 69 | 44 | 🏫 École
+BUTTON | section-tile | 16 | 1096 | 343 | 116 | 🫧 Pôle Hygiène & Soins (10 routines) Douche, ongles, shampoing, dents, mains, v
+NAV | spaces | 0 | 593 | 375 | 74 | Accueil Parler Jeux Ma journée Émotions Progrès
+BUTTON | space-btn | 8 | 601 | 53 | 61 | Accueil
+BUTTON | space-btn | 69 | 601 | 53 | 61 | Parler
+BUTTON | space-btn active | 130 | 601 | 53 | 61 | Jeux
+BUTTON | space-btn | 191 | 601 | 53 | 61 | Ma journée
+BUTTON | space-btn | 253 | 601 | 53 | 61 | Émotions
+BUTTON | space-btn | 314 | 601 | 53 | 61 | Progrès

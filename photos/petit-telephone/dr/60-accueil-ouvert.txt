@@ -1,0 +1,41 @@
+HEADER | top | 0 | 0 | 375 | 156 | إعدادات الوالدين طواليط 0/4 النسخة الاحتياطية · لا توجد بعد
+BUTTON | pb-head parent-pill | 213 | 8 | 150 | 44 | إعدادات الوالدين
+BUTTON | toilet util kid-shortcut | 253 | 108 | 110 | 44 | طواليط 0/4
+BUTTON | lock util round | 203 | 108 | 44 | 44 | 
+BUTTON | util backup-pill | 127 | 58 | 236 | 44 | النسخة الاحتياطية · لا توجد بعد
+MAIN | view | 0 | 164 | 375 | 429 | وضع الوالدين مفتوح · يمكن للطفل رؤية هذه الشاشة  تصبح على خير بلا حساب مرحبا ف ك
+P | parent-mode-banner | 10 | 166 | 355 | 56 | وضع الوالدين مفتوح · يمكن للطفل رؤية هذه الشاشة
+H1 | pro-welcome-title | 12 | 364 | 351 | 71 | مرحبا ف كلماتي
+P | onboarding-tagline | 12 | 445 | 351 | 72 | ولدك يقدر يقول أول كلمة ديالو هاد الليلة. تلاتة د الدقايق، بلا حساب. المعطيات دي
+BUTTON | btn primary onboarding-start | 12 | 525 | 351 | 56 | نبداو دابا
+P | onboarding-privacy pro-note pro-note--center | 12 | 585 | 351 | 17 | التصاور والصوت ديال ولدك كيبقاو فهاد التليفون. بلا حساب.
+P | profile-pro-question | 12 | 610 | 351 | 19 | واش نتوما من المهنيين؟
+BUTTON | btn ghost profile-pro-btn | 120 | 636 | 134 | 44 | أخصائي النطق
+BUTTON | btn ghost profile-pro-btn | 32 | 686 | 311 | 44 | طبيب نفسي ديال الأطفال ولا أخصائي نفسي
+BUTTON | btn ghost profile-pro-btn | 97 | 736 | 181 | 44 | مرافق، أستاذ ولا مربي
+P | onboarding-preview-note pro-note | 27 | 857 | 321 | 17 | هاكا غادي تكون الشبكة ديالو.
+BUTTON | btn ghost onboarding-restore | 12 | 905 | 351 | 44 | عندي نسخة احتياطية من قبل
+BUTTON | btn ghost onboarding-later | 12 | 957 | 351 | 44 | من بعد
+BUTTON | btn ghost carnet-quick-btn | 262 | 1063 | 91 | 44 | ＋ سجلو
+H2 | profile-home-title | 23 | 1150 | 329 | 22 | فضاء أخصائي النطق
+BUTTON | profile-home-door | 192 | 1180 | 161 | 83 | العيادة ديالي · بزاف ديال الدراري
+BUTTON | profile-home-door | 23 | 1180 | 161 | 83 | ورشات موجهة
+BUTTON | profile-home-door | 192 | 1270 | 161 | 61 | الشبكة ديال الطفل
+BUTTON | profile-home-door | 23 | 1270 | 161 | 61 | ملخص للموعد
+BUTTON | home-hello hello | 10 | 1355 | 355 | 68 | السلام ولدي ! شنو غادي نديرو اليوم؟
+BUTTON | home-tile tile-talk | 193 | 1433 | 173 | 127 | نهضر بالبطاقات و الصوت
+BUTTON | home-tile tile-play | 10 | 1433 | 173 | 127 | لعب لعب باش نتعلم
+BUTTON | home-tile tile-day | 193 | 1569 | 173 | 127 | نهاري الصباح و المساء
+BUTTON | home-tile tile-feel | 10 | 1569 | 173 | 127 | إحساس الفرحة، الحزن، القلق…
+BUTTON | home-adult adult-door is-parent | 10 | 1706 | 355 | 78 | الإعدادات والمتابعة · لم يتم الحفظ من قبل · تذكروا إنشاء نسخة احتياطية
+BUTTON | home-adult home-therapist | 10 | 1792 | 355 | 62 | فضاء الأخصائي / الأخصائية · مكتب لعدة أطفال
+BUTTON | home-adult profile-line | 11 | 1861 | 352 | 44 | الملف ديال هاد الجهاز: أخصائي النطق · بدل
+P | app-version | 10 | 1917 | 355 | 25 | كلماتي v11.15 · طفل واحد على هذا الهاتف
+BUTTON | home-tile tile-clinic | 10 | 1952 | 355 | 76 | الورشات ديالي حصة ربع ساعة ولعب بالراحة
+NAV | spaces | 0 | 593 | 375 | 74 | الدار نهضر لعب نهاري إحساس تقدم
+BUTTON | space-btn active | 8 | 601 | 53 | 61 | الدار
+BUTTON | space-btn | 69 | 601 | 53 | 61 | نهضر
+BUTTON | space-btn | 130 | 601 | 53 | 61 | لعب
+BUTTON | space-btn | 191 | 601 | 53 | 61 | نهاري
+BUTTON | space-btn | 253 | 601 | 53 | 61 | إحساس
+BUTTON | space-btn | 314 | 601 | 53 | 61 | تقدم

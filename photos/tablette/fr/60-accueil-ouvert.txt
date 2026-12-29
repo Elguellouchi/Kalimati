@@ -1,0 +1,42 @@
+HEADER | top | 0 | 0 | 820 | 56 | Réglages parent Toilettes 0/4 Calme Sauvegarde · jamais
+BUTTON | pb-head parent-pill | 12 | 8 | 150 | 44 | Réglages parent
+BUTTON | toilet util kid-shortcut | 352 | 8 | 132 | 44 | Toilettes 0/4
+BUTTON | calm-btn util | 491 | 8 | 89 | 44 | Calme
+BUTTON | lock util round | 589 | 8 | 44 | 44 | 
+BUTTON | util backup-pill | 170 | 8 | 173 | 44 | Sauvegarde · jamais
+MAIN | view | 0 | 64 | 820 | 1042 | Mode parent ouvert · l’enfant peut voir cet écran  Bonne nuit aucun compte Bienv
+P | parent-mode-banner | 10 | 66 | 800 | 38 | Mode parent ouvert · l’enfant peut voir cet écran
+H1 | pro-welcome-title | 12 | 247 | 796 | 71 | Bienvenue dans Kalimati
+P | onboarding-tagline | 12 | 327 | 796 | 48 | Votre enfant peut dire son premier mot ce soir. Trois minutes, sans compte. Vos 
+BUTTON | btn primary onboarding-start | 12 | 383 | 796 | 56 | Commencer maintenant
+P | onboarding-privacy pro-note pro-note--center | 12 | 443 | 796 | 17 | Les photos et la voix de votre enfant restent dans ce téléphone. Sans compte.
+P | profile-pro-question | 12 | 469 | 796 | 19 | Vous êtes professionnel ?
+BUTTON | btn ghost profile-pro-btn | 83 | 494 | 142 | 44 | Orthophoniste
+BUTTON | btn ghost profile-pro-btn | 231 | 494 | 255 | 44 | Pédopsychiatre ou psychologue
+BUTTON | btn ghost profile-pro-btn | 492 | 494 | 244 | 44 | AVS, enseignant ou éducateur
+P | onboarding-preview-note pro-note | 27 | 615 | 767 | 17 | Voici à quoi ressemblera sa grille.
+BUTTON | btn ghost onboarding-restore | 12 | 663 | 796 | 44 | J’ai déjà une sauvegarde
+BUTTON | btn ghost onboarding-later | 12 | 715 | 796 | 44 | Plus tard
+BUTTON | btn ghost carnet-quick-btn | 22 | 1244 | 90 | 44 | ＋ Noter
+H2 | profile-home-title | 23 | 1331 | 775 | 22 | Espace orthophoniste
+BUTTON | profile-home-door | 23 | 1361 | 188 | 61 | Mon cabinet · plusieurs enfants
+BUTTON | profile-home-door | 218 | 1361 | 188 | 61 | Ateliers guidés
+BUTTON | profile-home-door | 414 | 1361 | 188 | 61 | La grille de l’enfant
+BUTTON | profile-home-door | 610 | 1361 | 188 | 61 | Résumé pour le rendez-vous
+BUTTON | home-hello hello | 10 | 1444 | 800 | 68 | Bonjour Mon enfant ! Qu’est-ce qu’on fait aujourd’hui ?
+BUTTON | home-tile tile-talk | 10 | 1522 | 395 | 127 | Parler Mes cartes et ma voix
+BUTTON | home-tile tile-play | 415 | 1522 | 395 | 127 | Jeux Les jeux pour apprendre
+BUTTON | home-tile tile-day | 10 | 1658 | 395 | 127 | Ma journée Ma routine du matin et du soir
+BUTTON | home-tile tile-feel | 415 | 1658 | 395 | 127 | Émotions Content, triste, fâché…
+BUTTON | home-adult adult-door is-parent | 10 | 1795 | 800 | 46 | Réglages et suivi · Jamais sauvegardé · pensez à sauvegarder
+BUTTON | home-adult home-therapist | 214 | 1849 | 393 | 44 | Espace thérapeute · cabinet de plusieurs enfants
+BUTTON | home-adult profile-line | 216 | 1901 | 389 | 44 | Profil de cet appareil : Orthophoniste · Changer
+P | app-version | 10 | 1957 | 800 | 25 | Kalimati v11.15 · 1 enfant sur ce téléphone
+BUTTON | home-tile tile-clinic | 10 | 1992 | 800 | 76 | Mes ateliers Ma séance de 15 minutes et des jeux calmes
+NAV | spaces | 0 | 1106 | 820 | 74 | Accueil Parler Jeux Ma journée Émotions Progrès
+BUTTON | space-btn active | 8 | 1113 | 127 | 61 | Accueil
+BUTTON | space-btn | 143 | 1113 | 127 | 61 | Parler
+BUTTON | space-btn | 279 | 1113 | 127 | 61 | Jeux
+BUTTON | space-btn | 414 | 1113 | 127 | 61 | Ma journée
+BUTTON | space-btn | 549 | 1113 | 127 | 61 | Émotions
+BUTTON | space-btn | 685 | 1113 | 127 | 61 | Progrès

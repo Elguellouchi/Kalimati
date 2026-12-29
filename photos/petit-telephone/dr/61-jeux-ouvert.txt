@@ -1,0 +1,35 @@
+HEADER | top | 0 | 0 | 375 | 237 | الدارجة إعدادات الوالدين طواليط 0/4 النسخة الاحتياطية · لا توجد بعد
+BUTTON | strip-btn play | 132 | 19 | 52 | 52 | 
+BUTTON | strip-btn | 84 | 23 | 44 | 44 | 
+BUTTON | strip-btn lang | 20 | 23 | 61 | 44 | الدارجة
+BUTTON | pb-head parent-pill | 213 | 89 | 150 | 44 | إعدادات الوالدين
+BUTTON | toilet util kid-shortcut | 253 | 189 | 110 | 44 | طواليط 0/4
+BUTTON | lock util round | 203 | 189 | 44 | 44 | 
+BUTTON | util backup-pill | 127 | 139 | 236 | 44 | النسخة الاحتياطية · لا توجد بعد
+MAIN | view | 0 | 245 | 375 | 348 | اللعب  نختارو لعبة مع ولدي  🗣️ الطريق ديال صوتي النفاخة كتكبر ملي كنهضر ★ ★ ★ ★
+H2 | kid-title | 16 | 259 | 343 | 30 | اللعب
+P | kid-sub | 16 | 293 | 343 | 23 | نختارو لعبة مع ولدي
+BUTTON | section-tile big ortho voice-path | 16 | 330 | 343 | 88 | 🗣️ الطريق ديال صوتي النفاخة كتكبر ملي كنهضر
+BUTTON | garden-btn | 16 | 432 | 73 | 44 | 🌱 0
+BUTTON | section-tile kid-tile | 194 | 490 | 166 | 92 | 👀 كنشوف كنعرف حوايج الدار
+BUTTON | section-tile kid-tile | 16 | 490 | 166 | 92 | 🙌 كنقلد كندير بحال بحال
+BUTTON | section-tile kid-tile | 194 | 594 | 166 | 92 | 🗣️ كنهضر كنطلب
+BUTTON | section-tile kid-tile | 16 | 594 | 166 | 92 | 🍽️ كندير بوحدي حوايج كل نهار
+BUTTON | section-tile kid-tile | 194 | 698 | 166 | 92 | 🤝 مع الناس كنلعبو مجموعين
+BUTTON | section-tile kid-tile | 16 | 698 | 166 | 92 | 🔤 الحروف و الأرقام المدرسة
+BUTTON | section-tile big ateliers-entry | 16 | 816 | 343 | 130 | 🛠️ الورشات المراية، المقاطع، الكتابة
+BUTTON |  | 201 | 970 | 148 | 44 | 👩‍⚕️ الأخصائي / الأخصائية
+BUTTON | active | 113 | 970 | 88 | 44 | 👨‍👧 بابا / ماما
+BUTTON |  | 26 | 970 | 87 | 44 | 👩‍🏫 المعلم(ة)
+BUTTON |  | 26 | 1014 | 323 | 44 | 🗣️ أخصائي النطق
+BUTTON |  | 272 | 1068 | 77 | 44 | 🧩 المكتب
+BUTTON | active | 199 | 1068 | 74 | 44 | 🏠 المنزل
+BUTTON |  | 115 | 1068 | 84 | 44 | 🏫 المدرسة
+BUTTON | section-tile | 16 | 1140 | 343 | 116 | 🫧 النظافة والعناية (10 روتينات) الدوش، الضوافر، الشامبوان، السنان، اليدين، الوج
+NAV | spaces | 0 | 593 | 375 | 74 | الدار نهضر لعب نهاري إحساس تقدم
+BUTTON | space-btn | 8 | 601 | 53 | 61 | الدار
+BUTTON | space-btn | 69 | 601 | 53 | 61 | نهضر
+BUTTON | space-btn active | 130 | 601 | 53 | 61 | لعب
+BUTTON | space-btn | 191 | 601 | 53 | 61 | نهاري
+BUTTON | space-btn | 253 | 601 | 53 | 61 | إحساس
+BUTTON | space-btn | 314 | 601 | 53 | 61 | تقدم

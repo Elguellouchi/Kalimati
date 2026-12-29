@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 [petit-telephone] › tools/captures-corps/adulte.spec.mjs:29:3 › fr adulte (10.9s)
+  ✓  2 [petit-telephone] › tools/captures-corps/adulte.spec.mjs:29:3 › dr adulte (10.3s)
+  ✓  3 [tablette] › tools/captures-corps/adulte.spec.mjs:29:3 › fr adulte (9.7s)
+  ✓  4 [tablette] › tools/captures-corps/adulte.spec.mjs:29:3 › dr adulte (9.5s)
+
+  4 passed (47.3s)

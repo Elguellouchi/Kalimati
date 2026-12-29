@@ -1,0 +1,384 @@
+HEADER | top | 0 | 0 | 375 | 187 | FR Réglages parent Toilettes 0/4 Sauvegarde · jamais
+BUTTON | strip-btn play | 208 | 19 | 52 | 52 | 
+BUTTON | strip-btn | 264 | 23 | 44 | 44 | 
+BUTTON | strip-btn lang | 312 | 23 | 44 | 44 | FR
+BUTTON | pb-head parent-pill | 12 | 89 | 146 | 44 | Réglages parent
+BUTTON | toilet util kid-shortcut | 12 | 139 | 114 | 44 | Toilettes 0/4
+BUTTON | lock util round | 132 | 139 | 44 | 44 | 
+BUTTON | util backup-pill | 164 | 89 | 166 | 44 | Sauvegarde · jamais
+MAIN | view | 0 | 195 | 375 | 398 | Progrès de Mon enfant  7 derniers jours · 23 déc. – 29 déc.  Résumé 60 s Vue d’e
+H2 |  | 10 | 205 | 233 | 24 | Progrès de Mon enfant
+P | pg-sub | 10 | 232 | 233 | 17 | 7 derniers jours · 23 déc. – 29 déc.
+BUTTON | pg-round | 321 | 205 | 44 | 44 | 
+BUTTON | pg-tab on | 10 | 257 | 102 | 44 | Résumé 60 s
+BUTTON | pg-tab | 114 | 257 | 124 | 44 | Vue d’ensemble
+BUTTON | pg-tab | 240 | 257 | 76 | 44 | Objectifs
+BUTTON | pg-tab | 10 | 301 | 79 | 44 | Mots dits
+BUTTON | pg-tab | 91 | 301 | 69 | 44 | Lexique
+H3 |  | 22 | 372 | 331 | 22 | Résumé pour le rendez-vous
+P | note | 22 | 400 | 331 | 38 | Ce que montrent les 8 dernières semaines, en un coup d’œil.
+BUTTON | btn primary brief-print | 22 | 489 | 265 | 44 | Imprimer ou enregistrer en PDF
+P | note brief-status | 22 | 544 | 331 | 0 | 
+H2 | brief-sheet-title | 41 | 571 | 293 | 27 | Résumé pour le rendez-vous
+P | brief-sheet-head | 41 | 600 | 293 | 39 | Résumé pour le rendez-vous · Code KALI-GRTB · 29/12
+P | brief-mini-caption | 50 | 772 | 275 | 16 | 7 derniers jours : 0/7
+P | brief-mini-caption | 50 | 933 | 275 | 16 | 7 derniers jours : Pas encore de données
+P | brief-mini-caption | 50 | 1093 | 275 | 16 | 7 derniers jours : 0
+P | brief-caption | 41 | 1126 | 293 | 48 | 8 dernières semaines · Chaque barre = une semaine. Vide = semaine sans donnée. ·
+H3 |  | 41 | 1182 | 293 | 21 | Objectifs de la période
+P | note | 41 | 1204 | 293 | 19 | Aucun objectif choisi pour cette période.
+H3 |  | 41 | 1231 | 293 | 21 | Derniers objectifs atteints
+P | note | 41 | 1254 | 293 | 19 | Aucun objectif atteint pour l’instant.
+H3 |  | 41 | 1281 | 293 | 21 | À regarder ensemble
+P | note | 41 | 1303 | 293 | 19 | Rien à signaler ces 2 semaines.
+H3 |  | 41 | 1330 | 293 | 21 | Type d’aide
+P | note brief-encouragement | 41 | 1353 | 293 | 37 | Passer de l’aide physique à l’aide verbale est un progrès, même sans réussite se
+H3 |  | 41 | 1398 | 293 | 21 | Carnet des 28 derniers jours
+P | note | 41 | 1420 | 293 | 19 | Aucune note sur 28 jours.
+P | brief-footer | 41 | 1449 | 293 | 41 | Résumé fait sur l’appareil avec Kalimati. Rien n’a été envoyé sur internet.
+H3 |  | 22 | 1537 | 331 | 22 | 📅 Cette semaine
+P |  | 22 | 1576 | 331 | 43 | La courbe apparaîtra après 7 jours d’utilisation.
+P | note | 22 | 1624 | 331 | 19 | Déjà 0 jour.
+P |  | 22 | 2000 | 331 | 22 | Votre enfant est une fille ou un garçon ?
+BUTTON | pill-btn | 22 | 2037 | 72 | 44 | Une fille
+BUTTON | pill-btn | 102 | 2037 | 83 | 44 | Un garçon
+P | note | 22 | 2081 | 331 | 19 | Pour dire « contente » ou « content ».
+BUTTON | goal-filter on | 10 | 2126 | 100 | 44 | Tous 134
+BUTTON | goal-filter | 118 | 2126 | 114 | 44 | En cours 0
+BUTTON | goal-filter | 240 | 2126 | 109 | 44 | Atteints 0
+H3 |  | 22 | 2233 | 331 | 19 | 📈 Évolution sur 7 jours (essais & autonomie)
+P |  | 30 | 2304 | 315 | 22 | Aucun essai noté sur les 7 derniers jours.
+P | note | 30 | 2331 | 315 | 18 | Les barres apparaîtront dès le premier essai.
+P | note | 22 | 2361 | 331 | 54 | 🟩 Essais réussis sans aide (✅) · 🟧 Essais avec guidance (👉) · Le nombre au-de
+P | note chart-period | 22 | 2420 | 331 | 36 | Période : essais du jour, courbe sur 7 jours, objectifs depuis le début du suivi
+H3 |  | 22 | 2496 | 331 | 22 | 📈 Progrès par objectif (14 jours)
+BUTTON | btn ghost tiny period-open | 35 | 2670 | 218 | 44 | Régler les objectifs de la période
+P | note | 35 | 2722 | 305 | 19 | Aucun objectif choisi pour cette période.
+P | note | 22 | 2772 | 331 | 38 | Pas encore d’essai noté. Les graphiques arriveront après les premiers essais.
+H3 |  | 22 | 2844 | 331 | 20 | 🎯 PEI 3 mois (objectifs prioritaires)
+P | kpi-period | 22 | 2866 | 331 | 17 | Depuis le début du suivi · essais du jour
+H3 |  | 22 | 3014 | 331 | 41 | 🚀 Parcours ABLLS-R complet (PEI + prochains niveaux)
+P | kpi-period | 22 | 3057 | 331 | 17 | Depuis le début du suivi · niveau actuel
+BUTTON | btn ghost | 10 | 3193 | 355 | 64 | Imprimer le bilan PEI & ATEC (orthophoniste)
+P | status-legend | 10 | 3267 | 355 | 40 | ✅ Atteint 🔄 En cours ○ À commencer
+H3 |  | 22 | 3339 | 331 | 22 | 📝 Fiche « Sur moi »
+P | note | 22 | 3366 | 331 | 76 | Remplie par l’adulte. L’enfant la montre quand il en a besoin. Elle reste dans c
+BUTTON | btn ghost | 22 | 3450 | 83 | 64 | Sur moi
+BUTTON | dash-row | 22 | 3592 | 331 | 153 | 
+BUTTON | dash-row | 22 | 3745 | 331 | 171 | 
+BUTTON | dash-row | 22 | 3916 | 331 | 193 | 
+P | phase-title small | 22 | 4119 | 331 | 19 | 
+BUTTON | dash-row | 22 | 4140 | 331 | 175 | 
+BUTTON | dash-row | 22 | 4315 | 331 | 175 | 
+BUTTON | dash-row | 22 | 4490 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4643 | 331 | 149 | 
+BUTTON | dash-row | 22 | 3670 | 331 | 153 | 
+BUTTON | dash-row | 22 | 3823 | 331 | 153 | 
+BUTTON | dash-row | 22 | 3977 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4109 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4240 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4394 | 331 | 153 | 
+P | phase-title small | 22 | 4557 | 331 | 19 | 
+BUTTON | dash-row | 22 | 4578 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4710 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4863 | 331 | 175 | 
+BUTTON | dash-row | 22 | 5038 | 331 | 175 | 
+BUTTON | dash-row | 22 | 5213 | 331 | 153 | 
+BUTTON | dash-row | 22 | 5367 | 331 | 132 | 
+BUTTON | dash-row | 22 | 5499 | 331 | 175 | 
+BUTTON | dash-row | 22 | 5674 | 331 | 197 | 
+BUTTON | dash-row | 22 | 5870 | 331 | 153 | 
+BUTTON | dash-row | 22 | 3748 | 331 | 153 | 
+BUTTON | dash-row | 22 | 3901 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4033 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4187 | 331 | 171 | 
+P | phase-title small | 22 | 4367 | 331 | 19 | 
+BUTTON | dash-row | 22 | 4388 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4520 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4674 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4827 | 331 | 171 | 
+BUTTON | dash-row | 22 | 4998 | 331 | 153 | 
+BUTTON | dash-row | 22 | 5151 | 331 | 153 | 
+BUTTON | dash-row | 22 | 3826 | 331 | 114 | 
+BUTTON | dash-row | 22 | 3940 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4072 | 331 | 153 | 
+P | phase-title small | 22 | 4235 | 331 | 19 | 
+BUTTON | dash-row | 22 | 4256 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4410 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4563 | 331 | 153 | 
+BUTTON | dash-row | 22 | 3904 | 331 | 114 | 
+BUTTON | dash-row | 22 | 4018 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4150 | 331 | 132 | 
+P | phase-title small | 22 | 4292 | 331 | 19 | 
+BUTTON | dash-row | 22 | 4313 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4444 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4598 | 331 | 132 | 
+BUTTON | dash-row | 22 | 3982 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4135 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4289 | 331 | 149 | 
+P | phase-title small | 22 | 4448 | 331 | 19 | 
+BUTTON | dash-row | 22 | 4469 | 331 | 175 | 
+BUTTON | dash-row | 22 | 4644 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4797 | 331 | 175 | 
+BUTTON | dash-row | 22 | 4972 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4060 | 331 | 149 | 
+BUTTON | dash-row | 22 | 4209 | 331 | 189 | 
+BUTTON | dash-row | 22 | 4398 | 331 | 136 | 
+P | phase-title small | 22 | 4544 | 331 | 19 | 
+BUTTON | dash-row | 22 | 4564 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4718 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4871 | 331 | 153 | 
+BUTTON | dash-row | 22 | 5025 | 331 | 175 | 
+BUTTON | dash-row | 22 | 4138 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4270 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4401 | 331 | 153 | 
+P | phase-title small | 22 | 4565 | 331 | 19 | 
+BUTTON | dash-row | 22 | 4586 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4718 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4849 | 331 | 153 | 
+BUTTON | dash-row | 22 | 5003 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4216 | 331 | 153 | 
+P | phase-title small | 22 | 4379 | 331 | 19 | 
+BUTTON | dash-row | 22 | 4400 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4532 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4294 | 331 | 171 | 
+BUTTON | dash-row | 22 | 4465 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4597 | 331 | 132 | 
+P | phase-title small | 22 | 4738 | 331 | 19 | 
+BUTTON | dash-row | 22 | 4759 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4913 | 331 | 153 | 
+BUTTON | dash-row | 22 | 5066 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4372 | 331 | 149 | 
+BUTTON | dash-row | 22 | 4521 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4675 | 331 | 153 | 
+P | phase-title small | 22 | 4838 | 331 | 19 | 
+BUTTON | dash-row | 22 | 4859 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4450 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4582 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4713 | 331 | 171 | 
+P | phase-title small | 22 | 4894 | 331 | 19 | 
+BUTTON | dash-row | 22 | 4915 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4528 | 331 | 171 | 
+BUTTON | dash-row | 22 | 4699 | 331 | 171 | 
+BUTTON | dash-row | 22 | 4870 | 331 | 153 | 
+P | phase-title small | 22 | 5033 | 331 | 19 | 
+BUTTON | dash-row | 22 | 5054 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4606 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4738 | 331 | 171 | 
+BUTTON | dash-row | 22 | 4909 | 331 | 167 | 
+P | phase-title small | 22 | 5086 | 331 | 19 | 
+BUTTON | dash-row | 22 | 5106 | 331 | 132 | 
+BUTTON | dash-row | 22 | 5238 | 331 | 153 | 
+BUTTON | dash-row | 22 | 5392 | 331 | 132 | 
+BUTTON | dash-row | 22 | 5524 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4684 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4816 | 331 | 149 | 
+BUTTON | dash-row | 22 | 4965 | 331 | 153 | 
+P | phase-title small | 22 | 5128 | 331 | 19 | 
+BUTTON | dash-row | 22 | 5149 | 331 | 153 | 
+BUTTON | dash-row | 22 | 5303 | 331 | 132 | 
+BUTTON | dash-row | 22 | 5435 | 331 | 149 | 
+BUTTON | dash-row | 22 | 5584 | 331 | 153 | 
+BUTTON | dash-row | 22 | 5737 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4762 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4915 | 331 | 153 | 
+BUTTON | dash-row | 22 | 5069 | 331 | 132 | 
+P | phase-title small | 22 | 5211 | 331 | 19 | 
+BUTTON | dash-row | 22 | 5231 | 331 | 175 | 
+BUTTON | dash-row | 22 | 5406 | 331 | 175 | 
+BUTTON | dash-row | 22 | 4840 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4993 | 331 | 153 | 
+BUTTON | dash-row | 22 | 5147 | 331 | 149 | 
+P | phase-title small | 22 | 5306 | 331 | 19 | 
+BUTTON | dash-row | 22 | 5327 | 331 | 153 | 
+BUTTON | dash-row | 22 | 4918 | 331 | 132 | 
+BUTTON | dash-row | 22 | 5050 | 331 | 149 | 
+BUTTON | dash-row | 22 | 5199 | 331 | 132 | 
+P | phase-title small | 22 | 5341 | 331 | 19 | 
+BUTTON | dash-row | 22 | 5362 | 331 | 132 | 
+BUTTON | dash-row | 22 | 4996 | 331 | 132 | 
+BUTTON | dash-row | 22 | 5128 | 331 | 149 | 
+BUTTON | dash-row | 22 | 5277 | 331 | 149 | 
+P | phase-title small | 22 | 5436 | 331 | 19 | 
+BUTTON | dash-row | 22 | 5457 | 331 | 132 | 
+BUTTON | dash-row | 22 | 5074 | 331 | 132 | 
+BUTTON | dash-row | 22 | 5206 | 331 | 149 | 
+BUTTON | dash-row | 22 | 5355 | 331 | 110 | 
+P | phase-title small | 22 | 5475 | 331 | 19 | 
+BUTTON | dash-row | 22 | 5496 | 331 | 153 | 
+BUTTON | dash-row | 22 | 5152 | 331 | 153 | 
+BUTTON | dash-row | 22 | 5305 | 331 | 171 | 
+BUTTON | dash-row | 22 | 5476 | 331 | 171 | 
+P | phase-title small | 22 | 5657 | 331 | 19 | 
+BUTTON | dash-row | 22 | 5678 | 331 | 153 | 
+BUTTON | dash-row | 22 | 5230 | 331 | 149 | 
+BUTTON | dash-row | 22 | 5379 | 331 | 132 | 
+BUTTON | dash-row | 22 | 5511 | 331 | 132 | 
+P | phase-title small | 22 | 5653 | 331 | 19 | 
+BUTTON | dash-row | 22 | 5674 | 331 | 132 | 
+BUTTON | dash-row | 22 | 5308 | 331 | 132 | 
+BUTTON | dash-row | 22 | 5440 | 331 | 132 | 
+BUTTON | dash-row | 22 | 5571 | 331 | 132 | 
+P | phase-title small | 22 | 5713 | 331 | 19 | 
+BUTTON | dash-row | 22 | 5734 | 331 | 175 | 
+H3 |  | 22 | 5348 | 331 | 43 | 🌍 P.3 Lieu × intervenant (taux de réussite)
+H3 |  | 22 | 5651 | 331 | 22 | 🚽 X.3 Accidents
+P |  | 22 | 5688 | 331 | 22 | Pas encore de journal.
+H3 |  | 22 | 5766 | 331 | 22 | 🎁 A.2 Renforçateurs
+P | note | 22 | 5794 | 331 | 38 | Choisissez un renforçateur en A.2 pendant les séances.
+BUTTON | btn ghost | 10 | 5853 | 355 | 64 | Exporter les essais (CSV pour la psychologue)
+H3 |  | 22 | 5945 | 331 | 43 | 🩺 Partage avec le thérapeute (fiche pseudonymisée)
+P | note | 22 | 5995 | 331 | 57 | Une fiche de suivi pseudonymisée, préparée sur ce téléphone. Le thérapeute la re
+P | fiche-pour-titre | 22 | 6061 | 331 | 22 | Pour qui est cette fiche ?
+BUTTON | fiche-pour-btn | 22 | 6091 | 129 | 44 | 🧠 Psychologue
+BUTTON | fiche-pour-btn | 159 | 6091 | 140 | 44 | 🗣️ Orthophoniste
+BUTTON | fiche-pour-btn | 22 | 6143 | 107 | 44 | 👥 Les deux
+P | note | 22 | 6195 | 331 | 38 | Choisissez une personne : la fiche ne porte que ce qui lui est utile.
+BUTTON | btn ghost tiny | 273 | 6265 | 80 | 44 | 📋 Copier
+P | note | 22 | 6319 | 331 | 38 | Un seul code pour votre enfant : donnez le même au psychologue et à l’orthophoni
+P | note | 22 | 6462 | 331 | 0 | 
+P |  | 34 | 6539 | 307 | 158 | 
+P |  | 34 | 6715 | 307 | 70 | 
+P |  | 34 | 6804 | 307 | 70 | 
+P |  | 34 | 6892 | 307 | 53 | 
+P |  | 34 | 6962 | 307 | 53 | 
+P | note | 34 | 7033 | 307 | 53 | 
+BUTTON | btn primary | 22 | 6553 | 179 | 64 | 📦 Préparer la fiche
+P | note | 22 | 6627 | 331 | 0 | 
+P | note | 22 | 6647 | 331 | 0 | 
+H3 |  | 27 | 6687 | 326 | 43 | 🤝 Partage Équipe (AVS / Orthophoniste) & Chiffrement Familial AES-256
+P | note | 27 | 6737 | 326 | 94 | Générez un sous-lien sécurisé rattaché au dossier de votre enfant pour que l’AVS
+BUTTON | btn primary | 27 | 6888 | 277 | 64 | 🤝 Inviter l’AVS / l’Orthophoniste
+BUTTON | btn ghost | 27 | 6969 | 326 | 64 | 🔐 Exporter sauvegarde chiffrée (.kalimati.enc)
+BUTTON | btn ghost | 27 | 7113 | 326 | 64 | 🪄 Assistant de configuration (Setup Wizard)
+P | note | 27 | 7177 | 326 | 38 | Clé de ce téléphone : KALI-AES-P6GM-N45J-K4K8
+BUTTON | btn primary | 27 | 7389 | 236 | 64 | 
+H3 |  | 22 | 7312 | 331 | 22 | 📖 Lexique relu
+P | note lexique-revision | 22 | 7340 | 331 | 18 | Révision 3229e909 · 1028 mots.
+BUTTON | btn ghost lexique-search-open | 22 | 7363 | 331 | 44 | 🔎 Chercher un mot
+P | note | 51 | 8776 | 273 | 0 | 
+BUTTON | btn primary | 35 | 8925 | 305 | 64 | 
+P |  | 35 | 9015 | 305 | 0 | 
+H3 |  | 22 | 7765 | 331 | 22 | 🔒 Protection du stockage
+P |  | 22 | 7803 | 331 | 22 | Stockage protégé : non
+P | note | 22 | 7840 | 331 | 38 | Ajoutez Kalimati à l’écran d’accueil pour protéger vos données.
+BUTTON | btn ghost tiny | 22 | 7878 | 219 | 44 | Vérifier la protection du stockage
+H3 |  | 27 | 7962 | 326 | 43 | 📝 Comportements à problème (ABC / FBA)
+BUTTON | btn primary | 27 | 8019 | 187 | 64 | Ouvrir le journal ABC
+P | note | 27 | 8231 | 326 | 57 | Méthode scientifique ABA (Antécédent – Comportement – Conséquence, 4 fonctions S
+H3 |  | 22 | 8328 | 201 | 22 | 🗣️ Dossier orthophonique
+BUTTON | btn primary | 22 | 8364 | 154 | 64 | Ouvrir le dossier
+P | note | 22 | 8565 | 331 | 38 | 0 essai(s) aujourd’hui · 0 au total. Articulation, phrases, situations sociales,
+BUTTON | btn ghost tiny | 10 | 8624 | 355 | 44 | Voir le parcours
+H3 |  | 27 | 8696 | 326 | 43 | 📋 Bilan tous les 3 mois, inspiré de l’ATEC
+BUTTON | btn primary | 27 | 8754 | 196 | 64 | ✨ Faire le bilan ATEC
+P | note | 27 | 8818 | 326 | 57 | Aucun bilan rempli. Répondez à ces 77 questions tous les 3 mois pour suivre l’év
+BUTTON | audio-help-btn tiny | 97 | 8936 | 44 | 44 | 🔊
+P | note | 22 | 9144 | 331 | 0 | 
+P | note | 22 | 9154 | 331 | 94 | 
+BUTTON | audio-help-btn tiny | 299 | 9026 | 44 | 44 | 🔊
+P | note | 22 | 9076 | 331 | 94 | 
+P | note | 22 | 9239 | 331 | 0 | 
+BUTTON | audio-help-btn tiny | 28 | 9137 | 44 | 44 | 🔊
+P | note | 22 | 9187 | 331 | 57 | 
+P | note | 22 | 9314 | 331 | 0 | 
+BUTTON | btn ghost tiny | 10 | 9209 | 355 | 44 | Ouvrir la fiche voix amazighes
+BUTTON | audio-help-btn tiny | 28 | 9303 | 44 | 44 | 🔊
+H3 |  | 22 | 9393 | 331 | 22 | Mots dits
+P |  | 22 | 9431 | 331 | 22 | Gardé seulement dans ce téléphone.
+BUTTON | btn ghost | 22 | 9468 | 140 | 64 | Ouvrir Mots dits
+H3 |  | 22 | 9572 | 331 | 22 | Séances de mesure
+P |  | 22 | 9600 | 331 | 43 | Compter sans rien envoyer. Gardé seulement dans ce téléphone.
+BUTTON | btn ghost | 22 | 9653 | 211 | 64 | Ouvrir Séances de mesure
+P | note | 22 | 9806 | 331 | 94 | 
+P |  | 22 | 9927 | 331 | 43 | 
+BUTTON | btn primary tiny | 22 | 9996 | 209 | 44 | 
+BUTTON | btn ghost tiny | 22 | 10048 | 191 | 44 | 
+P | note | 22 | 9895 | 331 | 132 | 
+P | note | 22 | 10092 | 331 | 170 | 
+BUTTON | btn ghost tiny | 22 | 10272 | 331 | 44 | 
+BUTTON | btn ghost tiny | 22 | 10326 | 331 | 44 | 
+P | note | 22 | 9973 | 331 | 57 | 
+P | note | 22 | 10094 | 331 | 38 | 
+P | note | 22 | 10142 | 331 | 76 | 
+P | note | 22 | 10117 | 331 | 57 | 
+P | note | 22 | 10183 | 331 | 19 | 
+P | note | 22 | 10212 | 331 | 38 | 
+P | note | 22 | 10206 | 331 | 57 | 
+P | note | 22 | 10272 | 331 | 38 | 
+P | note | 22 | 10392 | 331 | 57 | 
+P | note | 22 | 10465 | 331 | 57 | 
+BUTTON | theme-ancient | 22 | 10531 | 162 | 44 | 
+P | note | 22 | 11037 | 331 | 57 | 
+P | note | 22 | 11190 | 331 | 76 | 
+P | theme-credits | 22 | 11279 | 331 | 31 | 
+P | note | 22 | 10386 | 331 | 57 | 
+P | note | 22 | 10452 | 331 | 76 | 
+P | note | 22 | 10538 | 331 | 0 | 
+P | note | 22 | 10548 | 331 | 38 | 
+P | note | 22 | 10596 | 331 | 57 | 
+BUTTON | btn ghost tiny | 22 | 10662 | 267 | 44 | 
+P | note | 22 | 10464 | 331 | 57 | 
+P | note | 22 | 11652 | 331 | 57 | 
+P | note | 22 | 10645 | 331 | 0 | 
+P | note | 22 | 10655 | 331 | 76 | 
+BUTTON | btn ghost tiny | 22 | 10741 | 181 | 44 | 
+P | note | 22 | 10664 | 331 | 38 | 
+H3 |  | 22 | 10717 | 331 | 43 | 
+P | note eye-ios-help | 22 | 11119 | 331 | 76 | 
+H3 |  | 22 | 11211 | 331 | 43 | 
+P | note | 22 | 11270 | 331 | 57 | 
+P | note | 22 | 11337 | 331 | 38 | 
+BUTTON | btn primary tiny | 22 | 11460 | 176 | 44 | 
+BUTTON | btn primary tiny | 22 | 11598 | 176 | 44 | 
+BUTTON | btn primary tiny | 22 | 11737 | 176 | 44 | 
+BUTTON | btn primary tiny | 22 | 11875 | 176 | 44 | 
+BUTTON | btn primary tiny | 22 | 12013 | 178 | 44 | 
+BUTTON | btn ghost tiny | 10 | 10686 | 355 | 44 | Ouvrir l’écran Synchronisation
+P | note sync-status | 22 | 10828 | 331 | 57 | 
+BUTTON | btn primary | 22 | 10895 | 331 | 65 | 
+BUTTON | btn ghost tiny | 22 | 10968 | 196 | 44 | 
+BUTTON | btn ghost tiny | 22 | 11020 | 216 | 44 | 
+BUTTON | btn ghost tiny | 22 | 11072 | 151 | 44 | 
+BUTTON | btn ghost tiny | 22 | 11124 | 221 | 44 | 
+P | note note-warn | 22 | 11178 | 331 | 76 | 
+BUTTON | btn ghost tiny cle-sure | 22 | 11618 | 150 | 44 | 
+P | note | 22 | 11672 | 331 | 76 | 
+BUTTON | btn ghost tiny | 22 | 11930 | 221 | 44 | 
+H3 |  | 34 | 11550 | 307 | 65 | 
+P | note note-warn | 34 | 11621 | 307 | 57 | 
+P | note | 34 | 11677 | 307 | 57 | 
+P | note | 34 | 11977 | 307 | 113 | 
+BUTTON | btn ghost tiny | 34 | 12090 | 307 | 47 | 
+BUTTON | btn ghost tiny | 34 | 12146 | 211 | 44 | 
+BUTTON | btn ghost tiny | 22 | 12212 | 268 | 44 | 
+P | note | 22 | 10906 | 331 | 57 | 
+BUTTON | btn primary | 22 | 11032 | 218 | 64 | 
+P | note | 22 | 11106 | 331 | 38 | 
+P | note | 22 | 10984 | 331 | 57 | 
+BUTTON | btn ghost tiny | 22 | 11174 | 143 | 44 | 
+P | note | 22 | 11228 | 331 | 0 | 
+BUTTON | btn primary | 22 | 12248 | 176 | 64 | 
+P | note | 22 | 11333 | 331 | 0 | 
+P | note | 22 | 11723 | 331 | 0 | 
+P | note | 22 | 11773 | 331 | 94 | 
+P | note | 22 | 11877 | 331 | 0 | 
+BUTTON | btn ghost tiny | 22 | 11938 | 331 | 44 | 
+H3 |  | 22 | 11203 | 331 | 22 | 🔄 Mise à jour de l’application
+P | note | 22 | 11230 | 331 | 38 | Version v11.15 · une nouvelle version s'applique quand l'application passe en ar
+BUTTON | btn ghost | 22 | 11268 | 214 | 64 | 🔎 Vérifier une mise à jour
+P |  | 22 | 11426 | 331 | 65 | 
+P | note | 22 | 11517 | 331 | 57 | 
+P | note | 22 | 11584 | 331 | 57 | 
+P | note | 22 | 11650 | 331 | 57 | 
+P | note | 22 | 11978 | 331 | 38 | 
+P | note | 22 | 12412 | 331 | 94 | 
+P | note | 22 | 12516 | 331 | 38 | 
+P | note | 22 | 12564 | 331 | 38 | 
+NAV | spaces | 0 | 593 | 375 | 74 | Accueil Parler Jeux Ma journée Émotions Progrès
+BUTTON | space-btn | 8 | 601 | 53 | 61 | Accueil
+BUTTON | space-btn | 69 | 601 | 53 | 61 | Parler
+BUTTON | space-btn | 130 | 601 | 53 | 61 | Jeux
+BUTTON | space-btn | 191 | 601 | 53 | 61 | Ma journée
+BUTTON | space-btn | 253 | 601 | 53 | 61 | Émotions
+BUTTON | space-btn active | 314 | 601 | 53 | 61 | Progrès

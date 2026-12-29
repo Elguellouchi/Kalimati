@@ -1,0 +1,32 @@
+HEADER | top | 0 | 0 | 820 | 135 | FR Réglages parent Toilettes 0/4 Calme Sauvegarde · jamais
+BUTTON | strip-btn play | 637 | 17 | 52 | 52 | 
+BUTTON | strip-btn | 697 | 21 | 44 | 44 | 
+BUTTON | strip-btn lang | 749 | 21 | 48 | 44 | FR
+BUTTON | pb-head parent-pill | 12 | 87 | 150 | 44 | Réglages parent
+BUTTON | toilet util kid-shortcut | 352 | 87 | 132 | 44 | Toilettes 0/4
+BUTTON | calm-btn util | 491 | 87 | 89 | 44 | Calme
+BUTTON | lock util round | 589 | 87 | 44 | 44 | 
+BUTTON | util backup-pill | 170 | 87 | 173 | 44 | Sauvegarde · jamais
+MAIN | view | 0 | 143 | 820 | 963 | Espace orthophoniste  Sur ce téléphone · pseudonymisé  🧠 Espace Psy 🗣️ Espace 
+H2 |  | 10 | 155 | 746 | 26 | Espace orthophoniste
+P | pro-sub | 10 | 184 | 746 | 18 | Sur ce téléphone · pseudonymisé
+BUTTON | pro-round | 766 | 155 | 44 | 44 | 
+BUTTON | esp-bascule-btn | 14 | 235 | 393 | 48 | 🧠 Espace Psy
+BUTTON | esp-bascule-btn | 413 | 235 | 393 | 48 | 🗣️ Espace orthophoniste
+H3 |  | 282 | 382 | 257 | 24 | Aucun dossier pour l’instant
+P | note | 256 | 414 | 308 | 57 | Créez un dossier pseudonymisé pour suivre les objectifs et les séances. Aucun no
+BUTTON | pro-btn pro-btn--primary | 10 | 503 | 800 | 50 | + Créer un dossier KALI-…
+BUTTON | pro-btn pro-btn--ghost | 10 | 563 | 800 | 50 | Importer une fiche Kalimati
+H3 |  | 23 | 740 | 775 | 22 | ☁️ Espace Pro Cloud (orthophonistes, pédopsychiatres, psychologues)
+P | note | 23 | 778 | 775 | 19 | Facultatif et réversible. Suppose le « Mode équipe » (Progrès → Réseau). Le cabi
+BUTTON | btn primary | 487 | 806 | 127 | 64 | Se connecter
+P | note | 23 | 880 | 775 | 0 | 
+P | note | 35 | 946 | 751 | 38 | 
+BUTTON | btn ghost | 35 | 1085 | 221 | 64 | 
+NAV | spaces | 0 | 1106 | 820 | 74 | Accueil Parler Jeux Ma journée Émotions Progrès
+BUTTON | space-btn | 8 | 1113 | 127 | 61 | Accueil
+BUTTON | space-btn | 143 | 1113 | 127 | 61 | Parler
+BUTTON | space-btn | 279 | 1113 | 127 | 61 | Jeux
+BUTTON | space-btn | 414 | 1113 | 127 | 61 | Ma journée
+BUTTON | space-btn | 549 | 1113 | 127 | 61 | Émotions
+BUTTON | space-btn | 685 | 1113 | 127 | 61 | Progrès

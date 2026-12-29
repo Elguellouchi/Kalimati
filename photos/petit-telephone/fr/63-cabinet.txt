@@ -1,0 +1,31 @@
+HEADER | top | 0 | 0 | 375 | 187 | FR Réglages parent Toilettes 0/4 Sauvegarde · jamais
+BUTTON | strip-btn play | 208 | 19 | 52 | 52 | 
+BUTTON | strip-btn | 264 | 23 | 44 | 44 | 
+BUTTON | strip-btn lang | 312 | 23 | 44 | 44 | FR
+BUTTON | pb-head parent-pill | 12 | 89 | 146 | 44 | Réglages parent
+BUTTON | toilet util kid-shortcut | 12 | 139 | 114 | 44 | Toilettes 0/4
+BUTTON | lock util round | 132 | 139 | 44 | 44 | 
+BUTTON | util backup-pill | 164 | 89 | 166 | 44 | Sauvegarde · jamais
+MAIN | view | 0 | 195 | 375 | 398 | Espace orthophoniste  Sur ce téléphone · pseudonymisé  🧠 Espace Psy 🗣️ Espace 
+H2 |  | 10 | 207 | 301 | 26 | Espace orthophoniste
+P | pro-sub | 10 | 236 | 301 | 18 | Sur ce téléphone · pseudonymisé
+BUTTON | pro-round | 321 | 207 | 44 | 44 | 
+BUTTON | esp-bascule-btn | 14 | 288 | 171 | 48 | 🧠 Espace Psy
+BUTTON | esp-bascule-btn | 191 | 288 | 171 | 48 | 🗣️ Espace orthophoniste
+H3 |  | 59 | 435 | 257 | 24 | Aucun dossier pour l’instant
+P | note | 33 | 466 | 308 | 57 | Créez un dossier pseudonymisé pour suivre les objectifs et les séances. Aucun no
+BUTTON | pro-btn pro-btn--primary | 10 | 556 | 355 | 50 | + Créer un dossier KALI-…
+BUTTON | pro-btn pro-btn--ghost | 10 | 616 | 355 | 50 | Importer une fiche Kalimati
+H3 |  | 23 | 830 | 329 | 43 | ☁️ Espace Pro Cloud (orthophonistes, pédopsychiatres, psychologues)
+P | note | 23 | 889 | 329 | 57 | Facultatif et réversible. Suppose le « Mode équipe » (Progrès → Réseau). Le cabi
+BUTTON | btn primary | 23 | 1060 | 127 | 64 | Se connecter
+P | note | 23 | 1134 | 329 | 0 | 
+P | note | 35 | 1200 | 305 | 94 | 
+BUTTON | btn ghost | 35 | 1499 | 222 | 64 | 
+NAV | spaces | 0 | 593 | 375 | 74 | Accueil Parler Jeux Ma journée Émotions Progrès
+BUTTON | space-btn | 8 | 601 | 53 | 61 | Accueil
+BUTTON | space-btn | 69 | 601 | 53 | 61 | Parler
+BUTTON | space-btn | 130 | 601 | 53 | 61 | Jeux
+BUTTON | space-btn | 191 | 601 | 53 | 61 | Ma journée
+BUTTON | space-btn | 253 | 601 | 53 | 61 | Émotions
+BUTTON | space-btn | 314 | 601 | 53 | 61 | Progrès

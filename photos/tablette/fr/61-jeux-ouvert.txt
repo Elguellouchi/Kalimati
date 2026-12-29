@@ -1,0 +1,36 @@
+HEADER | top | 0 | 0 | 820 | 135 | FR Réglages parent Toilettes 0/4 Calme Sauvegarde · jamais
+BUTTON | strip-btn play | 637 | 17 | 52 | 52 | 
+BUTTON | strip-btn | 697 | 21 | 44 | 44 | 
+BUTTON | strip-btn lang | 749 | 21 | 48 | 44 | FR
+BUTTON | pb-head parent-pill | 12 | 87 | 150 | 44 | Réglages parent
+BUTTON | toilet util kid-shortcut | 352 | 87 | 132 | 44 | Toilettes 0/4
+BUTTON | calm-btn util | 491 | 87 | 89 | 44 | Calme
+BUTTON | lock util round | 589 | 87 | 44 | 44 | 
+BUTTON | util backup-pill | 170 | 87 | 173 | 44 | Sauvegarde · jamais
+MAIN | view | 0 | 143 | 820 | 963 | Jeux  Choisis une activité avec mon enfant  🗣️ Mon parcours de voix Le ballon q
+H2 | kid-title | 16 | 157 | 788 | 35 | Jeux
+P | kid-sub | 16 | 195 | 788 | 23 | Choisis une activité avec mon enfant
+BUTTON | section-tile big ortho voice-path | 16 | 232 | 788 | 88 | 🗣️ Mon parcours de voix Le ballon qui gonfle quand je parle
+BUTTON | garden-btn | 732 | 334 | 72 | 44 | 🌱 0
+BUTTON | section-tile kid-tile | 16 | 392 | 388 | 92 | 👀 Je regarde Reconnaître les objets de la maison
+BUTTON | section-tile kid-tile | 416 | 392 | 388 | 92 | 🙌 J’imite Faire pareil
+BUTTON | section-tile kid-tile | 16 | 496 | 388 | 92 | 🗣️ Je parle Demander
+BUTTON | section-tile kid-tile | 416 | 496 | 388 | 92 | 🍽️ Je fais seul Routines
+BUTTON | section-tile kid-tile | 16 | 600 | 388 | 92 | 🤝 Avec les autres Social
+BUTTON | section-tile kid-tile | 416 | 600 | 388 | 92 | 🔤 Lettres et nombres École
+BUTTON | section-tile big ateliers-entry | 16 | 718 | 788 | 130 | 🛠️ Ateliers Miroir, syllabes, écriture
+BUTTON |  | 26 | 872 | 187 | 44 | 👩‍⚕️ Psychologue / Thérapeute
+BUTTON | active | 213 | 872 | 121 | 44 | 👨‍👧 Papa / Maman
+BUTTON |  | 335 | 872 | 115 | 44 | 👩‍🏫 Enseignant(e)
+BUTTON |  | 450 | 872 | 120 | 44 | 🗣️ Orthophoniste
+BUTTON |  | 26 | 926 | 82 | 44 | 🧩 Cabinet
+BUTTON | active | 108 | 926 | 79 | 44 | 🏠 Maison
+BUTTON |  | 187 | 926 | 69 | 44 | 🏫 École
+BUTTON | section-tile | 16 | 998 | 788 | 95 | 🫧 Pôle Hygiène & Soins (10 routines) Douche, ongles, shampoing, dents, mains, v
+NAV | spaces | 0 | 1106 | 820 | 74 | Accueil Parler Jeux Ma journée Émotions Progrès
+BUTTON | space-btn | 8 | 1113 | 127 | 61 | Accueil
+BUTTON | space-btn | 143 | 1113 | 127 | 61 | Parler
+BUTTON | space-btn active | 279 | 1113 | 127 | 61 | Jeux
+BUTTON | space-btn | 414 | 1113 | 127 | 61 | Ma journée
+BUTTON | space-btn | 549 | 1113 | 127 | 61 | Émotions
+BUTTON | space-btn | 685 | 1113 | 127 | 61 | Progrès
