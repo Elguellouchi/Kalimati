@@ -2,7 +2,7 @@
 import { defineConfig, devices } from '@playwright/test';
 const PORT = 4173;
 export default defineConfig({
-  testDir: '.', testMatch: /photos\.spec\.mjs$/, timeout: 90_000, workers: 1, reporter: [['list']],
+  testDir: '.', testMatch: /adulte\.spec\.mjs$/, timeout: 90_000, workers: 1, reporter: [['list']],
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: 'off', video: 'off', timezoneId: 'Africa/Casablanca', locale: 'fr-MA' },
   projects: [
     { name: 'petit-telephone', use: { ...devices['iPhone SE'], browserName: 'webkit', viewport: { width: 375, height: 667 }, deviceScaleFactor: 2 } },
