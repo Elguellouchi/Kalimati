@@ -1,0 +1,32 @@
+name: Photos des écrans d'aujourd'hui
+# Branche de contrôle, à ne jamais fusionner. Ne publie rien : range des photos dans une autre branche.
+on:
+  push:
+    branches: [captures-mon-corps]
+permissions:
+  contents: write
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - name: Photos
+        run: npx playwright test -c tools/captures-corps/playwright.config.mjs 2>&1 | tee journal.txt
+        continue-on-error: true
+      - name: Ranger
+        run: |
+          set -e
+          mkdir -p /tmp/out photos && cp -r photos /tmp/out/ && cp journal.txt /tmp/out/
+          cd /tmp/out
+          git init -q -b photos-mon-corps-aujourdhui
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Photos des écrans de la 11.15"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" photos-mon-corps-aujourdhui
