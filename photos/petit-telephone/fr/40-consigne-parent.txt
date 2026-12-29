@@ -1,0 +1,59 @@
+HEADER | top | 0 | 0 | 375 | 187 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | FR
+Réglages parent
+Toilettes
+0/4
+Sauvegarde · jamais
+BUTTON | strip-btn play | 208 | 19 | 52 | 52 | 0px | 600 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(31, 111, 92) | 1px | 50% | 
+BUTTON | strip-btn | 264 | 23 | 44 | 44 | 14px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 50% | 
+BUTTON | strip-btn lang | 312 | 23 | 44 | 44 | 14px | 800 | rgb(31, 111, 92) | rgb(250, 248, 243) | rgb(31, 111, 92) | 1.5px | 14px | FR
+BUTTON | pb-head parent-pill | 12 | 89 | 146 | 44 | 13px | 600 | rgb(111, 79, 110) | rgb(250, 248, 243) | rgb(111, 79, 110) | 1.5px | 999px | Réglages parent
+BUTTON | toilet util kid-shortcut | 12 | 139 | 114 | 44 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | Toilettes
+0/4
+BUTTON | lock util round | 132 | 139 | 44 | 44 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | 
+BUTTON | util backup-pill | 164 | 89 | 166 | 44 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | Sauvegarde · jamais
+MAIN | view | 0 | 195 | 375 | 398 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | 🏠 Accueil
+← Retour
+C.1 · 10 consignes simples sans geste
+
+C
+BUTTON | btn home-btn | 10 | 205 | 124 | 52 | 17px | 800 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 18px | 🏠 Accueil
+BUTTON | btn back-btn | 142 | 205 | 102 | 52 | 16px | 700 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 2px | 18px | ← Retour
+H2 |  | 10 | 267 | 327 | 24 | 18px | 700 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | C.1 · 10 consignes simples sans geste
+P | note | 10 | 291 | 327 | 19 | 14px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Critère : 8/10 pour chacune des 10 consignes
+BUTTON | garden-btn | 279 | 336 | 76 | 64 | 16px | 800 | rgb(31, 111, 92) | rgb(250, 248, 243) | rgb(31, 111, 92) | 0px | 18px | 🌱
+0
+BUTTON |  | 20 | 564 | 200 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 0px | 👩‍⚕️ Psychologue / Thérapeute
+BUTTON | active | 220 | 564 | 135 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(31, 111, 92) | 0px | 0px | 👨‍👧 Papa / Maman
+BUTTON |  | 20 | 608 | 165 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 0px | 👩‍🏫 Enseignant(e)
+BUTTON |  | 185 | 608 | 170 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 0px | 🗣️ Orthophoniste
+BUTTON |  | 20 | 662 | 82 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 0px | 🧩 Cabinet
+BUTTON | active | 102 | 662 | 79 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(31, 111, 92) | 0px | 0px | 🏠 Maison
+BUTTON |  | 181 | 662 | 69 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 0px | 🏫 École
+P | photo-hint | 10 | 728 | 355 | 51 | 13px | 400 | rgb(74, 52, 38) | rgb(255, 243, 214) | rgb(74, 52, 38) | 0px | 12px | 📸 Mode parent : touchez le petit 📷 d’une image pour mettre
+BUTTON | audio-only | 113 | 791 | 150 | 150 | 64px | 400 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(47, 42, 37) | 0px | 50% | 🔊
+BUTTON | btn ghost tiny | 114 | 1008 | 147 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 12px | 👁 Texte pour l’adulte
+DIV | rating rating-adult | 10 | 1062 | 355 | 350 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(231, 239, 233) | 2px | 20px | Sans geste ✅ (valide)
+Avec geste 👉
+Non réussi 🌱
+
+Aujourd'h
+BUTTON | btn rate-plus | 22 | 1074 | 331 | 44 | 15px | 700 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 12px | Sans geste ✅ (valide)
+BUTTON | btn rate-prompt | 22 | 1124 | 331 | 44 | 15px | 700 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 2px | 12px | Avec geste 👉
+BUTTON | btn rate-minus | 22 | 1175 | 331 | 44 | 15px | 700 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 2px | 12px | Non réussi 🌱
+P | tally | 22 | 1227 | 177 | 18 | 13px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Aujourd'hui : aucun essai noté
+BUTTON | btn ghost tiny n1-fix-plus | 30 | 1304 | 46 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 12px | Seul
+BUTTON | btn ghost tiny n1-fix-prompt | 84 | 1304 | 77 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 12px | Avec aide
+BUTTON | btn ghost tiny n1-fix-minus | 169 | 1304 | 83 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 12px | Non réussi
+BUTTON | btn ghost tiny | 22 | 1356 | 180 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 12px | ↩︎ Annuler la dernière note
+NAV | spaces | 0 | 593 | 375 | 74 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 0px | Accueil
+Parler
+Jeux
+Ma journée
+Émotions
+Progrès
+BUTTON | space-btn | 8 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Accueil
+BUTTON | space-btn | 69 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Parler
+BUTTON | space-btn active | 130 | 601 | 53 | 61 | 10px | 600 | rgb(22, 85, 70) | rgb(225, 241, 234) | rgba(0, 0, 0, 0) | 0px | 14px | Jeux
+BUTTON | space-btn | 191 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Ma journée
+BUTTON | space-btn | 253 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Émotions
+BUTTON | space-btn | 314 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Progrès

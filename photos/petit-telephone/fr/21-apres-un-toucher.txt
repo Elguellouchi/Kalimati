@@ -1,0 +1,45 @@
+HEADER | top | 0 | 0 | 375 | 149 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | FR
+Toilettes
+⏸️
+Pause
+🤝
+Aide
+BUTTON | strip-btn play | 208 | 19 | 52 | 52 | 0px | 600 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(31, 111, 92) | 1px | 50% | 
+BUTTON | strip-btn | 264 | 23 | 44 | 44 | 14px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 50% | 
+BUTTON | strip-btn lang | 312 | 23 | 44 | 44 | 14px | 800 | rgb(31, 111, 92) | rgb(250, 248, 243) | rgb(31, 111, 92) | 1.5px | 14px | FR
+BUTTON | toilet util kid-shortcut | 12 | 89 | 92 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | Toilettes
+BUTTON | util kid-shortcut | 110 | 89 | 92 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | ⏸️
+Pause
+BUTTON | util kid-shortcut | 209 | 89 | 92 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | 🤝
+Aide
+BUTTON | lock util round | 307 | 89 | 56 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | 
+MAIN | view | 0 | 149 | 375 | 444 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | Je regarde
+
+Choisir parmi 4 par fonction ou catégorie
+
+Nivea
+BUTTON | btn ghost kid-back | 16 | 178 | 46 | 46 | 15px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 50% | 
+H2 |  | 74 | 163 | 192 | 30 | 26.25px | 800 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | Je regarde
+P | note | 74 | 195 | 192 | 43 | 16px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Choisir parmi 4 par fonction ou catégorie
+BUTTON | garden-btn | 295 | 252 | 64 | 44 | 14px | 700 | rgb(31, 111, 92) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 999px | 🌱
+0
+P | ask | 16 | 345 | 343 | 44 | 20px | 700 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | Montre-moi ce qui sert à laver
+🔊
+BUTTON | btn ghost tiny | 319 | 345 | 36 | 44 | 13px | 700 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 12px | 🔊
+DIV | choices | 16 | 399 | 343 | 121 | 16px | 400 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | ✓
+shampoing
+BUTTON | choice right | 16 | 399 | 167 | 121 | 16px | 400 | rgb(47, 42, 37) | rgb(221, 239, 230) | rgb(31, 111, 92) | 4px | 20px | ✓
+shampoing
+SPAN | visual concept-visual | 67 | 415 | 64 | 64 | 16px | 400 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | 
+BUTTON | choice faded | 193 | 399 | 167 | 121 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 4px | 20px | 
+SPAN | visual concept-visual | 244 | 427 | 64 | 64 | 16px | 400 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | 
+NAV | spaces | 0 | 593 | 375 | 74 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 0px | Accueil
+Parler
+Jeux
+Ma journée
+Émotions
+BUTTON | space-btn | 8 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Accueil
+BUTTON | space-btn | 69 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Parler
+BUTTON | space-btn active | 130 | 601 | 53 | 61 | 10px | 600 | rgb(22, 85, 70) | rgb(225, 241, 234) | rgba(0, 0, 0, 0) | 0px | 14px | Jeux
+BUTTON | space-btn | 191 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Ma journée
+BUTTON | space-btn | 253 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Émotions

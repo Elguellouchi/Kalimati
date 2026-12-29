@@ -1,0 +1,61 @@
+HEADER | top | 0 | 0 | 820 | 135 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | FR
+Réglages parent
+Toilettes
+0/4
+Calme
+Sauvegarde · jamais
+BUTTON | strip-btn play | 637 | 17 | 52 | 52 | 0px | 600 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(31, 111, 92) | 0.666667px | 50% | 
+BUTTON | strip-btn | 697 | 21 | 44 | 44 | 14px | 600 | rgb(91, 84, 74) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 50% | 
+BUTTON | strip-btn lang | 749 | 21 | 48 | 44 | 14px | 800 | rgb(31, 111, 92) | rgb(250, 248, 243) | rgb(31, 111, 92) | 1.333333px | 14px | FR
+BUTTON | pb-head parent-pill | 12 | 87 | 150 | 44 | 13px | 600 | rgb(111, 79, 110) | rgb(250, 248, 243) | rgb(111, 79, 110) | 1.333333px | 999px | Réglages parent
+BUTTON | toilet util kid-shortcut | 352 | 87 | 132 | 44 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | Toilettes
+0/4
+BUTTON | calm-btn util | 491 | 87 | 89 | 44 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | Calme
+BUTTON | lock util round | 589 | 87 | 44 | 44 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | 
+BUTTON | util backup-pill | 170 | 87 | 173 | 44 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | Sauvegarde · jamais
+MAIN | view | 0 | 143 | 820 | 963 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | 🏠 Accueil
+← Retour
+C.1 · 10 consignes simples sans geste
+
+C
+BUTTON | btn home-btn | 10 | 153 | 124 | 52 | 17px | 800 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 18px | 🏠 Accueil
+BUTTON | btn back-btn | 142 | 153 | 102 | 52 | 16px | 700 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 2px | 18px | ← Retour
+H2 |  | 254 | 157 | 327 | 24 | 18px | 700 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | C.1 · 10 consignes simples sans geste
+P | note | 254 | 181 | 327 | 19 | 14px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Critère : 8/10 pour chacune des 10 consignes
+BUTTON | garden-btn | 724 | 231 | 76 | 64 | 16px | 800 | rgb(31, 111, 92) | rgb(250, 248, 243) | rgb(31, 111, 92) | 0px | 18px | 🌱
+0
+BUTTON |  | 20 | 428 | 187 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 0px | 👩‍⚕️ Psychologue / Thérapeute
+BUTTON | active | 207 | 428 | 121 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(31, 111, 92) | 0px | 0px | 👨‍👧 Papa / Maman
+BUTTON |  | 329 | 428 | 115 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 0px | 👩‍🏫 Enseignant(e)
+BUTTON |  | 444 | 428 | 120 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 0px | 🗣️ Orthophoniste
+BUTTON |  | 20 | 482 | 82 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 0px | 🧩 Cabinet
+BUTTON | active | 102 | 482 | 79 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(31, 111, 92) | 0px | 0px | 🏠 Maison
+BUTTON |  | 181 | 482 | 69 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 0px | 🏫 École
+P | photo-hint | 10 | 548 | 800 | 34 | 13px | 400 | rgb(74, 52, 38) | rgb(255, 243, 214) | rgb(74, 52, 38) | 0px | 12px | 📸 Mode parent : touchez le petit 📷 d’une image pour mettre
+BUTTON | audio-only | 335 | 593 | 150 | 150 | 64px | 400 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(47, 42, 37) | 0px | 50% | 🔊
+BUTTON | btn ghost tiny | 477 | 756 | 147 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 12px | 👁 Texte pour l’adulte
+DIV | rating rating-adult | 10 | 812 | 800 | 172 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(231, 239, 233) | 2px | 20px | Sans geste ✅ (valide)
+Avec geste 👉
+Non réussi 🌱
+
+Aujourd'h
+BUTTON | btn rate-plus | 22 | 824 | 255 | 44 | 15px | 700 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 12px | Sans geste ✅ (valide)
+BUTTON | btn rate-prompt | 283 | 824 | 255 | 44 | 15px | 700 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 2px | 12px | Avec geste 👉
+BUTTON | btn rate-minus | 543 | 824 | 255 | 44 | 15px | 700 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 2px | 12px | Non réussi 🌱
+P | tally | 22 | 889 | 177 | 18 | 13px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Aujourd'hui : aucun essai noté
+BUTTON | btn ghost tiny n1-fix-plus | 30 | 928 | 45 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 12px | Seul
+BUTTON | btn ghost tiny n1-fix-prompt | 83 | 928 | 77 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 12px | Avec aide
+BUTTON | btn ghost tiny n1-fix-minus | 168 | 928 | 83 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 12px | Non réussi
+BUTTON | btn ghost tiny | 259 | 928 | 179 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 12px | ↩︎ Annuler la dernière note
+NAV | spaces | 0 | 1106 | 820 | 74 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 0px | Accueil
+Parler
+Jeux
+Ma journée
+Émotions
+Progrès
+BUTTON | space-btn | 8 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Accueil
+BUTTON | space-btn | 143 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Parler
+BUTTON | space-btn active | 279 | 1113 | 127 | 61 | 10.5px | 600 | rgb(22, 85, 70) | rgb(225, 241, 234) | rgba(0, 0, 0, 0) | 0px | 14px | Jeux
+BUTTON | space-btn | 414 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Ma journée
+BUTTON | space-btn | 549 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Émotions
+BUTTON | space-btn | 685 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Progrès

@@ -1,0 +1,61 @@
+HEADER | top | 0 | 0 | 820 | 147 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | FR
+Toilettes
+⏸️
+Pause
+🤝
+Aide
+BUTTON | strip-btn play | 637 | 17 | 52 | 52 | 0px | 600 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(31, 111, 92) | 0.666667px | 50% | 
+BUTTON | strip-btn | 697 | 21 | 44 | 44 | 14px | 600 | rgb(91, 84, 74) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 50% | 
+BUTTON | strip-btn lang | 749 | 21 | 48 | 44 | 14px | 800 | rgb(31, 111, 92) | rgb(250, 248, 243) | rgb(31, 111, 92) | 1.333333px | 14px | FR
+BUTTON | toilet util kid-shortcut | 12 | 87 | 241 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | Toilettes
+BUTTON | util kid-shortcut | 259 | 87 | 241 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | ⏸️
+Pause
+BUTTON | util kid-shortcut | 505 | 87 | 241 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | 🤝
+Aide
+BUTTON | lock util round | 752 | 87 | 56 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | 
+MAIN | view | 0 | 147 | 820 | 959 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | Ateliers
+
+Outils de séance · prêts hors-ligne
+
+local
+
+Choisi
+H1 | clinic-title | 10 | 159 | 724 | 29 | 26px | 800 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | Ateliers
+P | pro-sub | 10 | 190 | 724 | 18 | 13px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Outils de séance · prêts hors-ligne
+P | clinic-hub-intro | 10 | 220 | 800 | 21 | 14px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Choisissez un atelier. Tout se passe dans le téléphone, sans
+P | note clinic-more-games | 10 | 255 | 800 | 19 | 14px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Le miroir, les aimants syllabes et l’écriture sont dans Jeux
+P | note | 10 | 274 | 800 | 0 | 14px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | 
+BUTTON | clinic-tile pro-tile | 10 | 274 | 395 | 122 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | ⏱️
+Ma séance du jour (15 min)
+5 cartes, un jeu de logique, m
+BUTTON | clinic-tile pro-tile | 415 | 274 | 395 | 122 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | 🧠
+Verbe + 3 compléments
+Manger, boire, jouer… et choisir qu
+BUTTON | clinic-tile pro-tile | 10 | 406 | 395 | 122 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | 📦
+OK Stop ! (attendre)
+Je touche quand le coffre est ouvert
+BUTTON | clinic-tile pro-tile | 415 | 406 | 395 | 122 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | 🔠
+L’Attrape-Signes
+Je repère vite la même suite de lettres.
+BUTTON | clinic-tile pro-tile | 10 | 538 | 395 | 122 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | 📔
+Mon cahier de vie
+Ce que j’ai mangé, où je suis allé, ce 
+BUTTON | clinic-tile pro-tile | 415 | 538 | 395 | 122 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | 🩹
+Où j’ai mal ?
+Je montre l’endroit et la force de la doule
+BUTTON | clinic-tile pro-tile | 10 | 670 | 395 | 122 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | 🎨
+Ardoise magique
+Je dessine avec mon doigt.
+BUTTON | clinic-tile pro-tile | 415 | 670 | 395 | 122 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | 🆘
+Cartes d’urgence
+Mes 24 mots vitaux, en un seul écran.
+NAV | spaces | 0 | 1106 | 820 | 74 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 0px | Accueil
+Parler
+Jeux
+Ma journée
+Émotions
+BUTTON | space-btn active | 8 | 1113 | 127 | 61 | 10.5px | 600 | rgb(22, 85, 70) | rgb(225, 241, 234) | rgba(0, 0, 0, 0) | 0px | 14px | Accueil
+BUTTON | space-btn | 143 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Parler
+BUTTON | space-btn | 279 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Jeux
+BUTTON | space-btn | 414 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Ma journée
+BUTTON | space-btn | 549 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Émotions

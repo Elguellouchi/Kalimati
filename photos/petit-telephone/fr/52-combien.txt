@@ -1,0 +1,43 @@
+HEADER | top | 0 | 0 | 375 | 149 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | FR
+Toilettes
+⏸️
+Pause
+🤝
+Aide
+BUTTON | strip-btn play | 208 | 19 | 52 | 52 | 0px | 600 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(31, 111, 92) | 1px | 50% | 
+BUTTON | strip-btn | 264 | 23 | 44 | 44 | 14px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 50% | 
+BUTTON | strip-btn lang | 312 | 23 | 44 | 44 | 14px | 800 | rgb(31, 111, 92) | rgb(250, 248, 243) | rgb(31, 111, 92) | 1.5px | 14px | FR
+BUTTON | toilet util kid-shortcut | 12 | 89 | 92 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | Toilettes
+BUTTON | util kid-shortcut | 110 | 89 | 92 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | ⏸️
+Pause
+BUTTON | util kid-shortcut | 209 | 89 | 92 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | 🤝
+Aide
+BUTTON | lock util round | 307 | 89 | 56 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | 
+MAIN | view | 0 | 149 | 375 | 444 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | ← Retour
+Où j’ai mal ?
+
+Je montre l’endroit et la force de l
+BUTTON | btn ghost tiny | 10 | 159 | 74 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 12px | ← Retour
+H2 |  | 10 | 213 | 355 | 27 | 20px | 700 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | Où j’ai mal ?
+P | note | 10 | 250 | 355 | 19 | 14px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Je montre l’endroit et la force de la douleur.
+H3 |  | 10 | 285 | 355 | 22 | 16px | 700 | rgb(31, 111, 92) | rgba(0, 0, 0, 0) | rgb(31, 111, 92) | 0px | 0px | C’est fort comment ?
+BUTTON | clinic-face | 10 | 322 | 65 | 96 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 3px | 18px | 🙂
+un peu
+BUTTON | clinic-face | 83 | 322 | 65 | 96 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 3px | 18px | 😕
+moyen
+BUTTON | clinic-face | 155 | 322 | 65 | 96 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 3px | 18px | 😣
+fort
+BUTTON | clinic-face | 228 | 322 | 65 | 96 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 3px | 18px | 😖
+très fort
+BUTTON | clinic-face | 300 | 322 | 65 | 96 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 3px | 18px | 😭
+très très fort
+NAV | spaces | 0 | 593 | 375 | 74 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 0px | Accueil
+Parler
+Jeux
+Ma journée
+Émotions
+BUTTON | space-btn active | 8 | 601 | 53 | 61 | 10px | 600 | rgb(22, 85, 70) | rgb(225, 241, 234) | rgba(0, 0, 0, 0) | 0px | 14px | Accueil
+BUTTON | space-btn | 69 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Parler
+BUTTON | space-btn | 130 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Jeux
+BUTTON | space-btn | 191 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Ma journée
+BUTTON | space-btn | 253 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Émotions

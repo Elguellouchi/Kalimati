@@ -1,0 +1,60 @@
+HEADER | top | 0 | 0 | 375 | 149 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | FR
+Toilettes
+⏸️
+Pause
+🤝
+Aide
+BUTTON | strip-btn play | 208 | 19 | 52 | 52 | 0px | 600 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(31, 111, 92) | 1px | 50% | 
+BUTTON | strip-btn | 264 | 23 | 44 | 44 | 14px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 50% | 
+BUTTON | strip-btn lang | 312 | 23 | 44 | 44 | 14px | 800 | rgb(31, 111, 92) | rgb(250, 248, 243) | rgb(31, 111, 92) | 1.5px | 14px | FR
+BUTTON | toilet util kid-shortcut | 12 | 89 | 92 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | Toilettes
+BUTTON | util kid-shortcut | 110 | 89 | 92 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | ⏸️
+Pause
+BUTTON | util kid-shortcut | 209 | 89 | 92 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | 🤝
+Aide
+BUTTON | lock util round | 307 | 89 | 56 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | 
+MAIN | view | 0 | 149 | 375 | 444 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | Jeux
+
+Choisis une activité avec mon enfant
+
+★
+★
+★
+★
+★
+0 étoi
+H2 | kid-title | 16 | 163 | 343 | 30 | 26.25px | 800 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | Jeux
+P | kid-sub | 16 | 197 | 343 | 23 | 17px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Choisis une activité avec mon enfant
+BUTTON | garden-btn | 286 | 234 | 73 | 44 | 14px | 700 | rgb(31, 111, 92) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 999px | 🌱
+0
+BUTTON | section-tile kid-tile | 16 | 292 | 166 | 97 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 18px | 👀
+Je regarde
+Reconnaître les objets de la maison
+BUTTON | section-tile kid-tile | 194 | 292 | 166 | 97 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 18px | 🙌
+J’imite
+Faire pareil
+BUTTON | section-tile kid-tile | 16 | 401 | 166 | 92 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 18px | 🗣️
+Je parle
+Demander
+BUTTON | section-tile kid-tile | 194 | 401 | 166 | 92 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 18px | 🍽️
+Je fais seul
+Routines
+BUTTON | section-tile kid-tile | 16 | 505 | 166 | 92 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 18px | 🤝
+Avec les autres
+Social
+BUTTON | section-tile kid-tile | 194 | 505 | 166 | 92 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 18px | 🔤
+Lettres et nombres
+École
+BUTTON | section-tile big ateliers-entry | 16 | 623 | 343 | 130 | 17px | 700 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0px | 20px | 🛠️
+Ateliers
+Miroir, syllabes, écriture
+NAV | spaces | 0 | 593 | 375 | 74 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 0px | Accueil
+Parler
+Jeux
+Ma journée
+Émotions
+BUTTON | space-btn | 8 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Accueil
+BUTTON | space-btn | 69 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Parler
+BUTTON | space-btn active | 130 | 601 | 53 | 61 | 10px | 600 | rgb(22, 85, 70) | rgb(225, 241, 234) | rgba(0, 0, 0, 0) | 0px | 14px | Jeux
+BUTTON | space-btn | 191 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Ma journée
+BUTTON | space-btn | 253 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Émotions

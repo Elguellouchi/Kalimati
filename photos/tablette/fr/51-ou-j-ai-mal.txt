@@ -1,0 +1,45 @@
+HEADER | top | 0 | 0 | 820 | 147 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | FR
+Toilettes
+⏸️
+Pause
+🤝
+Aide
+BUTTON | strip-btn play | 637 | 17 | 52 | 52 | 0px | 600 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(31, 111, 92) | 0.666667px | 50% | 
+BUTTON | strip-btn | 697 | 21 | 44 | 44 | 14px | 600 | rgb(91, 84, 74) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 50% | 
+BUTTON | strip-btn lang | 749 | 21 | 48 | 44 | 14px | 800 | rgb(31, 111, 92) | rgb(250, 248, 243) | rgb(31, 111, 92) | 1.333333px | 14px | FR
+BUTTON | toilet util kid-shortcut | 12 | 87 | 241 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | Toilettes
+BUTTON | util kid-shortcut | 259 | 87 | 241 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | ⏸️
+Pause
+BUTTON | util kid-shortcut | 505 | 87 | 241 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | 🤝
+Aide
+BUTTON | lock util round | 752 | 87 | 56 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | 
+MAIN | view | 0 | 147 | 820 | 959 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | ← Retour
+Où j’ai mal ?
+
+Je montre l’endroit et la force de l
+BUTTON | btn ghost tiny | 10 | 157 | 74 | 44 | 13px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 12px | ← Retour
+H2 |  | 10 | 211 | 800 | 27 | 20px | 700 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | Où j’ai mal ?
+P | note | 10 | 248 | 800 | 19 | 14px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Je montre l’endroit et la force de la douleur.
+H3 |  | 10 | 283 | 800 | 22 | 16px | 700 | rgb(31, 111, 92) | rgba(0, 0, 0, 0) | rgb(31, 111, 92) | 0px | 0px | Où as-tu mal ?
+BUTTON | clinic-card | 10 | 320 | 125 | 140 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 4px | 20px | 🧑
+Tête
+BUTTON | clinic-card | 145 | 320 | 125 | 140 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 4px | 20px | Ventre
+SPAN | visual | 166 | 334 | 84 | 84 | 16px | 400 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | 
+BUTTON | clinic-card | 280 | 320 | 125 | 140 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 4px | 20px | 🦷
+Dents
+BUTTON | clinic-card | 415 | 320 | 125 | 140 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 4px | 20px | 🗣️
+Gorge
+BUTTON | clinic-card | 550 | 320 | 125 | 140 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 4px | 20px | 👂
+Oreilles
+BUTTON | clinic-card | 685 | 320 | 125 | 140 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 4px | 20px | 🦵
+Jambe
+NAV | spaces | 0 | 1106 | 820 | 74 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 0px | Accueil
+Parler
+Jeux
+Ma journée
+Émotions
+BUTTON | space-btn active | 8 | 1113 | 127 | 61 | 10.5px | 600 | rgb(22, 85, 70) | rgb(225, 241, 234) | rgba(0, 0, 0, 0) | 0px | 14px | Accueil
+BUTTON | space-btn | 143 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Parler
+BUTTON | space-btn | 279 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Jeux
+BUTTON | space-btn | 414 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Ma journée
+BUTTON | space-btn | 549 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Émotions

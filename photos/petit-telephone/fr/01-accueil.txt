@@ -1,0 +1,59 @@
+HEADER | top | 0 | 0 | 375 | 149 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | FR
+Toilettes
+⏸️
+Pause
+🤝
+Aide
+BUTTON | strip-btn play | 208 | 19 | 52 | 52 | 0px | 600 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(31, 111, 92) | 1px | 50% | 
+BUTTON | strip-btn | 264 | 23 | 44 | 44 | 14px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 50% | 
+BUTTON | strip-btn lang | 312 | 23 | 44 | 44 | 14px | 800 | rgb(31, 111, 92) | rgb(250, 248, 243) | rgb(31, 111, 92) | 1.5px | 14px | FR
+BUTTON | toilet util kid-shortcut | 12 | 89 | 92 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | Toilettes
+BUTTON | util kid-shortcut | 110 | 89 | 92 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | ⏸️
+Pause
+BUTTON | util kid-shortcut | 209 | 89 | 92 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | 🤝
+Aide
+BUTTON | lock util round | 307 | 89 | 56 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 999px | 
+MAIN | view | 0 | 149 | 375 | 444 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | Bonjour
+aucun compte
+Bienvenue
+dans Kalimati
+
+Votre enfant p
+H1 | pro-welcome-title | 12 | 283 | 351 | 71 | 34px | 800 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | Bienvenue
+dans Kalimati
+P | onboarding-tagline | 12 | 364 | 351 | 72 | 16px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Votre enfant peut dire son premier mot ce soir. Trois minute
+BUTTON | btn primary onboarding-start | 12 | 444 | 351 | 56 | 17px | 600 | rgb(255, 255, 255) | rgb(31, 111, 92) | rgb(255, 255, 255) | 0px | 18px | Commencer maintenant
+P | onboarding-privacy pro-note pro-note--center | 12 | 504 | 351 | 35 | 12px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Les photos et la voix de votre enfant restent dans ce téléph
+P | profile-pro-question | 12 | 547 | 351 | 19 | 14.4px | 700 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Vous êtes professionnel ?
+BUTTON | btn ghost profile-pro-btn | 116 | 572 | 142 | 44 | 14.4px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 999px | Orthophoniste
+BUTTON | btn ghost profile-pro-btn | 59 | 622 | 256 | 44 | 14.4px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 999px | Pédopsychiatre ou psychologue
+BUTTON | btn ghost profile-pro-btn | 65 | 672 | 245 | 44 | 14.4px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 999px | AVS, enseignant ou éducateur
+P | onboarding-preview-note pro-note | 27 | 793 | 321 | 17 | 12px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Voici à quoi ressemblera sa grille.
+BUTTON | btn ghost onboarding-restore | 12 | 842 | 351 | 44 | 16px | 800 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(216, 209, 197) | 0px | 12px | J’ai déjà une sauvegarde
+BUTTON | btn ghost onboarding-later | 12 | 894 | 351 | 44 | 13px | 600 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(216, 209, 197) | 0px | 12px | Plus tard
+BUTTON | home-hello hello | 10 | 976 | 355 | 68 | 16px | 400 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | Bonjour Mon enfant !
+Qu’est-ce qu’on fait aujourd’hui ?
+BUTTON | home-tile tile-talk | 10 | 1054 | 173 | 127 | 16px | 400 | rgb(20, 63, 51) | rgb(221, 239, 230) | rgb(20, 63, 51) | 0px | 22px | Parler
+Mes cartes et ma voix
+BUTTON | home-tile tile-play | 193 | 1054 | 173 | 127 | 16px | 400 | rgb(35, 43, 74) | rgb(228, 232, 242) | rgb(35, 43, 74) | 0px | 22px | Jeux
+Les jeux pour apprendre
+BUTTON | home-tile tile-day | 10 | 1190 | 173 | 142 | 16px | 400 | rgb(87, 63, 11) | rgb(241, 235, 221) | rgb(87, 63, 11) | 0px | 22px | Ma journée
+Ma routine du matin et du soir
+BUTTON | home-tile tile-feel | 193 | 1190 | 173 | 142 | 16px | 400 | rgb(107, 69, 42) | rgb(241, 230, 220) | rgb(107, 69, 42) | 0px | 22px | Émotions
+Content, triste, fâché…
+BUTTON | home-now | 10 | 1345 | 355 | 64 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1px | 20px | Maintenant : Aller aux toilettes
+7 étapes · puis faire les a
+BUTTON | home-adult adult-door | 10 | 1419 | 355 | 46 | 12.5px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(140, 131, 113) | 1.5px | 14px | Espace adulte · progrès et réglages
+P | app-version | 10 | 1477 | 355 | 25 | 11px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Kalimati v11.15 · tout reste dans ce téléphone
+BUTTON | home-tile tile-clinic | 10 | 1511 | 355 | 76 | 16px | 400 | rgb(67, 48, 79) | rgb(236, 228, 242) | rgb(67, 48, 79) | 0px | 22px | Mes ateliers
+Ma séance de 15 minutes et des jeux calmes
+NAV | spaces | 0 | 593 | 375 | 74 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.5px | 0px | Accueil
+Parler
+Jeux
+Ma journée
+Émotions
+BUTTON | space-btn active | 8 | 601 | 53 | 61 | 10px | 600 | rgb(22, 85, 70) | rgb(225, 241, 234) | rgba(0, 0, 0, 0) | 0px | 14px | Accueil
+BUTTON | space-btn | 69 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Parler
+BUTTON | space-btn | 130 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Jeux
+BUTTON | space-btn | 191 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Ma journée
+BUTTON | space-btn | 253 | 601 | 53 | 61 | 10px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Émotions

@@ -1,0 +1,111 @@
+HEADER | top | 0 | 0 | 820 | 147 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | FR
+Toilettes
+⏸️
+Pause
+🤝
+Aide
+BUTTON | strip-btn play | 637 | 17 | 52 | 52 | 0px | 600 | rgb(47, 42, 37) | rgb(231, 239, 233) | rgb(31, 111, 92) | 0.666667px | 50% | 
+BUTTON | strip-btn | 697 | 21 | 44 | 44 | 14px | 600 | rgb(91, 84, 74) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 50% | 
+BUTTON | strip-btn lang | 749 | 21 | 48 | 44 | 14px | 800 | rgb(31, 111, 92) | rgb(250, 248, 243) | rgb(31, 111, 92) | 1.333333px | 14px | FR
+BUTTON | toilet util kid-shortcut | 12 | 87 | 241 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | Toilettes
+BUTTON | util kid-shortcut | 259 | 87 | 241 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | ⏸️
+Pause
+BUTTON | util kid-shortcut | 505 | 87 | 241 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | 🤝
+Aide
+BUTTON | lock util round | 752 | 87 | 56 | 56 | 13px | 600 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 999px | 
+MAIN | view | 0 | 147 | 820 | 959 | 16px | 400 | rgb(47, 42, 37) | rgb(244, 241, 234) | rgb(47, 42, 37) | 0px | 0px | Avec les autres
+
+Social
+
+OBJECTIFS DU TRIMESTRE
+Attention et
+BUTTON | btn ghost kid-back | 16 | 168 | 46 | 46 | 15px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 50% | 
+H2 |  | 74 | 161 | 718 | 37 | 32px | 800 | rgb(47, 42, 37) | rgba(0, 0, 0, 0) | rgb(47, 42, 37) | 0px | 0px | Avec les autres
+P | note | 74 | 199 | 718 | 22 | 16px | 400 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | Social
+H3 | phase-title | 16 | 245 | 788 | 18 | 13px | 700 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | OBJECTIFS DU TRIMESTRE
+BUTTON | goal-row kid-goal | 16 | 277 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Attention et coopération 10-15 min sans rupture
+Pas encore c
+BUTTON | goal-row kid-goal | 16 | 373 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Diversifier les renforçateurs (3 sociaux + 3 tangibles)
+Pas 
+BUTTON | goal-row kid-goal | 16 | 469 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Accepter la transition entre deux activités
+Pas encore comme
+BUTTON | goal-row kid-goal | 16 | 565 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Nouvelle séquence de jeu en autonomie
+Pas encore commencé
+À 
+BUTTON | goal-row kid-goal | 16 | 661 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Répondre à une salutation
+Pas encore commencé
+À faire
+BUTTON | goal-row kid-goal | 16 | 757 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Initier une interaction avec un pair
+Pas encore commencé
+À f
+BUTTON | goal-row kid-goal | 16 | 853 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Tour de rôle sur 2-3 échanges
+Pas encore commencé
+À faire
+BUTTON | goal-row kid-goal | 16 | 949 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Suivre une consigne collective
+Pas encore commencé
+À faire
+BUTTON | goal-row kid-goal | 16 | 1045 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Rester assis et attentif 5 min en groupe
+Pas encore commencé
+BUTTON | goal-row kid-goal | 16 | 1141 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Imiter un pair modèle
+Pas encore commencé
+À faire
+BUTTON | goal-row kid-goal | 16 | 1237 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Routine d’arrivée en classe
+Pas encore commencé
+À faire
+BUTTON | goal-row kid-goal | 16 | 1333 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Lever la main avant de parler
+Pas encore commencé
+À faire
+BUTTON | goal-row kid-goal | 16 | 1429 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Transition entre deux activités scolaires
+Pas encore commenc
+BUTTON | goal-row kid-goal | 16 | 1525 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Généraliser 5 compétences à la maison
+Pas encore commencé
+À 
+BUTTON | goal-row kid-goal | 16 | 1621 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Généraliser 5 compétences à l’école
+Pas encore commencé
+À fa
+BUTTON | goal-row kid-goal | 16 | 1717 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Mêmes réponses avec 3 intervenants
+Pas encore commencé
+À fai
+H3 | phase-title | 16 | 1823 | 788 | 18 | 13px | 700 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 0px | ENSUITE
+BUTTON | goal-row kid-goal | 16 | 1854 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Travailler sans aide 3 à 5 min
+Pas encore commencé
+À faire
+BUTTON | goal-row kid-goal | 16 | 1950 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Attendre un renforçateur différé (5 à 10 jetons)
+Pas encore 
+BUTTON | goal-row kid-goal | 16 | 2046 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Accepter un changement d’ordre (D’abord / Ensuite)
+Pas encor
+BUTTON | goal-row kid-goal | 16 | 2142 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Continuer après une erreur, sans opposition
+Pas encore comme
+BUTTON | goal-row kid-goal | 16 | 2238 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Jeu symbolique à plusieurs étapes
+Pas encore commencé
+À fair
+BUTTON | goal-row kid-goal | 16 | 2334 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Jouer à un jeu à règles (memory, loto)
+Pas encore commencé
+À
+BUTTON | goal-row kid-goal | 16 | 2430 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Reconnaître les émotions en famille
+Pas encore commencé
+À fa
+BUTTON | goal-row kid-goal | 16 | 2526 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Partager ou attendre son tour sur 5 échanges
+Pas encore comm
+BUTTON | goal-row kid-goal | 16 | 2622 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Répondre à la question d’un proche
+Pas encore commencé
+À fai
+BUTTON | goal-row kid-goal | 16 | 2718 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Écouter en groupe 10 minutes
+Pas encore commencé
+À faire
+BUTTON | goal-row kid-goal | 16 | 2814 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Ranger son matériel sans aide
+Pas encore commencé
+À faire
+BUTTON | goal-row kid-goal | 16 | 2910 | 788 | 84 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 0.666667px | 20px | Généraliser : photo ↔ dessin
+Pas encore commencé
+À faire
+NAV | spaces | 0 | 1106 | 820 | 74 | 16px | 400 | rgb(47, 42, 37) | rgb(250, 248, 243) | rgb(216, 209, 197) | 1.333333px | 0px | Accueil
+Parler
+Jeux
+Ma journée
+Émotions
+BUTTON | space-btn | 8 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Accueil
+BUTTON | space-btn | 143 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Parler
+BUTTON | space-btn active | 279 | 1113 | 127 | 61 | 10.5px | 600 | rgb(22, 85, 70) | rgb(225, 241, 234) | rgba(0, 0, 0, 0) | 0px | 14px | Jeux
+BUTTON | space-btn | 414 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Ma journée
+BUTTON | space-btn | 549 | 1113 | 127 | 61 | 10.5px | 600 | rgb(91, 84, 74) | rgba(0, 0, 0, 0) | rgb(91, 84, 74) | 0px | 14px | Émotions
