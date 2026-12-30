@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "controle-n",
- "depuis": 0,
+ "depuis": 8,
  "gestes": [
   {
    "do": "tenir",
@@ -34,13 +34,25 @@
    "s": 1
   },
   {
-   "do": "chercher",
-   "texte": "Mot en français",
+   "do": "defiler",
    "sens": "haut"
   },
   {
+   "do": "defiler",
+   "sens": "haut"
+  },
+  {
+   "do": "defiler",
+   "sens": "haut"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
    "do": "toucher",
-   "texte": "Mot en français"
+   "x": 196,
+   "y": 595
   },
   {
    "do": "ecrire",
@@ -64,12 +76,9 @@
    "texte": "Ajouter"
   },
   {
-   "do": "chercher",
-   "texte": "Mot en français"
-  },
-  {
    "do": "toucher",
-   "texte": "Mot en français"
+   "x": 196,
+   "y": 595
   },
   {
    "do": "ecrire",
