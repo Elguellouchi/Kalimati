@@ -267,6 +267,17 @@ class Telephone(Browser):
         cdp.send("Network.enable")
         cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": 2000, "downloadThroughput": 50000, "uploadThroughput": 20000})
 
+    def bouger(self, haut):
+        avant = self.page.evaluate(PLACES_JS)
+        self.cmd_scroll(["up" if haut else "down"])
+        self.pump(500)
+        if self.page.evaluate(PLACES_JS) == avant:  # deuxième essai, avec le doigt : l'outil perd parfois le premier
+            t = self.page.viewport_size
+            y1, y2 = (t["height"] * 0.3, t["height"] * 0.8) if haut else (t["height"] * 0.8, t["height"] * 0.3)
+            self.cmd_swipe([t["width"] * 0.5, y1, t["width"] * 0.5, y2])
+            self.pump(500)
+        return self.page.evaluate(PLACES_JS) != avant
+
     def geste(self, g):
         quoi = g["do"]
         if quoi in ("toucher", "tenir", "double"):
@@ -289,16 +300,8 @@ class Telephone(Browser):
             if not self.cmd_type([self.presse]).get("focused"):
                 raise Echec("aucune case n'attend du texte : la toucher d'abord")
         elif quoi == "defiler":
-            haut, avant = g.get("sens") == "haut", self.page.evaluate(PLACES_JS)
-            self.cmd_scroll(["up" if haut else "down"])
-            self.pump(500)
-            if self.page.evaluate(PLACES_JS) == avant:  # deuxième essai, avec le doigt : l'outil perd parfois le premier
-                t = self.page.viewport_size
-                y1, y2 = (t["height"] * 0.3, t["height"] * 0.8) if haut else (t["height"] * 0.8, t["height"] * 0.3)
-                self.cmd_swipe([t["width"] * 0.5, y1, t["width"] * 0.5, y2])
-                self.pump(500)
-                if self.page.evaluate(PLACES_JS) == avant:
-                    self.vie.append("la page n'a pas bougé : rien de plus dans ce sens")
+            if not self.bouger(g.get("sens") == "haut"):
+                self.vie.append("la page n'a pas bougé : rien de plus dans ce sens")
         elif quoi == "glisser":
             self.cmd_swipe([g["x1"], g["y1"], g["x2"], g["y2"]])
         elif quoi == "choisir":
@@ -345,10 +348,7 @@ class Telephone(Browser):
                     self.viser(g)
                     break
                 except Echec:
-                    avant = self.page.evaluate(PLACES_JS)
-                    self.cmd_scroll(["down"])
-                    self.pump(350)
-                    if self.page.evaluate(PLACES_JS) == avant:
+                    if not self.bouger(False):
                         raise Echec(f"« {g.get('texte')} » introuvable jusqu'en bas ({n} défilements)")
             self.vie.append(f"trouvé après {n} défilement(s)")
         elif quoi == "horloge":  # le téléphone change de jour ou d'heure
