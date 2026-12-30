@@ -67,6 +67,27 @@ vue(32, '1g-n21-code-interdit', async (page) => { await adulte(page); await doss
 vue(33, '1g-n22-ligne-en-arabe', async (page) => { await openTalkGrid(page); await base(page, semerEspaces); await dossier(page); await poser(page, { lang: 'ar' }); await page.reload(); await page.locator(HOME_TILE_TALK).waitFor(); await unlockParent(page); await cabinet(page); await page.waitForTimeout(600); await voir(page.locator('.cab-patient')); });
 vue(34, '1f-sauvegarde-en-darija', async (page) => { await adulte(page, 'dr'); await reglages(page); await page.locator('#export').click(); const a = page.waitForEvent('download'); await page.locator('#backup-save').click(); await a; await page.waitForTimeout(600); await voir(page.locator('#backup-panel')); });
 vue(35, '1b-cabinet-en-arabe', async (page) => { await adulte(page, 'ar'); await cabinet(page); await page.getByRole('button', { name: 'استيراد ورقة كلماتي', exact: true }).first().click(); await page.locator('.screen.cabinet textarea').waitFor(); await page.locator('.screen.cabinet input[type="file"]').setInputFiles(PDF); await page.waitForTimeout(700); });
+// 1.h : la dernière sauvegarde, `jours` avant, avec ou sans les photos. Une voix inventée sur la carte « eau », sauf `sansMedia`.
+const sauvee = (page, jours, contenu, sansMedia = false) => base(page, async ([j, c, sans]) => {
+  const db = await import(new URL('db.js', location.href).href); const eau = (await db.getAllCards()).find((x) => x.id === 'c-boire-eau'); const at = Date.now() - j * 86400000 - 60000;
+  if (!sans) await db.putCard({ ...eau, audios: { fr: new Blob(['voix'], { type: 'audio/webm' }) } }); await db.setSetting('lastBackupAt', at);
+  if (c) await db.setSetting('lastBackupContent', { at, medias: c.medias, mediasAt: c.mediasJours === undefined ? null : Date.now() - c.mediasJours * 86400000 - 60000 });
+}, [jours, contenu, sansMedia]);
+const famille1h = async (page, lang, jours = 1, contenu = { medias: false }, sansMedia = false) => { await openTalkGrid(page); await sauvee(page, jours, contenu, sansMedia); await poser(page, { onboardingDone: true, lang }); await page.reload(); await page.locator(HOME_TILE_TALK).waitFor(); await unlockParent(page); await accueilAdulte(page); await page.waitForTimeout(700); };
+const haut = async (page) => { await reglages(page); await page.waitForTimeout(500); };
+vue(36, '1h-accueil', async (page) => { await famille1h(page, 'fr'); await voir(page.locator('.adult-door-note')); await page.waitForTimeout(300); });
+vue(37, '1h-accueil-darija', async (page) => { await famille1h(page, 'dr'); await voir(page.locator('.adult-door-note')); await page.waitForTimeout(300); });
+vue(38, '1h-accueil-arabe', async (page) => { await famille1h(page, 'ar'); await voir(page.locator('.adult-door-note')); await page.waitForTimeout(300); });
+vue(39, '1h-rappel', async (page) => { await famille1h(page, 'fr'); await haut(page); });
+vue(40, '1h-rappel-darija', async (page) => { await famille1h(page, 'dr'); await haut(page); });
+vue(41, '1h-section-sauvegarde', async (page) => { await famille1h(page, 'fr'); await haut(page); await voir(page.locator('label:has(#backup-media)')); await page.waitForTimeout(300); });
+vue(42, '1h-section-sauvegarde-darija', async (page) => { await famille1h(page, 'dr'); await haut(page); await voir(page.locator('label:has(#backup-media)')); await page.waitForTimeout(300); });
+vue(43, '1h-progres', async (page) => { await famille1h(page, 'fr'); await progres(page); await voir(page.locator('.pg-kpi').filter({ hasText: 'Sauvegarde' })); await page.waitForTimeout(300); });
+vue(44, '1h-progres-darija', async (page) => { await famille1h(page, 'dr'); await progres(page); await voir(page.locator('.pg-kpi').last()); await page.waitForTimeout(300); });
+vue(45, '1h-ajouter-en-un-geste', async (page) => { await famille1h(page, 'fr'); await haut(page); const b = page.locator('.rappel-medias button').first(); if (await b.count()) await b.click(); else { await page.locator('#backup-media').check(); await page.locator('#export').click(); } await page.locator('#backup-save').waitFor(); await page.waitForTimeout(600); if (VERSION !== 'apres') await voir(page.locator('#backup-panel')); });
+vue(46, '1h-famille-sans-photo-ni-voix', async (page) => { await famille1h(page, 'fr', 1, { medias: false }, true); await haut(page); });
+vue(47, '1h-photos-anciennes', async (page) => { await famille1h(page, 'fr', 0, { medias: false, mediasJours: 20 }); await haut(page); await voir(page.locator('#backup-age')); await page.waitForTimeout(300); });
+vue(48, '1h-rappel-darija-lettres-latines', async (page) => { await openTalkGrid(page); await poser(page, { darijaScript: 'latin' }); await famille1h(page, 'dr'); await haut(page); });
 
 for (const [n, nom, faire] of vues) {
   test(`${n} ${nom}`, async ({ page }, info) => {
