@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "pere-espagne",
- "depuis": 27,
+ "depuis": 29,
  "gestes": [
   {
    "do": "toucher",
@@ -123,6 +123,14 @@
    "do": "tenir",
    "texte": "Mode parent verrouillé",
    "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   }
  ]
 }
