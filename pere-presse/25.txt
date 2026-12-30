@@ -1,0 +1,15 @@
+image 25 · 360x780 · téléphone 1
+geste : {"do": "glisser", "x1": 180, "y1": 700, "x2": 180, "y2": 100}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « Retirer la vidéo de la carte » centre=(88,76)
+texte « Votre voix » centre=(87,138)
+bouton « ▶ Voix par défaut » centre=(125,210)
+bouton « 🎙️ Remplacer par ma voix » centre=(154,280)
+bouton « ▶ Ma voix » centre=(99,350)
+bouton « ✕ » centre=(176,350)
+bouton « ▶ Voix par défaut » centre=(125,450)
+bouton « 🎙️ Remplacer par ma voix » centre=(154,520)
+bouton « ▶ Ma voix » centre=(99,590)
+bouton « ✕ » centre=(176,590)
+bouton « Annuler les modifications » centre=(159,700)
+bouton « Enregistrer la carte » centre=(265,700)
