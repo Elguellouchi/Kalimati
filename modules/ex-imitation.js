@@ -24,6 +24,7 @@ import { tx, getActiveLang } from './section-i18n.js';
 import { arabicText } from './ecran-arabe.js';
 import { syllabeDite } from './catalog.js'; // 11.07 (réponse 38)
 import { inArabic, pickContent, ECHO_WORDS_AR, SONGS_AR, PHONEME_WORDS_AR } from './contenu-arabe.js'; // Lot AE
+import { chansonsDarija } from './darija-des-jeux.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
@@ -115,7 +116,7 @@ function d2(ctx) {
 
 // D.3 : chansons à gestes, un geste en grand à chaque ligne.
 function d3(ctx) {
-  const songs = pickContent(SONGS, SONGS_AR);
+  const songs = chansonsDarija(pickContent(SONGS, SONGS_AR)); // 11.19 : en vraie darija quand toute la chanson a ses sons
   let song = songs[0];
   const lecture = creerLecture(ctx);
   const stage = h('div', { class: 'song-stage' }, nour({ pose: 'sit', size: 90 }));

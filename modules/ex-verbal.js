@@ -25,7 +25,7 @@ import { TACT_ITEMS, VERBS, PERSONAL_QUESTIONS, RHYMES, ASSOCIATIONS } from './c
 import { CATALOG, attendSonMot, isConceptHidden } from './catalog.js';
 import { levelOf, levelParams } from './levels.js';
 import { arabicText } from './ecran-arabe.js';
-import { inArabic, nounVerb, pickContent, verbLabel, RHYMES_AR } from './contenu-arabe.js'; // Lot AE
+import { inArabic, nounVerb, pickContent, verbForAdult, RHYMES_AR } from './contenu-arabe.js'; // Lot AE
 import { leMot } from './articles-fr.js';
 import { tourDuGroupe } from './choice-trial.js';
 import { cardWord } from './languages.js';
@@ -230,7 +230,7 @@ const g1WithArticle = (label) => {
   const text = String(label || '').trim();
   return /^(un|une|le|la|les|des|du|de|quelque)\b/i.test(text) ? text : `un ${text}`;
 };
-export const g1Phrase = (item, verb) => (inArabic() ? nounVerb(item.fr, verb) : `${leMot(item)} ${verb.fr}`);
+export const g1Phrase = (item, verb) => (inArabic() ? nounVerb(item.fr, verb) : nounVerb(item.fr, verb, `${leMot(item)} ${verb.fr}`));
 const g1Pools = new Map();
 function g1Pool(step) {
   const key = `${step}|${getActiveLang()}`; // A14-40 : les verbes sont écrits dans la langue de l'enfant
@@ -239,7 +239,7 @@ function g1Pool(step) {
   let pool;
   if (step <= 2) pool = TACT_ITEMS;
   else if (step === 3) pool = [...TACT_ITEMS, ...catalog.filter((c) => !TACT_ITEMS.some((t) => t.fr === c.fr))];
-  else if (step === 4) pool = VERBS.map((v) => ({ id: v.id, fr: verbLabel(v), emoji: v.emoji, action: true }));
+  else if (step === 4) pool = VERBS.map((v) => ({ id: v.id, fr: verbForAdult(v), emoji: v.emoji, action: true }));
   else if (step === 5) pool = catalog;
   else pool = catalog.filter((c) => G1_PHRASE_CATS.includes(c.cat));
   g1Pools.set(key, pool);
@@ -308,9 +308,9 @@ function g1(ctx) {
 function g2(ctx) {
   let verb = VERBS[0];
   const stage = h('div');
-  const draw = () => stage.replaceChildren(videoModel(`verb:${verb.id}`, verb.emoji, { canEdit: ctx.parent }), h('p', { class: 'adult-text' }, `Réponse attendue : « ${verbLabel(verb)} »`));
+  const draw = () => stage.replaceChildren(videoModel(`verb:${verb.id}`, verb.emoji, { canEdit: ctx.parent }), h('p', { class: 'adult-text' }, `Réponse attendue : « ${verbForAdult(verb)} »`));
   draw();
-  const select = h('select', { onchange: (e) => { verb = VERBS.find((v) => v.id === e.target.value); draw(); } }, VERBS.map((v, i) => h('option', { value: v.id }, `${i + 1}. ${verbLabel(v)}`)));
+  const select = h('select', { onchange: (e) => { verb = VERBS.find((v) => v.id === e.target.value); draw(); } }, VERBS.map((v, i) => h('option', { value: v.id }, `${i + 1}. ${verbForAdult(v)}`)));
   const next = () => { verb = VERBS[(VERBS.indexOf(verb) + 1) % VERBS.length]; select.value = verb.id; draw(); };
   return h('div', { class: 'stack' }, select, stage, ratingPanel('G.2', { item: () => verb.id, onRated: next }), boutonEncore(ctx, next));
 }

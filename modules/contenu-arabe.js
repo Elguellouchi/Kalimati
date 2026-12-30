@@ -1,5 +1,5 @@
 // contenu-arabe.js — Lot AE (v10.99) : contenu arabe des jeux où la langue EST l'exercice (lettres, syllabes, mots à lire).
-// Dépendances : section-i18n.js (langue de l'enfant), ecran-arabe.js, word-lang.js.
+// Dépendances : section-i18n.js (langue de l'enfant), ecran-arabe.js, word-lang.js, darija-des-jeux.js.
 // API exportée : inArabic, pickContent, arabicOneWord, lettres / sons / syllabes / mots / phrases arabes.
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -9,6 +9,8 @@
 import { getActiveLang } from './section-i18n.js';
 import { arabicText, wantsArabic } from './ecran-arabe.js';
 import { SONS_TENUS } from './lettres-arabe.js'; // Lot AJ
+import { nomEtVerbe, verbeEcrit, verbeEntendu } from './darija-des-jeux.js';
+import { darijaOf } from './word-lang.js';
 
 export const inArabic = () => wantsArabic(getActiveLang());
 export const pickContent = (french, arabic) => (inArabic() ? arabic : french);
@@ -93,15 +95,20 @@ export const G7_AR = [['🍎', 'يأكل تفاحة', 'تأكل تفاحة'], ['
 export const ASKS_AR = ['بابا يسأل: «هل نلعب؟»', 'ماما تسأل: «هل نأكل؟»', 'بابا يسأل: «هل نشرب الماء؟»', 'ماما تسأل: «هل نخرج؟»', 'بابا يسأل: «هل ننام؟»', 'ماما تسأل: «هل نقرأ قصة؟»'];
 // Verbes des images d'action : « court » est ici le verbe (يجري), pas l'adjectif « court » (قصير).
 const VERBS_AR = { court: 'يجري', mange: 'يأكل', boit: 'يشرب', dort: 'ينام', saute: 'يقفز', pleure: 'يبكي', nage: 'يسبح', dessine: 'يرسم', 'se lave': 'يغتسل', joue: 'يلعب', lit: 'يقرأ', écrit: 'يكتب', chante: 'يغني', danse: 'يرقص', marche: 'يمشي', tombe: 'يسقط', rit: 'يضحك', crie: 'يصرخ', pousse: 'يدفع', tire: 'يسحب', lance: 'يرمي', attrape: 'يمسك', coupe: 'يقص', colle: 'يلصق', peint: 'يصبغ', cuisine: 'يطبخ', balaie: 'يكنس', 's’habille': 'يلبس', 'se brosse les dents': 'ينظف أسنانه', 'se coiffe': 'يمشط شعره', 'fait du vélo': 'يركب الدراجة', grimpe: 'يتسلق', glisse: 'يتزحلق', 'se balance': 'يتأرجح', ouvre: 'يفتح', ferme: 'يغلق', porte: 'يحمل', donne: 'يعطي', embrasse: 'يقبّل', applaudit: 'يصفق', téléphone: 'يتكلم في الهاتف', regarde: 'ينظر', écoute: 'يستمع', souffle: 'ينفخ', arrose: 'يسقي' };
-export const verbLabel = (verb) => (inArabic() ? VERBS_AR[verb.id] || arabicText(verb.fr) : verb.fr);
+// 11.19 : en darija, le verbe que l'enfant entend est en vraie darija dès que son son existe (darija-des-jeux.js). verbForAdult : la réponse
+// attendue, seulement écrite, toujours en darija. verbAvant : l'écriture d'avant, sous laquelle d'anciennes photos de famille sont rangées.
+export const verbAvant = (verb) => (inArabic() ? VERBS_AR[verb.id] || arabicText(verb.fr) : verb.fr);
+export const verbLabel = (verb) => verbeEntendu(verb.id, verbAvant(verb));
+export const verbForAdult = (verb) => verbeEcrit(verb.id, verbAvant(verb));
 // « la vache mange » → بقرة تأكل : le verbe suit le genre du nom. Lot AL (A19-39) : c'est le premier mot qui compte (نجمة البحر),
 // un pluriel d'objets est au féminin (مكعبات) et quelques noms féminins n'ont pas de ة. « ses dents » suit aussi : تنظف أسنانها.
 const FEMININS_AR = new Set(['مونيكا', 'طوموبيلا', 'ماما', 'بنت', 'أخت', 'شمس', 'سماء', 'أرض', 'نار', 'دار', 'يد', 'عين', 'أذن', 'قدم']);
-export const nounVerb = (noun, verb) => {
-  const word = arabicText(noun);
+export const nounVerb = (noun, verb, avant = '') => {
+  const word = inArabic() ? arabicText(noun) : darijaOf(noun)?.ar || '';
   const premier = word.split(' ')[0];
-  const said = verbLabel(verb);
-  return `${word} ${/(?:ة|ات)$/.test(premier) || FEMININS_AR.has(premier) ? said.replace(/^ي/, 'ت').replace(/(أسنان|شعر|يدي)ه$/, '$1ها') : said}`;
+  const feminin = /(?:ة|ات)$/.test(premier) || FEMININS_AR.has(premier);
+  const said = verbAvant(verb);
+  return nomEtVerbe(word, noun, verb.id, feminin, avant || `${word} ${feminin ? said.replace(/^ي/, 'ت').replace(/(أسنان|شعر|يدي)ه$/, '$1ها') : said}`);
 };
 // C.10 : il / elle / ils / elles avec un verbe accordé.
 export const PRONOUN_VERBS_AR = [['🏃', 'يجري', 'تجري', 'يجرون', 'يجرين'], ['😋', 'يأكل', 'تأكل', 'يأكلون', 'يأكلن'], ['🥤', 'يشرب', 'تشرب', 'يشربون', 'يشربن'], ['😴', 'ينام', 'تنام', 'ينامون', 'ينمن'], ['🏊', 'يسبح', 'تسبح', 'يسبحون', 'يسبحن'], ['🧸', 'يلعب', 'تلعب', 'يلعبون', 'يلعبن'], ['🖍️', 'يرسم', 'ترسم', 'يرسمون', 'يرسمن']];

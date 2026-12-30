@@ -16,7 +16,7 @@ import { normWord } from './word-key.js';
 import { GAME_WORDS_DR } from './game-words-dr.js';
 import { getDarijaScript } from './languages.js';
 import { stepWord } from './arabe-repli.js';
-import { noter } from './texte-dit.js'; // Lot AL (A03-30) : l'étape affichée en lettres latines est dite par la vraie voix
+import { noter, noteDe } from './texte-dit.js'; // Lot AL (A03-30) : l'étape affichée en lettres latines est dite par la vraie voix
 
 const ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
 // Lot AL (A19-40) : les lettres latines, sans « × » ni « ÷ » qui sont au milieu des accents. Une seule liste pour toute l'application.
@@ -105,6 +105,8 @@ export function spokenWord(fr, lang = 'fr', id = '') {
   if (lang === 'dr' && !hasArabicScript(text)) {
     const d = darijaOf(text, id);
     if (d) return { text: d.ar, lang: 'ar', translated: true, missing: false };
+    const jumeau = noteDe(text)?.jumeau; // 11.19 : « kayseffe9 » est de la darija en lettres latines, pas un mot français
+    if (jumeau) return { text: jumeau, lang: 'ar', translated: true, missing: false };
     // Lettres seules et nombres : pas un « mot manquant ».
     const isWord = MOT_LATIN.test(text);
     if (isWord && missing.size < 300) missing.add(normWord(text));

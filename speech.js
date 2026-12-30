@@ -16,7 +16,7 @@ import { playVoiceBuffer, playBlobBuffer, stopVoiceBuffer, bufferReady, decodeVo
 import { direDansOrdre, viderFile, estBravo, prolonger, surSonBloque, COUPE } from './modules/file-voix.js'; // Lot AF : un son après l'autre, le mot puis le bravo
 import { nativeTtsAvailable, nativeSpeak, nativeStopSpeaking } from './modules/native-bridge.js'; // Lot V : voix de l'appli iOS / Android
 import { scriptRuns, spokenWord } from './modules/word-lang.js'; // Lot AD : chaque écriture a sa voix
-import { sansDessins } from './modules/texte-dit.js'; // Lot AL : la langue des textes traduits, sans leurs dessins
+import { noteDe, sansDessins } from './modules/texte-dit.js'; // Lot AL : la langue des textes traduits, sans leurs dessins
 import { LETTRE_LATINE, langueDite } from './modules/langue-dite.js';
 import { aVersion, direFamille, noterDite } from './modules/voix-famille.js'; // 11.19 : la voix et les mots de la famille dans les jeux
 import { morceauxDarija, nomsDuProfil } from './modules/morceaux-darija.js'; // Lot AF : la vraie voix, phrase entière ou morceaux
@@ -332,7 +332,9 @@ const darijaFile = (text) => {
   return voiceFile('dr', id);
 };
 // Lot AK : vrai si tout le texte a sa vraie voix en darija. Un jeu choisit alors une question enregistrée (« ربعة ناقص واحد »), jamais la voix du téléphone.
-export const aSaVoix = (text) => !voicesLoaded || getActiveLang() !== 'dr' || morceauxDarija(arabicText(text, 'dr'), darijaFile).every((x) => x.file);
+// 11.19 : darija en lettres latines, le son est celui du même texte en lettres arabes. aUnSonDarija : vrai seulement si la liste des sons est lue et que tout y est.
+export const aUnSonDarija = (text) => voicesLoaded && getActiveLang() === 'dr' && morceauxDarija(arabicText(noteDe(text)?.jumeau || text, 'dr'), darijaFile).every((x) => x.file);
+export const aSaVoix = (text) => !voicesLoaded || getActiveLang() !== 'dr' || aUnSonDarija(text);
 const aUnSon = (texte, lang) => (lang === 'dr' ? getActiveLang() === 'dr' && morceauxDarija(texte, darijaFile).every((x) => x.file) : !wantsArabic(getActiveLang()) && Boolean(francaisFile(texte)));
 // Lot AL (A03-12) : en français aussi, un mot enregistré garde sa voix partout (jeu, carte du lexique), pas seulement sur sa carte.
 let francaisByText = new Map();

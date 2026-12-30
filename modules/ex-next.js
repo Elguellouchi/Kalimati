@@ -30,7 +30,7 @@ import { ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, W
 import { exTx, exPraise } from './ex-i18n.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { arabicText } from './ecran-arabe.js';
-import * as AR from './contenu-arabe.js'; // Lot AE
+import * as AR from './contenu-arabe.js'; import * as DR from './darija-des-jeux.js'; // Lot AE ; 11.19 : la vraie darija
 import { leMot, unMot, leGrand, horsGroupe, personne, dePersonne, enTete } from './articles-fr.js';
 import { viserDansGroupe } from './choice-trial.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -196,7 +196,7 @@ const b12 = choiceGame('B.12', (rand, p, pick) => {
   const r = shapes.indexOf(answer.s); const c = colors.indexOf(answer.col);
   const grid = h('div', { class: 'matrix-grid', style: { '--n': n } }, shapes.flatMap((s, i) => colors.map((col, j) => (i === r && j === c ? h('span', { class: 'mystery' }, '❓') : shapeTile(s, col)))));
   const wrong = rShuffle(rand, combos.filter((x) => x !== answer)).slice(0, choicesWant('B.12') - 1);
-  return { ask: 'Qu’est-ce qui manque ?', item: answer.id, word: AR.inArabic() ? AR.shapeWords(answer.s[1], answer.col[1]) : `${answer.s[1]} ${accorde(answer.col[1], answer.s[1])}`, top: grid,
+  return { ask: 'Qu’est-ce qui manque ?', item: answer.id, word: DR.formeDarija(answer.s[1], answer.col[1], '', false, AR.inArabic() ? AR.shapeWords(answer.s[1], answer.col[1]) : `${answer.s[1]} ${accorde(answer.col[1], answer.s[1])}`), top: grid,
     choices: [answer, ...wrong].map(({ s, col }) => ({ correct: s === answer.s && col === answer.col, render: () => shapeTile(s, col) })) };
 });
 
@@ -326,11 +326,14 @@ const AUDIBLES = ['boit', 'dort', 'lit', 'écrit'];
 const c10 = choiceGame('C.10', (rand, p, pick) => {
   // Lot AL (A12-02) : « il mange » et « ils mangent » se disent pareil. Seulement des verbes où l'enfant entend la différence.
   const verb = rPick(rand, VERBS.filter((v) => AUDIBLES.includes(v.fr))); const vAr = AR.inArabic() ? rPick(rand, AR.PRONOUN_VERBS_AR) : null;
+  const darija = DR.pronomsVerbes(); // 11.19 : « ils » et « elles » se disent pareil en darija : trois images au plus
+  const pronoms = darija ? PRONOUNS.filter(([p0]) => darija[p0]) : PRONOUNS;
   // C.10 : 4 pronoms seulement, donc 4 images au plus.
   // L S-06 : le moteur choisit le pronom-cible.
-  const { target, set } = pickSet(pick, rand, PRONOUNS, (x) => x[0], Math.min(PRONOUNS.length, choicesWant('C.10')));
-  const tile = ([, who]) => h('span', { class: 'pronoun-tile' }, who, h('small', {}, vAr ? vAr[0] : verb.emoji));
-  const phrase = vAr ? `${AR.PRONOUNS_AR[target[0]]} ${vAr[1 + PRONOUNS.indexOf(target)]}` : pronounVerb(target[0], verb.fr);
+  const { target, set } = pickSet(pick, rand, pronoms, (x) => x[0], Math.min(pronoms.length, choicesWant('C.10')));
+  const dr = darija ? rPick(rand, darija[target[0]]) : null;
+  const tile = ([, who]) => h('span', { class: 'pronoun-tile' }, who, h('small', {}, dr ? dr.image : vAr ? vAr[0] : verb.emoji));
+  const phrase = dr ? DR.ecritEnDarija(dr.paire) : vAr ? `${AR.PRONOUNS_AR[target[0]]} ${vAr[1 + PRONOUNS.indexOf(target)]}` : pronounVerb(target[0], verb.fr);
   return { ask: `Montre : ${phrase}`, item: target[0], word: phrase, choices: set.map((x) => ({ correct: x === target, render: () => tile(x) })) };
 });
 
@@ -439,6 +442,7 @@ const g6 = coachGame('G.6', (rand) => {
   return { item: g.id, ask: 'Comment on appelle tout ça ?', body: [h('div', { class: 'choices', style: { '--cols': 4 } }, rSample(rand, g.items, 4).map((c) => h('div', { class: 'choice' }, pic(c))))], expected: g.label, labels: { plus: 'Catégorie dite ✅' } };
 });
 const g7 = coachGame('G.7', (rand) => {
+  if (DR.enDarija()) { const x = rPick(rand, DR.G7_DR); const papa = rand() < 0.5; const said = DR.ecritEnDarija(papa ? x.papa : x.maman); return { item: said, body: [h('div', { class: 'pattern-row big' }, h('span', {}, papa ? '👨' : '👩'), h('span', {}, x.image))], ask: 'Qu’est-ce qui se passe ?', expected: `«${said}»`, labels: { plus: 'Qui + fait + quoi ✅' } }; }
   if (AR.inArabic()) { const [em, him, her] = rPick(rand, AR.G7_AR); const dad = rand() < 0.5; const said = dad ? `بابا ${him}` : `ماما ${her}`; return { item: said, body: [h('div', { class: 'pattern-row big' }, h('span', {}, dad ? '👨' : '👩'), h('span', {}, em))], ask: 'Qu’est-ce qui se passe ?', expected: `«${said}»`, labels: { plus: 'Qui + fait + quoi ✅' } }; }
   // Lot AL (A12-31) : le rôle est noté, jamais le prénom. A14-83 : « Mon frère ou ma sœur lance le ballon ».
   const [role, face, who] = rPick(rand, [['papa', '👨', 'Papa'], ['maman', '👩', 'Maman'], ['soeur', '👧', enTete(midSister())], ['enfant', '🧒', firstName()]]);
@@ -502,7 +506,8 @@ const l4 = choiceGame('L.4', (rand, p, pick) => {
   const others = rSample(rand, EMOTIONS.filter((e) => e !== target), Math.min(EMOTIONS.length, choicesWant('L.4')) - 1);
   // Lot AE : la phrase parle de la même personne que la question, sans accord au féminin.
   const said = s.who.replace('{who}', who).replace('{of}', dePersonne(who));
-  const ask = AR.inArabic() ? `${AR.SITUATIONS_AR[s.id] || arabicText(said)}. ما هو الشعور؟` : `${enTete(said)}. Comment se sent ${who} ?`;
+  const avant = AR.inArabic() ? `${AR.SITUATIONS_AR[s.id] || arabicText(said)}. ما هو الشعور؟` : `${enTete(said)}. Comment se sent ${who} ?`;
+  const ask = DR.ouClassique(DR.SITUATIONS_DR[s.id]?.map((t, k) => `${t}. ${DR.SENTIMENT_DR[k]}`), avant); // 11.19 : toute la phrase en darija, ou rien
   return { ask, item: s.id, top: bigCard(s.scene, ''), choices: [target, ...others].map((e) => ({ correct: e === target, label: e.fr, render: () => renderVisual({ vkey: e.vkey }, { button: false }) })) };
 });
 const l5 = coachGame('L.5', (rand) => {
@@ -516,7 +521,7 @@ const l5 = coachGame('L.5', (rand) => {
 const l6 = coachGame('L.6', (rand) => {
   const questions = AR.inArabic() ? AR.ASKS_AR : [`${enTete(midSister())} demande : « Tu veux jouer ? »`, 'Papa demande : « Tu as faim ? »', 'Maman demande : « Tu veux de l’eau ? »', `${enTete(midSister())} demande : « C’est quoi ton jouet ? »`, 'Papa demande : « Tu veux te reposer ? »', 'Maman demande : « On va dehors ? »'];
   const i = rInt(rand, 0, questions.length - 1); // Lot AL (A12-31) : le numéro de la question est noté, pas sa phrase avec un prénom
-  return { item: `question-${i + 1}`, ask: questions[i], body: [h('div', { class: 'row center' }, btn('👍 Oui', () => speak('Oui'), 'rate-plus'), btn('👎 Non', () => speak('Non'), 'rate-minus'))], labels: { plus: 'A répondu ✅' } };
+  return { item: `question-${i + 1}`, ask: DR.ouClassique(DR.DEMANDES_DR[i], questions[i]), body: [h('div', { class: 'row center' }, btn('👍 Oui', () => speak('Oui'), 'rate-plus'), btn('👎 Non', () => speak('Non'), 'rate-minus'))], labels: { plus: 'A répondu ✅' } };
 });
 const m4 = (ctx) => {
   const out = h('div');
@@ -609,8 +614,9 @@ const b15 = choiceGame('B.15', (rand, p, pick) => {
   const near = rShuffle(rand, all).sort((a, b) => a.diff - b.diff).slice(0, choicesWant('B.15') - 1);
 
   const flipped = Boolean(f0[0]);
-  const named = AR.inArabic() ? AR.shapeWords(s0[1], c0[1], z0[1], flipped) : `${accorde(z0[1], s0[1])} ${s0[1]} ${accorde(c0[1], s0[1])}${flipped ? ' à l’envers' : ''}`;
-  const ask = `Montre le ${named}`.replace(' le ', !AR.inArabic() && feminin(s0[1]) ? ' la ' : ' le ');
+  const avant = AR.inArabic() ? AR.shapeWords(s0[1], c0[1], z0[1], flipped) : `${accorde(z0[1], s0[1])} ${s0[1]} ${accorde(c0[1], s0[1])}${flipped ? ' à l’envers' : ''}`;
+  const named = DR.formeDarija(s0[1], c0[1], z0[1], flipped, avant);
+  const ask = `Montre le ${named}`.replace(' le ', named === avant && !AR.inArabic() && feminin(s0[1]) ? ' la ' : ' le ');
   return {
     ask,
     item: `${z0[1]}-${s0[1]}-${c0[1]}-${f0[1]}`, word: named,

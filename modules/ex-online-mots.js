@@ -45,7 +45,7 @@ function g1(ctx) {
   };
   const imagesDe = (stageN) => {
     if (stageN <= 2) return pool('G.1', (c) => c.cat !== 'formes'); // mots fréquents du niveau
-    if (stageN === 4) return VERBS.map((v) => ({ id: `verb:${v.id}`, fr: AR.verbLabel(v), emoji: v.emoji, verb: v })); // actions
+    if (stageN === 4) return VERBS.map((v) => ({ id: `verb:${v.id}`, fr: AR.verbForAdult(v), emoji: v.emoji, verb: v })); // actions
     if (stageN === 3) return visibles(CATALOG.filter((c) => c.emoji)); // tout le catalogue, sans les mots masqués (A12-10)
     return visibles(CATALOG.filter((c) => c.emoji && !c.fr.includes(' ') && (stageN === 5 ? c.cat !== 'formes' : ANIMAUX.includes(c.cat)))); // catégorie, phrase
   };

@@ -11,6 +11,7 @@ import { tx, hasTxTranslation, langueEcran } from './section-i18n.js';
 import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { displayWord, darijaOf } from './word-lang.js';
+import { enArabeDe } from './darija-des-jeux.js';
 import { hasLatinWords, arabicFallback, arabicPart } from './arabe-repli.js';
 import { partieDarija } from './consignes-darija.js';
 import { noter, enLettresArabes } from './texte-dit.js';
@@ -176,6 +177,7 @@ const serre = (text) => text.replace(/«\s+/g, '«').replace(/\s+»/g, '»'); //
 // Lot AL (A15-31) : darija écrite en lettres latines. Le mot du lexique en lettres latines, ou null s'il manque.
 // Un nombre, une lettre ou un prénom restent tels quels. « …, puis « pomme » » : chaque mot entre guillemets.
 function motLatin(part) {
+  if (enArabeDe(part)) return part; // 11.19 : déjà de la darija en lettres latines
   if (!hasLatinWords(part)) return part;
   if (/^, .*«/.test(part)) {
     let complet = true;
@@ -201,6 +203,7 @@ function toutEnArabe(fr, vars) {
 
 // Lot AL (A03-30, A03-31) : la consigne rendue est notée avec sa langue et son texte en lettres arabes ; la voix les suit.
 export function exTx(fr, langue, vars) {
+  if (enArabeDe(fr)) return noter(fr, 'dr', { refaire: () => enArabeDe(fr) }); // 11.19 : une phrase de darija-des-jeux.js, en lettres latines
   const out = consigne(fr, langue, vars);
   const lang = langueEcran(langue);
   if (!out || !lang || lang === 'fr') return out;
@@ -271,6 +274,7 @@ function consigne(fr, langue, vars) {
       // ou un mot à épeler : seulement les consignes de la liste OBJECT_TEMPLATES.
       const latins = new Map(); // darija en lettres latines : morceau français → mot du lexique, ou null
       const parts = m.slice(1).map((part) => {
+        if (lang === 'dr' && arabeScript(lang) && enArabeDe(part)) return enArabeDe(part); // le même mot, pour la voix
         if (lang === 'dr' && !arabeScript(lang) && !MOT_EXERCICE.test(key)) {
           latins.set(part, motLatin(part));
           return latins.get(part) || part;

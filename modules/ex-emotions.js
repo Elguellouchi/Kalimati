@@ -19,7 +19,7 @@ import { trialLoop } from './ex-visual.js';
 import { EMOTIONS, B1_OBJECTS, renderVisual, setVisual, clearVisual, hasPhoto, openPhotoPickerModal, fillWithArasaac, keyFor, cleDuMot, photoGardee } from './visuals.js';
 import { SITUATIONS, SEQUENCES, TACT_ITEMS, VERBS, PAIRS, FUNCTION_BASKETS, CATEGORY_BOXES, ECHO_WORDS, RHYMES, ASSOCIATIONS, REINFORCERS, GESTURE_SEQUENCE, TWO_STEP_OBJECTS } from './content.js';
 import { answerKey } from './ex-verbal.js';
-import { verbLabel } from './contenu-arabe.js';
+import { verbAvant, verbForAdult } from './contenu-arabe.js';
 import { motEmotion } from './section-i18n-emotions.js';
 import { CATALOG } from './catalog.js';
 import { requireTeamMode } from './network-policy.js';
@@ -245,7 +245,7 @@ function groups() {
     { title: '🍽️ Le repas', items: [{ vkey: 'meal:plat', emoji: '🍛', label: 'Mon plat' }, { vkey: 'obj:prise-tripode', emoji: '✏️', label: 'Prise du crayon' }] },
     { title: '🧼 Les étapes des routines', items: routines, arasaac: true },
     { title: '🏷️ Les objets à nommer', items: TACT_ITEMS.map((t) => ({ emoji: t.emoji, label: t.fr })), arasaac: true },
-    { title: '🏃 Les verbes', items: VERBS.map((v) => ({ vkey: `verb:${v.id}`, emoji: v.emoji, label: verbLabel(v) })), arasaac: true },
+    { title: '🏃 Les verbes', items: VERBS.map((v) => ({ vkey: `verb:${v.id}`, emoji: v.emoji, label: verbForAdult(v) })), arasaac: true },
     { title: '🔗 Ce qui va ensemble (B.4, C.4)', items: uniqueByKey(PAIRS.flatMap((p) => [p.a, p.b]).map((x) => ({ emoji: x.emoji, label: x.fr }))), arasaac: true },
     { title: '🧺 Tri par fonction et par catégorie (B.5, B.6)', items: uniqueByKey([...FUNCTION_BASKETS, ...CATEGORY_BOXES].flatMap((g) => g.items).map((x) => ({ emoji: x.emoji, label: x.fr }))), arasaac: true },
     { title: '👉 Consignes et gestes (C.3, D.1)', items: uniqueByKey([...TWO_STEP_OBJECTS.map((o) => ({ emoji: o.emoji, label: o.fr.replace(/^(la|le) /, '') })), ...GESTURE_SEQUENCE.map((g) => ({ emoji: g.emoji, label: g.fr }))]), arasaac: true },
@@ -265,7 +265,7 @@ async function reprendrePhotosDesVerbes() {
   const objets = new Set(CATALOG.map((c) => cleDuMot(c.fr)));
   for (const v of VERBS) {
     // Lot AL (A11-23) : en arabe et en darija, la photo était rangée sous le nom arabe du verbe.
-    const ancienne = [v.fr, verbLabel(v)].map(cleDuMot).find((cle) => hasPhoto(cle) && !objets.has(cle));
+    const ancienne = [v.fr, verbAvant(v)].map(cleDuMot).find((cle) => hasPhoto(cle) && !objets.has(cle));
     const nouvelle = `verb:${v.id}`;
     if (hasPhoto(nouvelle) || !ancienne) continue;
     try {
