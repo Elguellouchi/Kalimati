@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "famille-partage",
- "depuis": 15,
+ "depuis": 16,
  "gestes": [
   {
    "do": "tenir",
@@ -66,6 +66,14 @@
   {
    "do": "toucher",
    "texte": "📄 وجّدو ورقة الإعداد"
+  },
+  {
+   "do": "toucher",
+   "texte": "تقدم"
+  },
+  {
+   "do": "toucher",
+   "texte": "طبعو ولا سجلو PDF"
   }
  ]
 }
