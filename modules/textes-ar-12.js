@@ -174,4 +174,17 @@ export const TEXTES = [
   ['🧠 Pour le psychologue, en plus : les comportements du journal ABC en nombres par semaine, ce qui se passe avant et après, et vos réponses sur son plan.', '🧠 للأخصائي النفسي، زيادة على ذلك: سلوكات سجل السلوك بالأرقام كل أسبوع، وما يحدث قبلها وبعدها، وأجوبتكم عن خطته.', '🧠 للأخصائي النفسي، زيادة: السلوكات بالأرقام كل سيمانة، وشنو كيوقع قبل ومن بعد، والأجوبة ديالكم على الخطة ديالو.'],
   ["🗣️ Pour l'orthophoniste, en plus : le nombre de messages par semaine, les mots de Kalimati les plus dits, les sons travaillés, les mesures de quelques minutes, et vos réponses sur son plan.", '🗣️ لأخصائي النطق، زيادة على ذلك: عدد الرسائل كل أسبوع، وكلمات كلماتي الأكثر استعمالا، والأصوات التي تم العمل عليها، والقياسات من بضع دقائق، وأجوبتكم عن خطته.', '🗣️ لأخصائي النطق، زيادة: شحال من رسالة كل سيمانة، والكلمات ديال كلماتي اللي كتقال بزاف، والأصوات اللي خدمنا عليهم، والقياسات ديال شي دقايق، والأجوبة ديالكم على الخطة ديالو.'],
   ["🚫 Jamais non plus : l'heure d'un message, une phrase entière, ou un mot que votre famille a ajouté.", '🚫 وأبدا أيضا: ساعة الرسالة، أو جملة كاملة، أو كلمة أضافتها أسرتكم.', '🚫 وحتى هادو أبدا: الساعة ديال الرسالة، ولا جملة كاملة، ولا كلمة زادتها العائلة ديالكم.'],
+  // Lot 1 (11.18) : réparations. Les phrases neuves en quatre écritures sont dans messages-adultes.js, lu par filet-arabe.js.
+  ["Le code n'utilise jamais les lettres I et O, ni les chiffres 0 et 1. Relisez-le.", 'لا يستعمل الرمز أبدا الحرفين I و O ولا الرقمين 0 و 1. أعيدوا قراءته.', 'الرمز عمرو ما كيستعمل الحروف I و O ولا الأرقام 0 و 1. عاودو قراوه.'],
+  ['{0} objectif', 'عدد الأهداف: {0}', 'عدد الأهداف: {0}'],
+  ['{0} objectifs', 'عدد الأهداف: {0}', 'عدد الأهداف: {0}'],
+  ['Coller ici le texte reçu…', 'ألصقوا هنا النص الذي وصلكم…', 'لصقو هنا النص اللي وصلكم…'],
+  ['Texte de la fiche reçue', 'نص الورقة التي وصلت', 'النص ديال الورقة اللي وصلات'],
+  ['Choisissez le fichier reçu, ou collez le texte si vous l’avez reçu par message.', 'اختاروا الملف الذي وصلكم، أو ألصقوا النص إذا وصلكم في رسالة.', 'ختارو الملف اللي وصلكم، ولا لصقو النص إلا وصلكم فرسالة.'],
+  ['Simple ou chiffrée · état de la sauvegarde', 'عادية أو مشفرة · حالة النسخة الاحتياطية', 'عادية ولا مشفرة · الحالة ديال النسخة الاحتياطية'],
+  ['Grille de mots : lien, QR, fichier', 'شبكة الكلمات: رابط، رمز QR، ملف', 'شبكة الكلمات: رابط، رمز QR، ملف'],
+  ['📥 Exporter le rapport clinique pseudonymisé (fichier de données)', '📥 تصدير تقرير المتابعة بدون ذكر الاسم (ملف بيانات)'],
+  ['🖨️ Imprimer mes réglages', '🖨️ طباعة إعداداتي', '🖨️ طبعو الإعدادات ديالي'],
+  ['Mes réglages Kalimati', 'إعدادات كلماتي'],
+  ['Cette feuille ne contient pas de progrès.', 'لا تحتوي هذه الورقة على تقدم الطفل.', 'هاد الورقة ما فيهاش التقدم ديال الطفل.'],
 ];

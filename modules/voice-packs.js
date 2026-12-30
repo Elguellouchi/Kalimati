@@ -598,7 +598,7 @@ export async function importDouarVoicePack(file) {
   let raw;
   try { raw = JSON.parse(await file.text()); } catch { raw = null; }
   if (!raw || raw.format !== DOUAR_FORMAT || !isAmazighLang(raw.lang) || !raw.voices || typeof raw.voices !== 'object' || Array.isArray(raw.voices)) {
-    throw new Error('Ce fichier n’est pas un fichier « Voix du Douar ».');
+    throw Object.assign(new Error('Ce fichier n’est pas un fichier « Voix du Douar ».'), { pasDesVoix: true });
   }
   const { lang } = raw;
   const before = (await getInstalledVoicePacks().catch(() => ({})))[lang];

@@ -289,7 +289,6 @@ export const TEXTES = [
   ["Cette partie n'a pas pu s'afficher. Réessayez.","لم نتمكن من عرض هذا الجزء. أعيدوا المحاولة."],
   ["Le pack n'a pas pu être supprimé. Réessayez.","لم نتمكن من حذف الحزمة. أعيدوا المحاولة."],
   ["Voix du Douar","صوت الدوار"],
-  ["✅ Fichier enregistré dans vos téléchargements. Il reste à l'envoyer.","✅ تم حفظ الملف في التنزيلات. بقي أن ترسلوه."],
   ["📋 Bilan tous les 3 mois, inspiré de l'ATEC","📋 حصيلة كل 3 أشهر، مستوحاة من ATEC"],
   ["Aucun bilan rempli. Répondez à ces 77 questions tous les 3 mois pour suivre l'évolution avec votre équipe.","لا توجد أي حصيلة بعد. أجيبوا عن هذه الأسئلة الـ77 كل 3 أشهر لمتابعة التطور مع فريقكم."],
   ["Questions inspirées de l'ATEC et adaptées pour Kalimati : ce score ne se compare pas à un ATEC rempli ailleurs.","أسئلة مستوحاة من ATEC ومكيفة لتطبيق كلماتي: لا يمكن مقارنة هذا المجموع مع ATEC ملأتموه في مكان آخر."],

@@ -53,8 +53,8 @@ async function importer(page, fiche) {
   const vide = page.getByRole('button', { name: 'Importer une fiche Kalimati', exact: true });
   const hub = page.locator('[data-lotaa="hub-import"]');
   await (await hub.count() ? hub : vide).click();
-  await page.locator('textarea[aria-label="Contenu JSON de la fiche"]').fill(JSON.stringify(fiche));
-  await page.getByRole('button', { name: 'Importer le contenu collé' }).click();
+  await page.locator('textarea[aria-label="Texte de la fiche reçue"]').fill(JSON.stringify(fiche));
+  await page.getByRole('button', { name: 'Importer le texte collé' }).click();
   await expect(page.locator('.cab-tabs')).toBeVisible();
 }
 

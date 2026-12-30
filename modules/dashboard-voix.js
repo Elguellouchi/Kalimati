@@ -16,6 +16,8 @@ import { LANGS, isAmazighLang, isAmazighScript, AMAZIGH_SCRIPTS, DARIJA_SCRIPTS,
 import { getInstalledVoicePacks, downloadAmazighVoicePack, removeAmazighVoicePack, exportDouarVoicePack, importDouarVoicePack } from './voice-packs.js';
 import { isStudyMode } from './study-mode.js';
 import { deuxTouchers } from './deux-touchers.js';
+import { lignesDonne } from './fichier-donne.js'; // Lot 1 (1.f)
+import { TYPES_ACCEPTES, expliquer, montrerLignes } from './fichier-recu.js'; // Lot 1 (1.b)
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Lot AL (A16-47) : chaque refus du téléphone est noté, sans donnée personnelle.
@@ -189,8 +191,9 @@ export function amazighVoicePacksBox() {
         // Lot AL (A16-51) : « envoyé » seulement si le partage du téléphone a eu lieu ; un simple téléchargement se dit autrement.
         const result = await deliverBackup(douarFile, { title: 'Voix du Douar' });
         if (result !== 'cancelled') {
-          douarFile = null; share.hidden = true;
-          status.textContent = result === 'shared' ? '✅ « Voix du Douar » envoyé.' : '✅ Fichier enregistré dans vos téléchargements. Il reste à l’envoyer.';
+          // Lot 1 (1.f) : téléchargé, le bouton reste : le fichier peut repartir si l'adulte ne le trouve pas.
+          if (result === 'shared') { status.textContent = '✅ « Voix du Douar » envoyé.'; douarFile = null; share.hidden = true; }
+          else montrerLignes(status, lignesDonne(douarFile.name, 'donne_a_envoyer'));
         }
       } catch (err) {
         noter('voix_du_douar_non_envoyees', err);
@@ -200,7 +203,7 @@ export function amazighVoicePacksBox() {
       }
     };
 
-    const importInput = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
+    const importInput = h('input', { type: 'file', accept: TYPES_ACCEPTES, hidden: true });
     importInput.onchange = async (e) => {
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
@@ -212,7 +215,8 @@ export function amazighVoicePacksBox() {
         render();
       } catch (err) {
         noter('voix_du_douar_non_importees', err);
-        status.textContent = `⚠️ ${err?.message || err}`;
+        if (err?.pasDesVoix) montrerLignes(status, await expliquer({ fichier: file, lieu: 'voix', erreur: err })); // Lot 1 (1.b)
+        else status.textContent = `⚠️ ${err?.message || err}`;
       }
     };
     const importBtn = h('button', { type: 'button', class: 'btn ghost' }, '📥 Importer « Voix du Douar »');

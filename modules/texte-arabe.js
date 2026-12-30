@@ -34,8 +34,8 @@ const clean = (text) => String(text).replace(/[’‘]/g, "'").replace(/[\u00a0\
 const lower = (text) => clean(text).toLowerCase().replace(/ ([!?:;»])/g, '$1').replace(/« /g, '«');
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Sigles, noms de produits et codes : ils s'écrivent en lettres latines dans toutes les langues.
-const PROPER = /\b(?:ARASAAC|PECS|ABA|ABC|ABLLS-R|ATEC|PEI|QR|PDF|CSV|Wi-?Fi|iPhone|iPad|iOS|Android|Safari|Chrome|Google|WhatsApp|Supabase|OpenAI|Shimmer|KALI-[\w…-]*|CC BY[A-Z0-9 .-]*|PMID|DOI)(?![\w])|\.(?:obf|obz|json|csv)\b/g;
+// Sigles, noms de produits, codes et débuts de noms de fichiers (lot 1) : ils s'écrivent en lettres latines dans toutes les langues.
+const PROPER = /\b(?:ARASAAC|PECS|ABA|ABC|ABLLS-R|ATEC|PEI|QR|PDF|CSV|Wi-?Fi|iPhone|iPad|iOS|Android|Safari|Chrome|Google|WhatsApp|Supabase|OpenAI|Shimmer|KALI-[\w…-]*|CC BY[A-Z0-9 .-]*|PMID|DOI)(?![\w])|\b(?:kalimati|plan-KALI|voix-du-douar)-[\w-]*|\.(?:obf|obz|json|csv)\b/g;
 export const hasFrench = (text) => FRENCH_WORD.test(String(text || '').replace(PROPER, ' '));
 export const arabicTextsReady = () => loaded;
 // Une table n'est pas arrivée : à redemander (5 essais au plus, pour ne pas insister hors ligne).

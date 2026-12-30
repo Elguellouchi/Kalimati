@@ -154,7 +154,7 @@ const importer = async (contenu, { accueil = false } = {}) => {
   await cabinet();
   if (accueil) cab.querySelector('[data-lotaa="hub-import"]').click();
   else { cab.querySelectorAll('.cab-patient').find((b) => b.textContent.includes('KALI-ABCD')).click(); bouton(cab, /Séances/).click(); cab.querySelector('[data-lotaa="fiche-import"]').click(); }
-  cab.querySelector('textarea').value = JSON.stringify(contenu); bouton(cab, /Importer le contenu collé/).click(); await attendre(40);
+  cab.querySelector('textarea').value = JSON.stringify(contenu); bouton(cab, /Importer le texte collé/).click(); await attendre(40);
 };
 const demande = () => /Est-ce bien le même enfant/.test(cab.textContent);
 await reponse(67, async () => {
@@ -242,9 +242,9 @@ await reponse(71, async () => {
   // Deux enfants : un numéro, et l'écran dit de qui il s'agit.
   reglages([{ id: 'main', name: PRENOM, emoji: '🙂' }, { id: 'c1234', name: 'Autretest', emoji: '🙂' }]);
   const simple = await buildBackupFile(await collectBackup()); sansPrenom(simple.name); egal(simple.name, `kalimati-sauvegarde-${util.dayKey()}-enfant-1.json`, 'deux enfants : le numéro dans le nom');
-  telecharges.length = 0; questions.length = 0; await fichiers.exportEncryptedBackup(); await jusque(() => telecharges.length); const chiffree = telecharges[0];
+  const zone = util.h('div', {}); telecharges.length = 0; questions.length = 0; await fichiers.exportEncryptedBackup({ zone }); await jusque(() => telecharges.length); const chiffree = telecharges[0];
   sansPrenom(chiffree?.nom || ''); vrai(/^kalimati-dossier-\d{4}-\d\d-\d\d-\d\dh\d\d-enfant-1\.kalimati\.enc$/.test(chiffree?.nom), `date, heure et numéro : ${chiffree?.nom}`); vrai(!(await lireTexte(chiffree.blob)).includes(PRENOM), 'le contenu est chiffré');
-  vrai(questions.some((q) => q.includes('numéro 1') && q.includes(PRENOM)), 'l’écran dit quel enfant est le numéro 1');
+  vrai(texteDe(zone).includes('numéro 1') && texteDe(zone).includes(PRENOM) && texteDe(zone).includes(chiffree.nom), 'l’écran dit quel enfant est le numéro 1, et le nom du fichier'); // lot 1 : dit sous le bouton, plus dans une alerte
   // Une ancienne sauvegarde, avec le prénom dans son nom, s'ouvre toujours.
   const ancien = new File([await seule.text()], `kalimati-dossier-${PRENOM.toLowerCase()}-2026-10-01.json`); egal((await openBackup(ancien)).settings.profile.name, PRENOM, 'une ancienne sauvegarde s’ouvre');
   const cleAncienne = await db.getSetting('familyEncryptionKey'); const vieuxChiffre = new File([chiffree.blob], `kalimati-dossier-${PRENOM.toLowerCase()}.kalimati.enc`);
@@ -265,8 +265,8 @@ await reponse(71, async () => {
   secours()?.click(); await jusque(() => telecharges.length);
   egal(telecharges.length, 1, 'la clé de secours est enregistrée'); for (const t of telecharges) { sansPrenom(t.nom); vrai(!(await lireTexte(t.blob)).includes(PRENOM), 'le prénom est écrit dans la clé de secours'); }
   document.body.querySelectorAll('dialog').forEach((d) => d.remove());
-  // Le message WhatsApp de l'équipe ne nomme pas l'enfant.
-  const { buildWhatsAppTeamLink } = await mod('modules/admin-beta.js'); vrai(!decodeURIComponent(buildWhatsAppTeamLink('KALI-001-AVS-ABCD', 'AVS', PRENOM)).includes(PRENOM), 'le message WhatsApp nomme l’enfant');
+  // Lot 1 (11.18) : le message WhatsApp de l'équipe n'existe plus. Aucun texte de cet écran ne nomme donc l'enfant hors du téléphone.
+  const boiteParent = fichiers.parentBetaSettingsBox({}); await jusque(() => boiteParent.querySelector('h3')); vrai(!boiteParent.querySelectorAll('a').length, 'aucun lien WhatsApp dans la boîte de sauvegarde');
   Object.assign(profile, { name: '' }); reglages([{ id: 'main', name: '', emoji: '🙂' }]);
 });
 

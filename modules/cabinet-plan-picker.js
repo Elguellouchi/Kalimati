@@ -9,7 +9,7 @@
 // Aucun texte libre : seulement des objectifs, fréquences, lieux et fiches connus.
 
 import * as db from '../db.js';
-import { h, dayKey, skeleton } from './util.js';
+import { h, dayKey, skeleton, retenir } from './util.js';
 import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { GOALS, SECTIONS } from './goals.js';
@@ -56,6 +56,7 @@ export function planPanel({ code, latest = null, lang = 'fr', langue = latest?.o
     source: 'none',
     showAll: false,
     message: '',
+    saisie: { mot: '', goal: '', freq: FOCUS_FREQ[0], place: 'partout' }, // lot 1 (n° 10) : ce qui est commencé et pas encore ajouté
   };
   let loaded = false;
   let expanded = false;
@@ -128,6 +129,7 @@ export function planPanel({ code, latest = null, lang = 'fr', langue = latest?.o
     const item = { goalId, freq, place, since: exists?.since || dayKey(), updatedAt: Date.now() }; // la date de début reste (A21-29)
     const cleaned = normalizeFocus([...state.focus.filter((entry) => entry.goalId !== goalId), item]);
     state.focus = cleaned.filter((entry) => !entry.deleted);
+    Object.assign(state.saisie, { goal: '', freq: FOCUS_FREQ[0], place: 'partout' }); // ajouté : la ligne repart à vide
     state.message = '';
     paint();
   };
@@ -207,11 +209,11 @@ export function planPanel({ code, latest = null, lang = 'fr', langue = latest?.o
       const freqSel = h('select', { class: 'cab-plan-freq', 'aria-label': t('periodFreq') },
         FOCUS_FREQ.map((freq) => h('option', { value: freq }, t(`freq_${freq}`))));
       freqSel.value = item.freq;
-      freqSel.onchange = () => { item.freq = freqSel.value; };
+      freqSel.onchange = () => { item.freq = freqSel.value; sendBox.dispatchEvent(new Event('plan-change')); };
       const placeSel = h('select', { class: 'cab-plan-place', 'aria-label': t('periodPlace') },
         FOCUS_PLACE.map((place) => h('option', { value: place }, t(`place_${place}`))));
       placeSel.value = item.place;
-      placeSel.onchange = () => { item.place = placeSel.value; };
+      placeSel.onchange = () => { item.place = placeSel.value; sendBox.dispatchEvent(new Event('plan-change')); };
       return h('div', { class: 'period-row cab-plan-goal', 'data-goal': item.goalId },
         h('div', { class: 'period-row-main' },
           h('span', { class: 'period-sentence' }, `${item.goalId} — ${goalTitleOf(item.goalId)}`)),
@@ -229,7 +231,11 @@ export function planPanel({ code, latest = null, lang = 'fr', langue = latest?.o
       FOCUS_FREQ.map((freq) => h('option', { value: freq }, t(`freq_${freq}`))));
     const placeSel = h('select', { class: 'period-place-select', 'aria-label': t('periodPlace') },
       FOCUS_PLACE.map((place) => h('option', { value: place }, t(`place_${place}`))));
-    placeSel.value = 'partout';
+    // Lot 1 (n° 10) : toucher un conseil ou une aide redessinait tout et vidait l'objectif en train d'être choisi.
+    for (const [cle, select] of [['goal', goalSel], ['freq', freqSel], ['place', placeSel]]) {
+      retenir(select, state.saisie, cle);
+      if (select.selectedIndex < 0) select.value = ''; // l'objectif n'est plus dans la liste montrée
+    }
     const picker = h('div', { class: 'period-picker cab-plan-picker' },
       h('label', { class: 'field' }, h('span', {}, t('periodPick')), goalSel),
       h('label', { class: 'field' }, h('span', {}, t('periodFreq')), freqSel),
@@ -262,7 +268,7 @@ export function planPanel({ code, latest = null, lang = 'fr', langue = latest?.o
       state.source === 'draft' && fromFiche().source === 'fiche'
         ? h('button', { type: 'button', class: 'btn ghost tiny cab-plan-again', 'data-lotaa': 'plan-fiche-again', onclick: takeFiche }, t('planFicheAgain'))
         : null,
-      ajoutDuPlan({ role: espaceOuvert(), pro: state.pro[espaceOuvert()] || {}, changer: changerPro, langue }), // Lot AM : d'abord ce qui est propre au métier
+      ajoutDuPlan({ role: espaceOuvert(), pro: state.pro[espaceOuvert()] || {}, changer: changerPro, langue, saisie: state.saisie }), // Lot AM : d'abord ce qui est propre au métier
       h('h4', {}, t('periodTitle')),
       h('div', { class: 'cab-plan-list' }, selected.length
         ? selected
@@ -306,7 +312,11 @@ export function planPanel({ code, latest = null, lang = 'fr', langue = latest?.o
   }
   paint();
   void load();
-  section.addEventListener('espace-change', () => { if (!state.busy && !state.error) paint(); }); // Lot AM : l'autre espace vient de s'ouvrir
+  // Lot AM : l'autre espace vient de s'ouvrir. Lot 1 (n° 19) : « Plan préparé… » et « Plan gardé… » parlaient du plan de l'autre professionnel.
+  section.addEventListener('espace-change', () => {
+    state.message = '';
+    if (!state.busy && !state.error) paint(); else sendBox.dispatchEvent(new Event('plan-change'));
+  });
 
   return section;
 }

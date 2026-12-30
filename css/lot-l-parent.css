@@ -44,3 +44,9 @@
 .onboarding-callout .onboarding-actions { flex-wrap: wrap; gap: 8px; }
 .onboarding-callout .onboarding-actions .btn { min-block-size: 44px; }
 .onboarding-callout .onboarding-privacy { margin: 4px 0 8px; }
+
+/* Lot 1 (11.18) : une phrase par ligne sous un bouton ; le nom d'un fichier se coupe où il faut, sans sortir d'un petit téléphone. */
+.ligne-dite { display: block; margin-block: 4px; }
+.fichier-nom { font-weight: 700; overflow-wrap: anywhere; }
+.lien-chemin { margin: 8px 0 0; padding-inline-start: 22px; display: grid; gap: 8px; }
+.code-deja-la:empty, .resultat-sauvegarde:empty { display: none; }

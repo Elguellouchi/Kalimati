@@ -2,7 +2,7 @@
 // util.js — petits outils partagés : création d'éléments (h, btn), SVG sûr, dates, tirage aléatoire.
 // v10.62 : svgNode et htmlFragment ajoutés, la propriété innerHTML retirée de h().
 // Dépendances : aucune.
-// API exportée : h, svgNode, withSvgNamespace, htmlFragment, mirrorArrows, btn, shuffle, sample, pick, sleep, uid, dayKey, weekKey, addDays, percent, isNewer, escapeHtml, formatTime, skeleton, skeletonTiles.
+// API exportée : h, svgNode, withSvgNamespace, htmlFragment, mirrorArrows, btn, shuffle, sample, pick, sleep, uid, dayKey, weekKey, addDays, percent, isNewer, escapeHtml, formatTime, skeleton, skeletonTiles, mettreEnVue, retenir.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-cloud-lexique.mjs, tools/test-lot2-langues.mjs, tools/test-sync-merge.mjs, tools/test-lot-a.mjs (imports directs).
@@ -111,6 +111,8 @@ export const mirrorArrows = (text) => (typeof text === 'string' && typeof docume
   ? text.replace(/[←→⬅➡➜]/g, (c) => ({ '←': '→', '→': '←', '⬅': '➡', '➡': '⬅', '➜': '←' })[c]) : text);
 // Sens d'écriture d'un mot : les lettres arabes se posent de droite à gauche, même dans une page française.
 export const wordDir = (word) => (/[\u0600-\u06FF]/.test(String(word)) ? 'rtl' : 'ltr');
+// Lot 1 (11.18) : amène un message sous les yeux. Un aperçu qui se referme le laissait caché sous la barre du haut.
+export const mettreEnVue = (el) => { if (el?.isConnected && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center' }); };
 export function btn(label, onclick, cls = '') {
   return h('button', { type: 'button', class: `btn ${cls}`.trim(), onclick }, mirrorArrows(label));
 }
@@ -178,4 +180,11 @@ export function skeletonTiles(count = 6, label = 'Chargement') {
   const box = h('div', { class: 'skeleton-tiles', role: 'status', 'aria-busy': 'true', 'aria-label': label });
   for (let i = 0; i < count; i += 1) box.append(h('span', { class: 'skeleton-tile' }));
   return box;
+}
+
+// Lot 1 (n° 10 et n° 18) : un écran redessiné ne perd plus ce qui est commencé. `ou` vit aussi longtemps que l'écran ; jamais pour un mot de passe.
+export function retenir(champ, ou, cle) {
+  if (ou[cle] !== undefined) champ.value = ou[cle];
+  for (const type of ['input', 'change']) champ.addEventListener(type, () => { ou[cle] = champ.value; });
+  return champ;
 }

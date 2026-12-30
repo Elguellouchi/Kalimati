@@ -18,6 +18,8 @@ import { activeChildId } from './child-profiles.js';
 import { noteRepere, repereEnfant } from './nom-fichier.js'; // 11.07 (réponse 71)
 import { fallbackBannerElement, getFallbackCards, isFallbackMode, rememberDisplay, rememberedDisplay, watchReturn } from './db-fallback.js';
 import { exportedKeys } from './donnees-famille.js';
+import { boutonsTrouve, lignesDonne } from './fichier-donne.js'; // Lot 1 (1.f)
+import { msg } from './messages-adultes.js';
 import { proposerRestauration } from './restauration.js';
 import { rewardsForBackup } from './rewards-kids.js';
 import { cleanScenes, sceneImageKey } from './scenes.js';
@@ -26,7 +28,7 @@ import { syncArabicScreen } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { twinOf } from './twin-language.js';
 import { jeuxEnPartie, noteDesJeux } from './langues-des-jeux.js';
-import { h, svgNode } from './util.js';
+import { h, mettreEnVue, svgNode } from './util.js';
 import { uiIcon } from './ui-icons.js';
 import { autoInstallAmazighVoicePack, loadAmazighVoices } from './voice-packs.js';
 
@@ -304,11 +306,13 @@ export function createBackupUi(app) {
   function setupExport(journalChoice) {
     let backupFile = null;
     let backupEncrypted = false;
+    let backupMedias = false;
     const exportBtn = $('#export');
     const panel = $('#backup-panel');
-    const showPanel = (lines, withSave = false) => {
+    const showPanel = (lines, withSave = false, suite = null) => {
       const [first, ...notes] = [lines].flat().filter(Boolean);
       panel.replaceChildren(h('span', { class: 'backup-msg' }, first), ...notes.map((note) => h('p', { class: 'note' }, note)));
+      if (suite) panel.append(suite);
       if (withSave) {
         const save = h('button', { type: 'button', class: 'btn primary', id: 'backup-save' }, '📤 Enregistrer le fichier');
         const close = h('button', { type: 'button', class: 'btn ghost tiny' }, 'Fermer');
@@ -318,22 +322,27 @@ export function createBackupUi(app) {
       }
       panel.hidden = false;
     };
+    // Lot AL (A02-41) : des phrases séparées, chacune traduite. Collées, la mise en garde restait en français.
+    const contenu = () => [msg(backupMedias ? 'medias_oui' : 'medias_non'), backupEncrypted ? '⚠️ Fichier chiffré : gardez le mot de passe séparément, sinon il est illisible.' : ''];
     async function saveFile(save) {
-      save.disabled = true;
+      if (save) save.disabled = true;
+      let result;
       try {
-        const result = await deliverBackup(backupFile);
-        if (result === 'cancelled') { save.disabled = false; return; }
-        backupFile = null;
-        // Lot AL (A02-41) : deux phrases séparées, chacune traduite. Collées, la mise en garde restait en français.
-        showPanel([result === 'shared'
-          ? '✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail).'
-          : '✅ Sauvegarde téléchargée. Vous la trouverez dans « Téléchargements » ou « Fichiers ».',
-        backupEncrypted ? '⚠️ Fichier chiffré : gardez le mot de passe séparément, sinon il est illisible.' : '']);
+        result = await deliverBackup(backupFile);
       } catch (error) {
         failed('backup_save_failed');
         showPanel(`⚠️ L’enregistrement n’a pas marché. Réessayez. (${reason(error)})`, true);
         return;
       }
+      if (result === 'cancelled') { if (save) save.disabled = false; return; }
+      if (result === 'shared') { await noterFaite('✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail).'); return; }
+      // Lot 1 (1.f) : téléchargé, Kalimati ne sait pas où le téléphone a mis le fichier, ni s'il l'a gardé. Rien n'est daté avant « Je l'ai trouvé ».
+      showPanel([...lignesDonne(backupFile.name), ...contenu()], false, boutonsTrouve({ onTrouve: () => noterFaite(msg('donne_fait')), onEncore: () => saveFile(null) }));
+      mettreEnVue(panel);
+    }
+    async function noterFaite(phrase) {
+      backupFile = null;
+      showPanel([phrase, ...contenu()]);
       // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde.
       try { await db.setSetting('lastBackupAt', Date.now()); } catch { failed('backup_date_failed'); }
       showBackupAge();
@@ -351,6 +360,7 @@ export function createBackupUi(app) {
       try {
         // v10.5 : par défaut, la sauvegarde ne contient ni photo ni voix (textes, cartes, journaux, bilans seulement).
         const includeMedia = Boolean($('#backup-media')?.checked);
+        backupMedias = includeMedia;
         let passphrase = null;
         if ($('#backup-encrypt')?.checked) {
           exportBtn.textContent = '🔑 Mot de passe…';
@@ -467,6 +477,7 @@ export function createBackupUi(app) {
       e.target.value = '';
       if (file) await proposerRestauration(file, { demander: (message) => askBackupPassword({ message }) });
     };
+    document.addEventListener('kalimati-sauvegarde-faite', () => { showBackupAge(); refreshBackupReminder().catch(() => {}); }); // sauvegarde chiffrée, faite dans Progrès
     // Au chargement du panneau adulte : vérifie la date de la dernière sauvegarde.
     refreshBackupReminder().catch(() => {});
     refreshFallbackBanner();

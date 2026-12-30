@@ -11,12 +11,13 @@
 // Le tableau de bord est collectif (météo, autonomie, chaleur des sections) et individuel (objectifs, AVS, langage).
 // Tout reste dans cet appareil : aucun appel réseau, aucune donnée d'enfant dans le code.
 import * as db from '../db.js';
-import { h, btn, dayKey, svgNode } from './util.js';
+import { h, btn, dayKey, mettreEnVue, retenir, svgNode } from './util.js';
 import { GOALS, SECTIONS } from './goals.js';
 import {
   summaryOf, weatherBetween, collectiveKpis, avsRows, seriesOf, shortDay, newFollowupCode, parseFollowupText, latestCard, previousCard, cardDeLEspace, completerDetails, isFutureDay, goalStateText, CODE_RE,
 } from './followup-schema.js';
-import { readFollowupFile } from './followup.js';
+import { CODE_INTERDIT, codeProblem, readFollowupFile } from './followup.js';
+import { TYPES_ACCEPTES, expliquer, montrerLignes } from './fichier-recu.js'; // Lot 1 (1.b)
 import { loadProSession } from './pro-auth.js';
 import { proCloudBox, proRightsBox } from './pro-cabinet.js';
 import { nextChildNumber, isLocalNickname } from './pro-backend.js';
@@ -25,7 +26,7 @@ import { appIcon } from './ui-icons.js';
 import { apercuTab, monthOf } from './cabinet-patient.js';
 import { sparkline } from './cabinet-charts.js';
 import { heatmap, languageCabinetBox, languageBox, avsPatientBox, evolutionBox, roleName } from './cabinet-boites.js';
-import { imprimerFeuille } from './impression.js';
+import { imprimerFeuille } from './impression.js'; import { arabicText } from './ecran-arabe.js'; import { normalizeSearch } from './lexique-search.js';
 import { deuxTouchers } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { planPanel, forgetPlanDraft } from './cabinet-plan-picker.js'; // Lot AA : préparer le plan pour la famille.
@@ -50,7 +51,7 @@ const hashText = (text) => [...String(text || '')].reduce((sum, ch) => (sum * 31
 const avatarFor = (code) => AVATARS[hashText(code) % AVATARS.length];
 const toneFor = (code) => TONES[hashText(code) % TONES.length];
 // Lot AL (A07-73) : « cooperation » trouve « Coopération ».
-const plat = (text) => String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const plat = (text) => normalizeSearch(text || ''); // lot 1 (n° 11) : lettres arabes simplifiées aussi, comme dans le lexique
 const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/cabinet.js', sev: 'warn' });
 // Lot AL (A19-04) : un surnom tapé (« Rose ») n'est jamais traduit ; « Enfant 3 », donné par défaut, l'est.
 const surnomTape = (label) => (/^Enfant \d+$/.test(label || '') ? null : 'no');
@@ -97,6 +98,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   let loaded = false;
   let loadError = '';
   let newFormOpen = false;
+  const saisie = {}; let renommage = {}; // lot 1 (n° 18) : changer d'espace redessine l'écran ; ce qui est tapé revient
   let showAllGoals = false;
   let sharedStatus = '';
   // v10.75 (lot design E) : recherche et tri restent locaux, sur les dossiers déjà chargés.
@@ -124,11 +126,12 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   const go = (next, message = '') => {
     view = next;
     sharedStatus = message;
-    showAllGoals = false;
+    showAllGoals = false; renommage = {};
     patientTab = 'apercu';
     patientSettings = false;
     draw();
     root.scrollTop = 0;
+    if (message) mettreEnVue(root.querySelector('.cab-message')); // lot 1 (1.d) : le résultat ne reste pas hors de l'écran
   };
 
   // Session pro relue localement (IndexedDB) : aucun réseau au chargement du cabinet.
@@ -145,7 +148,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     draw();
   }
 
-  const messageLine = () => (sharedStatus ? h('p', { class: 'note', role: 'status' }, sharedStatus) : null);
+  const messageLine = () => (sharedStatus ? h('p', { class: 'note cab-message', role: 'status' }, sharedStatus) : null);
 
   // Lot AL (A07-10) : le plan en préparation reste le même d'un toucher à l'autre, jusqu'à ce qu'une nouvelle fiche arrive.
   const plans = new Map(); // code du dossier → { cle, panneau }
@@ -225,7 +228,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     const allRows = decorated();
     const reviewCount = allRows.filter((row) => isToReview(row.weather)).length;
     const okCount = allRows.length - reviewCount;
-    const goalTitles = new Map(GOALS.map((goal) => [goal.id, plat(goal.title)]));
+    const goalTitles = new Map(GOALS.map((goal) => [goal.id, plat(`${goal.title} ${arabicText(goal.title)}`)])); // lot 1 (n° 11) : aussi le titre montré en arabe
     // v10.75 (lot design E) : recherche et tri sur les dossiers déjà en mémoire, sans nouvelle requête.
     const hubRows = () => {
       const query = plat(hubQuery.trim());
@@ -233,7 +236,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         if (hubFilter === 'review' && !isToReview(row.weather)) return false;
         if (hubFilter === 'ok' && isToReview(row.weather)) return false;
         if (!query) return true;
-        if (row.record.code.toLowerCase().includes(query) || plat(row.record.label).includes(query)) return true;
+        if (plat(row.record.code).includes(query) || plat(row.record.label).includes(query)) return true;
         const goals = row.latest?.goals || [];
         return goals.some((goal) => plat(goal.id).includes(query) || (goalTitles.get(goal.id) || '').includes(query));
       });
@@ -324,20 +327,22 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       h('div', { class: 'pro-row-main' },
         h('b', {}, `${record.code}${age}`),
         h('small', { class: 'cab-nick', translate: surnomTape(record.label) }, record.label), // 11.07 (réponse 68) : jamais imprimé ni exporté
-        h('small', {}, `${when} · ${summary.goalsWorked} objectif${summary.goalsWorked > 1 ? 's' : ''}`)),
+        h('small', {}, when, ' · ', `${summary.goalsWorked} objectif${summary.goalsWorked > 1 ? 's' : ''}`)), // lot 1 (n° 22) : chaque morceau se traduit seul
       h('span', { class: `pro-row-side cab-weather ${review ? 'pro-chip pro-chip--progress' : 'pro-chip pro-chip--done'}` },
         review ? '⏱ À revoir' : '✓ À jour'));
   }
 
   function newPatientForm() {
-    const input = h('input', { maxlength: 40, placeholder: 'Surnom local (facultatif)', 'aria-label': 'Surnom local de l’enfant' });
+    const input = retenir(h('input', { maxlength: 40, placeholder: 'Surnom local (facultatif)', 'aria-label': 'Surnom local de l’enfant' }), saisie, 'surnom');
     // Lot AM : un seul code par enfant. Le deuxième professionnel reprend celui que la famille a déjà.
-    const codeInput = h('input', { maxlength: 9, placeholder: 'KALI-XXXX (facultatif)', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Code déjà utilisé par la famille' });
+    const codeInput = retenir(h('input', { maxlength: 9, placeholder: 'KALI-XXXX (facultatif)', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Code déjà utilisé par la famille' }), saisie, 'code');
     const note = h('p', { class: 'note', role: 'status' });
     const create = async () => {
       createBtn.disabled = true;
       try {
         const donne = codeInput.value.trim().toUpperCase();
+        // Lot 1 (n° 21) : complet, mais avec un signe qu'un code n'a jamais : on dit lequel relire, pas « incomplet ».
+        if (codeProblem(donne) === 'interdit') throw new Error(CODE_INTERDIT);
         if (donne && !CODE_RE.test(donne)) throw new Error('Ce code n’est pas complet. Il s’écrit KALI- puis 4 lettres ou chiffres.');
         if (donne && recordOf(donne)) throw new Error('Ce code a déjà un dossier ici.');
         let code = donne || newFollowupCode();
@@ -354,6 +359,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         };
         await db.putFollowup(record);
         newFormOpen = false;
+        delete saisie.surnom; delete saisie.code;
         await reload();
         go({ name: 'patient', code }, `✅ Dossier créé. Donnez le code ${code} à la famille : Progrès › Partage avec le thérapeute.`);
       } catch (err) {
@@ -532,13 +538,14 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   }
 
   function renameBox(record) {
-    const input = h('input', { value: record.label, maxlength: 40, 'aria-label': 'Surnom local de l’enfant' });
+    const input = retenir(h('input', { value: record.label, maxlength: 40, 'aria-label': 'Surnom local de l’enfant' }), renommage, 'surnom');
     const note = h('p', { class: 'note', role: 'status' });
     const save = async () => {
       const label = cleanLabel(input.value) || record.label;
       try {
         // Lot AL (A07-18) : un surnom choisi par l'adulte n'est plus « automatique » : une synchro ne le remplace pas.
         await db.putFollowup({ ...record, label, labelIsPlaceholder: !isLocalNickname({ label }) });
+        renommage = {};
         await reload();
       } catch (error) {
         noter('cabinet_rename_failed', error);
@@ -650,8 +657,8 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   // ---------- Import d'une fiche ----------
   function importView() {
     const status = h('p', { class: 'note', role: 'status' });
-    const input = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
-    const textarea = h('textarea', { rows: 6, placeholder: 'Coller ici le contenu JSON d’une fiche Kalimati…', 'aria-label': 'Contenu JSON de la fiche' });
+    const input = h('input', { type: 'file', accept: TYPES_ACCEPTES, hidden: true });
+    const textarea = h('textarea', { rows: 6, placeholder: 'Coller ici le texte reçu…', 'aria-label': 'Texte de la fiche reçue' });
     const choice = h('div', { class: 'row wrap' });
     // `existing` : le dossier choisi, ou null pour un nouveau. `code` : celui du dossier, qui peut différer de celui que porte la fiche.
     const importCard = async (recue, existing, code = existing?.code || recue.code) => {
@@ -687,7 +694,14 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     const attempt = async (work) => {
       try { await work(); } catch (err) {
         noter('cabinet_import_failed', err);
-        status.textContent = `⚠️ ${err?.message || err}`;
+        montrerLignes(status, err?.lignes || [`⚠️ ${err?.message || err}`]);
+      }
+    };
+    // Lot 1 (1.b) : une fiche illisible est regardée, puis expliquée : ce qui a été reçu, et quoi faire.
+    const lire = async ({ fichier = null, texte = null }) => {
+      choice.replaceChildren();
+      try { return fichier ? await readFollowupFile(fichier) : parseFollowupText(texte); } catch (erreur) {
+        throw Object.assign(erreur, { lignes: await expliquer({ fichier, texte, lieu: 'cabinet', erreur }) });
       }
     };
     // Lot AL (A07-08) : importée depuis un dossier, une fiche qui porte un autre code n'ouvre plus un autre dossier sans le dire.
@@ -702,7 +716,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     };
     const handle = (file) => {
       status.textContent = 'Lecture de la fiche…';
-      return attempt(async () => receive(await readFollowupFile(file)));
+      return attempt(async () => receive(await lire({ fichier: file })));
     };
     input.onchange = () => {
       const file = input.files && input.files[0];
@@ -712,10 +726,10 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     return [
       head('📥 Importer une fiche', 'La fiche arrive du téléphone de la famille.'),
       h('section', { class: 'card-box stack' },
-        h('p', {}, 'Choisissez le fichier reçu (nom commençant par kalimati-fiche-), ou collez son contenu si vous l’avez reçu par message.'),
+        h('p', {}, 'Choisissez le fichier reçu, ou collez le texte si vous l’avez reçu par message.'),
         h('div', { class: 'row wrap' }, btn('📂 Choisir un fichier', () => input.click(), 'primary'), input),
         textarea,
-        h('div', { class: 'row' }, btn('Importer le contenu collé', () => attempt(() => receive(parseFollowupText(textarea.value))), 'ghost')),
+        h('div', { class: 'row' }, btn('Importer le texte collé', () => attempt(async () => receive(await lire({ texte: textarea.value }))), 'ghost')),
         status,
         choice,
         h('details', { class: 'cab-privacy' },

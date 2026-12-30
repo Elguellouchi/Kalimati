@@ -7,9 +7,10 @@
 // Tests : tools/test-lot-al-a06.mjs, tools/test-lot-ac.mjs, tools/test-reponses-c.mjs et les e2e généraux.
 // Fichier : modules/admin-files.js
 // Rôle : écrans et fichiers d'administration — liens d'invitation (?invite / ?team), assistant
-//        de configuration, sauvegarde/restauration chiffrée AES-256 et boîte « Partage Équipe ».
+//        de configuration, sauvegarde/restauration chiffrée AES-256. Lot 1 (11.18) : plus de code Bêta à écrire, plus de lien d'équipe à créer ;
+//        un ancien lien ?team= dit qu'il ne contient pas de progrès, et montre le bon chemin.
 // Dépend de : admin-beta.js (invitations, chiffrement, URL), db.js, aba.js, languages.js, speech.js.
-// Aucune donnée personnelle en dur. Version : v10.62 (Lot 17).
+// Aucune donnée personnelle en dur. Version : v11.18 (lot 1).
 
 import * as db from '../db.js';
 import { buildBackupFile, deliverBackup, encryptBackupFile } from '../backup.js';
@@ -19,7 +20,7 @@ import { dire, proposerRestauration } from './restauration.js';
 import { h, btn } from './util.js';
 import { dateHeure, noteRepere, numeroEnfant, repereEnfant } from './nom-fichier.js'; // 11.07 (réponse 71)
 import { profile, saveProfile, clinic, saveClinic, INTERVENANTS } from './aba.js';
-import { LANGS, langInfo, isExtraLang, cardSpeechText } from './languages.js';
+import { LANGS, langInfo, isExtraLang, cardSpeechText, htmlDirFor } from './languages.js';
 import { getActiveLang, setActiveLang } from './section-i18n.js';
 import { speak } from '../speech.js';
 import { SELF_CARD_ID, defaultCards } from '../data.js';
@@ -28,10 +29,12 @@ import { APP_VERSION } from './version.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { isStoreApp } from './store-app.js';
 import { jeuxEnPartie, noteDesJeux } from './langues-des-jeux.js';
+import { arabicText } from './ecran-arabe.js';
+import { boutonsTrouve, lignesDonne } from './fichier-donne.js'; // Lot 1 (1.f)
+import { montrerLignes } from './fichier-recu.js';
+import { msg } from './messages-adultes.js'; // Lot 1 (1.a)
 import {
-  getBetaInvites, detectDeviceType, generateFamilyKey,
-  activateInviteCode, isInventedInvite, buildTeamUrl,
-  buildWhatsAppTeamLink, randomSuffix, addBetaFeedback,
+  detectDeviceType, generateFamilyKey, activateInviteCode, isInventedInvite, addBetaFeedback,
 } from './admin-beta.js';
 
 const noter = (code, error, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/admin-files.js', sev });
@@ -104,13 +107,13 @@ export async function checkUrlInvite({ onConfigured } = {}) {
       window.alert('Le lien d’équipe n’a pas pu être enregistré. Libérez de la place dans le téléphone, puis rouvrez le lien.');
       return null;
     }
-    showTeamWelcomeModal(roleLabel, code, onConfigured);
+    showTeamWelcomeModal(roleLabel, onConfigured);
     return { mode: 'team', code, role: roleLabel };
   }
   return null;
 }
 
-function showTeamWelcomeModal(roleLabel, code, onDone) {
+function showTeamWelcomeModal(roleLabel, onDone) {
   const dialog = h('dialog', { class: 'wizard-dialog' });
   let ferme = false;
   const close = () => {
@@ -123,15 +126,17 @@ function showTeamWelcomeModal(roleLabel, code, onDone) {
   dialog.addEventListener('close', close); // Lot AL (A06-55) : Échap et le geste retour d'Android font comme le bouton
   // Lot AL (A06-50) : l'étiquette écrite ici est celle qui sortira vraiment dans les bilans.
   const etiquette = String(INTERVENANTS.find((item) => item.id === clinic.intervenant)?.label || roleLabel).replace(/^[^\p{L}]+/u, '');
+  // Lot 1 (1.a) : son bouton « Inviter » laissait croire que les progrès partaient. Le lien dit d'abord que non, puis montre le vrai chemin, selon la personne.
+  const pro = ['Orthophoniste', 'Psychologue'].includes(roleLabel);
+  const chemin = pro ? ['lien_pro', 'lien_pro_1', 'lien_pro_2', 'lien_pro_3'] : ['lien_autre', 'lien_autre_1', 'lien_autre_2', 'lien_autre_3'];
   dialog.append(
-    h('div', { class: 'stack wizard-box' },
-      h('div', { class: 'wizard-badge' }, `🤝 Lien Partage Équipe activé · ${code}`),
-      h('h2', {}, `Bienvenue dans l’équipe (${roleLabel}) !`),
-      h('p', {}, `Votre profil intervenant a été automatiquement réglé sur « ${etiquette} ». Tous les essais ABA et observations que vous noterez sur cet appareil porteront automatiquement votre étiquette intervenant.`),
+    h('div', { class: 'stack wizard-box lien-ancien', dir: htmlDirFor(getActiveLang()) },
+      h('h2', {}, msg('lien_titre')),
+      h('p', {}, msg('lien_role', { role: arabicText(etiquette, getActiveLang()) })),
       h('div', { class: 'card-box soft-green' },
-        h('strong', {}, '🔐 Rappel de confidentialité'),
-        h('p', { class: 'note' }, 'Les données restent stockées localement sur votre appareil. Pour synchroniser le dossier complet avec les parents, utilisez le fichier de sauvegarde chiffré (.kalimati.enc) partagé par la famille.')),
-      h('div', { class: 'row' }, btn('🚀 Commencer la séance', close, 'primary'))),
+        h('strong', {}, msg(chemin[0])),
+        h('ol', { class: 'lien-chemin' }, chemin.slice(1).map((cle) => h('li', {}, msg(cle))))),
+      h('div', { class: 'row' }, btn(msg('compris'), close, 'primary'))),
   );
   document.body.append(dialog);
   dialog.showModal();
@@ -236,18 +241,15 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false,
       h('div', { class: 'progress-bar big' }, h('span', { style: { width: `${progressPct}%` } })));
 
     if (step === 1) {
-      const codeInput = h('input', { value: vraiCode(draft.inviteCode), placeholder: 'Ex. KALI-012-X9B4', maxlength: 24 });
       const consentChk = h('input', { type: 'checkbox', checked: draft.consentCndp ? 'checked' : null });
       const errNote = h('p', { class: 'note err-text' });
       content.replaceChildren(
         header,
         // Lot AC : l'appli des stores n'a ni programme Bêta ni code d'invitation (règle Apple 2.2).
-        store ? h('h2', {}, '👋 Bienvenue dans Kalimati !') : h('h2', {}, '👋 Bienvenue dans Kalimati Bêta !'),
-        store
-          ? h('p', {}, 'Configurons ensemble l’espace sur mesure de votre enfant en moins d’une minute.')
-          : h('p', {}, !vraiCode(inviteCode) ? 'Configurons ensemble l’espace sur mesure de votre enfant en moins d’une minute.'
-            : 'Votre lien d’invitation a bien été détecté. Configurons ensemble l’espace sur-mesure de votre enfant en moins d’une minute.'),
-        ...(store ? [] : [h('label', { class: 'field' }, '🎟️ Votre code d’invitation Bêta', codeInput)]),
+        // Lot 1 (1.a) : le site non plus. Le code d'un thérapeute s'écrivait ici par erreur, et l'écran répondait « Activé ✅ ».
+        // Un vrai code déjà gardé, ou venu d'un lien ?invite=, reste dans le téléphone sans être montré.
+        h('h2', {}, '👋 Bienvenue dans Kalimati !'),
+        h('p', {}, 'Configurons ensemble l’espace sur mesure de votre enfant en moins d’une minute.'),
         h('div', { class: 'card-box soft-green' },
           h('strong', {}, '🛡️ Vie privée'),
           h('ul', { class: 'wizard-list' },
@@ -257,14 +259,14 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false,
             h('li', {}, '🔐 La sauvegarde simple peut être lue par toute personne qui reçoit le fichier. Pour la protéger, choisissez la sauvegarde chiffrée.'),
             h('li', {}, store
               ? '📊 Rien n’est envoyé : tout reste sur ce téléphone.'
-              : '📊 Rien n’est envoyé automatiquement : le code d’invitation et les retours Bêta restent aussi sur ce téléphone.'))),
+              : 'Aucune donnée de votre enfant ne part sans vous. Une seule exception : un compteur anonyme d’installations, qui se coupe dans Progrès ➜ Réseau. Sauvegardez régulièrement.'))),
         h('label', { class: 'wizard-check' }, consentChk, h('span', {}, 'J’accepte en tant que parent / représentant légal l’utilisation locale de Kalimati pour mon enfant.')),
         errNote,
         h('div', { class: 'row spread' },
           btn('Plus tard', closeWizard, 'ghost'),
           btn('Continuer ➔', () => {
             if (!consentChk.checked) { errNote.textContent = 'Merci de cocher la case de consentement parental pour continuer.'; return; }
-            draft.inviteCode = store ? (draft.inviteCode || 'KALI-LOCAL') : (codeInput.value.trim().toUpperCase() || 'KALI-BETA');
+            draft.inviteCode ||= store ? 'KALI-LOCAL' : 'KALI-BETA';
             draft.consentCndp = true;
             step = 2;
             renderStep();
@@ -406,7 +408,8 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false,
           await activateInviteCode(draft.inviteCode);
         } catch (error) {
           noter('wizard_invite_failed', error);
-          window.alert(error?.name === 'Error' ? error.message : 'Le code d’invitation n’a pas pu être enregistré. Le reste est bien gardé.');
+          // Lot 1 (1.a) : dit seulement à une famille venue d'un lien d'invitation. Les autres n'ont jamais eu de code.
+          if (vraiCode(draft.inviteCode)) window.alert(error?.name === 'Error' ? error.message : 'Le lien d’invitation n’a pas pu être enregistré. Le reste est bien gardé.');
         }
         valide = true;
         closeWizard();
@@ -420,7 +423,6 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false,
           `==========================================================`,
           // 11.07 (réponse 71) : ni prénom ni ville à côté de la clé. Avec plusieurs enfants, le même repère que la sauvegarde.
           ...(numeroEnfant() ? [`Repère : enfant ${numeroEnfant()} (comme dans le nom des sauvegardes)`] : []),
-          ...(isStoreApp() ? [] : [`Code d'invitation Bêta : ${draft.inviteCode}`]),
           `Clé secrète AES-256 : ${draft.familyKey}`,
           `Date de création : ${new Date().toLocaleString('fr-FR')}`,
           ``,
@@ -433,8 +435,9 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false,
         try {
           const file = new File([txt], `kalimati-cle-secours-${dateHeure()}${repereEnfant()}.txt`, { type: 'text/plain;charset=utf-8' });
           const result = await deliverBackup(file, { title: 'Clé Kalimati' });
-          copyNotice.textContent = { shared: 'Clé envoyée ✅', downloaded: 'Clé téléchargée ✅' }[result] || '';
-          repereNote.textContent = noteRepere(draft.name);
+          copyNotice.textContent = result === 'shared' ? 'Clé envoyée ✅' : '';
+          // Lot 1 (1.f) : téléchargée, on donne le nom du fichier et où le chercher.
+          montrerLignes(repereNote, [...(result === 'downloaded' ? lignesDonne(file.name) : []), noteRepere(draft.name)]);
         } catch (error) {
           noter('key_file_failed', error);
           copyNotice.textContent = 'Le fichier n’a pas pu être créé. Copiez la clé ci-dessus.';
@@ -485,7 +488,8 @@ async function nommerCarteMoi({ name, gender }) {
 // ---------- Sauvegarde & Restauration Chiffrée AES-256 (.kalimati.enc) ----------
 // Lot AL (A06-05, A02-36) : même contenu et même chemin que la sauvegarde simple. Avant, cette sauvegarde oubliait les bilans, les histoires,
 // les routines et 25 réglages, et la restauration effaçait toutes les cartes avant d'écrire les nouvelles.
-export async function exportEncryptedBackup() {
+// `zone` : où dire le résultat. Un fichier téléchargé n'est daté qu'après « Je l'ai trouvé » (lot 1, 1.f).
+export async function exportEncryptedBackup({ zone = h('div', {}) } = {}) {
   if (isFallbackMode()) { window.alert('Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.'); return; }
   try {
     const key = await cleFamille();
@@ -498,14 +502,27 @@ export async function exportEncryptedBackup() {
     const sealed = await encryptBackupFile(await buildBackupFile(content), pass);
     // 11.07 (réponse 71) : le contenu est chiffré, le nom du fichier ne l'est pas. Les anciens fichiers, avec le prénom, s'ouvrent toujours.
     const file = new File([sealed], `kalimati-dossier-${dateHeure()}${repereEnfant()}.kalimati.enc`, { type: 'application/json' });
-    const result = await deliverBackup(file);
-    if (result === 'cancelled') return;
+    const notes = [msg('medias_oui'), noteRepere(profile.name), ...backupNotes(content, db.unreadableCount())];
     // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde.
-    await db.setSetting('lastBackupAt', Date.now()).catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'backup_date_failed', { module: 'modules/admin-files.js', sev: 'warn' }));
-    window.alert(dire([result === 'shared'
-      ? '✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail).'
-      : '✅ Sauvegarde téléchargée. Vous la trouverez dans « Téléchargements » ou « Fichiers ».',
-    noteRepere(profile.name), ...backupNotes(content, db.unreadableCount())]));
+    const dater = () => db.setSetting('lastBackupAt', Date.now()).then(() => document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-faite')))
+      .catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'backup_date_failed', { module: 'modules/admin-files.js', sev: 'warn' }));
+    const donner = async () => {
+      const result = await deliverBackup(file);
+      if (result === 'cancelled') return;
+      if (result === 'shared') {
+        await dater();
+        zone.replaceChildren();
+        window.alert(dire(['✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail).', ...notes]));
+        return;
+      }
+      montrerLignes(zone, [...lignesDonne(file.name), ...notes]);
+      zone.append(boutonsTrouve({ onTrouve: async () => { await dater(); montrerLignes(zone, [msg('donne_fait')]); }, onEncore: () => donner().catch(rate) }));
+    };
+    const rate = (err) => {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'encrypted_backup_failed', { module: 'modules/admin-files.js', sev: 'error' });
+      window.alert(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${err?.message || 'erreur inconnue'})`);
+    };
+    await donner();
   } catch (err) {
     logDiagnostic(LOG_TYPES.JS_RUNTIME, 'encrypted_backup_failed', { module: 'modules/admin-files.js', sev: 'error' });
     window.alert(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${err?.message || 'erreur inconnue'})`);
@@ -522,72 +539,20 @@ export async function importEncryptedBackup(file) {
   });
 }
 
-// ---------- 4. Bonus pratique : « Lien Partage Équipe » & Sauvegarde Chiffrée (Côté Parent ⚙️ Settings) ----------
+// ---------- 4. Sauvegarde chiffrée et assistant (Progrès) ----------
+// Lot 1 (1.a) : « 🤝 Inviter l'AVS / l'Orthophoniste » est retiré. Son lien réglait seulement un nom sur l'autre téléphone et n'envoyait aucun
+// progrès, alors que la vraie fiche se prépare juste au-dessus, dans « Partage avec le thérapeute ». Les liens déjà créés s'ouvrent toujours.
 export function parentBetaSettingsBox({ onRefresh } = {}) {
   const wrap = h('section', { class: 'card-box beta-parent-box' });
 
   const render = async () => {
-    const activeCode = (await db.getSetting('activeInviteCode')) || 'KALI-LOCAL';
     const familyKey = await cleFamille();
-    // Lot AL (A06-44) : dit seulement si le navigateur l'a vraiment accordé.
-    const protege = await Promise.resolve(navigator.storage?.persisted?.()).catch(() => false);
     // Lot AL (A06-06) : l'application relit aussi le profil, la langue, la taille et les cartes, pas seulement cet écran.
     const apresAssistant = () => { document.dispatchEvent(new CustomEvent('kalimati-data-updated')); if (onRefresh) onRefresh(); };
     const ouvrirAssistant = () => openSetupWizard({ onDone: apresAssistant }).catch((error) => {
       noter('wizard_open_failed', error, 'error');
       window.alert('Cet écran n’a pas pu s’ouvrir. Réessayez dans un instant.');
     });
-    const invites = await getBetaInvites();
-    // Lot AL (A05-38) : sans code d'invitation il n'y a plus de ligne à soi ; ne jamais prendre celle d'une autre famille.
-    const myInvite = invites.find((i) => i.code === activeCode) || null;
-
-    const roleSelect = h('select', {},
-      h('option', { value: 'AVS' }, '👩‍🏫 AVS (Auxiliaire de Vie Scolaire / Sociale)'),
-      h('option', { value: 'ORT' }, '🗣️ Orthophoniste'),
-      h('option', { value: 'PSY' }, '🧠 Psychologue / Superviseur ABA'),
-      h('option', { value: 'PAR' }, '👨‍👩‍👧 Second Parent (Papa / Maman)'));
-
-    const teamResultBox = h('div', { class: 'stack' });
-
-    const generateTeamSubLink = async () => {
-      const roleCode = roleSelect.value;
-      const roleNames = { AVS: 'AVS', ORT: 'Orthophoniste', PSY: 'Psychologue', PAR: 'Parent' };
-      const roleName = roleNames[roleCode] || 'AVS';
-      const prefix = activeCode.split('-').slice(0, 2).join('-');
-      const teamCode = `${prefix}-${roleCode}-${randomSuffix(4)}`;
-      const url = buildTeamUrl(teamCode);
-      const waHref = buildWhatsAppTeamLink(teamCode, roleName);
-
-      // Le lien marche même si ce téléphone n'arrive pas à le noter dans sa liste.
-      if (myInvite) {
-        await changerInvitation((invite) => invite.code === activeCode, (invite) => ({ teamLinks: [...(invite.teamLinks || []), { role: roleName, code: teamCode, createdAt: Date.now() }] }))
-          .catch((error) => noter('team_link_not_listed', error));
-      }
-
-      const copiedMsg = h('span', { class: 'note' });
-      teamResultBox.replaceChildren(
-        h('div', { class: 'invite-result-card' },
-          
-          h('div', { class: 'stack' },
-            h('strong', {}, `🤝 Sous-lien ${roleName} prêt pour ${profile.name || 'votre enfant'}`),
-            h('code', { class: 'magic-url' }, url),
-            h('div', { class: 'row wrap' },
-              h('a', { class: 'btn primary', href: waHref, target: '_blank', rel: 'noopener' }, '📲 Envoyer sur WhatsApp'),
-              btn('📋 Copier le sous-lien', async () => {
-                try { await navigator.clipboard.writeText(url); copiedMsg.textContent = 'Lien copié ✅'; } catch { copiedMsg.textContent = 'Sélectionnez le lien ci-dessus.'; }
-              }, 'ghost'),
-              copiedMsg),
-            h('p', { class: 'note' }, `Astuce : envoyez aussi la sauvegarde chiffrée (.kalimati.enc) et votre clé familiale (${familyKey}) si vous souhaitez transférer vos photos personnelles.`))),
-      );
-    };
-
-    // Formulaire Retour Bêta
-    const fbCat = h('select', {},
-      h('option', { value: '💡 Suggestion' }, '💡 Suggestion d’amélioration'),
-      h('option', { value: '🐞 Bug' }, '🐞 Signaler un bug technique'),
-      h('option', { value: '🩺 Clinique' }, '🩺 Retour clinique (Orthophoniste / ABA)'));
-    const fbInput = h('input', { placeholder: 'Votre retour ou suggestion pour l’équipe Kalimati…', maxlength: 280 });
-    const fbSent = h('span', { class: 'note' });
 
     const fileInput = h('input', {
       type: 'file', // Lot AL (A06-56) : sans « accept », l'iPhone peut griser un fichier .kalimati.enc ; le contenu est vérifié ensuite
@@ -599,54 +564,45 @@ export function parentBetaSettingsBox({ onRefresh } = {}) {
       },
     });
 
-    if (isStoreApp()) {
-      // Lot AC : appli des stores. Pas de sous-lien d'équipe (le Mode équipe reste sur la version web),
-      // pas de code d'invitation ni de retour « Bêta » (règle Apple 2.2). Il reste la sauvegarde chiffrée.
-      wrap.replaceChildren(
-        h('h3', {}, '🔐 Sauvegarde chiffrée'),
-        h('p', { class: 'note' }, 'La sauvegarde est chiffrée avec la clé de ce téléphone. Gardez la clé : elle sert à ouvrir la sauvegarde sur un autre appareil.'),
-        h('div', { class: 'row wrap' },
-          btn('🔐 Exporter la sauvegarde chiffrée', exportEncryptedBackup, 'ghost'),
-          h('label', { class: 'btn ghost' }, '🔓 Restaurer une sauvegarde chiffrée', fileInput),
-          btn('🪄 Assistant de configuration', ouvrirAssistant, 'ghost')),
-        h('p', { class: 'note' }, `Clé de ce téléphone : ${familyKey}`),
-      );
-      return;
-    }
-
+    const resultat = h('div', { class: 'stack resultat-sauvegarde', role: 'status' });
     wrap.replaceChildren(
-      h('div', { class: 'row spread wrap' },
-        h('h3', {}, '🤝 Partage Équipe (AVS / Orthophoniste) & Chiffrement Familial AES-256'),
-        vraiCode(activeCode) ? h('span', { class: 'status-pill ok' }, `🎟️ ${activeCode} · Activé ✅`) : null),
-      h('p', { class: 'note' }, `Générez un sous-lien sécurisé rattaché au dossier de ${profile.name || 'votre enfant'} pour que l’AVS ou l’orthophoniste puisse saisir les essais ABA sur son téléphone sans que vous ayez à demander un nouveau code à l’administrateur.`),
+      h('h3', {}, '🔐 Sauvegarde chiffrée'),
+      h('p', { class: 'note' }, 'La sauvegarde est chiffrée avec la clé de ce téléphone. Gardez la clé : elle sert à ouvrir la sauvegarde sur un autre appareil.'),
       h('div', { class: 'row wrap' },
-        roleSelect,
-        btn('🤝 Inviter l’AVS / l’Orthophoniste', generateTeamSubLink, 'primary')),
-      teamResultBox,
-      h('hr', { class: 'soft-hr' }),
-      h('div', { class: 'row wrap' },
-        btn('🔐 Exporter sauvegarde chiffrée (.kalimati.enc)', exportEncryptedBackup, 'ghost'),
-        h('label', { class: 'btn ghost' }, '🔓 Restaurer sauvegarde chiffrée', fileInput),
-        btn('🪄 Assistant de configuration (Setup Wizard)', ouvrirAssistant, 'ghost')),
-      h('p', { class: 'note' }, protege ? `Clé AES-256 de ce téléphone : ${familyKey} · Stockage persistant navigateur activé.` : `Clé de ce téléphone : ${familyKey}`),
-      h('details', { class: 'beta-fb-details' },
-        h('summary', {}, '💡 Envoyer un retour Bêta ou signaler un bug'),
-        h('div', { class: 'stack' },
-          h('div', { class: 'row wrap' }, fbCat, fbInput),
-          h('div', { class: 'row' },
-            btn('📨 Envoyer mon retour Bêta', async () => {
-              if (!fbInput.value.trim()) { fbSent.textContent = 'Écrivez d’abord votre message.'; return; }
-              try { await addBetaFeedback({ category: fbCat.value, message: fbInput.value }); } catch (error) {
-                noter('feedback_save_failed', error);
-                fbSent.textContent = 'Votre retour n’a pas pu être enregistré. Réessayez dans un instant.';
-                return;
-              }
-              fbInput.value = '';
-              fbSent.textContent = 'Merci ! Votre retour est enregistré sur ce téléphone ✅ Pour l’envoyer, partagez-le aussi par WhatsApp.';
-            }, 'primary'),
-            fbSent))),
-    );
+        btn('🔐 Exporter la sauvegarde chiffrée', () => exportEncryptedBackup({ zone: resultat }), 'ghost'),
+        h('label', { class: 'btn ghost' }, '🔓 Restaurer une sauvegarde chiffrée', fileInput),
+        btn('🪄 Assistant de configuration', ouvrirAssistant, 'ghost')),
+      resultat,
+      h('p', { class: 'note' }, `Clé de ce téléphone : ${familyKey}`),
+      // Lot AC : pas de retour « Bêta » dans l'application des stores (règle Apple 2.2).
+      isStoreApp() ? null : retourBeta());
   };
+
+  // Formulaire « retour Bêta » : gardé tel quel, il change avec le lot 5.
+  function retourBeta() {
+    const fbCat = h('select', {},
+      h('option', { value: '💡 Suggestion' }, '💡 Suggestion d’amélioration'),
+      h('option', { value: '🐞 Bug' }, '🐞 Signaler un bug technique'),
+      h('option', { value: '🩺 Clinique' }, '🩺 Retour clinique (Orthophoniste / ABA)'));
+    const fbInput = h('input', { placeholder: 'Votre retour ou suggestion pour l’équipe Kalimati…', maxlength: 280 });
+    const fbSent = h('span', { class: 'note' });
+    return h('details', { class: 'beta-fb-details' },
+      h('summary', {}, '💡 Envoyer un retour Bêta ou signaler un bug'),
+      h('div', { class: 'stack' },
+        h('div', { class: 'row wrap' }, fbCat, fbInput),
+        h('div', { class: 'row' },
+          btn('📨 Envoyer mon retour Bêta', async () => {
+            if (!fbInput.value.trim()) { fbSent.textContent = 'Écrivez d’abord votre message.'; return; }
+            try { await addBetaFeedback({ category: fbCat.value, message: fbInput.value }); } catch (error) {
+              noter('feedback_save_failed', error);
+              fbSent.textContent = 'Votre retour n’a pas pu être enregistré. Réessayez dans un instant.';
+              return;
+            }
+            fbInput.value = '';
+            fbSent.textContent = 'Merci ! Votre retour est enregistré sur ce téléphone ✅ Pour l’envoyer, partagez-le aussi par WhatsApp.';
+          }, 'primary'),
+          fbSent)));
+  }
 
   render().catch((error) => {
     noter('parent_box_failed', error, 'error');

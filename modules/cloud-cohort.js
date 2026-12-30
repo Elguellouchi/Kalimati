@@ -309,7 +309,7 @@ export function cloudSyncAndCohortBox(options = {}) {
       accordEtude(),
     ]);
     const team = isTeamMode();
-    const exportBtn = btn('📥 Exporter le rapport clinique pseudonymisé (JSON)', () => exportClinicalCohortReportJson().catch((error) => {
+    const exportBtn = btn('📥 Exporter le rapport clinique pseudonymisé (fichier de données)', () => exportClinicalCohortReportJson().catch((error) => {
       noterEtude(`cohort_export_failed:${error?.name || 'error'}`);
       body.querySelector('.sync-status')?.replaceChildren('⚠️ Le fichier n’a pas pu être créé. Réessayez.');
     }), 'ghost tiny');

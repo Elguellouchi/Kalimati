@@ -2,12 +2,12 @@
 // Rôle : console Super-Admin Bêta (100 familles), invitations et météo d'usage anonyme, chiffrement familial AES-GCM.
 // Version : v10.79 (lot design J) — la porte (T09) et le tableau de bord (T10) sont dans admin-console-screen.js.
 // Dépendances : db.js, util.js, aba.js (rôle de l'adulte), version.js, app-address.js, error-log.js, admin-console-screen.js.
-// API exportée : detectDeviceType, generateFamilyKey, encryptPayload, decryptPayload, getBetaInvites, saveBetaInvites, getBetaFeedback, addBetaFeedback, buildInviteUrl, buildTeamUrl, buildWhatsAppInviteLink, buildWhatsAppTeamLink, randomSuffix, createBetaInvite, activateInviteCode, isInventedInvite, superAdminScreen.
+// API exportée : detectDeviceType, generateFamilyKey, encryptPayload, decryptPayload, getBetaInvites, saveBetaInvites, getBetaFeedback, addBetaFeedback, buildInviteUrl, buildWhatsAppInviteLink, randomSuffix, createBetaInvite, activateInviteCode, isInventedInvite, superAdminScreen.
 // État partagé : aucun state.* ; réglages IndexedDB (invitations, retours, clé familiale).
 // Journal : LOG_TYPES.JS_RUNTIME (copie du presse-papiers, lecture) et LOG_TYPES.UX_FRICTION (phrase de passe refusée).
 // Tests : tools/test-version.mjs, tools/test-voice-cache.mjs, tools/test-lot-al-a05.mjs, tools/capture-lot-i.mjs (T09, T10).
 // 🛡️ Console Super-Admin Bêta (100 familles), liens d'invitation, adresses et messages WhatsApp, chiffrement AES-256 des
-// sauvegardes .kalimati.enc (Web Crypto API). L'assistant d'accueil et la boîte « Partage Équipe » sont dans admin-files.js.
+// sauvegardes .kalimati.enc (Web Crypto API). L'assistant d'accueil et la sauvegarde chiffrée sont dans admin-files.js.
 // La console s'ouvre par ?admin=1.
 import * as db from '../db.js';
 import { h, dayKey } from './util.js';
@@ -187,10 +187,6 @@ export function buildInviteUrl(code) {
   return `${BASE_APP_URL}?invite=${encodeURIComponent(code)}`;
 }
 
-export function buildTeamUrl(teamCode) {
-  return `${BASE_APP_URL}?team=${encodeURIComponent(teamCode)}`;
-}
-
 export function buildWhatsAppInviteLink(invite) {
   const url = buildInviteUrl(invite.code);
   const text = [
@@ -205,19 +201,7 @@ export function buildWhatsAppInviteLink(invite) {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
-// A05-24 : jamais le prénom de l'enfant. Ce texte entre dans l'adresse wa.me : WhatsApp le reçoit dès le toucher,
-// avant que le parent ne valide le message.
-export function buildWhatsAppTeamLink(teamCode, roleName) {
-  const url = buildTeamUrl(teamCode);
-  const text = [
-    `Bonjour 👋,`,
-    `Voici le lien d'accès Équipe *Kalimati* (${roleName}) :`,
-    `👉 ${url}`,
-    ``,
-    `En ouvrant ce lien sur votre téléphone ou tablette, votre profil intervenant (${roleName}) sera automatiquement configuré pour les séances ABA, les routines et le cahier de liaison.`,
-  ].join('\n');
-  return `https://wa.me/?text=${encodeURIComponent(text)}`;
-}
+// Lot 1 (11.18) : plus de lien ?team= à créer ni à envoyer (il n'envoyait aucun progrès). Les anciens liens s'ouvrent dans admin-files.js.
 
 // ---------- Création d'une nouvelle invitation Bêta en 10 secondes ----------
 // La liste est lue et réécrite d'un seul bloc : deux créations rapprochées ne s'effacent plus (A05-39).

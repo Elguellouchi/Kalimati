@@ -18,6 +18,7 @@ import { CARNET_KEY, CARNET_TAGS, CARNET_MARKS, addEntry, noteEntry, removeEntry
 import { carnetT } from './carnet-i18n.js';
 import { clinic } from './aba.js';
 import { csvCell } from './ex-abc.js';
+import { fermerAvecLeCadenas } from './cadenas-referme.js'; // Lot 1 (1.e)
 
 const MAX_DAYS_BACK = 120;
 const RECENT_DAYS = 14;
@@ -104,7 +105,9 @@ export function fenetreAdulte({ cls, nom, label, lang, avantFermer = null, surFo
   if (!document.body.classList.contains('parent')) return { overlay, close: () => {}, quitter: () => {}, deja: true };
   let refused = false;
   const onHide = () => { if (document.hidden && avantFermer) void avantFermer(); }; // application quittée : le mot tapé est gardé
+  let sansCadenas = () => {};
   const close = () => {
+    sansCadenas();
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onHide);
     if (!overlay.isConnected) return;
@@ -126,6 +129,8 @@ export function fenetreAdulte({ cls, nom, label, lang, avantFermer = null, surFo
   document.addEventListener('keydown', onKey);
   document.addEventListener('visibilitychange', onHide);
   document.body.append(overlay);
+  // Lot 1 (1.e) : le cadenas se referme, la fenêtre aussi ; le mot tapé est gardé d'abord.
+  sansCadenas = fermerAvecLeCadenas(() => { if (avantFermer) void avantFermer(); close(); });
   return { overlay, close, quitter, deja: false };
 }
 

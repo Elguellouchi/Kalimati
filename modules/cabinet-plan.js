@@ -2,14 +2,16 @@
 // Rôle : Lot X — envoyer un plan depuis le cabinet et recevoir/appliquer un plan côté famille.
 // Version : v10.93 (Lot X, L X-14, L X-15, L X-17) ; v11.09 (Lot AM) : plan du psychologue et plan de l'orthophoniste côte à côte.
 // Dépendances : db.js, util.js, languages.js, error-log.js, backup.js (deliverBackup), focus-goals.js, plan-file.js,
-//   tips-cards.js, brief-i18n.js, section-i18n.js (titres des objectifs), deux-touchers.js, ecran-arabe.js, plan-pro.js, plan-famille.js, mots-connus.js.
+//   tips-cards.js, fichier-recu.js, brief-i18n.js, section-i18n.js (titres des objectifs), deux-touchers.js, ecran-arabe.js, plan-pro.js, plan-famille.js, mots-connus.js.
 // API exportée : sendPlanButton, planImportBox.
 // État partagé : réglages IndexedDB « focusGoals » et « pinnedTips ».
 // Journal erreurs : LOG_TYPES.JS_RUNTIME, sans donnée personnelle.
 // Tests : tools/test-lot-x.mjs, tools/test-lot-al-a07.mjs, tools/test-relecture-11.11.mjs, tools/e2e/lot-x-outils-pro.spec.mjs.
 
 import * as db from '../db.js';
-import { h, dayKey } from './util.js';
+import { h, dayKey, mettreEnVue } from './util.js';
+import { lignesDonne } from './fichier-donne.js'; // Lot 1 (1.f)
+import { TYPES_ACCEPTES, expliquer, montrerLignes } from './fichier-recu.js'; // Lot 1 (1.b)
 import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { deliverBackup } from '../backup.js';
@@ -86,7 +88,8 @@ export function sendPlanButton({ code, latest = null, lang = 'fr', onStatus = nu
       const name = planFileName(code, day, par);
       const file = new File([JSON.stringify(plan, null, 2)], name, { type: 'application/json;charset=utf-8' });
       const outcome = await deliverBackup(file, { title: arabicText('Plan Kalimati') }); // A07-51 : plus « Sauvegarde Kalimati »
-      report(outcome === 'cancelled' ? '' : t('planSent'));
+      if (outcome === 'downloaded') montrerLignes(status, lignesDonne(name, 'donne_a_envoyer')); // Lot 1 (1.f)
+      else report(outcome === 'cancelled' ? '' : t('planSent'));
     } catch (error) {
       warn('plan_send_failed', error);
       report(t('planSendError'));
@@ -105,7 +108,7 @@ export function sendPlanButton({ code, latest = null, lang = 'fr', onStatus = nu
     note.hidden = !demande;
     court.hidden = !(focus.length || pinned.length);
   };
-  box.addEventListener('plan-change', relire); // le panneau de préparation le dit à chaque choix
+  box.addEventListener('plan-change', () => { report(''); relire(); }); // lot 1 (n° 19) : le message parlait du plan d'avant ce changement ; le panneau de préparation prévient à chaque choix
   relire();
   return box;
 }
@@ -116,11 +119,13 @@ export function planImportBox({ lang = null, onChanged = null } = {}) {
   const t = (key, vars) => briefT(key, currentLang, getDarijaScript(), vars);
   const status = h('p', { class: 'note plan-status', role: 'status' });
   const preview = h('div', { class: 'plan-preview' });
-  const input = h('input', { type: 'file', accept: '.json,application/json', class: 'plan-file-input', 'aria-label': briefT('planFileLabel', currentLang, getDarijaScript()) });
+  const input = h('input', { type: 'file', accept: TYPES_ACCEPTES, class: 'plan-file-input', 'aria-label': briefT('planFileLabel', currentLang, getDarijaScript()) });
   input.hidden = true;
   let pending = null;
 
   const clearPreview = () => { pending = null; preview.replaceChildren(); };
+  // Lot 1 (1.d) : l'aperçu est long. Quand il se referme, la page remonte et le message restait caché sous la barre du haut.
+  const dire = (texte) => { status.textContent = texte; mettreEnVue(status); };
 
   // Lot AL (A21-01, A21-03) : lire et écrire d'un bloc. Avant, une lecture ratée passait pour « aucun objectif ».
   // Lot AM : `toutGarder` = la famille ajoute ce plan sans retirer ce qui est déjà là (par exemple le plan de l'autre professionnel).
@@ -134,12 +139,12 @@ export function planImportBox({ lang = null, onChanged = null } = {}) {
       await db.updateSetting(PINNED_KEY, (local) => { avant.pinned = activePinned(local).map((item) => item.tipId); return applyPlanLists([], local, plan, { ts, garder: toutGarder ? 'tout' : garder }).pinned; });
       if (par) await garderPlanPro(plan, { par, avant });
       clearPreview();
-      status.textContent = t('planApplied');
+      dire(t('planApplied'));
       announcePlanChange();
       if (onChanged) onChanged();
     } catch (error) {
       warn('plan_apply_failed', error);
-      status.textContent = t('planApplyError');
+      dire(t('planApplyError'));
     }
   };
 
@@ -216,7 +221,7 @@ export function planImportBox({ lang = null, onChanged = null } = {}) {
         addBtn,
         h('button', {
           type: 'button', class: 'btn ghost plan-cancel',
-          onclick: () => { clearPreview(); status.textContent = briefT('planCancelled', currentLang, script); },
+          onclick: () => { clearPreview(); dire(briefT('planCancelled', currentLang, script)); },
         }, briefT('planCancel', currentLang, script))));
   };
 
@@ -234,7 +239,10 @@ export function planImportBox({ lang = null, onChanged = null } = {}) {
       warn('plan_read_failed', error);
       clearPreview();
       // Trois causes, trois messages : ce téléphone ne répond pas, plan trop récent, mauvais fichier (A07-49).
-      status.textContent = t(plan ? 'planLoadError' : /^Version/.test(error?.message || '') ? 'planTooNew' : 'planInvalid');
+      // Lot 1 (1.b) : le mauvais fichier est regardé, puis expliqué : ce qui a été reçu, et quoi faire.
+      if (plan) dire(t('planLoadError'));
+      else if (/^Version/.test(error?.message || '')) dire(t('planTooNew'));
+      else montrerLignes(status, await expliquer({ fichier: file, lieu: 'plan', erreur: error }));
     } finally {
       input.value = '';
     }

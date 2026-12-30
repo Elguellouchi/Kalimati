@@ -14,6 +14,7 @@ import { isExtraLang } from './languages.js';
 import { enLangue } from './textes-enfant-monde.js';
 import { enregistrer } from './enregistrer.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { fermerAvecLeCadenas } from './cadenas-referme.js'; // Lot 1 (1.e)
 
 const SETTING = 'aboutMe';
 
@@ -79,8 +80,11 @@ function focusables(overlay) {
 }
 
 // Échap ferme, Tab reste dans la fiche, et les écouteurs partent avec elle.
-function mountOverlay(overlay, { trigger = null, beforeClose = null } = {}) {
+// `adulte` : la fenêtre où l'adulte écrit se ferme avec le cadenas ; la fiche lue avec l'enfant, elle, reste.
+function mountOverlay(overlay, { trigger = null, beforeClose = null, adulte = false } = {}) {
+  let sansCadenas = () => {};
   const close = () => {
+    sansCadenas();
     if (beforeClose) beforeClose();
     document.removeEventListener('keydown', onKey);
     overlay.remove();
@@ -101,6 +105,7 @@ function mountOverlay(overlay, { trigger = null, beforeClose = null } = {}) {
   document.addEventListener('keydown', onKey);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
   document.body.append(overlay);
+  if (adulte) sansCadenas = fermerAvecLeCadenas(close);
   return close;
 }
 
@@ -178,7 +183,7 @@ export async function openAboutMeEditor(lang = 'fr') {
   if (!values) {
     overlay.append(h('div', { class: 'about-me-editor' }, head,
       h('p', { class: 'note' }, 'La fiche n’a pas pu être lue. Rien n’est effacé. Fermez cette fenêtre, puis réessayez.')));
-    closeOverlay = mountOverlay(overlay, { trigger });
+    closeOverlay = mountOverlay(overlay, { trigger, adulte: true });
     close.focus();
     return overlay;
   }
@@ -205,7 +210,7 @@ export async function openAboutMeEditor(lang = 'fr') {
     h('p', { class: 'note' }, 'Réservé à l’adulte. Cette fiche reste dans ce téléphone. Elle part seulement dans une sauvegarde faite avec les photos et les voix : gardez ce fichier en lieu sûr.'),
     h('div', { class: 'stack about-me-form' }, fields, h('div', { class: 'row' }, save, saved)));
   overlay.append(panel);
-  closeOverlay = mountOverlay(overlay, { trigger });
+  closeOverlay = mountOverlay(overlay, { trigger, adulte: true });
   inputs.prenom?.focus();
   return overlay;
 }

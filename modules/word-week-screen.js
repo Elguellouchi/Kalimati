@@ -114,7 +114,7 @@ export function createWordWeekScreen(app, deps = {}) {
     };
     play.onclick = async () => {
       const saved = await db.getSetting(WEEK_VIDEO_KEY).catch(() => null);
-      if (!saved?.blob) return;
+      if (!saved?.blob || !play.isConnected) return; // Lot 1 (1.e) : cadenas refermé pendant la lecture, la page a changé
       if (playingUrl) URL.revokeObjectURL(playingUrl);
       playingUrl = URL.createObjectURL(saved.blob);
       // Lot AL (A19-28) : toucher la vidéo la met en pause ; seuls « Fermer », le fond et la touche Échap la ferment.

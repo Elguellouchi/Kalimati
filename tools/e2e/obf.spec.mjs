@@ -108,7 +108,8 @@ test('L13-07 c — un fichier illisible : message calme, aucun rouge, aucune ale
   await unlockParent(page);
   await openParentBar(page);
   await page.locator('#obf-import').setInputFiles(file);
-  await expect(page.locator('#obf-status')).toContainText('n’est pas une grille au format ouvert');
+  await expect(page.locator('#obf-status')).toContainText('elle est coupée ou abîmée'); // lot 1 (1.b) : ce qui a été reçu…
+  await expect(page.locator('#obf-status')).toContainText('Demandez qu’on vous le renvoie'); // … et le geste suivant
   expect(dialogs).toEqual([]);
   const color = await page.locator('#obf-status').evaluate((element) => getComputedStyle(element).color);
   expect(estRouge(color), color).toBe(false);

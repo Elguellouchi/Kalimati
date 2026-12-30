@@ -87,6 +87,7 @@ export function comptePlan(plan, reponses, day) {
   if (!depuis) return null;
   const out = { depuis, oui: 0, peu: 0, non: 0 };
   for (const [jour, reponse] of Object.entries(objet(reponses))) {
+    if (jour === plan.sansReponse) continue; // lot 1 (n° 16) : cette réponse parlait du plan d'avant
     if (jour >= depuis && jour <= day && REPONSES_PLAN.includes(reponse)) out[reponse] += 1;
   }
   return out;

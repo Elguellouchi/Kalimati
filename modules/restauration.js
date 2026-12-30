@@ -2,8 +2,9 @@
 // Lot AL (A02-09 à A02-13, A02-18, A02-36, A09-03, A06-05) : on lit et on calcule tout d'abord ; ensuite tout est écrit dans une seule
 // transaction, ou rien n'est changé. Une donnée du téléphone n'est jamais effacée. À la fin, la page se recharge : aucun ancien état gardé
 // en mémoire ne peut réécrire ce qui vient de revenir (A02-12, A09-04).
-// Dépendances : db.js, backup.js, donnees-famille.js, grid-layout.js, aba.js, aac-plus.js, stories.js, rewards-kids.js, db-fallback.js, child-profiles.js, nom-fichier.js.
-// API exportée : lireSauvegarde, preparer, ecrire, telephoneNeuf, proposerRestauration, dire.
+// Lot 1 (11.18) : dit si les photos et les voix sont dedans, explique un mauvais fichier, et demande « fille ou garçon ? » au retour.
+// Dépendances : fichier-recu.js, genre-enfant.js, messages-adultes.js, db.js, backup.js, donnees-famille.js, grid-layout.js, aba.js, aac-plus.js, stories.js, rewards-kids.js, db-fallback.js, child-profiles.js, nom-fichier.js.
+// API exportée : lireSauvegarde, preparer, ecrire, telephoneNeuf, avecMedias, proposerRestauration, dire.
 // État partagé : aucun. Journal erreurs : LOG_TYPES.JS_RUNTIME (backup_restore_failed, backup_rewards_failed).
 // Tests : tools/test-lot-al-a02.mjs, tools/test-lexique.mjs (règles de fusion des cartes), tools/test-reponses-c.mjs.
 import * as db from '../db.js';
@@ -15,6 +16,9 @@ import { isFallbackMode } from './db-fallback.js';
 import { fusionnerFiches, fusionnerReglage, fusionnerRoutines, isExportedKey, preferencesRecues } from './donnees-famille.js';
 import { arabicText } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { expliquer } from './fichier-recu.js'; // Lot 1 (1.b)
+import { demanderAuRetour } from './genre-enfant.js'; // Lot 1 (1.f)
+import { msg } from './messages-adultes.js';
 import { assignPositions, layoutFingerprint } from './grid-layout.js';
 import { flushUtteranceLogs } from './utterance-log.js';
 
@@ -148,6 +152,10 @@ function resume(backup) {
     parts.length ? ['Elle contient aussi :', ...parts].map((part) => arabicText(part)).join('\n• ') : ''];
 }
 
+// Lot 1 (1.f) : ce que le fichier porte vraiment. Les anciens fichiers ne le disent pas toujours : on regarde les cartes et les images.
+export const avecMedias = (backup) => Boolean(backup.visuals.length || backup.sceneImages.length
+  || backup.cards.some((card) => card.photo || card.video || Object.keys(card.audios || {}).length));
+
 // Lot AL (A02-13) : la sauvegarde d'un enfant ne se mélange pas à celle d'un autre sans que l'adulte le sache.
 function bonEnfant(backup) {
   let [fichier, ici] = [nom(backup.settings.profile?.name), nom(profile.name)];
@@ -166,6 +174,7 @@ const accord = (backup) => window.confirm(dire([
   listChildren().length > 1 ? `Elle sera ajoutée à l’enfant ouvert : « ${nomAffiche(undefined, nom(profile.name))} ».` : '',
   backup.exportedAt ? `Faite le ${jour(backup.exportedAt)}.` : '',
   ...resume(backup),
+  msg(avecMedias(backup) ? 'medias_oui' : 'medias_non'),
   'Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés.',
 ]));
 
@@ -192,7 +201,7 @@ export async function proposerRestauration(file, { demander, avantFin = null } =
   if (isFallbackMode()) { window.alert('Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis restaurez la sauvegarde.'); return false; }
   enCours = true;
   try {
-    const read = await lireAvecMotDePasse(file, demander);
+    const read = await lireAvecMotDePasse(file, demander).catch(async (erreur) => { throw Object.assign(erreur, { lignes: await expliquer({ fichier: file, lieu: 'sauvegarde', erreur }) }); });
     if (!read || !bonEnfant(read.backup) || !accord(read.backup)) return false;
     geler(true); // levé en cas d'échec ; après une réussite, la page se recharge
     await flushUtteranceLogs();
@@ -204,7 +213,8 @@ export async function proposerRestauration(file, { demander, avantFin = null } =
   } catch (err) {
     geler(false);
     logDiagnostic(LOG_TYPES.JS_RUNTIME, 'backup_restore_failed', { module: 'modules/restauration.js', sev: 'error' });
-    window.alert(dire([`⚠️ La sauvegarde n’a pas pu être ajoutée. (${err?.message || 'erreur inconnue'})`, 'Rien n’a été changé sur ce téléphone.']));
+    // Lot 1 (1.b) : un fichier illisible est expliqué : ce qui a été reçu, et quoi faire.
+    window.alert(dire([...(err?.lignes || [`⚠️ La sauvegarde n’a pas pu être ajoutée. (${err?.message || 'erreur inconnue'})`]), 'Rien n’a été changé sur ce téléphone.']));
     return false;
   } finally { enCours = false; }
 }
@@ -218,8 +228,10 @@ async function terminer({ backup, passphrase }, plan, avantFin) {
     if (backup.rewards) etoiles = (await import('./rewards-kids.js')).mergeRewards(backup.rewards);
     if (avantFin) await avantFin(passphrase);
   } catch { etoiles = false; }
+  demanderAuRetour(); // Lot 1 (1.f) : l'accueil guidé ne se rouvre pas, et c'était le seul à demander « fille ou garçon ? »
   if (!etoiles) logDiagnostic(LOG_TYPES.JS_RUNTIME, 'backup_rewards_failed', { module: 'modules/restauration.js', sev: 'warn' });
   window.alert(dire([plan.cartes ? `✅ Sauvegarde ajoutée. Cartes ajoutées ou complétées : ${plan.cartes}.` : '✅ Sauvegarde ajoutée. Les cartes étaient déjà toutes sur ce téléphone.',
+    msg(avecMedias(backup) ? 'medias_revenues' : 'medias_absentes'),
     backup.mediasRefuses ? `⚠️ Photos ou voix abîmées dans le fichier, non reprises : ${backup.mediasRefuses}.` : '',
     etoiles ? '' : '⚠️ Les étoiles et le jardin n’ont pas pu revenir.', 'Kalimati se rouvre.']));
   window.location.reload();

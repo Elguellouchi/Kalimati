@@ -2,7 +2,7 @@
 // Rôle : listes fermées, contrôle, et textes en français, darija (deux écritures) et arabe. Module pur : ni écran, ni base, ni réseau.
 // Dépendances : fiche-detail.js (listes d'identifiants).
 // API exportée : PRO_PLANS_KEY, PRO_ANSWERS_KEY, MESSAGES, AIDES_AVANT, AIDES_APRES, FOIS, MINUTES, REVOIR_SEMAINES, JOURS_OBSERVES, MAX_MOTS, PLAN_PRO_TEXT,
-//   planProT, lirePlanPro, planProVide, dateAVenir, garderReponse, normalizePlansPro, normalizeReponsesPro, debutDuPlan, finObservation, jourDeReception, rangerPlan.
+//   planProT, lirePlanPro, planProVide, dateAVenir, garderReponse, normalizePlansPro, normalizeReponsesPro, debutDuPlan, finObservation, jourDeReception, reponseDuJour, planRepondu, rangerPlan.
 // État partagé : aucun. Réglages IndexedDB « proPlans » (un plan par professionnel) et « proPlanAnswers » (oui / un peu / pas aujourd'hui).
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-am.mjs, tools/test-relecture-11.11.mjs.
@@ -145,7 +145,7 @@ export function normalizePlansPro(raw) {
     const plan = objet(raw)?.[role];
     if (!objet(plan) || !jourValide(plan.day)) continue;
     const ids = (value) => (Array.isArray(value) ? value : []).filter((id) => typeof id === 'string' && id.length <= 40).slice(0, 3);
-    out[role] = { day: plan.day, focus: ids(plan.focus), pinned: ids(plan.pinned), pro: lirePlanPro(role, plan.pro), ...(jourValide(plan.recu) ? { recu: plan.recu } : {}) };
+    out[role] = { day: plan.day, focus: ids(plan.focus), pinned: ids(plan.pinned), pro: lirePlanPro(role, plan.pro), ...(jourValide(plan.recu) ? { recu: plan.recu } : {}), ...(jourValide(plan.sansReponse) ? { sansReponse: plan.sansReponse } : {}) };
   }
   return unSeulProprietaire(out);
 }
@@ -154,8 +154,23 @@ export function normalizePlansPro(raw) {
 const memePlan = (garde, plan, par) => Boolean(garde?.recu) && garde.day === plan.day && JSON.stringify(garde.pro) === JSON.stringify(lirePlanPro(par, plan.pro));
 export const jourDeReception = (garde, plan, par, aujourdhui) => (memePlan(garde, plan, par) ? garde.recu : aujourdhui);
 
+// Lot 1 (défaut n° 16) : la réponse du matin parlait de l'ancien plan. Elle comptait pour celui reçu le soir, déjà marqué « Oui » à l'écran et dans la
+// fiche. `sansReponse` : ce jour-là, la réponse déjà notée n'est pas pour ce plan. Elle n'est pas effacée ; la réponse suivante lève la marque.
+const nouveauJour = (garde, plan, par, { aujourdhui, dejaRepondu }) => {
+  if (memePlan(garde, plan, par)) return garde.sansReponse ? { sansReponse: garde.sansReponse } : {};
+  return dejaRepondu ? { sansReponse: aujourdhui } : {};
+};
+export const reponseDuJour = (plan, reponses, jour) => (plan?.sansReponse === jour ? null : reponses?.[jour] || null);
+export const planRepondu = (gardes, role) => {
+  const plans = normalizePlansPro(gardes);
+  if (!plans[role]?.sansReponse) return undefined; // rien à écrire
+  const { sansReponse: _, ...plan } = plans[role];
+  return { ...plans, [role]: plan };
+};
+
 // Range le plan reçu à côté de celui de l'autre professionnel. `avant` : les objectifs et conseils actifs chez la famille juste avant ce plan.
-export function rangerPlan(gardes, plan, { par, avant = { focus: [], pinned: [] }, aujourdhui }) {
+// `dejaRepondu` : une réponse est déjà notée aujourd'hui pour ce professionnel.
+export function rangerPlan(gardes, plan, { par, avant = { focus: [], pinned: [] }, aujourdhui, dejaRepondu = false }) {
   const plans = normalizePlansPro(gardes);
   if (!ROLES_PRO.includes(par)) return plans;
   const role = ROLES_PRO.find((un) => un !== par);
@@ -166,8 +181,8 @@ export function rangerPlan(gardes, plan, { par, avant = { focus: [], pinned: [] 
   const miens = (cle) => (recus[cle].length ? recus[cle].filter((id) => !aLAutre(cle, id)) : mien?.[cle] || []);
   // Des objectifs seuls (avec ou sans date) ne retirent pas le soutien ou l'exercice que ce professionnel avait déjà donné.
   const pro = lirePlanPro(par, plan.pro);
-  const suite = planProVide(par, pro) && mien && !planProVide(par, mien.pro) ? { day: mien.day, pro: { ...mien.pro, ...pro }, ...(mien.recu ? { recu: mien.recu } : {}) }
-    : { day: plan.day, pro, recu: jourDeReception(mien, plan, par, aujourdhui) };
+  const suite = planProVide(par, pro) && mien && !planProVide(par, mien.pro) ? { day: mien.day, pro: { ...mien.pro, ...pro }, ...(mien.recu ? { recu: mien.recu } : {}), ...(mien.sansReponse ? { sansReponse: mien.sansReponse } : {}) }
+    : { day: plan.day, pro, recu: jourDeReception(mien, plan, par, aujourdhui), ...nouveauJour(mien, plan, par, { aujourdhui, dejaRepondu }) };
   const out = { ...plans, [par]: { ...suite, focus: miens('focus'), pinned: miens('pinned') } };
   if (autre) out[role] = { ...autre, focus: autre.focus.filter((id) => !out[par].focus.includes(id)), pinned: autre.pinned.filter((id) => !out[par].pinned.includes(id)) };
   return out;

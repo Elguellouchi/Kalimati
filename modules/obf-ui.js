@@ -25,6 +25,8 @@ import {
   buildObfBoard, buildObzBytes, cardsFromBoard, imageDuBouton, isExportableImageSource, langueDesCartes, langueDuFichier, obfText, readObfFile,
   serializeObf, slugKey,
 } from './obf.js';
+import { lignesDonne } from './fichier-donne.js'; // Lot 1 (1.f)
+import { expliquer, montrerLignes } from './fichier-recu.js'; // Lot 1 (1.b)
 import { dayKey } from './util.js';
 
 const MULBERRY_INDEX = './assets/mulberry/index.json';
@@ -189,11 +191,11 @@ export function createObfUi(app) {
     const text = obfText(state.lang);
     const result = await deliverBackup(fichier.file, { title: arabicText('Grille Kalimati') });
     if (result === 'cancelled') { setStatus(status, ''); return; }
-    setStatus(status, [
-      result === 'shared' ? text.shared : text.exported,
+    montrerLignes(status, [
+      ...(result === 'shared' ? [text.shared] : lignesDonne(fichier.file.name)),
       fichier.sansImage ? text.sansImage.replace('%n%', () => String(fichier.sansImage)) : '',
       fichier.oubliees ? grilleTexte('oubliees', state.lang, { n: fichier.oubliees }) : '',
-    ].filter(Boolean).join(' '));
+    ]);
   }
 
   async function runExport(kind, status) {
@@ -312,7 +314,8 @@ export function createObfUi(app) {
       await applyImport(await readObfFile({ bytes, fileName: file.name }), status);
     } catch (error) {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, `obf_import_failed:${error?.name || 'error'}`, { module: 'obf-ui.js:import', sev: 'warn' });
-      setStatus(status, error?.obf || error?.grille ? error.message : text.importError);
+      if (error?.pasUneGrille) montrerLignes(status, await expliquer({ fichier: file, lieu: 'grille', erreur: error })); // Lot 1 (1.b)
+      else setStatus(status, error?.obf || error?.grille ? error.message : text.importError);
     }
   }
 

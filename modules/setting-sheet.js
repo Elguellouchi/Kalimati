@@ -1,5 +1,5 @@
 // Fichier : modules/setting-sheet.js
-// Rôle : fiche de réglage pour l'orthophoniste — un PDF simple au format A4, fabriqué dans le téléphone
+// Rôle : « Imprimer mes réglages » — un PDF simple au format A4, fabriqué dans le téléphone
 //        (aucune bibliothèque, aucun envoi réseau). Mots de la grille, taille des cases, langue, mode étude, date.
 //        Lot AL (A20-35) : autant de pages qu'il faut, sur trois colonnes quand la liste est longue.
 // Version : v10.64 (Lot 14) — écrivain PDF minimal en JavaScript pur (Helvetica, WinAnsi).
@@ -47,7 +47,7 @@ export const publicWord = (card, prenoms = []) => ficheDuMot(card, { prenoms, ma
 // Les mots restent en français (écriture latine) pour rester lisibles dans un PDF standard.
 const safeLabel = (card, prenoms) => String(publicWord(card, prenoms)).trim().slice(0, 60);
 
-export function buildSettingSheetModel({ cards = [], cols = 4, lang = 'fr', studyMode = false, date = new Date(), title = 'Fiche de réglage', prenoms = [] } = {}) {
+export function buildSettingSheetModel({ cards = [], cols = 4, lang = 'fr', studyMode = false, date = new Date(), title = 'Mes réglages Kalimati', prenoms = [] } = {}) {
   const words = (Array.isArray(cards) ? cards : [])
     .filter((card) => card && !card.hidden)
     .map((card) => safeLabel(card, prenoms))
@@ -61,7 +61,7 @@ export function buildSettingSheetModel({ cards = [], cols = 4, lang = 'fr', stud
     `Mots de la grille (${words.length}) :`,
   ];
   const list = words.map((word, index) => `${index + 1}. ${word}`);
-  const end = ['', 'Fiche fabriquée dans ce téléphone. Aucune donnée de l’enfant n’a été envoyée.'];
+  const end = ['', 'Cette feuille ne contient pas de progrès.', 'Feuille fabriquée dans ce téléphone. Aucune donnée de l’enfant n’a été envoyée.'];
   return { title, head, list, end, lines: [...head, ...list, ...end] };
 }
 

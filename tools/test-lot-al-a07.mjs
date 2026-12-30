@@ -489,7 +489,7 @@ retour(); egal(cab.querySelector('[type="search"]').value, 'cooperation', 'A07-0
 await cabinet(); ouvrir('DDDD'); verifier(!/\b0\s?%/.test(texte(cab.querySelector('.cab-summary') || cab)) && texte().includes('—'), 'autonomie inconnue : « — », jamais 0 %'); retour();
 ouvrir('AAAA'); bouton(cab, /Exporter la fiche/).click(); await attendre(5); retour(); ouvrir('BBBB'); verifier(!/export|Export.*prêt/.test(cab.querySelector('[role="status"]')?.textContent || ''), 'A07-06 : message d’un autre dossier'); retour();
 ouvrir('AAAA'); bouton(cab, /Séances/).click(); cab.querySelector('[data-lotaa="fiche-import"]').click();
-const coller = async (contenu) => { cab.querySelector('textarea').value = JSON.stringify(contenu); bouton(cab, /Importer le contenu collé/).click(); await attendre(30); };
+const coller = async (contenu) => { cab.querySelector('textarea').value = JSON.stringify(contenu); bouton(cab, /Importer le texte collé/).click(); await attendre(30); };
 await coller(fiche('KALI-CCCC', jour, 40)); verifier(/porte le code KALI-CCCC, pas KALI-AAAA/.test(texte()) && !(await db.getFollowup('KALI-CCCC')), 'A07-08 : fiche d’un autre code rangée sans demander');
 bouton(cab, /Annuler/).click(); verifier(/n’a pas été ajoutée/.test(texte()), 'A07-08 : annuler'); await coller(fiche('KALI-CCCC', jour, 40)); bouton(cab, /Créer le dossier KALI-CCCC/).click();
 verifier(await jusque(() => db.getFollowup('KALI-CCCC')), 'A07-08 : créer le dossier sur demande');

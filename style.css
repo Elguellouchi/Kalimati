@@ -1255,12 +1255,10 @@ body.paused :is(#view, #strip, #spaces, #morph-slot) { pointer-events: none; }
 .status-pill.ok { background: #E8F5E9; color: #1B5E20; border: 1.5px solid #81C784; }
 .status-pill.pending { background: var(--amber-fill); color: var(--amber-ink); border: 1.5px solid #FFB74D; }
 .status-pill.low { background: #FFF4E0; color: #8A5A12; border: 1.5px solid #C28236; }
-.invite-result-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px; border-radius: 16px; border: 2px solid #81C784; background: #F4FBF7; margin-top: 8px; }
 .magic-url { display: block; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px dashed #1F6F5C; font-size: 13px; font-weight: 700; color: var(--text); word-break: break-all; }
 .zk-table th, .zk-table td { text-align: start; padding: 10px 12px; vertical-align: top; font-size: 14px; }
 .zk-table thead th:first-child { background: #E8F5E9; color: #1B5E20; }
 .zk-table thead th:last-child { background: #E8EAF6; color: #1A237E; }
-.soft-hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
 .beta-fb-details summary { font-weight: 700; cursor: pointer; color: var(--brand); padding: 4px 0; }
 
 /* Assistant de configuration 1re connexion (Setup Wizard) */
@@ -1937,7 +1935,7 @@ body.uppercase .phrase-card {
     --pastel-place: #1B362C;
     --danger: var(--plum);
   }
-  .strip, .friend-banner, .invite-result-card, .tsara-box { background: var(--surface); }
+  .strip, .friend-banner, .tsara-box { background: var(--surface); }
   .friend-banner { border-color: var(--line); }
   .level-bar { background: #2A2313; border-color: #8A6D2B; color: var(--text); }
   .sched-check { background: var(--surface); color: var(--surface); }
@@ -2780,7 +2778,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 :root[data-theme="contraste"] .choice.hint { border-style: dashed !important; border-color: #FFE600 !important; outline: 4px dashed #FFE600; }
 :root[data-theme="contraste"] .big-card.lit { border-color: #FFE600 !important; }
 /* Lot AL (C01-07) : cartes à fond pâle écrit en dur ; le texte de ce thème est blanc, elles passent en noir. */
-:root[data-theme="contraste"] :is(.level-bar, .model-line, .suggest-row, .key-vault-box, .invite-result-card, .tsara-box, .soft-green, .coach-sentence, .friend-reward-card, .album-friend-card, .garden, .sched-stars) { background: #000; color: #FFF; border-color: #FFF; }
+:root[data-theme="contraste"] :is(.level-bar, .model-line, .suggest-row, .key-vault-box, .tsara-box, .soft-green, .coach-sentence, .friend-reward-card, .album-friend-card, .garden, .sched-stars) { background: #000; color: #FFF; border-color: #FFF; }
 :root[data-theme="contraste"] .strip { background: #000; outline: 3px solid #FFF; outline-offset: -3px; }
 :root[data-theme="contraste"] .strip-btn { border: 2px solid #FFF; }
 :root[data-theme="contraste"] .card { background: #000; }

@@ -9,7 +9,8 @@
 // et l'écran ne manipule que des fiches pseudonymisées.
 
 import * as db from '../db.js';
-import { h, btn, dayKey } from './util.js';
+import { h, btn, dayKey, retenir } from './util.js';
+import { CODE_INTERDIT, codeProblem } from './followup.js';
 import { questionMemeEnfant, separerDossier } from './meme-enfant.js'; // 11.07 (réponse 67)
 import { movePlanDraft } from './cabinet-plan-picker.js';
 import { proSignIn, proSignUp, proSignOut, proEmail, proIsSignedIn, proLicenseProblem } from './pro-auth.js';
@@ -174,7 +175,7 @@ export function proCloudBox(ctx) {
   const signOutBtn = btn('Se déconnecter', async () => {
     const cleared = await proSignOut();
     pro.session = null;
-    pro.email = '';
+    pro.email = ''; delete pro.saisie;
     pro.children = [];
     say(pro, 'Déconnecté. Le cabinet local reste intact.',
       cleared ? '' : '⚠️ La session n’a pas pu être retirée de ce téléphone. Reconnectez-vous, puis touchez encore « Se déconnecter ».');
@@ -182,13 +183,16 @@ export function proCloudBox(ctx) {
   }, 'ghost tiny');
   const adminBtn = btn('🛡️ Super-Admin', () => ctx.openAdmin(), 'ghost tiny');
 
-  const aliasInput = h('input', { maxlength: 40, placeholder: 'Surnom (reste dans ce téléphone)', 'aria-label': 'Surnom du dossier pro (reste dans ce téléphone)' });
-  const codeInput = h('input', { maxlength: 9, placeholder: 'Code imposé KALI-XXXX (facultatif)', 'aria-label': 'Code dossier imposé' });
+  const saisie = pro.saisie ||= {}; // lot 1 (n° 18) : un refus redessine l'écran ; ce qui est tapé revient
+  const aliasInput = retenir(h('input', { maxlength: 40, placeholder: 'Surnom (reste dans ce téléphone)', 'aria-label': 'Surnom du dossier pro (reste dans ce téléphone)' }), saisie, 'surnom');
+  const codeInput = retenir(h('input', { maxlength: 9, placeholder: 'Code imposé KALI-XXXX (facultatif)', 'aria-label': 'Code dossier imposé' }), saisie, 'code');
   const createBtn = btn('➕ Créer un dossier pro', async () => {
     createBtn.disabled = true;
     busy('Création du dossier…');
     try {
+      if (codeProblem(codeInput.value.trim().toUpperCase()) === 'interdit') throw new Error(CODE_INTERDIT); // lot 1 (n° 21)
       const result = await createProChildAccount({ aliasLabel: aliasInput.value, patientCode: codeInput.value });
+      delete pro.saisie;
       await refreshProChildren(pro, draw, `✅ Dossier ${result.child.patientCode} créé. Lien d’appairage (à transmettre une seule fois) : ${result.pairingLink}`);
       if (!result.keySaved) pro.warning = '⚠️ Ce lien n’a pas pu être gardé dans ce téléphone : copiez-le maintenant, il ne sera plus affiché.';
       await reload();
@@ -248,7 +252,8 @@ export function proCloudBox(ctx) {
 
 function proSignInBox(ctx) {
   const { pro, draw } = ctx;
-  const emailInput = h('input', { type: 'email', autocomplete: 'username', placeholder: 'Email professionnel', 'aria-label': 'Email professionnel' });
+  const saisie = pro.saisie ||= {}; // lot 1 (n° 18) : changer d'espace redessine l'écran ; tout revient, sauf les mots de passe
+  const emailInput = retenir(h('input', { type: 'email', autocomplete: 'username', placeholder: 'Email professionnel', 'aria-label': 'Email professionnel' }), saisie, 'email');
   const passInput = h('input', { type: 'password', autocomplete: 'current-password', placeholder: 'Mot de passe', 'aria-label': 'Mot de passe' });
   const status = h('p', { class: 'note', role: 'status' }, pro.message);
   const warning = pro.warning ? h('p', { class: 'note', role: 'status' }, pro.warning) : null;
@@ -271,18 +276,18 @@ function proSignInBox(ctx) {
     }
   }, 'primary');
 
-  const roleSelect = h('select', { 'aria-label': 'Rôle professionnel' },
+  const roleSelect = retenir(h('select', { 'aria-label': 'Rôle professionnel' },
     h('option', { value: 'orthophoniste' }, 'Orthophoniste'),
     h('option', { value: 'pedopsychiatre' }, 'Pédopsychiatre'),
-    h('option', { value: 'psychologue' }, 'Psychologue'));
-  const specialtyInput = h('input', { maxlength: 60, placeholder: 'Spécialité (facultatif)', 'aria-label': 'Spécialité' });
-  const licenseInput = h('input', {
+    h('option', { value: 'psychologue' }, 'Psychologue')), saisie, 'role');
+  const specialtyInput = retenir(h('input', { maxlength: 60, placeholder: 'Spécialité (facultatif)', 'aria-label': 'Spécialité' }), saisie, 'specialite');
+  const licenseInput = retenir(h('input', {
     required: '',
     inputmode: 'numeric',
     maxlength: 20,
     placeholder: 'N° RPPS, ADELI, d’ordre ou INPE (obligatoire)',
     'aria-label': 'Numéro RPPS, ADELI, numéro d’ordre ou INPE',
-  });
+  }), saisie, 'numero');
   const signUpPass = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Mot de passe (6 caractères minimum)', 'aria-label': 'Nouveau mot de passe' });
   const signUpBtn = btn('Créer mon compte praticien', async () => {
     signUpBtn.disabled = true;

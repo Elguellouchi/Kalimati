@@ -303,7 +303,8 @@ const parcourir = async (langue) => {
 };
 ecritures = 0;
 await files.openSetupWizard({ inviteCode: 'KALI-001-ABCD', dryRun: true });
-assert.match(fenetre().textContent, /lien d’invitation a bien été détecté/);
+assert.doesNotMatch(fenetre().textContent, /Bêta|KALI-001-ABCD/, 'lot 1 (1.a) : le code du lien est gardé, plus montré ni demandé');
+assert.equal(fenetre().all((n) => /invitation/i.test(n.attrs?.placeholder || '') || /^Ex\. KALI/.test(n.attrs?.placeholder || '')).length, 0, 'lot 1 (1.a) : aucune case pour un code');
 await parcourir('Darija');
 await press(fenetre(), 'Activer Kalimati', 60);
 assert.equal(ecritures, 0, 'A05-07 : un essai de l’administrateur n’écrit rien');
@@ -349,9 +350,11 @@ const ouvrir = async (search) => {
 globalThis.history = { replaceState() {} };
 await db.setSetting('betaInvites', [{ code: 'KALI-0012-ZZZZ', usedDevices: 1, maxDevices: 3 }, { code: 'KALI-001-ABCD', usedDevices: 1, maxDevices: 3 }]);
 const appareils = async () => (await db.getSetting('betaInvites')).map((invite) => invite.usedDevices);
+setActiveLang('fr');
 await ouvrir('?team=KALI-001-ORT-X1Y2');
 assert.deepEqual(await appareils(), [1, 2], 'A06-54 : l’invitation de cette famille, reconnue en entier');
-assert.match(fenetre().textContent, /réglé sur « Orthophoniste »/, 'A06-50 : l’étiquette dite est celle des bilans');
+assert.match(fenetre().textContent, /réglé ce téléphone sur « Orthophoniste »/, 'A06-50 : l’étiquette dite est celle des bilans');
+assert.match(fenetre().textContent, /ne contient pas de progrès/, 'lot 1 (1.a) : l’ancien lien dit ce qu’il ne fait pas');
 finis = 0;
 fenetre().close();
 assert.equal(finis, 1, 'A06-55 : le geste retour d’Android termine comme le bouton');
@@ -366,7 +369,8 @@ assert.equal(await ouvrir(''), null, 'A05-06 : mémoire pleine, l’application 
 faults.write = null;
 
 const boite = async () => { const box = files.parentBetaSettingsBox({}); screen.replaceChildren(box); await wait(40); return box; };
-assert.match((await boite()).textContent, /KALI-001-ABCD · Activé/);
+assert.doesNotMatch((await boite()).textContent, /KALI-001-ABCD|Activé|Inviter/, 'lot 1 (1.a) : ni « Activé ✅ », ni bouton d’invitation, même avec un ancien code');
+assert.equal(await db.getSetting('activeInviteCode'), 'KALI-001-ABCD', 'lot 1 (1.a) : l’ancien code reste gardé');
 assert.doesNotMatch((await boite()).textContent, /Stockage persistant navigateur activé/, 'A06-44');
 await db.setSetting('activeInviteCode', 'KALI-LOCAL');
 assert.doesNotMatch((await boite()).textContent, /Activé ✅/, 'A06-45');

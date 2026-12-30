@@ -207,7 +207,7 @@ export const TEXTES = [
   ['Clé Kalimati', 'مفتاح كلماتي'], ['Clé envoyée ✅', 'تم إرسال المفتاح ✅'],
   ["Le fichier n'a pas pu être créé. Copiez la clé ci-dessus.", 'لم نتمكن من إنشاء الملف. انسخوا المفتاح أعلاه.'],
   ["L'enregistrement n'a pas marché. Libérez de la place dans le téléphone, puis réessayez.", 'لم ينجح الحفظ. وفروا مساحة في الهاتف، ثم حاولوا مرة أخرى.'],
-  ["Le code d'invitation n'a pas pu être enregistré. Le reste est bien gardé.", 'لم نتمكن من حفظ رمز الدعوة. أما الباقي فهو محفوظ.'],
+  ["Le lien d'invitation n'a pas pu être enregistré. Le reste est bien gardé.", 'لم نتمكن من حفظ رابط الدعوة. أما الباقي فهو محفوظ.'],
   ["Votre retour n'a pas pu être enregistré. Réessayez dans un instant.", 'لم نتمكن من حفظ ملاحظتكم. حاولوا بعد لحظة.'],
   // Lot AL (DON) : quatre mots du lexique restaient en français, donc muets, en arabe ; puis des morceaux d'écrans pour adultes.
   ['Sel', 'ملح'], ['Mou', 'طري'], ['Ton', 'لك'], ['À toi', 'لك'],

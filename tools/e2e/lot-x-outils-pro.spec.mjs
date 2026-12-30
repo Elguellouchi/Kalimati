@@ -393,7 +393,7 @@ test('L X-e2e g — cabinet : importer une fiche avec résumé et envoyer un pla
   const today = await todayOf(page);
   await expect(page.locator('.screen.cabinet')).toContainText('Aucun dossier pour l’instant');
   await page.getByRole('button', { name: 'Importer une fiche Kalimati', exact: true }).click();
-  await expect(page.locator('textarea[aria-label="Contenu JSON de la fiche"]')).toBeVisible();
+  await expect(page.locator('textarea[aria-label="Texte de la fiche reçue"]')).toBeVisible();
 
   const followup = {
     kind: 'kalimati-followup',
@@ -425,8 +425,8 @@ test('L X-e2e g — cabinet : importer une fiche avec résumé et envoyer un pla
       pinned: ['montrer'],
     },
   };
-  await page.locator('textarea[aria-label="Contenu JSON de la fiche"]').fill(JSON.stringify(followup));
-  await page.getByRole('button', { name: 'Importer le contenu collé' }).click();
+  await page.locator('textarea[aria-label="Texte de la fiche reçue"]').fill(JSON.stringify(followup));
+  await page.getByRole('button', { name: 'Importer le texte collé' }).click();
   await expect(page.locator('.cab-tabs')).toBeVisible();
   const card = page.locator('.cab-brief[data-lotx="cab-brief"]');
   await expect(card).toBeVisible();
@@ -612,8 +612,8 @@ test('L X-e2e k — profil psy : porte « Résumé pour le rendez-vous » et fic
     ortho: { total: 0, last30: 0, mlu: null },
     atec: null,
   };
-  await page.locator('textarea[aria-label="Contenu JSON de la fiche"]').fill(JSON.stringify(oldFollowup));
-  await page.getByRole('button', { name: 'Importer le contenu collé' }).click();
+  await page.locator('textarea[aria-label="Texte de la fiche reçue"]').fill(JSON.stringify(oldFollowup));
+  await page.getByRole('button', { name: 'Importer le texte collé' }).click();
   await expect(page.locator('.cab-tabs')).toBeVisible();
   await expect(page.locator('.cab-brief')).toHaveCount(0);
   await expect(page.locator('.pro-card.cab-summary')).toBeVisible();

@@ -15,21 +15,26 @@ const ok = (message) => console.log(`✅ ${message}`);
 const FORBIDDEN = /soign|guéri|diagnosti|thérap|médicalement|validé médicalement|علاج|تشخيص|شفاء/i;
 
 // L AC-01 : dans l'appli des stores, la boîte « Réglages parent » n'a ni sous-lien d'équipe ni « Bêta ».
+// Lot 1 (11.18) : le site a maintenant la même boîte. Le retour « Bêta » reste à part, sur le site seulement.
 const files = read('modules/admin-files.js');
 assert.match(files, /import \{ isStoreApp \} from '\.\/store-app\.js';/);
-const storeBox = files.slice(files.indexOf('if (isStoreApp()) {\n      // Lot AC'), files.indexOf('return;\n    }\n\n    wrap.replaceChildren('));
+const storeBox = files.slice(files.indexOf('export function parentBetaSettingsBox('), files.indexOf('// Formulaire « retour Bêta »'));
 assert.ok(storeBox.length > 200, 'branche « appli des stores » trouvée dans la boîte parent');
 const storeCode = storeBox.split('\n').filter((line) => !line.trim().startsWith('//')).join('\n');
 assert.doesNotMatch(storeCode, /Bêta|bêta|WhatsApp|invitation|Équipe|generateTeamSubLink|addBetaFeedback|Setup Wizard/);
+assert.match(storeCode, /isStoreApp\(\) \? null : retourBeta\(\)/, 'le retour « Bêta » ne s’ajoute jamais dans l’appli des stores');
+assert.equal(files.match(/retourBeta\(\)/g).length, 2, 'le formulaire « Bêta » n’a qu’un seul point d’entrée');
 assert.match(storeBox, /exportEncryptedBackup/);
-ok('L AC-01 — appli des stores : sauvegarde chiffrée seulement, sans lien d’équipe ni retour « Bêta »');
+ok('L AC-01 — sauvegarde chiffrée sans lien d’équipe ; retour « Bêta » absent de l’appli des stores');
 
 // L AC-02 : l'assistant de bienvenue ne parle ni de Bêta ni de code d'invitation dans l'appli des stores.
 assert.match(files, /export async function openSetupWizard\(\{ inviteCode = '', onDone, dryRun = false, permis = \(\) => true \} = \{\}\) \{\n  const store = isStoreApp\(\);/);
-assert.match(files, /store \? h\('h2', \{\}, '👋 Bienvenue dans Kalimati !'\)/);
-assert.match(files, /\.\.\.\(store \? \[\] : \[h\('label', \{ class: 'field' \}, '🎟️ Votre code d’invitation Bêta', codeInput\)\]\)/);
-assert.match(files, /\.\.\.\(isStoreApp\(\) \? \[\] : \[`Code d'invitation Bêta/);
-ok('L AC-02 — assistant de bienvenue sans « Bêta » ni code d’invitation dans l’appli des stores');
+assert.match(files, /h\('h2', \{\}, '👋 Bienvenue dans Kalimati !'\)/);
+// Lot 1 (11.18) : sur le site non plus. Plus forte qu'avant : aucun texte de l'assistant ne parle de Bêta ni de code d'invitation, nulle part.
+const assistant = files.slice(files.indexOf('export async function openSetupWizard('), files.indexOf('// ---------- Sauvegarde & Restauration Chiffrée')).split('\n').filter((line) => !line.trim().startsWith('//')).join('\n');
+assert.ok(assistant.length > 5000);
+assert.doesNotMatch(assistant, /Bêta|bêta|code d.invitation/);
+ok('L AC-02 — assistant de bienvenue sans « Bêta » ni code d’invitation, dans l’appli des stores et sur le site');
 
 // L AC-03 : envoi à TestFlight sans soumission, aucune clé dans le dépôt.
 const wf = read('.github/workflows/ios-testflight.yml');
@@ -39,7 +44,7 @@ assert.match(wf, /secrets\.ASC_KEY_ID/);
 assert.match(wf, /secrets\.ASC_ISSUER_ID/);
 assert.match(wf, /secrets\.ASC_KEY_P8/);
 assert.match(wf, /npm test/);
-assert.match(wf, /KALIMATI_BUILD_NUMBER: 1115\.\$\{\{ github\.run_number \}\}/);
+assert.match(wf, /KALIMATI_BUILD_NUMBER: 1118\.\$\{\{ github\.run_number \}\}/);
 assert.match(fast, /skip_submission: true/);
 assert.match(fast, /distribute_external: false/);
 assert.doesNotMatch(fast + wf, /submit_for_review|upload_to_app_store|deliver\(/);
@@ -116,15 +121,15 @@ ok('L AC-05 — fiche App Store : nom, sous-titre, mots-clés dans les limites, 
 
 // L AC-06 : version 11.11 partout, test branché, compte rendu.
 const { APP_VERSION, CACHE_VERSION } = await import(pathToFileURL(path.join(ROOT, 'modules/version.js')).href);
-assert.equal(APP_VERSION, 'v11.15');
-assert.equal(CACHE_VERSION, 'kalimati-v11-15');
-assert.match(read('sw.js'), /const CACHE_VERSION = 'v11-15';/);
-assert.equal(JSON.parse(read('package.json')).version, '11.15');
+assert.equal(APP_VERSION, 'v11.18');
+assert.equal(CACHE_VERSION, 'kalimati-v11-18');
+assert.match(read('sw.js'), /const CACHE_VERSION = 'v11-18';/);
+assert.equal(JSON.parse(read('package.json')).version, '11.18');
 assert.equal(JSON.parse(read('mobile/package.json')).version, '11.1.0');
 const pbx = read('mobile/ios/App/App.xcodeproj/project.pbxproj');
-assert.equal((pbx.match(/MARKETING_VERSION = 11\.15;/g) || []).length, 2);
-assert.equal((pbx.match(/CURRENT_PROJECT_VERSION = 1115;/g) || []).length, 2);
-assert.match(read('mobile/android/app/build.gradle'), /versionCode 1115\n\s+versionName "11\.15"/);
+assert.equal((pbx.match(/MARKETING_VERSION = 11\.18;/g) || []).length, 2);
+assert.equal((pbx.match(/CURRENT_PROJECT_VERSION = 1118;/g) || []).length, 2);
+assert.match(read('mobile/android/app/build.gradle'), /versionCode 1118\n\s+versionName "11\.18"/);
 assert.ok(JSON.parse(read('package.json')).scripts.test.includes('node tools/test-lot-ac.mjs'));
 assert.ok(exists('docs/comptes-rendus/lot-AC.md'));
-ok('L AC-06 — version 11.15 alignée (web, Android 1115, iOS 11.15 build 1115), test branché, compte rendu');
+ok('L AC-06 — version 11.18 alignée (web, Android 1118, iOS 11.18 build 1118), test branché, compte rendu');

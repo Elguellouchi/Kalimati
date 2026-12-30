@@ -28,6 +28,7 @@ import { evaluateAll } from './spaces.js';
 import { goalTitle as translatedTitle, langueEcran, tx } from './section-i18n.js';
 import { imprimerFeuille, partagerFeuille } from './feuille-impression.js';
 import { isNativeApp } from './native-bridge.js';
+import { fermerAvecLeCadenas } from './cadenas-referme.js'; // Lot 1 (1.e)
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MARK_LABELS = {
@@ -418,8 +419,10 @@ async function showBriefScreen({ lang = null, onClose = null } = {}) {
     'aria-label': t('summaryTitle'), dir: dirOf(currentLang, script),
   });
   const onKey = (event) => { if (event.key === 'Escape') close(); };
+  let sansCadenas = () => {};
   const close = () => {
     if (!overlay.isConnected) return;
+    sansCadenas();
     document.removeEventListener('keydown', onKey);
     overlay.remove();
     prevFocus?.focus?.();
@@ -431,6 +434,7 @@ async function showBriefScreen({ lang = null, onClose = null } = {}) {
   const panel = h('div', { class: 'lotx-panel brief-panel' }, head(null), h('p', { class: 'note' }, '…'));
   overlay.append(panel);
   document.body.append(overlay);
+  sansCadenas = fermerAvecLeCadenas(close); // Lot 1 (1.e)
   opening = null;
   document.addEventListener('keydown', onKey);
   overlay.addEventListener('click', (event) => { if (event.target === overlay) close(); });

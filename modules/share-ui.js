@@ -21,21 +21,23 @@ import {
 } from './share-link.js';
 import { isStudyMode } from './study-mode.js';
 import { isFallbackMode } from './db-fallback.js';
+import { lignesDonne } from './fichier-donne.js';
+import { montrerLignes } from './fichier-recu.js';
 import { dayKey, h } from './util.js';
 
 const STRINGS = {
   fr: {
-    sheet: '📄 Préparer la fiche de réglage',
+    sheet: '🖨️ Imprimer mes réglages',
     share: '🔗 Partager la grille',
     copy: 'Copier le lien',
     copied: 'Lien copié.',
     copyByHand: 'Le lien est sélectionné : copiez-le à la main.',
     waiting: 'Une grille partagée vous attend. Adulte : ouvrez le mode parent pour la voir.',
     linkReady: 'Lien prêt. Il ne contient que les mots, leurs places et la taille des cases.',
-    sheetPreparing: 'Fiche en préparation…',
-    sheetDone: 'Fiche prête.',
-    sheetTitle: 'Fiche de réglage Kalimati',
-    sheetError: 'La fiche n’a pas pu être créée.',
+    sheetPreparing: 'Feuille en préparation…',
+    sheetDone: 'Feuille prête.',
+    sheetTitle: 'Mes réglages Kalimati',
+    sheetError: 'La feuille n’a pas pu être créée.',
     sheetEmpty: 'Cette grille ne contient aucun mot.',
     shareEmpty: 'Ajoutez au moins un mot avant de partager.',
     shareError: 'Le lien n’a pas pu être créé.',
@@ -45,7 +47,7 @@ const STRINGS = {
     tooMany: 'Cette grille contient trop de boutons (maximum 500).',
   },
   dr: {
-    sheet: '📄 وجّدو ورقة الإعداد',
+    sheet: '🖨️ طبعو الإعدادات ديالي',
     share: '🔗 مشاركة الشبكة',
     copy: 'نسخ الرابط',
     copied: 'تنسخ الرابط.',
@@ -54,7 +56,7 @@ const STRINGS = {
     linkReady: 'الرابط واجد. يحتوي فقط على الكلمات وأماكنها وحجم الخانات.',
     sheetPreparing: 'الورقة كتوجد…',
     sheetDone: 'الورقة واجدة.',
-    sheetTitle: 'ورقة إعداد كلماتي',
+    sheetTitle: 'إعدادات كلماتي',
     sheetError: 'ما قدرناش نوجدو الورقة.',
     sheetEmpty: 'هاد الشبكة ما فيها حتى كلمة.',
     shareEmpty: 'زيدو كلمة وحدة على الأقل قبل ما تشاركو.',
@@ -65,7 +67,7 @@ const STRINGS = {
     tooMany: 'هاد الشبكة فيها بزاف ديال الحالات (500 فالأقصى).',
   },
   ar: {
-    sheet: '📄 تجهيز ورقة الإعداد',
+    sheet: '🖨️ طباعة إعداداتي',
     share: '🔗 مشاركة الشبكة',
     copy: 'نسخ الرابط',
     copied: 'تم نسخ الرابط.',
@@ -74,7 +76,7 @@ const STRINGS = {
     linkReady: 'الرابط جاهز. يحتوي فقط على الكلمات وأماكنها وحجم الخانات.',
     sheetPreparing: 'الورقة قيد الإعداد…',
     sheetDone: 'الورقة جاهزة.',
-    sheetTitle: 'ورقة إعداد كلماتي',
+    sheetTitle: 'إعدادات كلماتي',
     sheetError: 'لم نتمكن من إنشاء الورقة.',
     sheetEmpty: 'هذه الشبكة لا تحتوي على أي كلمة.',
     shareEmpty: 'أضيفوا كلمة واحدة على الأقل قبل المشاركة.',
@@ -119,7 +121,7 @@ export function createShareUi(app) {
     if (!sheetBtn || !shareBtn || !copyBtn) return null;
     const status = $('#share-status');
     refreshLabels();
-    sheetBtn.onclick = () => runSettingSheet(status);
+    sheetBtn.onclick = () => runSettingSheet($('#setting-sheet-status')); // Lot 1 (1.c) : dans « Grille et cartes », loin du partage
     shareBtn.onclick = () => runShare(status);
     copyBtn.onclick = () => copyLink(status);
     document.addEventListener('kalimati-parent', refreshLabels);
@@ -133,7 +135,7 @@ export function createShareUi(app) {
     return state.cards.filter((card) => card.cat === state.cat && !card.hidden);
   }
 
-  // ---------- Fiche de réglage : PDF A4 fabriqué dans le téléphone ----------
+  // ---------- « Imprimer mes réglages » : PDF A4 fabriqué dans le téléphone ----------
   async function runSettingSheet(status) {
     if (!state.parent) return;
     const text = shareText(state.lang);
@@ -152,10 +154,11 @@ export function createShareUi(app) {
         date: new Date(),
       });
       const bytes = buildSettingSheetPdf(model);
-      const fileName = `fiche-reglage-${dayKey()}.pdf`;
+      const fileName = `kalimati-reglages-${dayKey()}.pdf`; // Lot 1 (1.c) : « fiche » faisait croire à la fiche du thérapeute
       const file = new File([bytes], fileName, { type: 'application/pdf' });
       const result = await deliverBackup(file, { title: text.sheetTitle });
-      setStatus(status, result === 'cancelled' ? '' : text.sheetDone);
+      if (result === 'downloaded') montrerLignes(status, lignesDonne(fileName)); // Lot 1 (1.f)
+      else setStatus(status, result === 'cancelled' ? '' : text.sheetDone);
     } catch (error) {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, `setting_sheet_failed:${error?.name || 'error'}`, { module: 'share-ui.js:sheet', sev: 'warn' });
       setStatus(status, text.sheetError);

@@ -397,7 +397,6 @@ export const TEXTES = [
   ["TEXTE EN MAJUSCULES (AA)","نص بحروف كبيرة"],
   ["Licence : {0}.","الرخصة: {0}."],
   [": {0} Licence : {1}.",": {0} الرخصة: {1}."],
-  ["Ex. KALI-012-X9B4","مثال: KALI-012-X9B4"],
   ["🔐 CLÉ DE CHIFFREMENT FAMILIALE KALIMATI (AES-256-GCM)","🔐 مفتاح التشفير العائلي لكلماتي"],
   ["Pictogrammes : Sergio Palao, ARASAAC (CC BY-NC-SA).","الرموز: Sergio Palao، ARASAAC (CC BY-NC-SA)."],
   ["{0} · Score total : {1} / 179","{0} · المجموع: {1} / 179"],

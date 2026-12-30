@@ -108,7 +108,8 @@ test('L15-07 c — texte abîmé ou incomplet : message calme, aucun rouge, rien
   await page.locator('#qr-receive-btn').click();
   await page.locator('#qr-receive-text').fill('bonjour, ceci n’est pas une grille');
   await page.locator('#qr-do-import').click();
-  await expect(page.locator('#qr-dialog-status')).toContainText('ne contient pas de grille Kalimati');
+  await expect(page.locator('#qr-dialog-status')).toContainText('Kalimati ne reconnaît pas ce texte'); // lot 1 (1.b)
+  await expect(page.locator('#qr-dialog-status')).toContainText('touchez « Partager la grille »');
   expect(estRouge(await page.locator('#qr-dialog-status').evaluate((element) => getComputedStyle(element).color))).toBe(false);
 
   // Un morceau sur deux : la famille voit ce qui manque, sans alerte.

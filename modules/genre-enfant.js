@@ -2,10 +2,10 @@
 // Avant, la question n'était posée nulle part au départ : un garçon entendait « Je suis contente », « أنا فرحانة ».
 // Sans réponse, rien ne change pour les familles déjà installées (accords au féminin, comme avant).
 // Dépendances : morphology.js, languages.js, util.js, error-log.js.
-// API exportée : questionGenre (et childGenderKnown, getChildGender, setChildGender de morphology.js).
+// API exportée : questionGenre, demanderAuRetour, questionAuRetour (et childGenderKnown, getChildGender, setChildGender de morphology.js).
 // État partagé : aucun ; réglage « childGender » écrit par setChildGender.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (child_gender_save_failed).
-// Tests : tools/test-lot-al-a19.mjs.
+// Tests : tools/test-lot-al-a19.mjs, tools/test-lot-1-reparations.mjs.
 import { childGenderKnown, getChildGender, setChildGender } from './morphology.js';
 import { getDarijaScript } from './languages.js';
 import { h } from './util.js';
@@ -41,4 +41,33 @@ export function questionGenre(lang = 'fr') {
     };
   }
   return h('section', { class: 'card-box question-genre' }, h('p', {}, t.question), h('div', { class: 'row wrap' }, boutons), etat);
+}
+
+// ---------- Lot 1 (1.f) : après le retour d'une sauvegarde ----------
+// La restauration marque l'accueil guidé comme fait : la question n'était alors plus jamais posée, et un garçon entendait « Je suis contente ».
+// La page se recharge juste après : une petite note reste dans le téléphone jusqu'à la réouverture.
+export const A_DEMANDER = 'kalimati-demander-genre';
+export function demanderAuRetour() {
+  try { globalThis.KalimatiStorage?.setItem(A_DEMANDER, '1'); } catch (error) { logDiagnostic(LOG_TYPES.JS_RUNTIME, `gender_ask_not_kept:${error?.name || 'error'}`, { module: 'modules/genre-enfant.js', sev: 'warn' }); }
+}
+// Rend la fenêtre ouverte, ou null s'il n'y a rien à demander. Posée une seule fois ; sans réponse, elle reste dans Progrès.
+export function questionAuRetour(lang = 'fr') {
+  if (globalThis.KalimatiStorage?.getItem(A_DEMANDER) !== '1') return null;
+  globalThis.KalimatiStorage.removeItem(A_DEMANDER);
+  const question = questionGenre(lang);
+  if (!question) return null;
+  const dialog = h('dialog', { class: 'lang-dialog question-retour', 'aria-label': 'Votre enfant est une fille ou un garçon ?' });
+  let ferme = false;
+  const fermer = () => {
+    if (ferme) return;
+    ferme = true;
+    if (dialog.open) dialog.close();
+    dialog.remove();
+    if (childGenderKnown()) document.dispatchEvent(new CustomEvent('kalimati-data-updated')); // les phrases à l'écran suivent la réponse
+  };
+  dialog.addEventListener('close', fermer);
+  dialog.append(h('div', { class: 'stack pad' }, question, h('button', { type: 'button', class: 'btn ghost', onclick: fermer }, 'Fermer')));
+  document.body.append(dialog);
+  dialog.showModal();
+  return dialog;
 }

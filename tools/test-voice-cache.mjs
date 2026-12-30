@@ -33,7 +33,7 @@ function load(pathname, origin) {
   vm.runInNewContext(`${profilesSource.replace(/^import .*$/gm, '').replace(/^export /gm, '')}\nglobalThis.testProfiles = { perChildKey };`, context);
   vm.runInNewContext(`${voicePacks.replace(/^import .*$/gm, '').replace(/^export /gm, '')}\nglobalThis.testVoices = { VOICE_CACHE_PREFIX, packCacheName, parentCacheName };`, context);
   vm.runInNewContext(appAddress.replace(/^export /gm, ''), context);
-  vm.runInNewContext(`${admin.replace(/^import .*$/gm, '').replace(/^export \{.*\};\s*$/gm, '').replace(/^export /gm, '')}\nglobalThis.testAdmin = { BASE_APP_URL, buildInviteUrl, buildTeamUrl };`, context);
+  vm.runInNewContext(`${admin.replace(/^import .*$/gm, '').replace(/^export \{.*\};\s*$/gm, '').replace(/^export /gm, '')}\nglobalThis.testAdmin = { BASE_APP_URL, buildInviteUrl };`, context);
   return context;
 }
 
@@ -67,10 +67,9 @@ assert.equal(main.testAdmin.BASE_APP_URL, 'https://elguellouchi.github.io/Kalima
 assert.equal(trial.testAdmin.BASE_APP_URL, 'https://elguellouchi.github.io/Kalimati/essai/');
 assert.equal(main.testAdmin.buildInviteUrl('KALI-TEST'), 'https://elguellouchi.github.io/Kalimati/?invite=KALI-TEST');
 assert.equal(trial.testAdmin.buildInviteUrl('KALI-TEST'), 'https://elguellouchi.github.io/Kalimati/essai/?invite=KALI-TEST');
-assert.equal(trial.testAdmin.buildTeamUrl('KALI-TEST-AVS'), 'https://elguellouchi.github.io/Kalimati/essai/?team=KALI-TEST-AVS');
 assert.equal(pagesWithOrigin.testAdmin.BASE_APP_URL, 'https://elguellouchi.github.io/Kalimati/essai/');
 assert.equal(vercelMain.testAdmin.buildInviteUrl('KALI-TEST'), 'https://kalimati-app.vercel.app/?invite=KALI-TEST');
-assert.equal(vercelTrial.testAdmin.buildTeamUrl('KALI-TEST-AVS'), 'https://kalimati-app.vercel.app/essai/?team=KALI-TEST-AVS');
+assert.equal(vercelTrial.testAdmin.buildInviteUrl('KALI-TEST'), 'https://kalimati-app.vercel.app/essai/?invite=KALI-TEST');
 assert.equal(vercelTrial.appBaseUrl(), 'https://kalimati-app.vercel.app/');
 assert.equal(site.testAdmin.buildInviteUrl('KALI-TEST'), 'https://app.kalimati.ma/?invite=KALI-TEST');
 assert.equal(site.voiceCachePrefix(), 'kalimati-amazigh-voices-');

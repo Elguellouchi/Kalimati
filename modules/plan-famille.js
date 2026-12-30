@@ -1,15 +1,21 @@
 // plan-famille.js — Lot AM (v11.09) : chez la famille, ce que le psychologue et l'orthophoniste ont ajouté à leur plan.
 // Rôle : le même texte dans l'aperçu du plan reçu et sur l'accueil adulte ; une question par jour et par plan (« Oui / Un peu / Pas aujourd'hui »).
-// Dépendances : db.js, util.js, languages.js, error-log.js, plan-pro.js, fiche-detail.js, mots-connus.js, ortho-mots-arabe.js, ortho-sons.js, deux-touchers.js, visuals.js, data.js.
+// Dépendances : db.js, util.js, languages.js, error-log.js, focus-goals.js, goals.js, tips-cards.js, messages-adultes.js, plan-pro.js, fiche-detail.js, mots-connus.js, ortho-mots-arabe.js, ortho-sons.js, deux-touchers.js, visuals.js, data.js.
 // API exportée : lignesDuPlan, garderPlanPro, remplirPlansPro.
 // État partagé : réglages « proPlans » et « proPlanAnswers ». Journal erreurs : LOG_TYPES.JS_RUNTIME, sans donnée personnelle.
 // Tests : tools/test-lot-am.mjs, tools/test-relecture-11.11.mjs, tools/e2e/lot-am-espaces.spec.mjs.
 // Jamais de rouge, de série de jours, ni de rappel : un jour sans réponse ne se voit nulle part.
 import * as db from '../db.js';
-import { h, dayKey } from './util.js';
+import { h, btn, dayKey } from './util.js';
 import { getDarijaScript } from './languages.js';
+import { FOCUS_KEY, PINNED_KEY, activeFocus, activePinned, removeFocus, unpinTip } from './focus-goals.js'; // lot 1 (n° 15)
+import { GOALS } from './goals.js';
+import { goalTitle } from './section-i18n.js';
+import { tipById, tipText } from './tips-cards.js';
+import { variantFor } from './lot-x-i18n.js';
+import { msg } from './messages-adultes.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { PRO_PLANS_KEY, PRO_ANSWERS_KEY, dateAVenir, finObservation, garderReponse, normalizePlansPro, normalizeReponsesPro, planProT, planProVide, rangerPlan } from './plan-pro.js';
+import { PRO_PLANS_KEY, PRO_ANSWERS_KEY, dateAVenir, finObservation, garderReponse, normalizePlansPro, normalizeReponsesPro, planProT, planProVide, planRepondu, rangerPlan, reponseDuJour } from './plan-pro.js';
 import { REPONSES_PLAN, ROLES_PRO } from './fiche-detail.js';
 import { chargerMotsConnus, nomDuMot } from './mots-connus.js';
 import { nomDuSon } from './ortho-mots-arabe.js';
@@ -60,7 +66,25 @@ export function lignesDuPlan({ role, day, recu, pro }, { lang = 'fr', mots = nul
 }
 
 // Le plan reçu remplace celui du même professionnel ; celui de l'autre ne bouge pas. `par` : lu dans le plan ou dans le nom du fichier.
-export const garderPlanPro = (plan, { par = plan.par, avant } = {}) => db.updateSetting(PRO_PLANS_KEY, (gardes) => rangerPlan(gardes, plan, { par, avant, aujourdhui: dayKey() }));
+export async function garderPlanPro(plan, { par = plan.par, avant } = {}) {
+  const aujourdhui = dayKey();
+  const dejaRepondu = Boolean(normalizeReponsesPro(await db.getSetting(PRO_ANSWERS_KEY))[par]?.[aujourdhui]); // lot 1 (n° 16)
+  return db.updateSetting(PRO_PLANS_KEY, (gardes) => rangerPlan(gardes, plan, { par, avant, aujourdhui, dejaRepondu }));
+}
+
+// Ce que ce plan a donné, et qui est encore en cours chez la famille : objectifs de la période et fiches conseils.
+async function nomsDonnes(plan, lang) {
+  const [focus, pinned] = await db.getSettings([FOCUS_KEY, PINNED_KEY]);
+  const variante = variantFor(lang, getDarijaScript());
+  const objectifs = activeFocus(focus).filter((item) => plan.focus.includes(item.goalId)).map((item) => GOALS.find((goal) => goal.id === item.goalId)).filter(Boolean).map((goal) => goalTitle(goal, lang));
+  const conseils = activePinned(pinned).filter((item) => plan.pinned.includes(item.tipId)).map((item) => tipById(item.tipId)).filter(Boolean).map((tip) => tipText(tip, variante).title);
+  return [...objectifs, ...conseils];
+}
+async function retirerDonnes(plan) {
+  const ts = Date.now();
+  await db.updateSetting(FOCUS_KEY, (liste) => plan.focus.reduce((reste, id) => removeFocus(reste, id, { ts }), liste));
+  await db.updateSetting(PINNED_KEY, (liste) => plan.pinned.reduce((reste, id) => unpinTip(reste, id, { ts }), liste));
+}
 
 async function carteDuPlan(role, plan, { lang, mots, reponse, redessiner }) {
   const script = getDarijaScript();
@@ -72,6 +96,7 @@ async function carteDuPlan(role, plan, { lang, mots, reponse, redessiner }) {
     type: 'button', class: 'plan-pro-reponse', 'data-reponse': id, 'aria-pressed': String(reponse === id),
     onclick: async () => {
       try {
+        await db.updateSetting(PRO_PLANS_KEY, (gardes) => planRepondu(gardes, role)); // lot 1 (n° 16)
         await db.updateSetting(PRO_ANSWERS_KEY, (gardees) => garderReponse(gardees, role, today, id));
         for (const bouton of boutons) bouton.setAttribute('aria-pressed', String(bouton.dataset.reponse === id));
         etat.textContent = t('rep_merci');
@@ -80,12 +105,27 @@ async function carteDuPlan(role, plan, { lang, mots, reponse, redessiner }) {
   }, t(`rep_${id}`)));
   const garde = deuxTouchers({ delai: 5000 });
   const retirer = h('button', { type: 'button', class: 'btn ghost tiny plan-pro-retirer' }, t('retirer'));
-  retirer.onclick = async () => {
-    if (!garde.confirme({ montrer: () => { retirer.textContent = t('retirer_oui'); }, cacher: () => { retirer.textContent = t('retirer'); } })) return;
+  // Lot 1 (défaut n° 15) : les objectifs et les fiches donnés par ce plan restaient sans un mot. Ils sont nommés, et l'adulte choisit.
+  const choix = h('div', { class: 'stack plan-pro-choix', hidden: true });
+  const oter = async ({ avecObjectifs = false } = {}) => {
     try {
+      if (avecObjectifs) await retirerDonnes(plan);
       await db.updateSetting(PRO_PLANS_KEY, (gardes) => { const { [role]: _, ...autres } = normalizePlansPro(gardes); return autres; });
+      if (avecObjectifs) window.dispatchEvent(new CustomEvent('kalimati-period-changed'));
       redessiner();
     } catch (error) { warn('plan_remove_failed', error); etat.textContent = t('rep_rate'); }
+  };
+  const demander = (noms) => {
+    const fermer = () => { choix.replaceChildren(); choix.hidden = true; retirer.hidden = false; };
+    choix.replaceChildren(h('p', { class: 'note' }, msg('retirer_objectifs', { liste: noms.join(', ') }, lang)),
+      btn(msg('retirer_tout', {}, lang), () => oter({ avecObjectifs: true }), 'ghost'), btn(msg('retirer_plan_seul', {}, lang), () => oter(), 'ghost'), btn(msg('retirer_non', {}, lang), fermer, 'ghost'));
+    choix.hidden = false; retirer.hidden = true;
+  };
+  retirer.onclick = async () => {
+    const noms = await nomsDonnes(plan, lang).catch((error) => { warn('plan_goals_read_failed', error); return []; });
+    if (noms.length) { demander(noms); return; }
+    if (!garde.confirme({ montrer: () => { retirer.textContent = t('retirer_oui'); }, cacher: () => { retirer.textContent = t('retirer'); } })) return;
+    await oter();
   };
   const images = await vignettes(role, plan.pro, { mots, langue: lang });
   const fin = finObservation(plan);
@@ -99,7 +139,7 @@ async function carteDuPlan(role, plan, { lang, mots, reponse, redessiner }) {
     noter,
     planProVide(role, plan.pro) ? etat : h('div', { class: 'plan-pro-jour', role: 'group', 'aria-labelledby': question }, // une date seule : rien à faire chaque jour, donc aucune question
       h('p', { id: question, class: 'plan-pro-question' }, t('question')), h('div', { class: 'plan-pro-reponses' }, boutons), etat),
-    retirer);
+    retirer, choix);
 }
 
 // Remplit une boîte vide de l'accueil adulte. Aucun plan de professionnel : la boîte reste vide, l'accueil ne change pas.
@@ -112,7 +152,7 @@ export async function remplirPlansPro(box, { lang = 'fr' } = {}) {
     const roles = ROLES_PRO.filter((role) => plans[role] && (!planProVide(role, plans[role].pro) || dateAVenir(plans[role].pro, dayKey())));
     const mots = plans.ortho?.pro?.mots?.length ? await chargerMotsConnus() : null;
     box.replaceChildren(...await Promise.all(roles.map((role) => carteDuPlan(role, plans[role], {
-      lang: langue, mots, reponse: gardees[role]?.[dayKey()] || null, redessiner: () => remplirPlansPro(box, { lang }),
+      lang: langue, mots, reponse: reponseDuJour(plans[role], gardees[role], dayKey()), redessiner: () => remplirPlansPro(box, { lang }),
     }))));
   } catch (error) { warn('plans_pro_failed', error); }
   return box;

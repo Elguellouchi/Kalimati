@@ -1,0 +1,69 @@
+# Version 11.18 — Lot 1 : réparer ce qui trompe
+
+**Préparée seulement, sur la branche `lot-1-reparations`.** Rien n'est en ligne. Une mise en ligne demande un nouveau oui écrit d'Aziz.
+
+Partie de la 11.15 (`site-cloudflare`, c0d46db). Les numéros 11.16 et 11.17 restent réservés au secours.
+
+La demande d'Aziz, le 30 décembre 2026 : « Lance lot 1 », points 1.a à 1.g du projet d'amélioration.
+
+## Ce qui change pour la famille
+- **1.a** L'assistant ne demande plus de « code Bêta ». Le bouton « Inviter l'AVS / l'Orthophoniste » est parti. Un ancien lien s'ouvre toujours : il dit qu'il ne contient pas de progrès, et montre le bon chemin.
+- **1.b** Un mauvais fichier est expliqué : ce qui a été reçu, puis quoi faire. Le mot « JSON » a disparu des écrans de la famille et du cabinet.
+- **1.c** « Fiche de réglage » s'appelle « Imprimer mes réglages ». Le bouton est dans « Grille et cartes », loin du partage. La feuille dit qu'elle ne contient pas de progrès.
+- **1.d** « Nos vraies photos » referme les réglages : la page se voit. « Plan appliqué » vient sous les yeux.
+- **1.e** Cadenas refermé, l'enfant revoit toujours son accueil. Les fenêtres d'adulte se ferment aussi, avec ce qui était écrit gardé.
+- **1.f** La sauvegarde donne le nom du fichier et où le chercher. Elle dit si les photos et les voix sont dedans. Elle est datée seulement quand l'adulte touche « Je l'ai trouvé ». Au retour, Kalimati demande « fille ou garçon ».
+- **1.g** Neuf petits défauts sont corrigés (liste plus bas).
+
+Côté enfant, rien d'autre que 1.e ne change. Aucun rouge, aucun mot médical, aucune nouvelle voix, aucune nouvelle demande à internet.
+
+## Les causes, et les cas pareils trouvés
+| Point | Cause | Aussi corrigé, car même cause |
+|---|---|---|
+| 1.a | L'assistant acceptait n'importe quel code, puis Progrès disait « Activé ✅ ». Le lien `?team=` réglait seulement un nom. | Un code de thérapeute déjà écrit là est proposé dans « Partage avec le thérapeute ». La clé de secours ne parle plus de code Bêta. L'alerte sur « le code d'invitation » ne sort plus chez une famille qui n'en a pas. |
+| 1.b | Chaque écran lisait le fichier, et montrait l'erreur de la machine. | Six endroits : cabinet (fichier et texte collé), plan, restauration, grille, texte reçu par QR, voix du Douar. Le téléphone grisait aussi certains bons fichiers. |
+| 1.c | Trois choses s'appelaient « fiche ». Celle-ci était dans « Partage », et son résumé citait l'orthophoniste. | Les résumés « JSON ou chiffré » et « Lien, QR, fiche pour l'orthophoniste » ; le nom du fichier PDF. |
+| 1.d | Les réglages restent ouverts par-dessus la page. L'aperçu du plan se referme, et la page remonte. | « Non merci », les erreurs du plan, et les messages d'un import au cabinet. |
+| 1.e | Progrès et le cabinet se redessinaient sur place, avec une phrase pour adulte. | Sept fenêtres d'adulte : « Sur moi » (côté adulte), carnet du jour, « ＋ Noter », résumé, objectifs de la période, fiches conseils, une fiche conseil. Et une fenêtre encore en train d'arriver quand le cadenas se ferme. |
+| 1.f | Le navigateur ne dit jamais où le fichier est rangé. L'écran l'affirmait, et datait la sauvegarde. La restauration marquait l'accueil guidé comme fait, seul endroit qui posait la question. | Huit phrases du même genre : fiche, plan, grille, voix, clé de secours, sauvegarde chiffrée, réglages. |
+
+## Les neuf défauts du point 1.g
+1. **N° 10** Préparer un plan : l'objectif en train d'être choisi et la recherche d'un mot s'effaçaient à chaque toucher.
+2. **N° 11** Chercher un mot en arabe ne trouvait pas le mot montré à l'écran. Même cause dans la recherche du cabinet.
+3. **N° 15** « Retirer ce plan » laissait les objectifs donnés par ce plan, sans le dire. Ils sont nommés, et l'adulte choisit.
+4. **N° 16** Un plan reçu dans la journée prenait la réponse donnée le matin à l'ancien plan.
+5. **N° 18** Cabinet : le surnom et le code tapés s'effaçaient en changeant d'espace. Même cause : renommer un dossier, et le formulaire du compte.
+6. **N° 19** « Plan préparé » restait affiché pour l'autre professionnel.
+7. **N° 20** Une marche touchée par erreur ne pouvait plus être enlevée.
+8. **N° 21** Un code avec I, O, 0 ou 1 était dit « pas complet ».
+9. **N° 22** La ligne d'un enfant, au cabinet, gardait du français en arabe et en darija.
+
+## Exigences faites
+- Les sept points, avec pour chacun un essai qui échoue sur la 11.15 et passe sur la 11.18.
+- Une famille qui a déjà un code ou un ancien lien ne perd rien, et ne reste pas bloquée.
+- Une sauvegarde de 2025, inventée, se restaure toujours.
+- Chaque phrase nouvelle existe en français, darija (deux écritures) et arabe.
+- Aucune carte déplacée, aucune donnée du téléphone effacée, aucune nouvelle table.
+
+## Exigences non faites et pourquoi
+- **Défaut n° 12** : il attend le choix C4 d'Aziz.
+- **« Envoyer mon retour Bêta »** et les deux phrases du premier démarrage : prévus au lot 5.
+- **« Options adultes » dans Parler** : prévu au lot 2.
+
+## Défauts qui restent, vus pendant ce lot (3)
+1. Le défaut n° 12, ci-dessus.
+2. Après un partage réussi depuis un iPhone, le cabinet dit encore « Plan préparé. Partagez-le avec la famille ».
+3. L'adresse de l'administrateur (`?admin=1`), cadenas fermé, montre encore une phrase pour adulte. Aucun bouton n'y mène.
+
+## Tests lancés et résultat
+- `npm test` : 159 contrôles, tous bons (157 avant ce lot, plus deux nouveaux).
+- `tools/test-lot-1-reparations.mjs` : 15 parties. Sur la 11.15, les 15 échouent.
+- `tools/test-lot-1-cadenas.mjs` : 54 contrôles. Sur la 11.15, 23 échouent.
+- `tools/e2e/lot-1-reparations.spec.mjs` : 7 essais dans de vrais navigateurs, sur les machines de GitHub.
+
+## Vérifié sur quels appareils
+- Aucun navigateur n'a tourné sur la machine de travail. Les essais de navigateur tournent sur GitHub.
+- Aucun vrai téléphone. Aucun parent, aucun professionnel n'a essayé.
+
+## Questions pour Aziz
+- Les phrases en darija et en arabe sont à relire par lui, dans un tableau à part.

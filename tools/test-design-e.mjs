@@ -50,7 +50,7 @@ has(cabinet, /'Code du dossier'/, 'le tri par code doit exister');
 has(cabinet, /h\('label', \{ class: 'cab-sort' \}, h\('span', \{\}, 'Trier'\), sort\)/, 'le tri doit rester à côté des pastilles de filtre');
 has(cabinet, /chip\('review', `⏱ À revoir · \$\{reviewCount\}`\)/, 'la pastille « À revoir » doit compter les dossiers');
 has(cabinet, /chip\('ok', `✓ À jour · \$\{okCount\}`\)/, 'la pastille « À jour » doit compter les dossiers');
-has(cabinet, /row\.record\.code\.toLowerCase\(\)\.includes\(query\)/, 'la recherche doit filtrer les codes en mémoire');
+has(cabinet, /plat\(row\.record\.code\)\.includes\(query\)/, 'la recherche doit filtrer les codes en mémoire');
 // Lot AL (A07-73) : sans accents ni majuscules des deux côtés (« eleve » trouve « Élève »).
 has(cabinet, /plat\(row\.record\.label\)\.includes\(query\)/, 'la recherche doit filtrer les surnoms en mémoire');
 // Lot K : la temporisation remet aussi la liste à 50 lignes avant de repeindre.

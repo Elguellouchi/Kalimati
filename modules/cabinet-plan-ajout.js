@@ -1,5 +1,5 @@
 // cabinet-plan-ajout.js — Lot AM (v11.09) : dans le plan pour la famille, ce que le psychologue ou l'orthophoniste ajoute aux objectifs et aux fiches conseils.
-// Dépendances : util.js, plan-pro.js, fiche-detail.js, mots-connus.js, ortho-sons.js, error-log.js.
+// Dépendances : util.js, ecran-arabe.js, lexique-search.js, plan-pro.js, fiche-detail.js, mots-connus.js, ortho-sons.js, error-log.js.
 // API exportée : ajoutDuPlan.
 // État partagé : aucun (le panneau du plan garde les choix, plan-draft.js les range).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (table des mots illisible).
@@ -9,12 +9,14 @@ import { h, dayKey } from './util.js';
 import { AIDES_APRES, AIDES_AVANT, FOIS, JOURS_OBSERVES, MAX_AIDES, MAX_MOTS, MESSAGES, MINUTES, REVOIR_SEMAINES, dateAVenir, planProT } from './plan-pro.js';
 import { COMPORTEMENTS, PLACES_SON, SONS, decaler } from './fiche-detail.js';
 import { chargerMotsConnus, nomDuMot } from './mots-connus.js';
+import { arabicText } from './ecran-arabe.js'; // lot 1 (n° 11) : le mot tel que l'écran le montre
+import { normalizeSearch } from './lexique-search.js';
 import { placesDuSon, sonsTravailles } from './ortho-sons.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const texte = (cle) => planProT(cle);
 const majuscule = (phrase) => phrase.charAt(0).toUpperCase() + phrase.slice(1);
-const plat = (text) => String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+const plat = (text) => normalizeSearch(text || ''); // sans accents ; « انا » trouve « أنا »
 // Premiers mots proposés : ceux qui servent partout, avant toute recherche.
 const MOTS_UTILES = ['c-base-encore', 'c-base-fini', 'c-base-aide-moi', 'c-base-je-veux', 'c-base-non', 'c-actions-regarder', 'c-actions-ouvrir', 'c-actions-donner', 'c-decrire-grand', 'c-decrire-dans'];
 
@@ -58,12 +60,13 @@ function ajoutPsy(pro, changer) {
   ];
 }
 
-function motsAMontrer(pro, changer) {
+// `saisie` : ce qui est écrit dans la case de recherche. Le panneau se redessine à chaque toucher ; la recherche revient telle quelle (lot 1, n° 10).
+function motsAMontrer(pro, changer, saisie) {
   const choisis = pro.mots || [];
   const box = h('div', { class: 'esp-cases esp-mots', role: 'group', 'aria-label': 'Mots à montrer en parlant' }, h('p', { class: 'note' }, 'Chargement des mots…'));
   chargerMotsConnus().then((connus) => {
     const resultats = h('div', { class: 'row wrap esp-mots-resultats' });
-    const chercher = h('input', { type: 'search', autocomplete: 'off', spellcheck: 'false', placeholder: 'Chercher un mot…', 'aria-label': 'Chercher un mot de Kalimati' });
+    const chercher = h('input', { type: 'search', autocomplete: 'off', spellcheck: 'false', placeholder: 'Chercher un mot…', 'aria-label': 'Chercher un mot de Kalimati', value: saisie.mot || '' });
     const bouton = (id, oui) => h('button', {
       type: 'button', class: 'esp-case', 'data-mot': id, 'aria-pressed': String(oui), disabled: !oui && choisis.length >= MAX_MOTS,
       onclick: () => changer({ mots: oui ? choisis.filter((un) => un !== id) : [...choisis, id] }),
@@ -71,12 +74,12 @@ function motsAMontrer(pro, changer) {
     const montrer = () => {
       const demande = plat(chercher.value);
       const ids = demande
-        ? [...connus].filter(([id, mot]) => /^c-/.test(id) && (plat(mot.fr).includes(demande) || plat(mot.dr).includes(demande) || String(mot.ar || '').includes(chercher.value.trim()))).sort((a, b) => a[1].fr.length - b[1].fr.length).slice(0, 12).map(([id]) => id)
+        ? [...connus].filter(([id, mot]) => /^c-/.test(id) && [mot.fr, mot.dr, mot.ar, arabicText(mot.fr)].some((nom) => plat(nom).includes(demande))).sort((a, b) => a[1].fr.length - b[1].fr.length).slice(0, 12).map(([id]) => id)
         : MOTS_UTILES.filter((id) => connus.has(id));
       const reste = ids.filter((id) => !choisis.includes(id));
       resultats.replaceChildren(...(reste.length ? reste.map((id) => bouton(id, false)) : [h('p', { class: 'note' }, 'Aucun mot trouvé.')]));
     };
-    chercher.oninput = montrer;
+    chercher.oninput = () => { saisie.mot = chercher.value; montrer(); };
     montrer();
     box.replaceChildren(
       h('p', { class: 'esp-cases-titre' }, `Mots à montrer en parlant (${choisis.length} sur ${MAX_MOTS})`),
@@ -113,18 +116,18 @@ function sonATravailler(pro, changer, langue) {
   ];
 }
 
-function ajoutOrtho(pro, changer, langue) {
+function ajoutOrtho(pro, changer, langue, saisie) {
   return [
     h('h4', {}, '🗣️ Exercice à la maison'),
-    motsAMontrer(pro, changer),
+    motsAMontrer(pro, changer, saisie),
     ...sonATravailler(pro, changer, langue),
     h('p', { class: 'note' }, 'Trois petites séances par semaine aident plus qu’une longue.'),
   ];
 }
 
 // `pro` : les choix de ce professionnel. `changer(morceau)` : le panneau garde le nouveau choix et se redessine. `langue` : celle de la famille, si une fiche la dit.
-export function ajoutDuPlan({ role, pro = {}, changer, langue = null }) {
+export function ajoutDuPlan({ role, pro = {}, changer, langue = null, saisie = {} }) {
   return h('div', { class: 'esp-ajout', 'data-role': role },
-    ...(role === 'psy' ? ajoutPsy(pro, changer) : ajoutOrtho(pro, changer, langue)),
+    ...(role === 'psy' ? ajoutPsy(pro, changer) : ajoutOrtho(pro, changer, langue, saisie)),
     choixRevoir(pro, changer));
 }

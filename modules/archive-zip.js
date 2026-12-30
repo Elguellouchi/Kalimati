@@ -151,7 +151,7 @@ export async function readZip(bytes) {
   const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
   const view = viewOf(data);
   const end = findEndOfCentralDirectory(view);
-  if (end < 0) throw zipError('Ce fichier .obz n’est pas une archive lisible.');
+  if (end < 0) throw Object.assign(zipError('Ce fichier .obz n’est pas une archive lisible.'), { pasUneGrille: true });
   const count = Math.min(view.getUint16(end + 10, true), ZIP_MAX_ENTRIES);
   const files = [];
   let cursor = view.getUint32(end + 16, true);

@@ -43,9 +43,9 @@ function rowIcon(name, size = 18) {
 // Lot AL (A07-45) : chaque résumé dit ce qu'il y a vraiment dessous. Les autres enfants et le thème sont dans Progrès.
 export const HUB_SECTIONS = [
   { id: 'profil', icon: 'user', title: 'Enfant et profil', note: 'Prénom, photos, carnet du jour, plan reçu' },
-  { id: 'grille', icon: 'grid', title: 'Grille et cartes', note: 'Taille, ordre, mots, photos, voix' },
-  { id: 'sauvegarde', icon: 'save', title: 'Sauvegarde et restauration', note: 'JSON ou chiffré · état de la sauvegarde' },
-  { id: 'partage', icon: 'share', title: 'Partage', note: 'Lien, QR, fiche pour l’orthophoniste' },
+  { id: 'grille', icon: 'grid', title: 'Grille et cartes', note: 'Taille, ordre, mots, photos, voix, impression' },
+  { id: 'sauvegarde', icon: 'save', title: 'Sauvegarde et restauration', note: 'Simple ou chiffrée · état de la sauvegarde' },
+  { id: 'partage', icon: 'share', title: 'Partage', note: 'Grille de mots : lien, QR, fichier' },
   { id: 'apparence', icon: 'palette', title: 'Apparence et lecture', note: 'Langue, chiffres' },
   { id: 'aide', icon: 'life-buoy', title: 'Aide et confidentialité', note: 'Tout reste sur ce téléphone' },
 ];
@@ -165,7 +165,7 @@ export function setupParentHub() {
         h('button', { type: 'button', class: 'btn ghost hub-tips-open', onclick: () => { void openTipsScreen({}); } }, 'Fiches conseils'),
         planImportBox({})),
     ],
-    grille: [labelFor('cols'), byId('relayout'), byId('pause')],
+    grille: [labelFor('cols'), byId('relayout'), byId('pause'), byId('setting-sheet-btn'), byId('setting-sheet-status')], // Lot 1 (1.c) : une feuille à garder, pas un partage
     sauvegarde: [
       byId('export'),
       backupState,
@@ -181,7 +181,6 @@ export function setupParentHub() {
       byId('obf-export-zip'),
       labelFor('obf-import'),
       byId('obf-status'),
-      byId('setting-sheet-btn'),
       byId('share-grid-btn'),
       byId('share-link-box'),
       byId('share-status'),

@@ -153,6 +153,8 @@ function obfError(message) {
   error.obf = true;
   return error;
 }
+// Lot 1 (1.b) : ce fichier n'est pas une grille lisible. L'écran le regarde, puis dit ce qui a été reçu (fichier-recu.js).
+const pasUneGrille = (message) => Object.assign(obfError(message), { pasUneGrille: true });
 
 function assertWithinSize(bytes) {
   const size = bytes && typeof bytes.byteLength === 'number' ? bytes.byteLength : 0;
@@ -341,10 +343,10 @@ export function parseObfBoard(text) {
   try {
     data = JSON.parse(String(text ?? ''));
   } catch {
-    throw obfError('Ce fichier n’est pas une grille au format ouvert (OBF).');
+    throw pasUneGrille('Ce fichier n’est pas une grille au format ouvert (OBF).');
   }
   if (!data || typeof data !== 'object' || data.format !== OBF_FORMAT) {
-    throw obfError('Ce fichier n’est pas une grille au format ouvert (OBF).');
+    throw pasUneGrille('Ce fichier n’est pas une grille au format ouvert (OBF).');
   }
   const rawButtons = Array.isArray(data.buttons) ? data.buttons : [];
   if (rawButtons.length > OBF_MAX_BUTTONS) throw obfError('Cette grille contient trop de boutons (maximum 500).');
@@ -374,7 +376,7 @@ export async function readObfFile({ bytes, fileName = '' } = {}) {
   const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
   const zip = isZip(data);
   if (zip) return readObz(data);
-  if (/\.obz$/i.test(fileName)) throw obfError('Ce fichier .obz ne contient aucune grille.');
+  if (/\.obz$/i.test(fileName)) throw pasUneGrille('Ce fichier .obz ne contient aucune grille.');
   const board = parseObfBoard(utf8Decoder.decode(data));
   return { board, boards: [board], images: [], illisibles: 0 };
 }
@@ -385,7 +387,7 @@ async function readObz(bytes) {
   const pages = files.filter((file) => /\.obf$/i.test(file.name));
   const root = manifest && typeof manifest.root === 'string' ? manifest.root : '';
   const first = pages.find((file) => file.name === root) || pages[0];
-  if (!first) throw obfError('Ce fichier .obz ne contient aucune grille.');
+  if (!first) throw pasUneGrille('Ce fichier .obz ne contient aucune grille.');
   const board = parseObfBoard(utf8Decoder.decode(first.data));
   // Lot AL (A18-26) : les autres pages du classeur. Une page abîmée est comptée, elle n'empêche pas les autres.
   const boards = [board];

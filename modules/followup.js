@@ -1,7 +1,7 @@
 // followup.js — Fiche de suivi pour le thérapeute : construite uniquement sur ce téléphone, sur toucher explicite.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17). v11.09 (Lot AM) : la famille choisit pour qui est la fiche ; chacun reçoit le détail utile à son métier.
 // Dépendances : db.js, util.js, aba.js, progress.js, spaces.js, atec.js, backup.js, brief-data.js, followup-schema.js, fiche-famille.js, mots-connus.js, error-log.js.
-// API exportée : getFollowupCode, getTherapistCode, setTherapistCode, cardCode, buildFollowupCard, followupFileName, followupFile, readFollowupFile, followupShareBox.
+// API exportée : getFollowupCode, getTherapistCode, setTherapistCode, cardCode, buildFollowupCard, followupFileName, followupFile, readFollowupFile, codeProblem, CODE_INTERDIT, followupShareBox.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (un code par panne, jamais un code de dossier).
 // Tests : tools/test-lot-al-a17.mjs, tools/test-cabinet.mjs.
@@ -24,7 +24,10 @@ import {
 } from './followup-schema.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { arabicText } from './ecran-arabe.js';
+import { lignesDonne } from './fichier-donne.js'; // Lot 1 (1.f)
+import { montrerLignes } from './fichier-recu.js';
 import { FICHE_POUR_KEY, FICHE_MOTS_KEY, lirePourQui, detailsPourLaFiche } from './fiche-famille.js';
+import { msg } from './messages-adultes.js'; // Lot 1 (1.a)
 import { chargerMotsConnus, nomDuMot } from './mots-connus.js';
 
 const warn = (code, error, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/followup.js', sev });
@@ -229,8 +232,9 @@ export function codeProblem(value) {
   if (!value || CODE_RE.test(value)) return '';
   return /^KALI-[A-Z0-9]{4}$/.test(value) ? 'interdit' : 'incomplet';
 }
+export const CODE_INTERDIT = 'Le code n’utilise jamais les lettres I et O, ni les chiffres 0 et 1. Relisez-le.';
 const CODE_NOTES = {
-  interdit: '⏳ Le code n’utilise jamais les lettres I et O, ni les chiffres 0 et 1. Relisez-le.',
+  interdit: `⏳ ${CODE_INTERDIT}`,
   incomplet: '⏳ Code incomplet : KALI- suivi de 4 lettres ou chiffres.',
 };
 
@@ -288,6 +292,14 @@ export function followupShareBox() {
     'aria-label': 'Code du dossier donné par le thérapeute (facultatif)', style: CODE_STYLE,
   });
   const therapistNote = h('p', { class: 'note' });
+  // Lot 1 (1.a) : l'assistant demandait un « code d'invitation Bêta ». Le code d'un thérapeute pouvait y être écrit par erreur : il est proposé ici.
+  const dejaLa = h('div', { class: 'code-deja-la' });
+  const proposerCode = async () => {
+    const code = String((await db.getSetting('activeInviteCode')) || '').toUpperCase();
+    if (!CODE_RE.test(code) || code === 'KALI-BETA' || therapistInput.value) return; // « KALI-BETA » : posé par l'assistant quand la case restait vide
+    dejaLa.replaceChildren(h('p', { class: 'note' }, msg('code_deja_la', { code })),
+      btn(msg('code_utiliser'), () => { therapistInput.value = code; codeTape(); }, 'ghost'));
+  };
   const prepareBtn = btn('📦 Préparer la fiche', async () => prepare(), 'primary');
   const sendBtn = btn('📤 Envoyer au thérapeute', async () => send(), 'primary');
   const saveBtn = btn('💾 Enregistrer le fichier', async () => save());
@@ -338,7 +350,8 @@ export function followupShareBox() {
     }
   };
 
-  therapistInput.addEventListener('input', () => {
+  const codeTape = () => {
+    dejaLa.replaceChildren();
     therapistInput.value = therapistInput.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
     invalidate();
     const problem = codeProblem(therapistInput.value);
@@ -351,7 +364,8 @@ export function followupShareBox() {
       ? '✅ La fiche utilisera le code donné par le thérapeute.'
       : 'Sans code du thérapeute, la fiche utilise le code de cette famille.';
     void keepCode(therapistInput.value);
-  });
+  };
+  therapistInput.addEventListener('input', codeTape);
 
   async function prepare() {
     if (busy) return;
@@ -394,7 +408,8 @@ export function followupShareBox() {
     button.disabled = true;
     try {
       const result = await deliverBackup(prepared.file, { title: arabicText('Fiche Kalimati') });
-      status.textContent = messages[result] || messages.downloaded;
+      // Lot 1 (1.f) : téléchargé, on donne le nom du fichier et où le chercher ; Kalimati ne sait pas où le téléphone l'a mis.
+      if (messages[result]) status.textContent = messages[result]; else montrerLignes(status, lignesDonne(prepared.file.name, 'donne_envoyer'));
     } catch (err) {
       warn('followup_deliver_failed', err);
       status.textContent = `⚠️ ${err?.message || err}`;
@@ -404,12 +419,10 @@ export function followupShareBox() {
   }
   const send = () => deliver(sendBtn, {
     shared: '✅ Fiche partagée.',
-    downloaded: '✅ Fichier rangé dans Téléchargements. Il reste à l’envoyer au thérapeute.',
     cancelled: 'Envoi annulé. La fiche reste prête.',
   });
   const save = () => deliver(saveBtn, {
     shared: '✅ Fiche partagée.',
-    downloaded: '✅ Fichier prêt (dossier Téléchargements).',
     cancelled: 'Enregistrement annulé.',
   });
 
@@ -420,6 +433,7 @@ export function followupShareBox() {
     h('p', { class: 'note' }, 'Un seul code pour votre enfant : donnez le même au psychologue et à l’orthophoniste.'),
     h('label', { class: 'field' }, 'Code du dossier de votre enfant (donné par le thérapeute)', therapistInput),
     therapistNote,
+    dejaLa,
     h('details', { class: 'cab-privacy' }, h('summary', {}, '🔒 Ce que contient la fiche — et ce qui ne part jamais'),
       h('div', { class: 'stack' },
         h('p', {}, '✅ Contient : tranche d’âge, scores d’autonomie, objectifs travaillés, essais par rôle (psychologue, famille, école/AVS), routines sans aide ou avec rappel, activité orthophonie, journal ABC, dernier score du bilan inspiré de l’ATEC, comptes du carnet des 28 derniers jours (sommeil, santé, repas, école, moments difficiles…), dates des changements notés (santé, école, maison, vacances), objectifs de la période et fiches conseils.'),
@@ -436,9 +450,11 @@ export function followupShareBox() {
   void refreshCode();
   getTherapistCode().then((code) => {
     codeRead = true;
-    if (!code || therapistInput.value) return;
+    if (therapistInput.value) return undefined;
+    if (!code) return proposerCode();
     therapistInput.value = code;
     therapistNote.textContent = '✅ La fiche utilisera le code donné par le thérapeute.';
+    return undefined;
   }).catch((error) => warn('followup_code_read_failed', error));
 
   return h('section', { class: 'card-box' },

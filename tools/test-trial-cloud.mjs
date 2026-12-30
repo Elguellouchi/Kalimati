@@ -105,7 +105,7 @@ assert.match(cloudSource, /Version d’essai : synchronisation et cohorte désac
   'Le bloc Synchronisation doit afficher le message fixe d’essai');
 // Lecture T08 : le message existe dans cloud-sync.js, mais c'est cloud-cohort.js qui l'affiche.
 assert.match(cohortSource, /textContent = isTrial\(\)\s*\? TRIAL_CLOUD_MESSAGE/, 'Le message d’essai doit être montré dans le bloc Synchronisation');
-const exportButton = /btn\('📥 Exporter le rapport clinique pseudonymisé \(JSON\)'[\s\S]{0,180}/.exec(cohortSource);
+const exportButton = /btn\('📥 Exporter le rapport clinique pseudonymisé \(fichier de données\)'[\s\S]{0,180}/.exec(cohortSource);
 assert.ok(exportButton && !exportButton[0].includes('disabled'), 'l’export local reste actif');
 
 console.log('✅ Version d’essai : Supabase et la cohorte sont refusés avant lecture, écriture et transport.');

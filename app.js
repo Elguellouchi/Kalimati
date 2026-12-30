@@ -14,7 +14,7 @@ import { toiletReminder, logToilet } from './modules/ex-autonomy.js';
 import { loadLevels } from './modules/levels.js';
 import { marquerDepart } from './modules/objectifs-atteints.js';
 import { openCalm } from './modules/calm.js';
-import { setupPause } from './modules/pause.js'; import { startReadyServices } from './modules/boot-readiness.js';
+import { setupPause } from './modules/pause.js'; import { versLEnfant } from './modules/cadenas-referme.js'; import { startReadyServices } from './modules/boot-readiness.js';
 import { paintBackupPill, setupShellPills, paintCalmLabel } from './modules/shell-pills.js'; // Lot I (v10.79) : pilules de la coque
 import { setupParentHub } from './modules/parent-hub.js'; import { setupSwitchScan } from './modules/switch-scan-ui.js'; // Lot C (v10.73), Lot N2
 import { langInfo, isAmazighLang, isAmazighScript, isDarijaScript, setDarijaScript, isExtraLang, cardWord, hasWord, cardSpeechText, ui, spokenUi } from './modules/languages.js';
@@ -320,6 +320,7 @@ const ecranAdulteOuvert = () => { const view = $('#view'); return Boolean(view.q
 function renderAll({ doux = false } = {}) {
   const cadenasReferme = etaitParent && !state.parent;
   etaitParent = state.parent;
+  if (cadenasReferme) versLEnfant(state); // Lot 1 (1.e) : jamais l'enfant devant un écran d'adulte
   document.body.classList.toggle('parent', state.parent);
   // v10.5 (A06) : le cadenas dit son état aux lecteurs d'écran.
   const lockEl = $('#lock');
@@ -428,7 +429,7 @@ function setupParentPanel() {
   let open = globalThis.KalimatiStorage.getItem('kalimati-pb-open') === '1';
   const apply = () => { bar.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); };
   toggle.onclick = () => { open = !open; apply(); if (!globalThis.KalimatiStorage.setItem('kalimati-pb-open', open ? '1' : '0')) noter('panel_state_save_failed')(); };
-  document.addEventListener('click', (event) => { if (open && event.target?.closest?.('#spaces .space-btn')) toggle.click(); }, true); // Lot AE : un onglet du bas montre son écran, plus caché par les réglages
+  document.addEventListener('click', (event) => { if (open && event.target?.closest?.('#spaces .space-btn, #photos')) toggle.click(); }, true); // Lot AE : un onglet du bas montre son écran, plus caché par les réglages ; lot 1 (1.d) : « Nos vraies photos » aussi
   apply();
 }
 
@@ -665,6 +666,7 @@ async function init() {
   await handleUrlEntry().catch(noter('url_entry_failed')); // Lot AL (A05-06) : une invitation illisible n'arrête jamais l'ouverture
   // Lot 14 (L14-05) : un lien #grille=… propose une NOUVELLE grille, sans rien effacer.
   await shareUi.handleShareLink();
+  if (globalThis.KalimatiStorage.getItem('kalimati-demander-genre')) import('./modules/genre-enfant.js').then((m) => m.questionAuRetour(state.lang)).catch(noter('genre_apres_retour')); // Lot 1 (1.f)
   window.addEventListener('hashchange', () => { void shareUi.handleShareLink(); }); // Lot AL (A18-36) : lien collé quand Kalimati est déjà ouvert
   setupReminder();
   // v10.1 : lien #key=KALI-SYNC-… (clé gardée dans le téléphone) + synchro auto si le parent l'a activée. Ne bloque jamais l'ouverture.

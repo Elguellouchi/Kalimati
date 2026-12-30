@@ -133,12 +133,13 @@ for (const rel of ['modules/share-link.js', 'modules/share-ui.js', 'modules/sett
   }
 }
 
-// ---------- 6. Fiche de réglage : un vrai PDF A4, fabriqué dans le téléphone ----------
+// ---------- 6. « Imprimer mes réglages » : un vrai PDF A4, fabriqué dans le téléphone ----------
 ok(colsLabel(2) === 'Très grandes' && colsLabel(4) === 'Moyennes', 'la taille des cases est écrite en mots simples');
 ok(langLabel('dr') === 'Darija' && langLabel('ar') === 'Arabe', 'la langue est écrite en clair');
 const model = buildSettingSheetModel({ cards, cols: 4, lang: 'fr', studyMode: true, date: new Date(2026, 11, 4) });
 const modelText = model.lines.join('\n');
-ok(model.title === 'Fiche de réglage', 'la fiche a un titre simple');
+ok(model.title === 'Mes réglages Kalimati', 'la feuille a un titre simple, qui ne ressemble pas à la fiche du thérapeute'); // lot 1 (1.c)
+ok(model.end.includes('Cette feuille ne contient pas de progrès.'), 'et elle dit qu’elle ne contient pas de progrès');
 ok(modelText.includes('Date : 04/12/2026'), 'la date du jour est sur la fiche');
 ok(modelText.includes('Langue : Français'), 'la langue est sur la fiche');
 ok(modelText.includes('Moyennes (4 colonnes)'), 'la taille des cases est sur la fiche');
@@ -152,7 +153,7 @@ const text = Buffer.from(pdf).toString('latin1');
 ok(text.startsWith('%PDF-'), 'le fichier commence comme un PDF');
 ok(text.trimEnd().endsWith('%%EOF'), 'le fichier se termine comme un PDF');
 ok(text.includes('/MediaBox [0 0 595 842]'), 'la page est au format A4');
-ok(text.includes('Fiche de réglage') && text.includes('Maman') && text.includes('Mode étude'), 'le texte lisible est dans le PDF');
+ok(text.includes('Mes réglages Kalimati') && text.includes('Maman') && text.includes('Mode étude'), 'le texte lisible est dans le PDF');
 ok(text.includes('/Helvetica'), 'le PDF utilise une police standard (aucune ressource externe)');
 ok(pdf.length > 500, 'le PDF n’est pas vide');
 

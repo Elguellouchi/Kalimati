@@ -97,8 +97,8 @@ function makeFollowup(code, day, { withBrief = true, focusGoal = 'D.1', tip = 'm
 }
 
 async function importFiche(page, card) {
-  await page.locator('textarea[aria-label="Contenu JSON de la fiche"]').fill(JSON.stringify(card));
-  await page.getByRole('button', { name: 'Importer le contenu collé' }).click();
+  await page.locator('textarea[aria-label="Texte de la fiche reçue"]').fill(JSON.stringify(card));
+  await page.getByRole('button', { name: 'Importer le texte collé' }).click();
   await expect(page.locator('.cab-tabs')).toBeVisible();
 }
 

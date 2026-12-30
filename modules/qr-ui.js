@@ -27,6 +27,7 @@ import {
   QR_NAME, buildQrParts, cardsFromQr, decodeQrText, extractQrParts, mergeQrParts,
 } from './qr-transfer.js';
 import { SHARE_NAME, cardsFromShare, decodeShare, shareCodeFromText } from './share-link.js';
+import { expliquer, montrerLignes } from './fichier-recu.js'; // Lot 1 (1.b)
 import { h, btn } from './util.js';
 
 const STRINGS = {
@@ -411,7 +412,7 @@ export function createQrUi(app) {
     if (lien) return ajouter(() => decodeShare(lien), status);
     if (!parts.length) {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'qr_text_without_grid', { module: 'qr-ui.js:receive', sev: 'warn' });
-      setStatus(status, text.emptyText);
+      montrerLignes(status, await expliquer({ texte: raw, lieu: 'qr' })); // Lot 1 (1.b)
       return false;
     }
     return ingestCollected(parts, status);

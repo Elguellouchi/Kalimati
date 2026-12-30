@@ -1,4 +1,4 @@
-// Lot 14 (L14-07) : dans un vrai navigateur — accueil guidé en 3 étapes, fiche de réglage PDF,
+// Lot 14 (L14-07) : dans un vrai navigateur — accueil guidé en 3 étapes, « Imprimer mes réglages » (PDF),
 // lien de partage et import comme NOUVELLE grille. Aucun rouge, aucun son d'échec,
 // mouvement réduit respecté. Tout reste sur le téléphone.
 import { test, expect } from '@playwright/test';
@@ -61,7 +61,7 @@ test('L14-07 a — premier lancement : langue, 1 à 3 mots, grille prête', asyn
   await expect(page.locator('.onboarding-callout')).toHaveCount(0);
 });
 
-test('L14-07 b — fiche de réglage : un vrai PDF A4, fabriqué sans réseau', async ({ page }) => {
+test('L14-07 b — « Imprimer mes réglages » : un vrai PDF A4, fabriqué sans réseau', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openTalkGrid(page);
   await unlockParent(page);
@@ -77,7 +77,9 @@ test('L14-07 b — fiche de réglage : un vrai PDF A4, fabriqué sans réseau', 
   expect(download.suggestedFilename()).toMatch(/\.pdf$/);
   const text = readFileSync(await download.path()).toString('latin1');
   expect(text.startsWith('%PDF-')).toBe(true);
-  expect(text).toContain('Fiche de réglage');
+  expect(download.suggestedFilename()).toMatch(/^kalimati-reglages-/); // lot 1 (1.c) : ne ressemble plus à la fiche du thérapeute
+  expect(text).toContain('Mes réglages Kalimati');
+  expect(text).toContain('ne contient pas de progrès');
   expect(text).toContain('Date :');
   expect(text).toContain('Langue : Français');
   expect(text).toContain('Taille des cases');

@@ -404,7 +404,8 @@ assert.match((await beta.createBetaInvite({})).code, /^KALI-003-/, 'A05-40 : un 
 for (let i = 0; i < 3; i += 1) await beta.activateInviteCode(pair[1].code);
 list = await beta.getBetaInvites();
 assert.equal(list.find((i) => i.code === pair[1].code).usedDevices, 1, 'A05-38 : un même téléphone compte une fois');
-assert.doesNotMatch(decodeURIComponent(beta.buildWhatsAppTeamLink('KALI-001-AVS-ABCD', 'AVS', 'Prénom')), /Prénom/, 'A05-24');
+// A05-24 disait : jamais le prénom dans le message d'équipe. Lot 1 (11.18) : ce lien n'envoyait aucun progrès, il ne peut plus être créé du tout.
+assert.deepEqual([beta.buildWhatsAppTeamLink, beta.buildTeamUrl], [undefined, undefined], 'lot 1 : plus de lien d’équipe à créer');
 
 const { checkInviteEntry } = await import('../modules/invite-boot.js');
 faults.write = (name) => name === 'settings';
