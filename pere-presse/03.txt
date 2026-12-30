@@ -1,5 +1,5 @@
 image 03 · 360x780 · téléphone 1
-geste : {"do": "toucher", "texte": "Manger"}
+geste : {"do": "toucher", "texte": "🧸 Jouer"}
 la page elle-même ne défile pas (une partie peut défiler)
 bouton « Retour » centre=(318,54)
 texte « Choisissez 1 à 3 mots pour commencer » centre=(180,165)
