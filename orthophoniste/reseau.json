@@ -2,12 +2,12 @@
  "testeur_simule": "orthophoniste",
  "version": "v11.18",
  "navigateur": "chromium",
- "gestes_joues": 36,
- "arret": "« Envoyer un plan à la famille » n'est pas visible sur cet écran",
+ "gestes_joues": 38,
+ "arret": null,
  "essai_de_sortie": {
   "https://example.com/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://example.com/",
   "https://api.arasaac.org/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://api.arasaac.org/"
  },
  "adresses_exterieures_demandees": {},
- "secondes": 78
+ "secondes": 87
 }

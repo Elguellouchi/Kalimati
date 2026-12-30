@@ -1,0 +1,17 @@
+{
+  "kind": "kalimati-plan",
+  "v": 2,
+  "day": "2026-12-30",
+  "par": "ortho",
+  "focus": [],
+  "pinned": [
+    "ajouter_mot"
+  ],
+  "pro": {
+    "mots": [
+      "c-actions-regarder",
+      "c-actions-donner"
+    ],
+    "revoir": "2027-01-27"
+  }
+}
