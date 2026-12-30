@@ -1,0 +1,22 @@
+image 09 · 320x568 · téléphone 1
+geste : {"do": "toucher", "texte": "Réglages parent"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button#pb-toggle « Réglages parentVersion d’essai »
+bouton « Langue : Français. Changer de langue » centre=(278,44)
+bouton « Réglages parent » centre=(85,111)
+bouton « Toilettes, 0 sur 4 » centre=(240,161)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(34,211)
+bouton « Sauvegarde · jamais » centre=(95,161)
+texte « Réglages parent » centre=(132,256)
+texte « Mon enfant · 1 enfant sur ce téléphone » centre=(132,287)
+bouton « Fermer les réglages » centre=(282,267)
+texte « Jamais sauvegardé sur ce téléphone.Sauvegarder » centre=(160,346)
+bouton « Sauvegarder » centre=(249,346)
+bouton « Enfant et profil Prénom, photos, carnet du jour, plan reçu » centre=(160,418)
+bouton « 🪄 Assistant profil » centre=(160,479)
+bouton « Accueil » centre=(30,532)
+bouton « Parler » centre=(81,532)
+bouton « Jeux » centre=(132,532)
+bouton « Ma journée » centre=(183,532)
+bouton « Émotions » centre=(237,532)
+bouton « Progrès » centre=(290,532)
