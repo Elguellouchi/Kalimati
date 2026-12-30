@@ -60,8 +60,10 @@ async function glisser(nom, exige) {
   if (exige) note(bon, `glissement, ${nom}`, detail); else dire(`glissement, ${nom} : ${bon ? 'BON' : 'NE MONTE PAS'} — ${detail}`);
 }
 const montrer = async () => { await page.locator('.model-toggle').first().evaluate((el) => el.click()); await pause(1200); await placer(); };
+// « Je montre » n'a de bouton que cadenas fermé, dans « Options adultes » : cadenas ouvert, l'adulte montre déjà.
 async function lesTroisGlissements(version, exige) {
-  await parler(); await glisser(`${version}, cadenas fermé`, exige); await cadenas(); await parler(); await glisser(`${version}, cadenas ouvert`, exige); await montrer(); await glisser(`${version}, Je montre, cadenas ouvert`, exige); await montrer();
+  await parler(); await glisser(`${version}, cadenas fermé`, exige); await montrer(); await page.locator('.talk.modeling').waitFor(); await glisser(`${version}, Je montre, cadenas fermé`, exige); await montrer();
+  await cadenas(); await parler(); await glisser(`${version}, cadenas ouvert`, exige); await page.locator('#lock').evaluate((el) => el.click()); await pause(1000);
 }
 
 try {
