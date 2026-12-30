@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "pere-presse",
- "depuis": 19,
+ "depuis": 22,
  "gestes": [
   {
    "do": "toucher",
@@ -108,6 +108,14 @@
    "nom": "photo-doudou-invente.png"
   },
   {
+   "do": "toucher",
+   "texte": "Mot en français"
+  },
+  {
+   "do": "ecrire",
+   "texte": "doudou"
+  },
+  {
    "do": "glisser",
    "x1": 180,
    "y1": 700,
@@ -120,6 +128,17 @@
    "y1": 700,
    "x2": 180,
    "y2": 100
+  },
+  {
+   "do": "toucher",
+   "texte": "Enregistrer la carte"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
   }
  ]
 }
