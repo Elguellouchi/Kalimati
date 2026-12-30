@@ -1,7 +1,7 @@
 image 21 · 393x727 · téléphone 1
-geste : {"do": "toucher", "texte": "Enregistrer la carte"}
+geste : {"do": "fenetre", "n": 2}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : button#ed-save « Enregistrer la carte »
+À CÔTÉ : fenêtre 2 de Kalimati
 bouton « Langue : Français. Changer de langue » centre=(346,44)
 bouton « Réglages parent » centre=(84,110)
 bouton « Toilettes, 0 sur 4 » centre=(70,160)
@@ -12,7 +12,7 @@ bouton « Eau · الما » centre=(55,317)
 bouton « Lait · حليب » centre=(149,317)
 bouton « Jus · عصير » centre=(244,317)
 bouton « Coca-cola · كوكا » centre=(338,317)
-bouton « Seul » centre=(55,424)
+bouton « Zizou » centre=(55,424)
 bouton « ＋ Ajouter » centre=(149,424)
 bouton « S'il te plaît » centre=(64,576)
 bouton « Encore » centre=(161,576)

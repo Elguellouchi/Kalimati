@@ -1,5 +1,5 @@
 image 22 · 393x727 · téléphone 1
-geste : {"do": "attendre", "s": 2}
+geste : {"do": "attendre", "s": 1}
 la page elle-même ne défile pas (une partie peut défiler)
 bouton « Langue : Français. Changer de langue » centre=(346,44)
 bouton « Réglages parent » centre=(84,110)
@@ -11,7 +11,7 @@ bouton « Eau · الما » centre=(55,317)
 bouton « Lait · حليب » centre=(149,317)
 bouton « Jus · عصير » centre=(244,317)
 bouton « Coca-cola · كوكا » centre=(338,317)
-bouton « Seul » centre=(55,424)
+bouton « Zizou » centre=(55,424)
 bouton « ＋ Ajouter » centre=(149,424)
 bouton « S'il te plaît » centre=(64,576)
 bouton « Encore » centre=(161,576)

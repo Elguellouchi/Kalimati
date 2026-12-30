@@ -1,7 +1,7 @@
 image 09 · 393x727 · téléphone 1
-geste : {"do": "chercher", "texte": "Mot en français"}
+geste : {"do": "toucher", "x": 196, "y": 595}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : trouvé après 0 défilement(s)
+À CÔTÉ : toucher reçu par : input#ed-fr «  »
 texte « Nouvelle carte » centre=(196,61)
 texte « Aperçu et image » centre=(108,93)
 bouton « 🔍 Pictogramme (ARASAAC) » centre=(161,406)
