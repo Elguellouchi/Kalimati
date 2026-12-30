@@ -1,0 +1,3 @@
+image 27 · 353x745 · téléphone 1
+geste : {"do": "toucher", "x": 148, "y": 703}
+la page elle-même ne défile pas (une partie peut défiler)
