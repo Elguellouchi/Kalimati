@@ -4,9 +4,6 @@
  "depuis": 0,
  "gestes": [
   {
-   "do": "mesurer"
-  },
-  {
    "do": "toucher",
    "texte": "Commencer maintenant"
   },
@@ -20,49 +17,23 @@
   },
   {
    "do": "toucher",
-   "texte": "🧸 Jouer"
-  },
-  {
-   "do": "toucher",
-   "texte": "🍽️ Manger"
-  },
-  {
-   "do": "toucher",
    "texte": "Suivant"
   },
   {
-   "do": "defiler",
-   "sens": "bas"
+   "do": "chercher",
+   "texte": "Afficher ma grille"
   },
   {
    "do": "toucher",
    "texte": "Afficher ma grille"
   },
   {
-   "do": "toucher",
-   "texte": "Mode parent"
-  },
-  {
-   "do": "tenir",
-   "texte": "Mode parent",
-   "s": 1.5
-  },
-  {
-   "do": "tenir",
-   "texte": "Mode parent",
-   "s": 3.5
-  },
-  {
-   "do": "toucher",
-   "texte": "Accueil"
-  },
-  {
    "do": "defiler",
    "sens": "bas"
   },
   {
-   "do": "toucher",
-   "texte": "Parler"
+   "do": "defiler",
+   "sens": "bas"
   },
   {
    "do": "toucher",
