@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "controle-ta",
- "depuis": 0,
+ "depuis": 7,
  "gestes": [
   {
    "do": "toucher",
@@ -28,8 +28,78 @@
    "texte": "Afficher ma grille"
   },
   {
-   "do": "attendre",
-   "s": 1
+   "do": "toucher",
+   "texte": "Manger · "
+  },
+  {
+   "do": "toucher",
+   "texte": "Boire · "
+  },
+  {
+   "do": "toucher",
+   "texte": "Effacer le dernier mot"
+  },
+  {
+   "do": "toucher",
+   "texte": "Effacer le dernier mot"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "toucher",
+   "texte": "Oui"
+  },
+  {
+   "do": "toucher",
+   "texte": "Encore"
+  },
+  {
+   "do": "toucher",
+   "texte": "Effacer le dernier mot"
+  },
+  {
+   "do": "toucher",
+   "texte": "Effacer le dernier mot"
+  },
+  {
+   "do": "toucher",
+   "texte": "🥤 Boire"
+  },
+  {
+   "do": "toucher",
+   "texte": "Eau"
+  },
+  {
+   "do": "toucher",
+   "texte": "Effacer le dernier mot"
+  },
+  {
+   "do": "tourner"
+  },
+  {
+   "do": "toucher",
+   "texte": "Eau"
+  },
+  {
+   "do": "toucher",
+   "texte": "Effacer le dernier mot"
+  },
+  {
+   "do": "toucher",
+   "texte": "⭐ Mes mots"
+  },
+  {
+   "do": "toucher",
+   "texte": "Je veux"
+  },
+  {
+   "do": "toucher",
+   "texte": "Dire la phrase"
   }
  ]
 }
