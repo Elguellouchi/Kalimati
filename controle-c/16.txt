@@ -1,0 +1,17 @@
+image 16 · 320x568 · téléphone 1
+geste : {"do": "toucher", "texte": "Accueil"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Accueil »
+bouton « Réglages parent » centre=(85,30)
+bouton « Toilettes, 0 sur 4 » centre=(240,80)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(34,130)
+bouton « Sauvegarde · jamais » centre=(95,80)
+bouton « Bonjour Mon enfant ! Qu’est-ce qu’on fait aujourd’hui ? » centre=(160,226)
+bouton « Parler Mes cartes et ma voix » centre=(82,348)
+bouton « Jeux Les jeux pour apprendre » centre=(238,348)
+bouton « Accueil » centre=(30,532)
+bouton « Parler » centre=(81,532)
+bouton « Jeux » centre=(132,532)
+bouton « Ma journée » centre=(183,532)
+bouton « Émotions » centre=(237,532)
+bouton « Progrès » centre=(290,532)
