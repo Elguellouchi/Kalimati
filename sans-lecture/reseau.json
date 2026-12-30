@@ -2,7 +2,7 @@
  "testeur_simule": "sans-lecture",
  "version": "v11.15",
  "navigateur": "chromium",
- "gestes_joues": 24,
+ "gestes_joues": 25,
  "arret": null,
  "essai_de_sortie": {
   "https://example.com/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://example.com/",
