@@ -1,0 +1,15 @@
+image 12 · 393x727 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+texte « Mots et lecture » centre=(104,30)
+case « Mot en français » (valeur : Doudoublanc) centre=(196,88)
+case « Petit texte sous le mot (ex. « Ma sœur ») » centre=(196,163)
+case « Mot en darija (lettres latines) » (valeur : Doudoublanc) centre=(196,238)
+case « Mot en darija (lettres arabes, pour la voix arabe) » centre=(196,332)
+case « Emoji (si pas d'image) » (valeur : 🧸) centre=(196,415)
+texte « Place et couleur » centre=(106,466)
+case « Catégorie Essentiel Manger Boire Jouer Actions Personnes Besoins Émotions Décrire Lieux Animaux Corps Vêtement » (valeur : Essentiel) (choix : Essentiel | Manger | Boire | Jouer | Actions | Personnes | Besoins | Émotions | Décrire | Lieux | Animaux | Corps | Vêtements | Maison | École | Temps et dates | Nature | Transport | Métiers | Hygiène | Nombres | Outils | Mes premiers mots) centre=(121,543)
+case « Couleur (rôle dans la phrase) Personnes / pronoms Verbes d’action Noms / objets / aliments Adjectifs / couleur » (valeur : Personnes / pronoms) (choix : Personnes / pronoms | Verbes d’action | Noms / objets / aliments | Adjectifs / couleurs / émotions | Mots sociaux / urgences) centre=(272,543)
+case « Ligne » (valeur : 1) centre=(121,618)
+case « Colonne » (valeur : 1) centre=(272,618)
+bouton « Masquer (la place reste vide) » (valeur : off) centre=(196,670)

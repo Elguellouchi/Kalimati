@@ -1,0 +1,22 @@
+image 33 · 393x727 · téléphone 2
+geste : {"do": "fichier", "nom": "kalimati-sauvegarde-2026-12-30.json"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : fichier donné : kalimati-sauvegarde-2026-12-30.json
+À CÔTÉ : le téléphone affiche une fenêtre : « Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 30/12/2026. Ajouter 97 cartes de la sauvegarde ? Elle contient aussi : • 24 notes du journal des comportements • 77 notes d’orthophonie Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés. ». Réponse donnée : OK.
+À CÔTÉ : le téléphone affiche une fenêtre : « ✅ Sauvegarde ajoutée. Cartes ajoutées ou complétées : 4. Les photos et les voix du fichier sont revenues. Kalimati se rouvre. ». Un seul bouton, OK : touché.
+bouton « Langue : Français. Changer de langue » centre=(294,44)
+bouton « Toilettes, 0 sur 4 » centre=(61,116)
+bouton « Pause » centre=(166,116)
+bouton « Aide » centre=(270,116)
+bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(353,116)
+bouton « Bonjour Mon enfant ! Qu’est-ce qu’on fait aujourd’hui ? » centre=(196,268)
+bouton « Parler Mes cartes et ma voix » centre=(101,375)
+bouton « Jeux Les jeux pour apprendre » centre=(292,375)
+bouton « Ma journée Ma routine du matin et du soir » centre=(101,520)
+bouton « Émotions Content, triste, fâché… » centre=(292,520)
+bouton « Maintenant : Faire ses devoirs 8 étapes · puis jouer / ranger sa chambre › » centre=(196,635)
+bouton « Accueil » centre=(36,690)
+bouton « Parler » centre=(100,690)
+bouton « Jeux » centre=(164,690)
+bouton « Ma journée » centre=(229,690)
+bouton « Émotions » centre=(293,690)
