@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "mere-darija",
- "depuis": 9,
+ "depuis": 12,
  "gestes": [
   {
    "do": "toucher",
@@ -47,6 +47,10 @@
   {
    "do": "toucher",
    "texte": "وريني الشبكة"
+  },
+  {
+   "do": "toucher",
+   "texte": "ناكل"
   }
  ]
 }
