@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "pere-presse",
- "depuis": 12,
+ "depuis": 13,
  "gestes": [
   {
    "do": "toucher",
@@ -50,6 +50,11 @@
   {
    "do": "toucher",
    "texte": "Espace adulte"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent verrouillé",
+   "s": 3.5
   }
  ]
 }
