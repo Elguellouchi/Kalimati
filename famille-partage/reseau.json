@@ -2,12 +2,12 @@
  "testeur_simule": "famille-partage",
  "version": "v11.18",
  "navigateur": "chromium",
- "gestes_joues": 28,
+ "gestes_joues": 31,
  "arret": null,
  "essai_de_sortie": {
   "https://example.com/": "refusée : Page.goto: Timeout 8000ms exceeded.",
   "https://api.arasaac.org/": "refusée : Page.goto: Timeout 8000ms exceeded."
  },
  "adresses_exterieures_demandees": {},
- "secondes": 100
+ "secondes": 105
 }
