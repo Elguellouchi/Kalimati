@@ -1,11 +1,16 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-rouge-vert",
- "depuis": 1,
+ "depuis": 2,
  "gestes": [
   {
    "do": "toucher",
    "texte": "Espace adulte"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent verrouillé",
+   "s": 3.5
   }
  ]
 }
