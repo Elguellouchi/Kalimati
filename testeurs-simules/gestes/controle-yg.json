@@ -8,33 +8,6 @@
    "texte": "Parler"
   },
   {
-   "do": "double",
-   "texte": "Encore",
-   "ms": 150
-  },
-  {
-   "do": "toucher",
-   "texte": "Dire la phrase"
-  },
-  {
-   "do": "double",
-   "texte": "Effacer le dernier mot",
-   "ms": 150
-  },
-  {
-   "do": "double",
-   "texte": "Langue",
-   "ms": 60
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "toucher",
-   "texte": "Fermer"
-  },
-  {
    "do": "toucher",
    "texte": "Oui"
   },
@@ -67,12 +40,27 @@
    "texte": "Effacer le dernier mot"
   },
   {
+   "do": "double",
+   "texte": "Oui",
+   "ms": 300
+  },
+  {
+   "do": "double",
+   "texte": "🍽️ Manger",
+   "ms": 150
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
    "do": "toucher",
    "texte": "Accueil"
   },
   {
-   "do": "toucher",
-   "texte": "Jeux"
+   "do": "double",
+   "texte": "Jeux",
+   "ms": 150
   },
   {
    "do": "defiler",
@@ -88,11 +76,7 @@
   },
   {
    "do": "toucher",
-   "texte": "🍽️ Manger"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
+   "texte": "⭐ Mes mots"
   },
   {
    "do": "toucher",
@@ -117,6 +101,10 @@
   {
    "do": "toucher",
    "texte": "Accueil"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   }
  ]
 }
