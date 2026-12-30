@@ -1,0 +1,96 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-l",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Orthophoniste"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "tenir",
+   "texte": "Ouvrir mon espace",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Importer une fiche"
+  },
+  {
+   "do": "toucher",
+   "texte": "📂 Choisir un fichier"
+  },
+  {
+   "do": "fichier",
+   "nom": "Fiche-exemple-KALI-7Q4M-complete.json"
+  },
+  {
+   "do": "toucher",
+   "texte": "Retour au cabinet"
+  },
+  {
+   "do": "toucher",
+   "texte": "Importer une fiche"
+  },
+  {
+   "do": "toucher",
+   "texte": "📂 Choisir un fichier"
+  },
+  {
+   "do": "fichier",
+   "nom": "Fiche-exemple-KALI-9TR2.json"
+  },
+  {
+   "do": "toucher",
+   "texte": "Notes"
+  },
+  {
+   "do": "toucher",
+   "texte": "Retour au cabinet"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "KALI-7Q4M"
+  },
+  {
+   "do": "toucher",
+   "texte": "Notes"
+  },
+  {
+   "do": "toucher",
+   "texte": "Aperçu"
+  },
+  {
+   "do": "toucher",
+   "texte": "Communication"
+  },
+  {
+   "do": "chercher",
+   "texte": "Nouvelle fiche reçue"
+  },
+  {
+   "do": "toucher",
+   "texte": "Nouvelle fiche reçue"
+  },
+  {
+   "do": "toucher",
+   "texte": "📂 Choisir un fichier"
+  },
+  {
+   "do": "fichier",
+   "nom": "Fiche-exemple-KALI-9TR2.json"
+  }
+ ]
+}
