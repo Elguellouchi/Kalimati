@@ -184,6 +184,8 @@
 
 /* « Effacer » : le ✕ reste l'identifiant #btn-clear, le mot est écrit à côté.
    Il n'apparaît que quand il y a quelque chose à effacer.
+   Lot 1 (11.18, T3) : invisible, il garde sa place. Avant, il arrivait avec le premier mot et poussait tout : ▶ partait, et la flèche
+   qui efface prenait sa place sous le doigt de l'enfant. Rien ne bouge une fois la phrase commencée : c'est la place déjà connue.
    Lot AL (C02-01) : ou quelque chose à remettre. La phrase vient d'être effacée, la bande est vide, et le bouton
    devient « ↩ » (.undo) pendant 4 s : il était caché, une phrase effacée par erreur était perdue. */
 :root .top #btn-clear,
@@ -200,7 +202,7 @@
 }
 
 .strip.empty .strip-btn.clear:not(.undo),
-.strip.empty #btn-clear:not(.undo) { display: none; }
+.strip.empty #btn-clear:not(.undo) { visibility: hidden; }
 
 /* La maquette garde le bouton « Dire » vert même quand la phrase est vide.
    Il reste inactif au toucher, mais sa couleur ne s'éteint pas. La règle de style.css

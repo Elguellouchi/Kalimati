@@ -2,7 +2,7 @@
 // Rôle : Lot U — un démarrage différent par profil (orthophoniste, pédopsychiatre/psy, AVS/école),
 //        et un accueil adapté à chaque profil. Le parent garde exactement le démarrage du Lot 14 / Lot I.
 // Version : v10.91 (Lot U).
-// Dépendances : util.js, ui-icons.js, languages.js, error-log.js, profile-data.js, study-mode.js,
+// Dépendances : util.js, deux-touchers.js, ui-icons.js, languages.js, error-log.js, profile-data.js, study-mode.js,
 //   onboarding.js (clé ONBOARDING_KEY), db.js.
 // API exportée : createProfileJourney(app) → { proRow, open, homeStrip, profileLine, openPicker },
 //   installProfileJourney(app) (branche app.profileProRow, app.profileHomeStrip, app.profileLine, app.openProfileJourney).
@@ -14,6 +14,7 @@
 // Règles tenues : aucune requête réseau, aucun compte, aucune donnée d'enfant écrite ici.
 // Changer de profil n'efface rien (cartes, voix, photos, essais restent en place).
 import * as db from '../db.js';
+import { sansDoubleToucher } from './deux-touchers.js';
 import { h } from './util.js';
 import { appIcon } from './ui-icons.js';
 import { LANGS, htmlDirFor, ui } from './languages.js';
@@ -81,7 +82,7 @@ export function createProfileJourney(app) {
     const destinations = profileDestinations(profileId);
     let start = destinations[0]?.id || 'grille';
     let hideGames = profileId === 'ecole';
-    const mount = h('div', { class: 'onboarding-root profile-root', dir: htmlDirFor(chosenLang) });
+    const mount = sansDoubleToucher(h('div', { class: 'onboarding-root profile-root', dir: htmlDirFor(chosenLang) })); // Lot 1 (T2)
     const languages = ['fr', 'dr', 'ar'].map((code) => LANGS.find((lang) => lang.code === code)).filter(Boolean);
 
     function langStep(t) {

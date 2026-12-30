@@ -1,7 +1,7 @@
 // Fichier : modules/carnet-ui.js
 // Rôle : Lot X — interface du carnet du jour : bouton « ＋ Noter » (2 touches), repères, écran 14 jours, CSV.
 // Version : v10.93 (Lot X, L X-01, L X-02, L X-04, L X-15, L X-17).
-// Dépendances : db.js, util.js, ui-icons.js, languages.js, section-i18n.js, error-log.js, carnet.js, carnet-i18n.js,
+// Dépendances : db.js, deux-touchers.js, util.js, ui-icons.js, languages.js, section-i18n.js, error-log.js, carnet.js, carnet-i18n.js,
 //   aba.js (clinic, lecture seule), ex-abc.js (csvCell).
 // API exportée : fenetreAdulte, carnetQuickButton, openCarnetChooser, openCarnetScreen.
 // État partagé : réglages IndexedDB « carnetJour » (lu/écrit uniquement ici et dans la synchro) et « carnetWho » (qui note).
@@ -9,6 +9,7 @@
 // Tests : tools/test-lot-al-a21.mjs, tools/e2e/lot-x-outils-pro.spec.mjs.
 
 import * as db from '../db.js';
+import { sansDoubleToucher } from './deux-touchers.js';
 import { h, btn, uid, dayKey, addDays } from './util.js';
 import { appIcon } from './ui-icons.js';
 import { getDarijaScript } from './languages.js';
@@ -101,6 +102,7 @@ export function fenetreAdulte({ cls, nom, label, lang, avantFermer = null, surFo
   }
   const prevFocus = document.activeElement;
   const overlay = h('div', { class: cls, role: 'dialog', 'aria-modal': 'true', 'aria-label': label, dir: dirOf(lang), 'data-fenetre': nom });
+  sansDoubleToucher(overlay); // Lot 1 (T2) : le 2e toucher d'un double toucher sur « ＋ Noter » écrivait une note
   // 11.11 : la langue est lue avant d'ouvrir. Si le cadenas s'est refermé pendant ce temps, l'écran est à l'enfant : rien ne s'ouvre.
   if (!document.body.classList.contains('parent')) return { overlay, close: () => {}, quitter: () => {}, deja: true };
   let refused = false;

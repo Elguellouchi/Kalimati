@@ -711,6 +711,7 @@ export function createViews(app) { installerMissingVisual();
     state.space = id;
     renderSpaces();
     renderView();
+    $('#view').scrollTop = 0; // Lot 1 (T11) : un onglet touché montre le haut de sa page, même depuis un jeu du même espace
   }
 
   // ---------- Lot design J : « Mot de la semaine » et « Vos questions » ----------

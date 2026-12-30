@@ -39,7 +39,7 @@ const CASES = ['checked', 'disabled', 'open', 'hidden'];
 class Element extends Noeud {
   constructor(tag) {
     super(1);
-    this.tagName = String(tag).toUpperCase(); this.nodeName = this.tagName; this.attrs = {}; this.className = ''; this.dataset = {}; this.ecoute = {}; this.tabIndex = 0;
+    this.tagName = String(tag).toUpperCase(); this.nodeName = this.tagName; this.attrs = {}; this.className = ''; this.dataset = {}; this.ecoute = {}; this.descente = {}; this.tabIndex = 0;
     this.style = { setProperty() {}, getPropertyValue: () => '' };
     const mots = () => this.className.split(/\s+/).filter(Boolean);
     this.classList = { contains: (c) => mots().includes(c), add: (...c) => { this.className = [...new Set([...mots(), ...c])].join(' '); }, remove: (...c) => { this.className = mots().filter((x) => !c.includes(x)).join(' '); }, toggle: (c, on = !mots().includes(c)) => { this.classList[on ? 'add' : 'remove'](c); return on; } };
@@ -54,7 +54,7 @@ class Element extends Noeud {
   hasAttribute(k) { return k in this.attrs; }
   get attributes() { return Object.entries(this.attrs).map(([name, value]) => ({ name, value })); }
   removeAttribute(k) { delete this.attrs[k]; }
-  addEventListener(t, f) { (this.ecoute[t] ||= new Set()).add(f); } removeEventListener(t, f) { this.ecoute[t]?.delete(f); }
+  addEventListener(t, f, c) { const table = c === true || c?.capture ? this.descente : this.ecoute; (table[t] ||= new Set()).add(f); } removeEventListener(t, f) { this.ecoute[t]?.delete(f); this.descente[t]?.delete(f); }
   getClientRects() { return this.hidden ? [] : [{ width: 10, height: 10 }]; } getBoundingClientRect() { return { left: 0, top: 0, width: 50, height: 50 }; }
   scrollIntoView() {} focus() { document.activeElement = this; } blur() { document.activeElement = null; }
   closest(sel) { let n = this; while (n) { if (n.nodeType === 1 && egal(n, sel)) return n; n = n.parentNode; } return null; }
@@ -75,8 +75,8 @@ const simple = (n, s) => { // « button.a[b="c"]:not(.d) », sans espace
     && [...x.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)].every((m) => (CASES.includes(m[1]) ? Boolean(n[m[1]]) : (m[2] === undefined ? attribut(n, m[1]) !== null : attribut(n, m[1]) === m[2])));
 };
 const egal = (n, sel) => sel.split(',').some((s) => { const [dernier, ...avant] = s.trim().split(/\s*>\s*|\s+/).reverse(); let haut = n; return simple(n, dernier) && avant.every((a) => { haut = haut.parentElement; while (haut && !simple(haut, a)) haut = haut.parentElement; return Boolean(haut); }); });
-// Un événement remonte de l'élément à la page.
-export const partir = (cible, type, plus = {}) => { const e = { type, target: cible, defaultPrevented: false, preventDefault() { e.defaultPrevented = true; }, stopPropagation() { e.arret = true; }, ...plus }; for (const f of touches[type] || []) if (f.capture) f(e); for (let n = cible; n && !e.arret; n = n.parentElement) { n[`on${type}`]?.(e); for (const f of n.ecoute?.[type] || []) f(e); } for (const f of touches[type] || []) if (!f.capture && !e.arret) f(e); return e; };
+// Un événement descend de la page à l'élément, puis remonte.
+export const partir = (cible, type, plus = {}) => { const e = { type, target: cible, defaultPrevented: false, preventDefault() { e.defaultPrevented = true; }, stopPropagation() { e.arret = true; }, stopImmediatePropagation() { e.arret = true; e.fini = true; }, ...plus }; for (const f of touches[type] || []) if (f.capture) f(e); const chemin = []; for (let n = cible; n; n = n.parentElement) chemin.unshift(n); for (const n of chemin) { if (e.arret) break; for (const f of n.descente?.[type] || []) if (!e.fini) f(e); } for (let n = cible; n && !e.arret; n = n.parentElement) { n[`on${type}`]?.(e); for (const f of n.ecoute?.[type] || []) f(e); } for (const f of touches[type] || []) if (!f.capture && !e.arret) f(e); return e; };
 export const poser = (k, v) => Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
 const touches = {}; const fenetre = {};
 const brancher = (table) => ({ addEventListener(t, f, c) { if (c === true || c?.capture) f.capture = true; (table[t] ||= new Set()).add(f); }, removeEventListener(t, f) { table[t]?.delete(f); }, dispatchEvent(e) { for (const f of [...(table[e.type] || [])]) f(e); return true; } });

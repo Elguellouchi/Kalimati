@@ -214,7 +214,7 @@ function variables(theme, sombre) {
 }
 {
   // « ↩ » après avoir effacé la phrase (C02-01).
-  for (const r of avecSelecteur(/\.strip\.empty .*(btn-clear|\.clear)/).filter((x) => /display:\s*none/.test(x.corps))) for (const s of r.selecteurs) if (/\.strip\.empty/.test(s)) assert.match(s, /:not\(\.undo\)/, `${s} cache « ↩ »`);
+  for (const r of avecSelecteur(/\.strip\.empty .*(btn-clear|\.clear)/).filter((x) => /display:\s*none|visibility:\s*hidden/.test(x.corps))) for (const s of r.selecteurs) if (/\.strip\.empty/.test(s)) assert.match(s, /:not\(\.undo\)/, `${s} cache « ↩ »`);
   assert.match(read('modules/strip-controller.js'), /classList\.add\('undo'\)/);
   // Le vert du cadenas reste dans le cadenas (C02-17).
   assert.deepEqual([decl(':root .top #lock.holding').position, decl(':root .top #lock.holding').overflow], ['relative', 'hidden']);

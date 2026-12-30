@@ -415,11 +415,13 @@ export function createStripController(app) {
     // Pour une erreur, le bouton devient « ↩ » pendant 4 s : le toucher remet la phrase.
     const clearBtn = $('#btn-clear');
     const dessin = clearBtn.childNodes?.length ? [...clearBtn.childNodes] : ['✕']; // la croix et « Effacer » (C02-24)
+    // Lot 1 (T3) : « ↩ » et « ✕ ? » tiennent dans la largeur de « Effacer ». Sur tablette, le bouton rétrécissait et ▶ glissait vers lui.
+    const ecrire = (signe) => { if (clearBtn.style) clearBtn.style.minWidth = `${clearBtn.offsetWidth || 44}px`; clearBtn.textContent = signe; };
+    const redessinerCroix = () => { clearBtn.replaceChildren(...dessin); nameClear(); if (clearBtn.style) clearBtn.style.minWidth = ''; clearBtn.setAttribute('aria-label', 'Tout effacer'); };
     let undoTimer = null;
     endUndo = () => {
       clearTimeout(undoTimer); undoTimer = null; undoStrip = null;
-      clearBtn.replaceChildren(...dessin); clearBtn.classList.remove('undo'); nameClear();
-      clearBtn.setAttribute('aria-label', 'Tout effacer');
+      clearBtn.classList.remove('undo'); redessinerCroix();
     };
     clearBtn.setAttribute('aria-label', 'Tout effacer'); clearBtn.removeAttribute('title');
     // v10.5 (F11) : option du parent « 2 touchers sur ✕ » (éteinte par défaut). 1er toucher = « ✕ ? » pendant 3 s.
@@ -432,15 +434,15 @@ export function createStripController(app) {
       if (confirmTimer && performance.now() - demandeLe < TROP_VITE_MS) return; // Relecture R4 : un double toucher tremblé effaçait la phrase malgré l'option
       if (clearConfirmNeeded() && !confirmTimer) {
         demandeLe = performance.now();
-        clearBtn.textContent = '✕ ?';
+        ecrire('✕ ?');
         clearBtn.setAttribute('aria-label', 'Toucher encore pour tout effacer');
-        confirmTimer = setTimeout(() => { confirmTimer = null; clearBtn.replaceChildren(...dessin); nameClear(); clearBtn.setAttribute('aria-label', 'Tout effacer'); }, 3000);
+        confirmTimer = setTimeout(() => { confirmTimer = null; redessinerCroix(); }, 3000);
         return;
       }
       endConfirm();
       stopSpeaking();
       undoStrip = state.strip; state.strip = []; state.playing = -1; renderStrip();
-      clearBtn.textContent = '↩'; clearBtn.classList.add('undo');
+      ecrire('↩'); clearBtn.classList.add('undo');
       clearBtn.setAttribute('aria-label', 'Remettre la phrase');
       undoTimer = setTimeout(() => { endUndo(); resetTenseWhenEmpty(); }, 4000);
     };

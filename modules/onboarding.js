@@ -2,12 +2,13 @@
 // Rôle : accueil guidé « en 3 minutes » au premier lancement — sans compte, sans donnée envoyée.
 //        3 étapes : (1) langue FR/darija/arabe, (2) 1 à 3 mots de départ parmi 6, (3) grille prête.
 // Version : v10.79 (Lot I) — mise en page « Papier & Jardin » des images P20-1 à P20-4.
-// Dépendances : db.js, util.js, error-log.js, lexique-rules.js, languages.js, locales.js, ui-icons.js, aba.js, db-fallback.js.
+// Dépendances : db.js, deux-touchers.js, util.js, error-log.js, lexique-rules.js, languages.js, locales.js, ui-icons.js, aba.js, db-fallback.js.
 // API exportée : ONBOARDING_KEY, ONBOARDING_PENDING_KEY, SUGGESTED_WORDS, onboardingStrings, createOnboarding.
 // État partagé : lit state.lang, state.cols, state.cards ; écrit state.lang, state.cat via app.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : tools/e2e/premier-reglage.spec.mjs, tools/test-design-b.mjs, tools/test-i18n-rtl.mjs, tools/test-lot-al-a20.mjs.
 import * as db from '../db.js';
+import { sansDoubleToucher } from './deux-touchers.js';
 import { h } from './util.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { allCategories, registerExtraCategory } from './lexique-rules.js';
@@ -360,7 +361,7 @@ export function createOnboarding(app) {
     let chosenLang = savedDraft?.lang || (['fr', 'dr', 'ar'].includes(state.lang) ? state.lang : 'fr');
     let selection = savedDraft?.selection || [];
     let step = savedDraft?.step || 1;
-    const mount = h('div', { class: 'onboarding-root', dir: htmlDirFor(chosenLang), 'aria-label': onboardingStrings(chosenLang).welcome });
+    const mount = sansDoubleToucher(h('div', { class: 'onboarding-root', dir: htmlDirFor(chosenLang), 'aria-label': onboardingStrings(chosenLang).welcome })); // Lot 1 (T2) : l'étape suivante s'ouvre sous le doigt
 
     function saveDraft() {
       savedDraft = { lang: chosenLang, selection, step };

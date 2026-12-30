@@ -20,7 +20,7 @@ import { REPONSES_PLAN, ROLES_PRO } from './fiche-detail.js';
 import { chargerMotsConnus, nomDuMot } from './mots-connus.js';
 import { nomDuSon } from './ortho-mots-arabe.js';
 import { sonsTravailles } from './ortho-sons.js';
-import { deuxTouchers } from './deux-touchers.js';
+import { deuxTouchers, sansDoubleToucher } from './deux-touchers.js';
 import { renderVisual } from './visuals.js';
 import { visualKeyOf } from '../data.js';
 
@@ -106,7 +106,7 @@ async function carteDuPlan(role, plan, { lang, mots, reponse, redessiner }) {
   const garde = deuxTouchers({ delai: 5000 });
   const retirer = h('button', { type: 'button', class: 'btn ghost tiny plan-pro-retirer' }, t('retirer'));
   // Lot 1 (défaut n° 15) : les objectifs et les fiches donnés par ce plan restaient sans un mot. Ils sont nommés, et l'adulte choisit.
-  const choix = h('div', { class: 'stack plan-pro-choix', hidden: true });
+  const choix = sansDoubleToucher(h('div', { class: 'stack plan-pro-choix', hidden: true })); // T2 : le choix s'ouvre à la place du bouton
   const oter = async ({ avecObjectifs = false } = {}) => {
     try {
       if (avecObjectifs) await retirerDonnes(plan);
