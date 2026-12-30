@@ -1,0 +1,18 @@
+image 03 · 390x664 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « Langue : Français. Changer de langue » centre=(291,44)
+bouton « Réglages parent » centre=(85,111)
+bouton « Toilettes, 0 sur 4 » centre=(69,161)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(153,161)
+bouton « Sauvegarde · jamais » centre=(246,111)
+bouton « Imprimer ou enregistrer en PDF » centre=(154,243)
+texte « Résumé pour le rendez-vous » centre=(195,315)
+texte « Résumé pour le rendez-vous · Code KALI-LWDQ · 30/12 » centre=(195,350)
+texte « 7 derniers jours : 4/7 » centre=(195,509)
+bouton « Accueil » centre=(36,628)
+bouton « Parler » centre=(99,628)
+bouton « Jeux » centre=(163,628)
+bouton « Ma journée » centre=(227,628)
+bouton « Émotions » centre=(290,628)
+bouton « Progrès » centre=(354,628)

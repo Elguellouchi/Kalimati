@@ -1,0 +1,19 @@
+image 12 · 390x664 · téléphone 1
+geste : {"do": "retour"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : plus de page avant celle-ci : sur un vrai Android, ce geste sort de Kalimati
+bouton « Langue : Français. Changer de langue » centre=(291,44)
+bouton « Toilettes, 0 sur 4 » centre=(61,117)
+bouton « Pause » centre=(164,117)
+bouton « Aide » centre=(267,117)
+bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(350,117)
+bouton « Bonjour Mon enfant ! Qu’est-ce qu’on fait aujourd’hui ? » centre=(195,269)
+bouton « Parler Mes cartes et ma voix » centre=(100,376)
+bouton « Jeux Les jeux pour apprendre » centre=(290,376)
+bouton « Ma journée Ma routine du matin et du soir » centre=(100,519)
+bouton « Émotions Content, triste, fâché… » centre=(290,519)
+bouton « Accueil » centre=(36,628)
+bouton « Parler » centre=(99,628)
+bouton « Jeux » centre=(163,628)
+bouton « Ma journée » centre=(227,628)
+bouton « Émotions » centre=(290,628)
