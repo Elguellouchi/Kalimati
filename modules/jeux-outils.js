@@ -22,7 +22,7 @@ import { conceptVisual, emojiSvg } from './online-bank.js';
 import { gameSvg } from './images-jeux.js';
 import { exTx, exInstruction, exPraise } from './ex-i18n.js';
 import { getActiveLang } from './section-i18n.js';
-import { sansHomonymes } from './ecran-arabe.js';
+import { sansHomonymes, consigneALire } from './ecran-arabe.js';
 import * as AR from './contenu-arabe.js';
 import { modelMemory, repondAussi } from './lot-q.js';
 import { getTrialState, pickTarget } from './choice-trial.js';
@@ -137,7 +137,8 @@ export const pickSet = (pick, rand, list, idOf, want, fallback) => {
 // ---------- Morceaux d'écran ----------
 export const emojiTile = (emoji, variant = 0) => { const s = h('span', { class: 'visual concept-visual' }); s.append(gameSvg(emojiSvg(emoji, variant))); return s; };
 export const pic = (c, style = 'picto', famille = true) => conceptVisual(c, { style, famille });
-export const askLine = (text, dit = text) => h('p', { class: 'ask', dataset: { dit } }, text, btn('🔊', () => speak(dit), 'ghost tiny')); // Lot AJ : dit = ce que la voix lit
+// montre, lu (11.21) : la même consigne, avec le mot ou la syllabe à lire dans les lettres de l'exercice.
+export const askLine = (text, dit = text, { montre = text, lu = '' } = {}) => h('p', { class: 'ask', dataset: { dit } }, ...[].concat(consigneALire(montre, lu)), btn('🔊', () => speak(dit), 'ghost tiny')); // Lot AJ : dit = ce que la voix lit
 export const nextBtn = (next) => autoNext(next); // v10.43 : passage automatique
 export const retryBtn = (next) => btn('➜ ' + exTx('Essai suivant', getActiveLang()), next, 'primary'); // après une erreur, l'adulte aide puis continue
 // C.3 : la même consigne en ligne et hors ligne (en darija, ses morceaux sont enregistrés).
@@ -180,7 +181,7 @@ export function choiceGame(goalId, make) {
     const choices = (t.choices || []).map((c) => (c && c.correct && c.targetId === undefined && target ? { ...c, targetId: target } : c));
     const dit = t.dit || ask; if (ask) direBientot(dit); // Lot AL (A03-09) : jeu quitté, la consigne n'est pas dite dans le suivant
     const after = h('div', { class: 'row center' });
-    return h('div', { class: 'stack' }, ask ? askLine(ask, dit) : null, t.top || null,
+    return h('div', { class: 'stack' }, ask ? askLine(ask, dit, { lu: t.lu }) : null, t.top || null,
       h('div', { class: t.wrap || '' }, choiceBoard({ gameId: goalId, targetId: target, targetCount: t.count, targetWord: t.word || (correctChoice && (correctChoice.word || correctChoice.label || correctChoice.fr || correctChoice.spoken)) || null, choices, cols: t.cols || Math.min(4, t.choices.length), praise: praiseTxt, onAnswer: (first, choice, outcome) => {
         rateFromOutcome(goalId, outcome, { item: t.item, meta: { level: p.level, stage: p.stage, ...(target ? { target } : {}), ...(t.form ? { form: t.form } : {}) } });
         after.replaceChildren(nextBtn(next));
@@ -271,7 +272,8 @@ export function coachGame(goalId, make) {
       const t = make(rand, p, tour);
       const ask = t.ask ? exInstruction(t.ask, getActiveLang(), { stage: p.stage, turn: turnFor(goalId) }) : '';
       if (ask && !t.uneFois) direBientot(ask);
-      const ligne = !ask ? '' : t.uneFois ? ecrire(ask, { debut: t.debut ? exTx(t.debut, getActiveLang()) : '' }) : askLine(ask); // 11.07 (réponse 2)
+      const ligne = !ask ? '' : t.uneFois ? ecrire(ask, { debut: t.debut ? exTx(t.debut, getActiveLang()) : '' })
+        : askLine(ask, ask, { lu: t.lu, montre: t.montre ? exInstruction(t.montre, getActiveLang(), { stage: p.stage, turn: turnFor(goalId) }) : ask }); // 11.07 (réponse 2)
       tour.note.append(ratingPanel(goalId, { item: t.item, meta: { level: p.level, ...genre }, labels: t.labels || {}, onRated: () => { tour.finir(); setTimeout(suivant, 400); } }));
       // Lot AL (A12-17) : dès que l'adulte note, le micro s'arrête ; ce qu'il entendrait ensuite ferait un deuxième essai.
       tour.note.addEventListener('click', (e) => { if (e.target.closest?.('.rate-plus, .rate-prompt, .rate-minus')) { tour.adulteNote = true; arreter(); } }, true);

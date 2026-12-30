@@ -503,12 +503,12 @@ function t2(ctx) {
     let modelPart = null;
     if (s === 4) {
       const mem = modelMemory({
-        stage: s, model: h('div', { class: 'model-word' }, word), onReveal: () => { replayed = true; },
+        stage: s, model: h('div', { class: 'model-word', translate: 'no' }, word), onReveal: () => { replayed = true; },
       });
       cleanupModel = mem.cleanup;
       modelPart = mem.element;
     } else if (s <= 3) {
-      modelPart = h('div', { class: 'model-word' }, word);
+      modelPart = h('div', { class: 'model-word', translate: 'no' }, word);
     }
     const copyPart = s <= 3 ? [h('h3', {}, L('exCopyModel')), copyCanvas(word)] : [];
     stage.replaceChildren(wordImage(current), modelPart, h('div', { class: 'slots', dir: wordDir(word) }, row), // A14-08 : ADAM se remplit de gauche à droite, même en darija
@@ -564,12 +564,12 @@ function t3(ctx) {
     let modelPart = null;
     if (s === 4) {
       const mem = modelMemory({
-        stage: s, model: h('div', { class: 'model-word' }, word), onReveal: () => { replayed = true; },
+        stage: s, model: h('div', { class: 'model-word', translate: 'no' }, word), onReveal: () => { replayed = true; },
       });
       cleanupModel = mem.cleanup;
       modelPart = mem.element;
     } else if (s <= 3) {
-      modelPart = h('div', { class: 'model-word' }, word);
+      modelPart = h('div', { class: 'model-word', translate: 'no' }, word);
     }
     extra.replaceChildren(wordImage(current), modelPart, h('p', { class: 'note' }, L('exPointLetters')), row, fini,
       ratingPanel('T.3', {
