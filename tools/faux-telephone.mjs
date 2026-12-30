@@ -57,7 +57,7 @@ class Quota extends Error { constructor() { super('Quota exceeded'); this.name =
 
 export function telephone(depart, { place = Infinity } = {}) {
   const armoires = new Map(); // nom → Map(adresse → { corps, entetes })
-  const t = { site: depart, armoires, place, refus: null, muet: false, reveil: 0, demandes: [], reseau: true, panne: null, actif: null, attente: null, installations: 0 };
+  const t = { site: depart, armoires, place, refus: null, muet: false, muette: null, reveil: 0, demandes: [], reseau: true, panne: null, actif: null, attente: null, installations: 0 };
   const connus = new Map([[depart.point, depart]]);
   const poids = () => { let n = 0; for (const a of armoires.values()) for (const { corps } of a.values()) n += corps.length + 40; return n; };
   t.poids = poids;
@@ -94,7 +94,7 @@ export function telephone(depart, { place = Infinity } = {}) {
     const corps = effet instanceof Buffer ? effet : t.site.fichiers.get(chemin);
     if (!corps) return new Response('absent', { status: 404 });
     if (effet === 'moitie') return new Response(new ReadableStream({ start(c) { c.enqueue(new Uint8Array(corps.subarray(0, corps.length >> 1))); c.error(new TypeError('coupé au milieu')); } }));
-    return new Response(corps, { headers: { 'Content-Type': 'application/x-site', 'X-Du-Site': '1' } });
+    return new Response(corps, { headers: { 'Content-Type': effet instanceof Buffer && corps.toString('utf8', 0, 5) === '<html' ? 'text/html' : 'application/x-site', 'X-Du-Site': '1' } }); // une borne wifi rend une page
   }
   t.demander = demander;
 
@@ -103,6 +103,7 @@ export function telephone(depart, { place = Infinity } = {}) {
     const garde = (x) => { const p = Promise.resolve(x).catch(() => {}).finally(() => ouvrier.travaux.delete(p)); ouvrier.travaux.add(p); };
     ouvrier.garde = garde;
     // Un ouvrier arrêté par le téléphone ne touche plus à rien : ses demandes et ses copies restent sans réponse.
+    // « muet » : tout le rangement ne répond plus. « muette » : une seule armoire, choisie par son nom, et la recherche dans toutes les armoires.
     // « reveil » : après un redémarrage, les copies ne répondent qu'au bout de ce temps (vieux téléphone, application fermée depuis longtemps).
     const vivant = (fn) => async (...a) => { if (ouvrier.mort || (t.muet && fn !== demander)) return new Promise(() => {}); if (t.reveil && fn !== demander) await attendre(ouvrier.ne + t.reveil - Date.now()); const r = await fn(...a); return ouvrier.mort ? new Promise(() => {}) : r; };
     const proteger = (a) => Object.fromEntries(Object.entries(a).map(([k, fn]) => [k, vivant(fn)]));
@@ -112,8 +113,8 @@ export function telephone(depart, { place = Infinity } = {}) {
       setTimeout: (fn, ms) => { const m = setTimeout(() => { if (!ouvrier.mort) fn(); }, ATTENTES[ms] ?? Math.min(ms, 30)); m.unref?.(); return m; }, clearTimeout, Date,
       fetch: vivant(demander),
       caches: {
-        open: vivant(async (nom) => proteger(armoire(nom))), has: vivant(async (nom) => armoires.has(nom)), keys: vivant(async () => [...armoires.keys()]), delete: vivant(async (nom) => armoires.delete(nom)),
-        match: vivant(async (cle, options) => { for (const a of armoires.values()) { const x = trouver(a, cle, options); if (x) return rendre(x); } return undefined; }),
+        open: vivant(async (nom) => (t.muette?.test(nom) ? new Promise(() => {}) : proteger(armoire(nom)))), has: vivant(async (nom) => armoires.has(nom)), keys: vivant(async () => [...armoires.keys()]), delete: vivant(async (nom) => armoires.delete(nom)),
+        match: vivant(async (cle, options) => { if (t.muette) return new Promise(() => {}); for (const a of armoires.values()) { const x = trouver(a, cle, options); if (x) return rendre(x); } return undefined; }),
       },
       self: {
         location: lieu, navigator: { onLine: true }, skipWaiting() {}, clients: { claim: async () => {} },
