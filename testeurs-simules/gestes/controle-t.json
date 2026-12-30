@@ -1,0 +1,49 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-t",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "glisser",
+   "x1": 150,
+   "y1": 560,
+   "x2": 150,
+   "y2": 300
+  },
+  {
+   "do": "glisser",
+   "x1": 150,
+   "y1": 300,
+   "x2": 150,
+   "y2": 560
+  },
+  {
+   "do": "glisser",
+   "x1": 60,
+   "y1": 600,
+   "x2": 60,
+   "y2": 250
+  },
+  {
+   "do": "glisser",
+   "x1": 250,
+   "y1": 420,
+   "x2": 250,
+   "y2": 415
+  },
+  {
+   "do": "tenir",
+   "x": 60,
+   "y": 300,
+   "s": 1
+  }
+ ]
+}
