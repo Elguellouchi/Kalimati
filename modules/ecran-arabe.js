@@ -18,7 +18,7 @@ import { noteEcran } from './texte-dit.js';
 
 const MOT_LATIN = new RegExp(`[${LETTRES_LATINES}]{2}`);
 const LETTRE_ARABE = /[\u0621-\u06D3\u06D5-\u06FF]/;
-const ATTRS = ['aria-label', 'placeholder', 'title', 'alt'];
+const ATTRS = ['aria-label', 'placeholder', 'title', 'alt', 'data-invite', 'data-titre']; // les deux derniers : textes montrés par la feuille de style (barre vide de Parler, suggestions)
 const SKIP = 'script,style,textarea,[contenteditable="true"],[translate="no"]';
 let current = 'fr';
 let observer = null;
@@ -41,8 +41,9 @@ export const arabicText = (text, lang = current) => (ditEnArabe(lang) ? toArabic
 const MAJUSCULE = /^[^\p{L}]*\p{Lu}/u;
 const COEUR = /[\p{L}\p{N}](?:[\s\S]*[\p{L}\p{N}])?/u;
 const DEBUT = /^([^\p{L}\p{N}]*)(\p{Ll})|([.!?] [^\p{L}\p{N}]*)(\p{Ll})/gu; // le début du texte, et celui de chaque phrase
+const apresUnPoint = (tout, avant, lettre, point, suite) => (lettre ? tout : point + suite.toUpperCase());
 const capitale = (_, avant, lettre, point, suite) => (lettre ? avant + lettre.toUpperCase() : point + suite.toUpperCase());
-function ecrireLatin(value) {
+function ecrireLatin(value, milieu = false) {
   const arabe = LETTRE_ARABE.test(value);
   const note = noteEcran(value);
   if (!arabe && (note?.lang === 'dr' || !MOT_LATIN.test(value))) return value;
@@ -56,7 +57,7 @@ function ecrireLatin(value) {
   if (latin === null) return value;
   // Une phrase commence par une majuscule, comme les textes déjà écrits ; un mot seul garde l'écriture de la table.
   const grande = arabe ? /[ \u00a0]/.test(value.trim()) || /[?!.…؟]\s*$/.test(value) : MAJUSCULE.test(value);
-  return grande ? latin.replace(DEBUT, capitale) : latin;
+  return grande ? latin.replace(DEBUT, milieu ? apresUnPoint : capitale) : latin;
 }
 // Le même texte, comme l'écran l'écrit : titre d'une feuille, fenêtre du téléphone.
 export const texteEcran = (text, lang = current) => (wantsArabic(lang) ? toArabic(text, lang) : lang === 'dr' ? ecrireLatin(String(text ?? '')) : text);
@@ -101,7 +102,14 @@ const poser = (latin, node, el) => {
   const texte = debut ? latin.replace(DEBUT, capitale) : latin;
   return el.tagName === 'OPTION' ? texte : texte.replace(/(?<=\p{L})-(?=[\p{L}\d])/gu, `-${COLLE}`).replace(/« /g, '«\u00a0').replace(/(?<=\S) (?=[»?!:;…])/g, '\u00a0');
 };
-const ecrire = (value, el) => (enLatin() ? ecrireLatin(value) : toArabic(value, langueIci(el)));
+// Un morceau de phrase dans du gras (« … kelma dyalo <b>had l-layla</b> ») ne prend pas de majuscule.
+const auMilieu = (node) => {
+  let n = node;
+  while (n && !n.previousSibling && /^(?:B|STRONG|I|EM|SMALL)$/.test(n.parentElement?.tagName || '')) n = n.parentElement;
+  const avant = n?.previousSibling;
+  return Boolean(avant && avant.nodeType === 3 && /\p{L}/u.test(avant.nodeValue) && !/[.?!…:]\s*$/.test(avant.nodeValue));
+};
+const ecrire = (value, el, node = null) => (enLatin() ? ecrireLatin(value, node ? auMilieu(node) : false) : toArabic(value, langueIci(el)));
 
 function paintText(node) {
   const known = texts.get(node);
@@ -112,7 +120,7 @@ function paintText(node) {
   if (!value || !aEcrire(value)) return;
   const parent = node.parentElement;
   if (skipped(parent)) return;
-  const to = enLatin() ? poser(ecrire(value, parent), node, parent) : ecrire(value, parent);
+  const to = enLatin() ? poser(ecrire(value, parent, node), node, parent) : ecrire(value, parent);
   if (to === value) { if (deja) { node.nodeValue = value; texts.delete(node); } return; }
   // Une option sans « value » vaut son texte : on garde la valeur d'origine pour le code qui la relit.
   if (parent.tagName === 'OPTION' && !parent.hasAttribute('value')) parent.setAttribute('value', parent.text);

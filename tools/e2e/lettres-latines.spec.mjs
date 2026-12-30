@@ -39,7 +39,7 @@ const restes = (page, zone = 'body') => page.evaluate((selecteur) => {
       const el = marche.currentNode.parentElement; if (!el || el.closest('style,script,[translate="no"]') || !el.getClientRects().length) continue;
       if (window.pasEncoreDarija(marche.currentNode.nodeValue)) vus.add(marche.currentNode.nodeValue.trim());
     }
-    for (const el of racine.querySelectorAll('[aria-label],[placeholder]')) if (el.getClientRects().length && !el.closest('[translate="no"]')) for (const nom of ['aria-label', 'placeholder']) if (el.getAttribute(nom) && window.pasEncoreDarija(el.getAttribute(nom))) vus.add(`${nom} : ${el.getAttribute(nom)}`);
+    for (const el of racine.querySelectorAll('[aria-label],[placeholder],[data-invite],[data-titre]')) if (el.getClientRects().length && !el.closest('[translate="no"]')) for (const nom of ['aria-label', 'placeholder', 'data-invite', 'data-titre']) if (el.getAttribute(nom) && window.pasEncoreDarija(el.getAttribute(nom))) vus.add(`${nom} : ${el.getAttribute(nom)}`);
   }
   return [...vus];
 }, zone);
