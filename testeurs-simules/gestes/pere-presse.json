@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "pere-presse",
- "depuis": 16,
+ "depuis": 18,
  "gestes": [
   {
    "do": "toucher",
@@ -72,6 +72,22 @@
   {
    "do": "fichier",
    "nom": "photo-doudou-invente.png"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mot en français"
+  },
+  {
+   "do": "ecrire",
+   "texte": "Doudou"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   }
  ]
 }
