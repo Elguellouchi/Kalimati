@@ -1,0 +1,27 @@
+image 09 · 390x664 · téléphone 1
+geste : {"do": "double", "texte": "Noter", "ms": 450}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Noter un moment du jour »
+À CÔTÉ : toucher reçu par : button « Moment difficile »
+texte « Que voulez-vous noter ? » centre=(121,44)
+bouton « Fermer » centre=(340,50)
+bouton « Parents » centre=(135,108)
+bouton « Psy » centre=(197,108)
+bouton « Orthophoniste » centre=(278,108)
+bouton « École / AVS » centre=(73,160)
+bouton « Santé » centre=(152,160)
+bouton « Autre » centre=(213,160)
+texte « Le quotidien, en un toucher » centre=(195,197)
+bouton « Bien dormi » centre=(110,242)
+bouton « Nuit difficile » centre=(280,242)
+bouton « Moment difficile » centre=(110,294)
+bouton « Nouveau mot » centre=(280,294)
+bouton « Bel échange » centre=(110,346)
+bouton « École » centre=(280,346)
+bouton « Repas » centre=(110,398)
+bouton « Santé » centre=(280,398)
+texte « Un changement (repère sur les graphiques) » centre=(195,447)
+bouton « Changement santé (médicament, rythme) » centre=(110,521)
+bouton « Changement école (rentrée, nouvelle AVS) » centre=(280,521)
+bouton « Changement maison (déménagement, naissance, voyage) » centre=(110,631)
+bouton « Vacances » centre=(280,631)
