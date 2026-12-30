@@ -80,7 +80,7 @@ test('Lot 1 d — « Imprimer mes réglages » est loin du partage ; « Nos vrai
   await expect(page.locator('.hub-grille #setting-sheet-btn')).toHaveText(/Imprimer mes réglages/); await expect(page.locator('.hub-partage #setting-sheet-btn')).toHaveCount(0);
   const attente = page.waitForEvent('download'); await page.locator('#setting-sheet-btn').click(); expect((await attente).suggestedFilename()).toMatch(/^kalimati-reglages-.*\.pdf$/); await expect(page.locator('.hub-grille #setting-sheet-status')).not.toBeEmpty();
   const box = page.locator('.hub-lotx .plan-import-box'); await box.locator('.plan-file-input').setInputFiles(fichier(`plan-KALI-7Q4M-${AUJ()}.json`, PLAN()));
-  const appliquer = box.locator('.plan-apply'); await appliquer.click(); if (await appliquer.count()) await appliquer.click(); // un plan pour un autre code demande deux touchers
+  const appliquer = box.locator('.plan-apply'); await appliquer.click(); await page.waitForTimeout(500); if (await appliquer.count()) await appliquer.click(); // un plan pour un autre code demande deux touchers
   const statut = box.locator('.plan-status'); await expect(statut).toContainText('Plan appliqué'); await expect.poll(() => sousLesYeux(statut), 'le message est sous les yeux').toBe(true);
   await page.locator('#photos').click(); await expect(page.locator('#parent-bar')).not.toHaveClass(/open/);
   const titre = page.locator('#view').getByRole('heading', { name: /vraies photos/i }).first(); await expect(titre).toBeVisible(); await expect.poll(() => sousLesYeux(titre), 'la page des photos est sous les yeux').toBe(true);
@@ -93,7 +93,7 @@ test('Lot 1 e — le cadenas se referme : l’enfant revoit toujours son accueil
   for (const ouvrir of [async () => { await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click(); await expect(page.locator('.dash, .dashboard, #view h2').first()).toBeVisible(); }, async () => cabinet(page)]) {
     await ouvrir(); await fermer(page); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await expect(page.locator('#view')).not.toContainText(/réservés? aux adultes|Restez appuyé/); await unlockParent(page);
   }
-  await accueilAdulte(page);
+  await accueilAdulte(page); await page.waitForTimeout(1600); // juste après l'ouverture, un toucher sur le cadenas ne compte pas
   for (const bouton of ['.period-home-open', '.period-home-tips']) { await page.locator(bouton).first().click(); await expect(page.locator('.lotx-overlay, [role="dialog"].lotx, .lotx-panel').first()).toBeVisible(); await page.evaluate(() => document.getElementById('lock').click()); await expect(page.locator('body')).not.toHaveClass(/\bparent\b/); await expect(page.locator('.lotx-panel')).toHaveCount(0); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await unlockParent(page); await page.waitForTimeout(1600); }
   // Un jeu ou une routine en cours ne bouge pas.
   await page.locator('#spaces [data-space="talk"]').click(); await fermer(page); await expect(page.locator('main .grid')).toBeVisible();
@@ -122,13 +122,13 @@ test('Lot 1 g — les petits défauts qui se voient : retirer un plan, la marche
     await db.setSetting('focusGoals', [{ goalId: 'D.1', freq: '1_jour', place: 'maison', since: jour, updatedAt: 1 }]); await db.setSetting('proPlans', { psy: { day: jour, recu: jour, focus: ['D.1'], pinned: [], pro: { message: 'break' } } });
   });
   await unlockParent(page); await accueilAdulte(page);
-  const carte = page.locator('.plan-pro[data-role="psy"]'); await carte.locator('.plan-pro-retirer').click(); await expect(carte.locator('.plan-pro-choix')).toContainText('Ce plan a donné ces objectifs'); await expect(carte.locator('.plan-pro-choix button')).toHaveCount(3); await largeur(page, 'le choix'); await pasDeRouge(page, '.plan-pro-choix');
-  await carte.getByRole('button', { name: 'Retirer le plan et ses objectifs' }).click(); await expect(carte).toHaveCount(0); expect(await page.evaluate(async () => (await (await import(new URL('db.js', location.href).href)).getSetting('focusGoals')).filter((x) => !x.deleted).length)).toBe(0);
+  const carte = page.locator('.plan-pro[data-role="psy"]'); await carte.locator('.plan-pro-retirer').click(); await expect(carte.locator('.plan-pro-choix')).toContainText('Ce plan a aussi ajouté'); await expect(carte.locator('.plan-pro-choix button')).toHaveCount(3); await largeur(page, 'le choix'); await pasDeRouge(page, '.plan-pro-choix');
+  await carte.getByRole('button', { name: 'Retirer le plan et tout cela' }).click(); await expect(carte).toHaveCount(0); expect(await page.evaluate(async () => (await (await import(new URL('db.js', location.href).href)).getSetting('focusGoals')).filter((x) => !x.deleted).length)).toBe(0);
   // Le cabinet, en arabe.
   await page.evaluate(async () => {
     const charger = (p) => import(new URL(p, location.href).href); const [db, { buildFollowupCard }, { normalizeFollowup }] = await Promise.all([charger('db.js'), charger('modules/followup.js'), charger('modules/followup-schema.js')]);
     const card = normalizeFollowup({ ...JSON.parse(JSON.stringify(await buildFollowupCard({ pour: 'deux' }))), code: 'KALI-7Q4M' }); await db.putFollowup({ code: card.code, label: '', emoji: '🦊', createdDay: card.day, updatedDay: card.day, snapshots: [card] }); await db.setSetting('lang', 'ar');
   });
-  await page.reload(); await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); await unlockParent(page); await cabinet(page);
+  await page.reload(); await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await unlockParent(page); await cabinet(page);
   const ligne = page.locator('.cab-patient .pro-row-main'); await expect.poll(async () => (await ligne.innerText()).replace(/KALI-\w+/g, '')).not.toMatch(/[a-zà-ÿ]{3,}/i); await largeur(page, 'le cabinet en arabe');
 });

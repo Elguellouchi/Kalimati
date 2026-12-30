@@ -445,7 +445,9 @@ test('L X-e2e g — cabinet : importer une fiche avec résumé et envoyer un pla
   expect(plan.kind).toBe('kalimati-plan');
   expect(plan.focus).toEqual([{ goalId: 'D.1', freq: '1_jour', place: 'maison', since: today }]);
   expect(plan.pinned).toEqual(['montrer']);
-  await expect(page.locator('.cab-plan-box .plan-status')).toHaveText('Plan préparé. Partagez-le avec la famille.');
+  // Lot 1 (1.f) : téléchargé, le plan a un nom à chercher, puis à envoyer. « Plan préparé » reste pour un vrai partage.
+  await expect(page.locator('.cab-plan-box .plan-status')).toContainText('plan-KALI-7Q4M-');
+  await expect(page.locator('.cab-plan-box .plan-status')).toContainText('Puis envoyez-le.');
 });
 
 test('L X-e2e h — famille : recevoir un plan, aperçu, « Non merci » puis « Appliquer »', async ({ page }) => {

@@ -86,9 +86,11 @@ test('L14-07 b — « Imprimer mes réglages » : un vrai PDF A4, fabriqué sans
   expect(text).toContain('Mode étude');
   // Le PDF ramène la ponctuation typographique à un caractère simple (WinAnsi).
   expect(text).toContain("Aucune donnée de l'enfant n'a été envoyée");
-  await expect(page.locator('#share-status')).toContainText('Fiche prête');
+  const resultat = page.locator('#setting-sheet-status'); // lot 1 (1.c) : sous son bouton, plus dans « Partage »
+  await expect(resultat).toContainText(download.suggestedFilename());
+  await expect(resultat).toContainText('Vérifiez qu’il est bien là');
   expect(dehors, 'aucune demande hors de l’application').toEqual([]);
-  const color = await page.locator('#share-status').evaluate((element) => getComputedStyle(element).color);
+  const color = await resultat.evaluate((element) => getComputedStyle(element).color);
   expect(estRouge(color), color).toBe(false);
 });
 

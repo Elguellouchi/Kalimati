@@ -81,13 +81,13 @@ export const MESSAGES_ADULTES = {
   recu_inconnu: t('Kalimati ne reconnaît pas ce fichier.', 'Kalimati ma 3erfetch had l-milf.', 'كلماتي ما عرفاتش هاد الملف.', 'لم يتعرف كلماتي على هذا الملف.'),
   recu_texte_inconnu: t('Kalimati ne reconnaît pas ce texte.', 'Kalimati ma 3erfetch had n-noss.', 'كلماتي ما عرفاتش هاد النص.', 'لم يتعرف كلماتي على هذا النص.'),
   importer_aide: t('Choisissez le fichier reçu : son nom commence par kalimati-fiche-. Ou collez le texte, si vous l’avez reçu par message.',
-    'Khtarou l-milf li wsselkoum: s-smiya dyalo katbda b kalimati-fiche-. Wla lesse9ou n-noss, ila wsselkoum f message.',
+    'Khtarou l-milf li wsselkoum: s-smiya dyalo katbda b kalimati-fiche-. Wla lesse9ou n-noss, ila wsselkoum f risala.',
     'ختارو الملف اللي وصلكم: السمية ديالو كتبدا ب kalimati-fiche-. ولا لصقو النص، إلا وصلكم فرسالة.',
     'اختاروا الملف الذي وصلكم: يبدأ اسمه بـ kalimati-fiche-. أو ألصقوا النص، إذا وصلكم في رسالة.'),
   // Le geste suivant, selon l'écran où l'on est.
   geste_coller: t('Collez d’abord le texte reçu, ou choisissez le fichier.', 'Lesse9ou n-noss li wsselkoum, wla khtarou l-milf.', 'لصقو النص اللي وصلكم، ولا ختارو الملف.', 'ألصقوا النص الذي وصلكم أولا، أو اختاروا الملف.'),
   geste_cabinet: t('Demandez la fiche à la famille. Chez elle : Progrès › Partage avec le thérapeute.', 'Tlbou l-wer9a mn l-3aila. 3endha: Taqaddum › Partage avec le thérapeute.', 'طلبو الورقة من العائلة. عندها: تقدم › المشاركة مع الأخصائي / الأخصائية.', 'اطلبوا الورقة من العائلة. عندها: التقدم › المشاركة مع الأخصائي / الأخصائية.'),
-  geste_choisir: t('Touchez « Choisir un fichier », puis choisissez ce fichier.', 'Werkou 3la « Choisir un fichier », w khtarou had l-milf.', 'ضغطو على « اختيار ملف »، وختارو هاد الملف.', 'المسوا « اختيار ملف »، ثم اختاروا هذا الملف.'),
+  geste_choisir: t('Touchez « Choisir un fichier », puis choisissez ce fichier.', 'Dghtou 3la « Choisir un fichier », w khtarou had l-milf.', 'ضغطو على « اختيار ملف »، وختارو هاد الملف.', 'المسوا « اختيار ملف »، ثم اختاروا هذا الملف.'),
   geste_pas_texte: t('Demandez à la famille d’envoyer le fichier, pas le texte.', 'Goulou l l-3aila tsift l-milf, machi n-noss.', 'قولو للعائلة تصيفط الملف، ماشي النص.', 'اطلبوا من العائلة إرسال الملف، لا النص.'),
   geste_renvoyer: t('Demandez qu’on vous le renvoie.', 'Tlbou y3awdou ysiftouh likoum.', 'طلبو يعاودو يصيفطوه ليكم.', 'اطلبوا إعادة إرساله إليكم.'),
   geste_plan: t('Demandez le plan au thérapeute. Le nom du fichier commence par plan-KALI-.', 'Tlbou l-khitta mn l-akhissa2i. S-smiya dyal l-milf katbda b plan-KALI-.', 'طلبو الخطة من الأخصائي. السمية ديال الملف كتبدا ب plan-KALI-.', 'اطلبوا الخطة من الأخصائي. يبدأ اسم الملف بـ plan-KALI-.'),
@@ -98,7 +98,7 @@ export const MESSAGES_ADULTES = {
   geste_qr: t('Sur l’autre téléphone, touchez « Partager la grille », puis collez ici le lien reçu.', 'F t-tilifoun l-akhor, dghtou 3la « مشاركة الشبكة », w lesse9ou hna r-rabit li wsselkoum.', 'فالتيليفون الآخر، ضغطو على « مشاركة الشبكة »، ولصقو هنا الرابط اللي وصلكم.', 'على الهاتف الآخر، المسوا « مشاركة الشبكة »، ثم ألصقوا هنا الرابط الذي وصلكم.'),
   geste_maj: t('Mettez Kalimati à jour, puis recommencez.', 'Jeddedou Kalimati, w 3awdou.', 'جدّدو كلماتي، وعاودو.', 'حدّثوا كلماتي ثم أعيدوا المحاولة.'),
   // Où ouvrir ce qui n'est pas au bon endroit.
-  ouvrir_fiche: t('Envoyez-la au thérapeute : elle s’ouvre dans son espace.', 'Siftouha l l-akhissa2i: kat7ell f l-espace dyalo.', 'صيفطوها للأخصائي: كتحل فالفضاء ديالو.', 'أرسلوها إلى الأخصائي: تُفتح في فضائه.'),
+  ouvrir_fiche: t('Envoyez-la au thérapeute : elle s’ouvre dans son espace.', 'Siftouha l l-akhissa2i: kat7ell f l-fada2 dyalo.', 'صيفطوها للأخصائي: كتحل فالفضاء ديالو.', 'أرسلوها إلى الأخصائي: تُفتح في فضائه.'),
   ouvrir_plan: t('Pour l’ouvrir : Réglages parent › Enfant et profil › J’ai reçu un plan.', 'Bach t7ellouha: Réglages parent › Enfant et profil › Tawassalt b khitta.', 'باش تحلوها: إعدادات الوالدين › الطفل والملف الشخصي › توصلت بخطة.', 'لفتحها: إعدادات الوالدين › الطفل والملف الشخصي › تلقيت خطة.'),
   ouvrir_sauvegarde: t('Pour l’ouvrir : Réglages parent › Sauvegarde et restauration › Restaurer.', 'Bach t7ellouha: Réglages parent › Sauvegarde et restauration › Restaurer.', 'باش تحلوها: إعدادات الوالدين › النسخ الاحتياطي والاسترجاع › استرجاع.', 'لفتحها: إعدادات الوالدين › النسخ الاحتياطي والاسترجاع › استرجاع.'),
   ouvrir_grille: t('Pour l’ouvrir : Réglages parent › Partage › Importer une grille.', 'Bach t7ellouha: Réglages parent › Partage › دخّلو شبكة.', 'باش تحلوها: إعدادات الوالدين › المشاركة › دخّلو شبكة.', 'لفتحها: إعدادات الوالدين › المشاركة › استيراد شبكة.'),
@@ -118,9 +118,9 @@ export const MESSAGES_ADULTES = {
   medias_absentes: t('Ce fichier n’avait ni photo ni voix. Celles de ce téléphone restent.', 'Had l-milf ma kan fih la tswira la sout. Li f had t-tilifoun kayb9aw.', 'هاد الملف ما كان فيه لا تصويرة لا صوت. اللي فهاد التيليفون كيبقاو.', 'لم يكن في هذا الملف صور ولا أصوات. ما في هذا الهاتف يبقى.'),
 
   // ---------- 1.g : les petits défauts ----------
-  retirer_objectifs: t('Ce plan a donné ces objectifs : {liste}.', 'Had l-khitta 3tat had l-ahdaf: {liste}.', 'هاد الخطة عطات هاد الأهداف: {liste}.', 'هذه الخطة أعطت هذه الأهداف: {liste}.'),
-  retirer_tout: t('Retirer le plan et ses objectifs', '7eydou l-khitta w l-ahdaf dyalha', 'حيدو الخطة والأهداف ديالها', 'إزالة الخطة وأهدافها'),
-  retirer_plan_seul: t('Retirer le plan, garder les objectifs', '7eydou l-khitta w khelliw l-ahdaf', 'حيدو الخطة وخليو الأهداف', 'إزالة الخطة والاحتفاظ بالأهداف'),
+  retirer_objectifs: t('Ce plan a aussi ajouté : {liste}.', 'Had l-khitta zadet 7tta: {liste}.', 'هاد الخطة زادت حتى: {liste}.', 'أضافت هذه الخطة أيضا: {liste}.'),
+  retirer_tout: t('Retirer le plan et tout cela', '7eydou l-khitta w hadchi kamel', 'حيدو الخطة وهادشي كامل', 'إزالة الخطة وكل ذلك'),
+  retirer_plan_seul: t('Retirer le plan, garder le reste', '7eydou l-khitta w khelliw l-ba9i', 'حيدو الخطة وخليو الباقي', 'إزالة الخطة والاحتفاظ بالباقي'),
   retirer_non: t('Ne rien retirer', 'Ma n7eydou walou', 'ما نحيدو والو', 'عدم إزالة أي شيء'),
   marche_enlever: t('Pour enlever une marche notée aujourd’hui, touchez-la encore.', 'Bach t7eydou darja tsejjlat l-youm, dghtou 3liha 3awtani.', 'باش تحيدو درجة تسجلات اليوم، ضغطو عليها عاوتاني.', 'لإزالة درجة سُجلت اليوم، المسوها مرة أخرى.'),
 };
@@ -128,5 +128,8 @@ export const MESSAGES_ADULTES = {
 const texte = makeText(MESSAGES_ADULTES, 'modules/messages-adultes.js');
 // Un guillemet, « › », « : » ou « ? » ne reste jamais seul au bout ou au début d'une ligne : sur un petit téléphone, le nom d'un bouton se lisait en deux morceaux.
 const unir = (phrase) => phrase.replace(/([«]) | ([»›:?!;])/g, (_, apres, avant) => (apres ? `${apres}\u00a0` : `\u00a0${avant}`));
+// Au milieu d'une phrase arabe, « kalimati-fiche-. » s'affichait à l'envers et coupé en deux : le nom d'un fichier est tenu à part, de gauche à droite.
+const isoler = (phrase) => (/[\u0600-\u06ff]/.test(phrase)
+  ? phrase.replace(/\b(?:kalimati|plan-KALI|voix-du-douar)-[\w-]*|\.ob[fz]\b/g, (nom) => `\u2066${nom.replace(/^kalimati-/, 'kalimati-\u2060')}\u2069`) : phrase);
 // La phrase dans la langue ouverte. `lang` : seulement pour un écran qui garde sa propre langue.
-export const msg = (cle, vars = {}, lang = getActiveLang()) => unir(texte(cle, lang, getDarijaScript(), vars));
+export const msg = (cle, vars = {}, lang = getActiveLang()) => isoler(unir(texte(cle, lang, getDarijaScript(), vars)));

@@ -638,7 +638,9 @@ test('4b — verrouillage bloquant et largeur iPhone sans débordement', async (
   expect(await page.evaluate(() => window.__utterancePrintCalls)).toBe(0);
   expect(await readLogs(page)).toHaveLength(20);
   expect(await page.evaluate(async () => (await (await import('/db.js')).getSetting('utteranceJournalEnabled')))).toBe(true);
-  await expect(page.getByText(/Le suivi du PEI/)).toBeVisible();
+  // Lot 1 (1.e) : cadenas refermé, l'enfant revoit son accueil, plus une phrase pour adulte.
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await expect(page.getByText(/Le suivi du PEI/)).toHaveCount(0);
 });
 
 test('4c — CSV : nom générique, BOM, CRLF, colonnes et libellés neutres', async ({ page }) => {
