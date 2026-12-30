@@ -1,0 +1,12 @@
+image 08 · 428x746 · téléphone 1
+geste : {"do": "toucher", "texte": "Un garçon"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Un garçon »
+texte « La grille de mon enfant est prête » centre=(214,145)
+texte « Touchez une image pour entendre le mot. Les photos viendront après. » centre=(214,214)
+texte « Votre enfant est une fille ou un garçon ? » centre=(214,282)
+bouton « Une fille » centre=(58,331)
+bouton « Un garçon » centre=(143,331)
+texte « Accords mis à jour ✅ » centre=(214,362)
+texte « 🥤 Boire نشرب » centre=(86,477)
+bouton « Afficher ma grille » centre=(214,598)
