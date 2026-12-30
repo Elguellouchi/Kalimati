@@ -43,10 +43,10 @@ jobs:
         with: { node-version: 22 }
       - name: Installer le navigateur d'essai
         run: |
-          mkdir -p "/tmp/sortie/$PROFIL"; exec > >(tail -40 | tee "/tmp/sortie/$PROFIL/journal-installation.txt") 2>&1
-          python3 -m venv /tmp/venv && /tmp/venv/bin/pip -q install playwright==1.58.0 pillow
+          mkdir -p "/tmp/sortie/$PROFIL"
           moteur=$(jq -r --arg p "$PROFIL" '.profils[] | select(.id==$p) | .moteur' testeurs-simules/profils.json)
-          /tmp/venv/bin/playwright install --with-deps "$moteur"
+          { python3 -m venv /tmp/venv && /tmp/venv/bin/pip -q install playwright==1.58.0 pillow && /tmp/venv/bin/playwright install --with-deps "$moteur"; } > /tmp/installation.txt 2>&1 \
+            || { grep -v '%' /tmp/installation.txt | tail -30 > "/tmp/sortie/$PROFIL/journal-installation.txt"; exit 1; }
       - name: Préparer la copie de Kalimati
         run: mkdir -p /tmp/fabrique && cd /tmp/fabrique && node "$GITHUB_WORKSPACE/tools/build-pages.mjs" --main "$GITHUB_WORKSPACE" --essai "$GITHUB_WORKSPACE" --out _site
       - name: Couper le réseau, puis jouer

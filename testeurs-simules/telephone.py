@@ -50,7 +50,7 @@ TEMOINS_JS = r"""(() => {
   if (window.AudioBufferSourceNode) {
     const partir = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...a) {
-      if (this.buffer && this.buffer.duration > 0.12) dire('son', tampons.get(this.buffer) || `son de ${this.buffer.duration.toFixed(1)} s`);
+      if (this.buffer && this.buffer.duration > 0.12) dire('son', tampons.get(this.buffer) || `durée ${this.buffer.duration.toFixed(1)} s`);
       return partir.apply(this, a);
     };
   }
@@ -348,7 +348,7 @@ class Telephone(Browser):
         if "déjà utilisé" not in self.profil.get("depart", ""):
             return
         p, langue = self.page, {"ar-MA": "dr", "ar-SA": "ar"}.get(self.profil["locale"], "fr")
-        for sel in (".onboarding button.primary", f"[data-onb-lang={langue}]"):
+        for sel in (".onboarding-start", f"[data-onb-lang={langue}]"):
             p.locator(sel).first.click(timeout=8000)
             self.pump(700)
         for i in range(3):
