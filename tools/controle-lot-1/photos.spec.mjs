@@ -89,11 +89,41 @@ vue(46, '1h-famille-sans-photo-ni-voix', async (page) => { await famille1h(page,
 vue(47, '1h-photos-anciennes', async (page) => { await famille1h(page, 'fr', 0, { medias: false, mediasJours: 20 }); await haut(page); await voir(page.locator('#backup-age')); await page.waitForTimeout(300); });
 vue(48, '1h-rappel-darija-lettres-latines', async (page) => { await openTalkGrid(page); await poser(page, { darijaScript: 'latin' }); await famille1h(page, 'dr'); await haut(page); });
 
-for (const [n, nom, faire] of vues) {
-  test(`${n} ${nom}`, async ({ page }, info) => {
+// 1.i à 1.l : les quatre réparations « Oui, les quatre ». Le rond en pointillé est ajouté par le contrôle : il montre la place de ▶ quand la phrase était vide.
+const replier = async (page) => { const b = page.locator('#pb-toggle'); if (await b.getAttribute('aria-expanded') === 'true') await b.click(); await page.waitForTimeout(300); };
+const enfant = async (page, reglagesEnfant = {}) => { await openTalkGrid(page); await poser(page, { onboardingDone: true, ...reglagesEnfant }); await page.reload(); await page.locator(HOME_TILE_TALK).waitFor(); await page.locator(HOME_TILE_TALK).dispatchEvent('click'); await page.locator('main .grid button.card').first().waitFor(); await page.waitForTimeout(300); };
+const centre = async (loc) => { const b = await loc.first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2, b.width]; };
+const rond = (page, [x, y, l]) => base(page, ([cx, cy, w]) => { const r = document.createElement('div'); Object.assign(r.style, { position: 'fixed', left: `${cx - w / 2 - 5}px`, top: `${cy - w / 2 - 5}px`, width: `${w + 10}px`, height: `${w + 10}px`, border: '3px dashed #E08A00', borderRadius: '50%', zIndex: 99999, pointerEvents: 'none', boxSizing: 'border-box' }); document.body.append(r); }, [x, y, l]);
+const premierMot = async (page, reglagesEnfant) => { await enfant(page, reglagesEnfant); const p = await centre(page.locator('#btn-play')); await page.locator('main .grid button.card').nth(2).click(); await page.waitForTimeout(300); return p; };
+vue(49, '1i-phrase-vide', async (page) => { await enfant(page); });
+vue(50, '1i-premier-mot', async (page) => { await rond(page, await premierMot(page)); });
+vue(51, '1i-doigt-au-meme-endroit', async (page) => { const p = await premierMot(page); await page.mouse.click(p[0], p[1]); await page.waitForTimeout(400); await rond(page, p); });
+vue(52, '1i-phrase-vide-deux-langues', async (page) => { await enfant(page, { twinLang: { a: 'fr', b: 'dr' } }); });
+vue(53, '1i-premier-mot-deux-langues', async (page) => { await rond(page, await premierMot(page, { twinLang: { a: 'fr', b: 'dr' } })); });
+vue(54, '1i-phrase-vide-darija', async (page) => { await enfant(page, { lang: 'dr' }); });
+vue(55, '1i-premier-mot-darija', async (page) => { await rond(page, await premierMot(page, { lang: 'dr' })); });
+vue(56, '1i-phrase-vide-darija-deux-langues', async (page) => { await enfant(page, { lang: 'dr', twinLang: { a: 'dr', b: 'fr' } }); });
+// Le doigt qui glisse : le défaut est celui de Chrome sur Android, et seul Chrome sait refaire un vrai doigt. Le grand téléphone est donc un Android ici.
+const android = async (page, info, playwright) => { if (info.project.name === 'petit') return page; const nav = await playwright.chromium.launch(); const { isMobile, hasTouch, deviceScaleFactor, locale, serviceWorkers, baseURL } = info.project.use; const c = await nav.newContext({ isMobile, hasTouch, deviceScaleFactor, locale, serviceWorkers, baseURL, viewport: { width: 402, height: 874 } }); const neuve = await c.newPage(); neuve.setDefaultTimeout(8000); return neuve; };
+const glisser = async (page) => { const l = await page.locator('main .grid button.card').evaluateAll((els) => { const v = document.querySelector('#view').getBoundingClientRect(); return els.map((el) => el.getBoundingClientRect()).filter((r) => r.top > v.top && r.bottom < v.bottom).map((r) => [r.left + r.width / 2, r.top + r.height / 2]); }); const [x, y] = l.at(-1) || [100, 400]; const cdp = await page.context().newCDPSession(page); for (let i = 0; i < 3; i += 1) { await cdp.send('Input.synthesizeScrollGesture', { x, y, yDistance: -220, gestureSourceType: 'touch', speed: 1200 }); await page.waitForTimeout(150); } };
+vue(57, '1j-cadenas-ouvert-trois-glissements', async (page0, info, pw) => { const page = await android(page0, info, pw); await adulte(page); await replier(page); await page.locator('#spaces [data-space="talk"]').click(); await page.locator('main .grid button.card').first().waitFor(); await base(page, () => { document.querySelector('#view').scrollTop = 0; }); await page.waitForTimeout(300); await glisser(page); return page; });
+vue(58, '1j-je-montre-trois-glissements', async (page0, info, pw) => { const page = await android(page0, info, pw); await enfant(page); await page.locator('.model-toggle').first().evaluate((el) => el.click()); await page.waitForTimeout(400); await glisser(page); return page; });
+const noterDeuxFois = async (page) => {
+  await adulte(page); await replier(page); await accueilAdulte(page); const plus = page.locator('.carnet-quick-btn').first(); await plus.click(); const choix = page.locator('[data-fenetre="carnet-choix"] .carnet-tag'); await choix.first().waitFor(); await page.waitForTimeout(700);
+  const cibles = await choix.evaluateAll((l) => l.map((el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })); await page.locator('[data-fenetre="carnet-choix"] .carnet-close').click(); await page.waitForTimeout(700);
+  for (const [x, y] of cibles) { await base(page, () => { document.querySelector('#view').scrollTop = 0; }); const b0 = await plus.boundingBox(); await base(page, (n) => { document.querySelector('#view').scrollTop = n; }, b0.y + b0.height / 2 - y); const b = await plus.boundingBox(); if (Math.abs(b.y + b.height / 2 - y) > b.height / 2 - 3) continue; const px = Math.min(Math.max(x, b.x + 6), b.x + b.width - 6); await page.mouse.click(px, y); await page.waitForTimeout(140); await page.mouse.click(px, y); await page.waitForTimeout(600); return; }
+};
+vue(59, '1k-double-toucher-sur-noter', async (page) => { await noterDeuxFois(page); });
+vue(60, '1k-carnet-apres-le-double-toucher', async (page) => { await noterDeuxFois(page); await page.waitForTimeout(500); await page.locator('[data-fenetre="carnet-choix"] .carnet-close').click(); await page.waitForTimeout(400); await base(page, async () => { const { openCarnetScreen } = await import(new URL('modules/carnet-ui.js', location.href).href); await openCarnetScreen({ lang: 'fr' }); }); await page.waitForTimeout(600); });
+const descendu = async (page, espace) => { await page.locator(`#spaces [data-space="${espace}"]`).click(); await page.waitForTimeout(900); await base(page, () => { document.querySelector('#view').scrollTop = 420; }); await page.waitForTimeout(200); };
+vue(61, '1l-de-progres-a-accueil', async (page) => { await adulte(page); await replier(page); await descendu(page, 'progress'); await page.locator('#spaces [data-space="home"]').click(); await page.waitForTimeout(700); });
+vue(62, '1l-de-accueil-a-parler', async (page) => { await adulte(page); await replier(page); await descendu(page, 'home'); await page.locator('#spaces [data-space="talk"]').click(); await page.waitForTimeout(700); });
+
+for (const [n, nom, faire] of vues.filter(([n]) => !process.env.VUES || Number(n) >= Number(process.env.VUES))) {
+  test(`${n} ${nom}`, async ({ page: premiere, playwright }, info) => { let page = premiere;
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const dossierImages = `${DOSSIER}/${info.project.name}/${VERSION}`; mkdirSync(dossierImages, { recursive: true }); let etat = 'ok';
-    try { await faire(page); } catch (error) { etat = `GESTE RATÉ : ${String(error.message).split('\n')[0]}`; }
+    try { page = await faire(page, info, playwright) || page; } catch (error) { etat = `GESTE RATÉ : ${String(error.message).split('\n')[0]}`; }
     await page.screenshot({ path: `${dossierImages}/${n}-${nom}.png` });
     const depasse = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth).catch(() => '?');
     appendFileSync(`${DOSSIER}/journal-photos.txt`, `${info.project.name} ${VERSION} ${n} ${nom} | ${etat} | dépasse de ${depasse}\n`);

@@ -6,6 +6,34 @@ on:
 permissions:
   contents: write
 jobs:
+  essais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit chromium
+      - name: La 11.15, à côté
+        run: |
+          git worktree add ../avant c0d46db
+          ln -s "$PWD/node_modules" ../avant/node_modules
+          cp -r tools/controle-lot-1 ../avant/tools/
+          cp tools/e2e/lot-1-*.spec.mjs ../avant/tools/e2e/
+          mkdir -p /tmp/out/photos
+      - name: Les essais neufs, sur le lot 1 (ils doivent passer)
+        continue-on-error: true
+        env: { QUOI: "${{ contains(github.event.head_commit.message, '[rapide]') && 'tools/e2e/lot-1-gestes.spec.mjs' || 'tools/e2e/lot-1-' }}", SUR: "${{ contains(github.event.head_commit.message, '[rapide]') && '--project=pixel-5-chromium --project=iphone-13-webkit' || '' }}" }
+        run: mkdir -p /tmp/out && npx playwright test "$QUOI" $SUR --reporter=line --trace off 2>&1 | tee /tmp/out/essais-neufs-sur-le-lot-1.txt
+      - name: Les essais neufs, sur la 11.15 (ils doivent échouer)
+        continue-on-error: true
+        env: { QUOI: "${{ contains(github.event.head_commit.message, '[rapide]') && 'tools/e2e/lot-1-gestes.spec.mjs' || 'tools/e2e/lot-1-' }}" }
+        run: cd ../avant && npx playwright test "$QUOI" --project=pixel-5-chromium --project=iphone-13-webkit --reporter=line --trace off 2>&1 | tee /tmp/out/essais-neufs-sur-11.15.txt
   photos:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -27,25 +55,14 @@ jobs:
           cp tools/e2e/lot-1-*.spec.mjs ../avant/tools/e2e/
           mkdir -p /tmp/out/photos
       - name: Photos après
-        if: ${{ !contains(github.event.head_commit.message, '[rapide]') }}
         continue-on-error: true
-        env: { VERSION_PHOTO: apres, DOSSIER_PHOTOS: /tmp/out/photos }
+        env: { VERSION_PHOTO: apres, DOSSIER_PHOTOS: /tmp/out/photos, VUES: "${{ contains(github.event.head_commit.message, '[rapide]') && '49' || '' }}" }
         run: npx playwright test -c tools/controle-lot-1/playwright.config.mjs 2>&1 | tee /tmp/out/journal-apres.txt
       - name: Photos avant
-        if: ${{ !contains(github.event.head_commit.message, '[rapide]') }}
         continue-on-error: true
-        env: { VERSION_PHOTO: avant, DOSSIER_PHOTOS: /tmp/out/photos }
+        env: { VERSION_PHOTO: avant, DOSSIER_PHOTOS: /tmp/out/photos, VUES: "${{ contains(github.event.head_commit.message, '[rapide]') && '49' || '' }}" }
         run: cd ../avant && npx playwright test -c tools/controle-lot-1/playwright.config.mjs 2>&1 | tee /tmp/out/journal-avant.txt
-      - name: Les essais neufs, sur le lot 1 (ils doivent passer)
-        continue-on-error: true
-        env: { QUOI: "${{ contains(github.event.head_commit.message, '[rapide]') && 'tools/e2e/lot-1-gestes.spec.mjs' || 'tools/e2e/lot-1-' }}" }
-        run: mkdir -p /tmp/out && npx playwright test "$QUOI" --trace off 2>&1 | tee /tmp/out/essais-neufs-sur-le-lot-1.txt
-      - name: Les essais neufs, sur la 11.15 (ils doivent échouer)
-        continue-on-error: true
-        env: { QUOI: "${{ contains(github.event.head_commit.message, '[rapide]') && 'tools/e2e/lot-1-gestes.spec.mjs' || 'tools/e2e/lot-1-' }}" }
-        run: cd ../avant && npx playwright test "$QUOI" --project=pixel-5-chromium --project=iphone-13-webkit --trace off 2>&1 | tee /tmp/out/essais-neufs-sur-11.15.txt
       - name: Ranger
-        if: ${{ !contains(github.event.head_commit.message, '[rapide]') }}
         run: |
           set -e
           cd /tmp/out
