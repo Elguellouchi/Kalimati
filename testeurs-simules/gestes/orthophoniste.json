@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "orthophoniste",
- "depuis": 23,
+ "depuis": 29,
  "gestes": [
   {
    "do": "toucher",
@@ -115,6 +115,10 @@
   {
    "do": "toucher",
    "texte": "Envoyer un plan à la famille"
+  },
+  {
+   "do": "toucher",
+   "texte": "📤 Préparer le plan"
   }
  ]
 }
