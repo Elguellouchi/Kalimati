@@ -1,11 +1,15 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "mere-darija",
- "depuis": 1,
+ "depuis": 2,
  "gestes": [
   {
    "do": "toucher",
    "texte": "Langue : Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇲🇦 Darija"
   }
  ]
 }
