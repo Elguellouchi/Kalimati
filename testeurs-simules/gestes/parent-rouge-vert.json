@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-rouge-vert",
- "depuis": 34,
+ "depuis": 35,
  "gestes": [
   {
    "do": "toucher",
@@ -144,6 +144,14 @@
   },
   {
    "do": "toucher",
+   "texte": "Fermer les réglages"
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "toucher",
    "texte": "Noter un moment du jour"
   },
   {
@@ -153,6 +161,10 @@
   {
    "do": "toucher",
    "texte": "Remplir l’ABC complet"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   },
   {
    "do": "defiler",
