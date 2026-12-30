@@ -1,0 +1,77 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-yh",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Commencer maintenant"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "🥤 Boire"
+  },
+  {
+   "do": "toucher",
+   "texte": "🍽️ Manger"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "chercher",
+   "texte": "Afficher ma grille"
+  },
+  {
+   "do": "toucher",
+   "texte": "Afficher ma grille"
+  },
+  {
+   "do": "toucher",
+   "texte": "Boire · "
+  },
+  {
+   "do": "toucher",
+   "texte": "Manger · "
+  },
+  {
+   "do": "toucher",
+   "texte": "Effacer le dernier mot"
+  },
+  {
+   "do": "toucher",
+   "texte": "Effacer le dernier mot"
+  },
+  {
+   "do": "toucher",
+   "texte": "Langue"
+  },
+  {
+   "do": "toucher",
+   "texte": "الدارجة"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "x": 46,
+   "y": 315
+  },
+  {
+   "do": "toucher",
+   "x": 46,
+   "y": 315
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  }
+ ]
+}
