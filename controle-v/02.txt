@@ -1,0 +1,11 @@
+image 02 · 480x1040 · téléphone 1
+geste : {"do": "toucher", "texte": "🇫🇷 Français"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « 🇫🇷Français »
+bouton « Retour » centre=(438,54)
+texte « Orthophoniste » centre=(240,149)
+texte « Par où voulez-vous commencer ? » centre=(240,187)
+bouton « Mon cabinet · plusieurs enfants Fiches pseudonymisées, sans prénom ni photo. » centre=(240,244)
+bouton « Ateliers guidés Séance du jour, verbes, attendre, cahier de vie, cartes d’urgence. » centre=(240,316)
+bouton « La grille de l’enfant Les images pour parler. » centre=(240,388)
+bouton « Suivant » centre=(240,466)
