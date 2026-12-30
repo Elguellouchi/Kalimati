@@ -1,0 +1,12 @@
+image 08 · 390x664 · téléphone 1
+geste : {"do": "toucher", "x": 310, "y": 426}
+la page elle-même ne défile pas (une partie peut défiler)
+texte « الشبكة ديال ولدي واجدة » centre=(195,130)
+texte « دوسو على تصويرة باش تسمعو الكلمة. التصاور غادي يجيو من بعد. » centre=(195,173)
+texte « بنت ولا ولد؟ » centre=(195,232)
+bouton « بنت » centre=(346,280)
+bouton « ولد » centre=(294,280)
+texte « باش نقولو « فرحانة » ولا « فرحان ». » centre=(195,311)
+texte « 🍽️ ناكل ناكل » centre=(310,426)
+texte « 🥤 نشرب نشرب » centre=(195,426)
+bouton « وريني الشبكة » centre=(195,547)
