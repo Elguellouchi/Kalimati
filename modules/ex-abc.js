@@ -297,7 +297,7 @@ export function abcScreen(nav) {
   const fnButtonsBox = h('div', { class: 'chip-grid' });
   const formBox = h('section', { class: 'card-box stack' });
   // 11.19 : ce qui manque se dit à côté des réponses, pas seulement sous le bouton, tout en bas.
-  const manque = h('p', { class: 'note abc-manque', role: 'status', hidden: true });
+  const manque = h('p', { class: 'note note-warn abc-manque', role: 'status', hidden: true });
   const direManque = (quoi) => { manque.textContent = quoi ? MANQUE[quoi] : ''; manque.hidden = !quoi; };
   const analysisBox = h('div', { class: 'stack' });
 

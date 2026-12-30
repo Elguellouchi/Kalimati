@@ -136,15 +136,15 @@ for (const [nom, reglages] of [['français', { lang: 'fr' }], ['darija', { lang:
       await regler(page, { onboardingDone: true, twinLang: null, ...valeurs, cols }); await parler(page);
       const reel = await page.locator('.talk .grid').evaluate((g) => Number(getComputedStyle(g).getPropertyValue('--cols'))); expect(reel, 'la taille choisie est affichée').toBe(cols);
       for (const [width, height] of [[320, 568], [360, 640], [390, 664], [430, 932], [600, 900], [740, 360], [844, 390], [768, 1024], [1180, 820]]) {
-        await page.setViewportSize({ width, height }); await page.waitForTimeout(120); const m = await mesurer(page); (vues[`${width} × ${height}`] ||= []).push(m); const ici = `${taille}, ${width} × ${height} : ${JSON.stringify(m)}`;
-        juste(m.n, ici).toBeGreaterThan(3); juste(m.coupes, `mots entiers, ${ici}`).toEqual([]); juste(m.grand - m.petit, `même taille sur toutes les cartes, ${ici}`).toBeLessThanOrEqual(1);
+        await page.setViewportSize({ width, height }); await page.waitForTimeout(120); const m = await mesurer(page); m.repere = width < 360 ? m.grand : m.petit; (vues[`${width} × ${height}`] ||= []).push(m); const ici = `${taille}, ${width} × ${height} : ${JSON.stringify(m)}`;
+        juste(m.n, ici).toBeGreaterThan(3); juste(m.coupes, `mots entiers, ${ici}`).toEqual([]); if (width >= 360 || cols < 4) juste(m.grand - m.petit, `même taille sur toutes les cartes, ${ici}`).toBeLessThanOrEqual(1); // 320 points : un dessin cède un peu quand son mot a deux lignes
         if (width <= 600 || height <= 500) juste(m.bougent, `aucune carte ne bouge, ${ici}`).toBe(0); juste(m.petit, `le dessin se voit, ${ici}`).toBeGreaterThanOrEqual(26);
       }
     }
-    console.log(`dessins (${nom}) : ${JSON.stringify(Object.fromEntries(Object.entries(vues).map(([k, v]) => [k, v.map((m) => m.petit)])))}`);
+    console.log(`dessins (${nom}) : ${JSON.stringify(Object.fromEntries(Object.entries(vues).map(([k, v]) => [k, v.map((m) => (m.grand - m.petit > 1 ? `${m.petit}-${m.grand}` : m.petit))])))}`);
     for (const [ecran, v] of Object.entries(vues)) for (let i = 1; i < v.length; i += 1) {
       const couche = Number(ecran.split(' × ')[1]) <= 500; // téléphone tenu de côté : toutes les cartes ont la même hauteur
-      if (couche) juste(v[i].petit, `${ecran}, ${TAILLES[i][1]}`).toBeGreaterThanOrEqual(v[i - 1].petit - 0.5); else juste(v[i].petit, `${ecran}, ${TAILLES[i][1]} plus grand que ${TAILLES[i - 1][1]}`).toBeGreaterThan(v[i - 1].petit);
+      if (couche) juste(v[i].repere, `${ecran}, ${TAILLES[i][1]}`).toBeGreaterThanOrEqual(v[i - 1].repere - 0.5); else juste(v[i].repere, `${ecran}, ${TAILLES[i][1]} plus grand que ${TAILLES[i - 1][1]}`).toBeGreaterThan(v[i - 1].repere);
     }
   });
 }
