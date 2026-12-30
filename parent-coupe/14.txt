@@ -1,0 +1,14 @@
+image 14 · 393x727 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : la page n'a pas bougé : rien de plus dans ce sens
+case « Prénom de l’enfant » (valeur : Pomme) centre=(196,34)
+case « Âge » centre=(196,111)
+case « Prénom sœur / frère » centre=(196,188)
+case « Sœur ou frère Les deux, ou pas précisé Une sœur Un frère » (valeur : Les deux, ou pas précisé) (choix : Les deux, ou pas précisé | Une sœur | Un frère) centre=(196,265)
+case « Ville » centre=(196,342)
+case « Comment il/elle appelle Papa » (valeur : Papa) centre=(196,419)
+case « Comment il/elle appelle Maman » (valeur : Maman) centre=(196,496)
+case « Psychologue / Orthophoniste référent(e) » centre=(196,572)
+bouton « ⬅ Retour » centre=(85,646)
+bouton « Continuer ➔ » centre=(292,646)
