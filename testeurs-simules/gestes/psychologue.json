@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "psychologue",
- "depuis": 42,
+ "depuis": 44,
  "gestes": [
   {
    "do": "toucher",
@@ -178,6 +178,19 @@
   {
    "do": "toucher",
    "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent verrouillé",
+   "s": 3.5
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mon cabinet"
   }
  ]
 }
