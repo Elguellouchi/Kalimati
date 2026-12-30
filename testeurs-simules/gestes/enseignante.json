@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "enseignante",
- "depuis": 31,
+ "depuis": 32,
  "gestes": [
   {
    "do": "toucher",
@@ -127,6 +127,28 @@
   {
    "do": "toucher",
    "texte": "Noter une séance à l’école"
+  },
+  {
+   "do": "choisir",
+   "texte": "Type de séance",
+   "option": "Suivi"
+  },
+  {
+   "do": "choisir",
+   "texte": "Durée prévue",
+   "option": "5 minutes"
+  },
+  {
+   "do": "toucher",
+   "texte": "Initiales de l’observateur"
+  },
+  {
+   "do": "ecrire",
+   "texte": "EN"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   }
  ]
 }
