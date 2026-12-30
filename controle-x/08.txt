@@ -1,0 +1,11 @@
+image 08 · 390x664 · téléphone 1
+geste : {"do": "double", "texte": "Noter", "ms": 250}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Noter un moment du jour »
+À CÔTÉ : toucher reçu par : button « Moment difficile »
+texte « Noté. Moment difficile » centre=(195,222)
+case « Un mot sur ce moment » centre=(195,296)
+texte « 140 caractères au plus » centre=(195,342)
+bouton « Enregistrer le mot » centre=(113,384)
+bouton « Non merci » centre=(256,384)
+bouton « Remplir l’ABC complet » centre=(195,434)
