@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-rouge-vert",
- "depuis": 27,
+ "depuis": 25,
  "gestes": [
   {
    "do": "toucher",
@@ -102,15 +102,19 @@
   },
   {
    "do": "ecrire",
-   "texte": "Pomme a pleuré au magasin, trop de bruit"
+   "texte": "Pomme a pleuré au magasin. Trop de bruit."
   },
   {
    "do": "toucher",
    "texte": "Enregistrer le mot"
   },
   {
-   "do": "attendre",
-   "s": 2
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "toucher",
+   "texte": "Carnet du jour"
   }
  ]
 }
