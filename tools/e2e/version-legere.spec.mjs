@@ -212,12 +212,12 @@ test('une famille en 11.12 : elle passe à la version légère sans redemander s
   await carte(page, 'e2e-famille', true); await page.close(); await site.compte({ calme: 2000 });
   site.dossier = dossiers.legere; site.zero();
   page = await ouvrir(); await attendrePrete(page);
-  await site.compte({ calme: 2000 }); console.log('de la 11.12 à la 11.15, première ouverture :', site.demandes.length);
+  await site.compte({ calme: 2000 }); console.log('de la 11.12 à la 11.20, première ouverture :', site.demandes.length);
   // Fermer puis rouvrir, sans passer par l'arrière-plan : la version prête prend la place avant l'ouverture.
   await page.close(); page = await ouvrir(); await complet(page);
-  await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter((nom) => /^kalimati-v/.test(nom)).join()).catch(() => ''), { timeout: 60_000 }).toBe('kalimati-v11-15');
-  expect(await version(page)).toBe('v11.15');
-  const apres = await site.compte({ calme: 2000 }); console.log('de la 11.12 à la 11.15, en tout :', JSON.stringify(apres));
+  await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter((nom) => /^kalimati-v/.test(nom)).join()).catch(() => ''), { timeout: 60_000 }).toBe('kalimati-v11-20');
+  expect(await version(page)).toBe('v11.20');
+  const apres = await site.compte({ calme: 2000 }); console.log('de la 11.12 à la 11.20, en tout :', JSON.stringify(apres));
   expect(demandes().filter((d) => /^voix\/.*\.mp3$|^paquets\/(sons|images)/.test(d)), 'aucun son, aucune image').toEqual([]);
   expect(await carte(page, 'e2e-famille')).toBe('Carte de la famille');
   await uneSeuleVersion(page, dossiers.legere);
@@ -241,7 +241,7 @@ test('un son manquant sur le site, une copie abîmée ou un site en panne n’em
   site.panne = ({ chemin }) => (/^paquets\//.test(chemin) ? 503 : null);
   let page = await ouvrir(); await uneSeuleVersion(page, dossiers.legere); await page.close(); // les paquets ne viennent pas : l'application s'ouvre comme avant
   site.panne = null; page = await ouvrir(); await complet(page);
-  await page.evaluate(async () => { const copie = await caches.open('kalimati-v11-15'); await copie.delete('./app.js'); await copie.delete('./modules/pause.js'); });
+  await page.evaluate(async () => { const copie = await caches.open('kalimati-v11-20'); await copie.delete('./app.js'); await copie.delete('./modules/pause.js'); });
   await page.close(); page = await ouvrir(); await uneSeuleVersion(page, dossiers.legere); await page.close();
   site.panne = () => 500;
   page = await ouvrir(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
