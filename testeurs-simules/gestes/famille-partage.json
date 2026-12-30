@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "famille-partage",
- "depuis": 6,
+ "depuis": 9,
  "gestes": [
   {
    "do": "tenir",
@@ -35,6 +35,22 @@
   {
    "do": "toucher",
    "texte": "إعدادات الوالدين"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   }
  ]
 }
