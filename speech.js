@@ -23,7 +23,7 @@ import { morceauxDarija, nomsDuProfil } from './modules/morceaux-darija.js'; // 
 import { cardCatalog, setCardCatalog, findCardForTarget } from './modules/carte-du-mot.js';
 import { APP_VERSION } from './modules/version.js';
 import { getActiveLang } from './modules/section-i18n.js';
-import { arabicText, wantsArabic } from './modules/ecran-arabe.js'; // Lot AE : plus de français en darija ni en arabe
+import { arabicText, ditEnArabe } from './modules/ecran-arabe.js'; // Lot AE : plus de français en darija ni en arabe
 import { formesDites } from './modules/phrase-enfant.js';
 import { aSonPropre, carteDuMot, sonReserve } from './modules/sons-par-carte.js'; // 11.07 : « جدي » papi / chevreau, « شعر » cheveux / poésie
 
@@ -197,13 +197,13 @@ async function direTexte(dit, { lang: demandee, rate = RATE, enFrancais = false,
   if (token !== queueToken) return undefined;
   const child = getActiveLang();
   const { words, demande } = enFrancais || duParent ? { words: dit, demande: demandee } : langueDite(dit, demandee, child);
-  const arabe = wantsArabic(child) && !enFrancais;
+  const arabe = ditEnArabe(child) && !enFrancais;
   const lang = arabe && demande === 'fr' ? undefined : demande;
   const traduit = lang === 'fr' ? words : arabicText(words, child), text = sansDessins(traduit); // seule porte vers la voix du téléphone : elle décrirait le dessin
   // Lot AE : un nombre seul n'a pas de lettres ; en darija et en arabe, il est dit par la voix arabe.
-  const plain = wantsArabic(child) && !LETTRE_LATINE.test(text);
+  const plain = ditEnArabe(child) && !LETTRE_LATINE.test(text);
   const runs = child === 'dr' && lang !== 'fr' && darijaFile(text) ? [{ text, lang: 'ar' }] : scriptRuns(text, lang || (traduit !== words || plain ? 'ar' : 'fr'));
-  if (!runs.length) return speakOne(text, lang || (wantsArabic(child) ? 'ar' : 'fr'), rate);
+  if (!runs.length) return speakOne(text, lang || (ditEnArabe(child) ? 'ar' : 'fr'), rate);
   for (const run of runs) {
     if (arabe && run.lang === 'fr' && !duParent && !texteDuParent(run.text)) { noterFrancais(run.text, child); continue; }
     const dr = child === 'dr' && run.lang !== 'fr';
@@ -335,7 +335,7 @@ const darijaFile = (text) => {
 // 11.19 : darija en lettres latines, le son est celui du même texte en lettres arabes. aUnSonDarija : vrai seulement si la liste des sons est lue et que tout y est.
 export const aUnSonDarija = (text) => voicesLoaded && getActiveLang() === 'dr' && morceauxDarija(arabicText(noteDe(text)?.jumeau || text, 'dr'), darijaFile).every((x) => x.file);
 export const aSaVoix = (text) => !voicesLoaded || getActiveLang() !== 'dr' || aUnSonDarija(text);
-const aUnSon = (texte, lang) => (lang === 'dr' ? getActiveLang() === 'dr' && morceauxDarija(texte, darijaFile).every((x) => x.file) : !wantsArabic(getActiveLang()) && Boolean(francaisFile(texte)));
+const aUnSon = (texte, lang) => (lang === 'dr' ? getActiveLang() === 'dr' && morceauxDarija(texte, darijaFile).every((x) => x.file) : !ditEnArabe(getActiveLang()) && Boolean(francaisFile(texte)));
 export const aVoixKalimati = (texte) => ['dr', 'fr'].includes(getActiveLang()) && aUnSon(texte, getActiveLang()); // 11.19 : ces mots ont un son enregistré
 // Lot AL (A03-12) : en français aussi, un mot enregistré garde sa voix partout (jeu, carte du lexique), pas seulement sur sa carte.
 let francaisByText = new Map();
@@ -497,7 +497,7 @@ function playUrlDirect(url, cardId = null, vitesse = 1) {
 // v9.14 : joue un fichier son livré avec l'app (voix des Amis). Rend false si le fichier n'a pas pu être lu, COUPE s'il a été
 // coupé exprès : dans ce cas l'appelant ne redit rien.
 export function playVoiceFile(adresse) {
-  const url = wantsArabic(getActiveLang()) ? adresse.replace('/voix/fr/', '/voix/dr/') : adresse; // Lot AG : jamais la voix française par défaut
+  const url = ditEnArabe(getActiveLang()) ? adresse.replace('/voix/fr/', '/voix/dr/') : adresse; // Lot AG : jamais la voix française par défaut
   stopSpeaking();
   return direDansOrdre(() => playUrl(url), { key: `f|${url}` });
 }
@@ -543,7 +543,7 @@ async function direCarte(card, lang) {
   }
   // v10.22 (Lot 2) : la voix du téléphone dit la forme vocale (Tashkeel arabe), pas le mot affiché.
   // Lot AE : en arabe, une carte ou une étape sans mot dans le lexique est cherchée dans les textes arabes (avant : dite en français).
-  if (isExtraLang(lang) && wantsArabic(lang) && !hasWord(card, lang)) { const mot = cardSpeechText(card, lang); const ar = mot === card.fr ? arabicText(mot, lang) : mot; return direTexte(ar === card.fr && card.ar ? card.ar : ar, { duParent: true }); }
+  if (isExtraLang(lang) && ditEnArabe(lang) && !hasWord(card, lang)) { const mot = cardSpeechText(card, lang); const ar = mot === card.fr ? arabicText(mot, lang) : mot; return direTexte(ar === card.fr && card.ar ? card.ar : ar, { duParent: true }); }
   if (isExtraLang(lang)) return direTexte(cardSpeechText(card, lang), { lang: hasWord(card, lang) ? lang : 'fr', duParent: true });
   const url = defaultVoiceUrl(card, lang);
   if (url && await playUrl(url, card.id)) return undefined;
@@ -571,13 +571,13 @@ export { setCardCatalog, findCardForTarget };
 // tel quel avec la voix de son écriture). Pour les tris et les choix, pas pour les exercices d'épellation.
 // Lot AL (A03-31) : dans les 8 autres langues, un mot du catalogue sans traduction reste français : il est dit par la voix
 // française, pas avec l'accent anglais ou espagnol. S'il est traduit, texte-dit.js le sait et la voix de l'enfant le dit.
-const voixDuMot = (said, lang) => (isExtraLang(lang) && !wantsArabic(lang) && !said.translated ? 'fr' : said.lang);
+const voixDuMot = (said, lang) => (isExtraLang(lang) && !ditEnArabe(lang) && !said.translated ? 'fr' : said.lang);
 export function sayWordIn(word, lang = 'fr') {
   const said = spokenWord(word, lang);
   if (aVersion(said.text)) return speak(said.text); // 11.19 : ce mot a la voix ou les mots de la famille
   if (lang === 'dr' && carteDuMot(word)) { noterDite(said.text); return sayCard(carteDuMot(word), lang); }
   if (said.missing) logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'missing_darija_word', { ctx: { lang } });
-  return speak(said.text, said.missing || (wantsArabic(lang) && said.lang === 'fr') ? {} : { lang: voixDuMot(said, lang) });
+  return speak(said.text, said.missing || (ditEnArabe(lang) && said.lang === 'fr') ? {} : { lang: voixDuMot(said, lang) });
 }
 // Lot AD : sans carte, le mot est dit dans la langue de l'enfant. En darija, le mot darija du lexique
 // avec la voix arabe ; s'il manque, le mot français avec la voix française (noté dans le journal).
@@ -595,7 +595,7 @@ export async function sayTargetWord(targetId, word, lang = 'fr', cards = []) {
   if (card) return sayCard(card, lang);
   if (!word) return undefined;
   if (said.missing) logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'missing_darija_word', { ctx: { lang } });
-  return speak(said.text, wantsArabic(lang) && said.lang === 'fr' ? {} : { lang: voixDuMot(said, lang) });
+  return speak(said.text, ditEnArabe(lang) && said.lang === 'fr' ? {} : { lang: voixDuMot(said, lang) });
 }
 
 // items : [{ card, lang }] — chaque mot garde sa langue (code-switching). Rend COUPE si la phrase a été coupée.
@@ -681,7 +681,7 @@ export function recognizeSpeech({ expected = '', lang = 'fr', timeoutMs = 4500, 
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR || !cloudSpeechAllowed || !isTeamMode()) { resolve({ supported: false, heard: false, transcript: '', match: false }); return; }
     const rec = new SR();
-    const arabic = lang === 'dr' || lang === 'ar' || wantsArabic(getActiveLang()); // Lot AE : l'enfant répond en arabe
+    const arabic = lang === 'dr' || lang === 'ar' || ditEnArabe(getActiveLang()); // Lot AE : l'enfant répond en arabe
     rec.lang = arabic ? 'ar-MA' : 'fr-FR';
     rec.interimResults = true;
     rec.maxAlternatives = 5;

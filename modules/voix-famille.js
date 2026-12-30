@@ -23,7 +23,7 @@
 import * as db from '../db.js';
 import { getActiveLang } from './section-i18n.js';
 import { getDarijaScript, isExtraLang } from './languages.js';
-import { arabicText, wantsArabic } from './ecran-arabe.js';
+import { arabicText, ditEnArabe } from './ecran-arabe.js';
 import { arabeDuLatin, langueDite } from './langue-dite.js';
 import { sansDessins } from './texte-dit.js';
 import { fichierDuSon, phrasesPropres, rangerSon } from './donnees-famille.js';
@@ -145,7 +145,7 @@ export function texteAffiche(texte, { entiere = false } = {}) {
   const p = phraseGardee(texte);
   if (p) return motsVisibles(p) && avecSesDessins(String(texte), motsVisibles(p));
   if (entiere) return '';
-  const morceaux = avecMotsChanges(String(texte ?? ''), true) || (wantsArabic(getActiveLang()) ? avecMotsChanges(enDit(texte), true) : null);
+  const morceaux = avecMotsChanges(String(texte ?? ''), true) || (ditEnArabe(getActiveLang()) ? avecMotsChanges(enDit(texte), true) : null);
   return morceaux ? morceaux.map((m) => (m.p ? motsVisibles(m.p) : m.texte)).join('') : '';
 }
 

@@ -41,7 +41,7 @@ const PERMIS = [
   [/^(?:Kalimati|Sergio Palao|Mulberry Symbols|OpenMoji|English|Español|Deutsch|Italiano|Português|Nederlands|Türkçe|hello|Azul|fr)$/, '*', 'nom propre, ou nom d’une langue écrit dans cette langue'],
   [/^(?:Pictogrammes : Sergio Palao|Licence MIT)/, '*', 'mention légale avec des noms propres'],
   [/^(?:Schlosser|Drysdale)/, 'modules/word-of-week.js', 'titre d’une étude, en anglais partout'],
-  [/^(?:Daba: 5|Kmelt: 5|Akhir ssimana f 5)/, '*', 'darija en lettres latines, seulement si le parent choisit cette écriture'],
+  [/^(?:Daba : 5|Kmelt : 5|Akhir ssimana f 5)/, '*', 'darija en lettres latines, seulement si le parent choisit cette écriture'],
   // Règles de la phrase française : le code prend un autre chemin en darija et en arabe (inArabic, wantsArabic).
   [/./, 'modules/articles-fr.js', 'articles français'],
   [/./, 'modules/morphology-data.js', 'conjugaison française'],
@@ -55,7 +55,7 @@ const PERMIS = [
   [/^(?:past|present|future)$/, 'modules/strip-controller.js', 'clé de table'],
   [/^(?:Montre : 5 5 la boîte|Montre celui qui 5)$/, 'modules/ex-next.js', 'consigne assemblée : contrôlée plus bas avec tous les mots du catalogue'],
   [/^(?:Corriger l’exception JS|Ajuster l’ergonomie tactile sur grille)/, 'modules/error-log.js', 'rapport technique : nom du fichier en cause'],
-  [/^Sami marahil/, 'modules/home-now.js', 'darija en lettres latines, seulement si le parent choisit cette écriture'],
+  [/^b ma dafi$/, 'modules/ecriture-latine.js', 'darija en lettres latines, seulement si le parent choisit cette écriture'],
   [/^(?:Content-Range|Accept-Ranges|Content-Length|Partial Content|Offline|Gateway Timeout)$/, 'sw.js', 'mots du réseau entre le téléphone et le navigateur, jamais montrés'],
   [/^Montre 5 sur fond 5$/, 'modules/ex-next.js', 'consigne assemblée : contrôlée plus bas avec tous les mots du catalogue'],
   [/^Sami Dossier · 5$/, 'modules/pro-cabinet.js', 'le premier trou est un dessin, pas un prénom'],

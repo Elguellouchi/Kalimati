@@ -41,7 +41,7 @@ import { openAboutMeEditor } from './about-me.js';
 import { goalReportsBox, lotRSettingsBox } from './goal-report.js';
 import { recordSwitch } from './goal-charts.js';
 import { imprimerFeuille } from './impression.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 import { lotLText } from './lot-l-i18n.js';
 import { updateBox } from './app-update.js';
 import { kidShortcutsSettingsBox } from './kid-requests.js'; // Lot L (L1.2) : les trois raccourcis de l'enfant
@@ -141,7 +141,7 @@ async function exportCsv(lang = 'fr') {
     setTimeout(() => URL.revokeObjectURL(link.href), 120000); // Lot AL (A04-40) : le téléphone peut demander où ranger le fichier
   } catch (error) {
     noter('export_essais', error);
-    window.alert(arabicText('Le fichier n’a pas pu être préparé. Réessayez.'));
+    window.alert(texteEcran('Le fichier n’a pas pu être préparé. Réessayez.'));
   }
 }
 
@@ -579,7 +579,7 @@ export function dashboardScreen(nav) {
         if (nav.state.parent === true) nav.openScreen(() => measureSessionScreen(nav), self);
       })),
       // v10.8 : journal d'erreurs (dans le téléphone, anonyme), à lire avant chaque amélioration.
-      safePart('Journal d’erreurs', () => errorLogSettingsBox({ onDeliverFile: (file) => deliverBackup(file, { title: arabicText('Journal d’erreurs') }) })),
+      safePart('Journal d’erreurs', () => errorLogSettingsBox({ onDeliverFile: (file) => deliverBackup(file, { title: texteEcran('Journal d’erreurs') }) })),
       safePart('Réseau', () => networkModeBox(nav)),
       // Lot 8 (L8-01) : réglage parent « Mode étude ».
       safePart('Mode étude', () => studyModeBox()),

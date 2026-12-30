@@ -14,7 +14,7 @@ import { renderVisual } from './visuals.js';
 import { CATALOG, GROUPS, FUNCTIONS } from './catalog.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { texteJeu } from './jeux-langues.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 import { deuxTouchers } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -152,7 +152,7 @@ export function videoModel(key, emoji, { canEdit = false } = {}) {
       input.value = '';
       if (!file) return;
       let blob;
-      try { blob = await prepareVideo(file); } catch (error) { window.alert(arabicText(error.message)); return; } // trop lourde, trop longue
+      try { blob = await prepareVideo(file); } catch (error) { window.alert(texteEcran(error.message)); return; } // trop lourde, trop longue
       // Lot AL (A11-07) : la nouvelle vidéo est écrite d'abord. Avant, l'ancienne était effacée en premier : téléphone plein,
       // la famille perdait les deux.
       let anciennes = null;
@@ -161,7 +161,7 @@ export function videoModel(key, emoji, { canEdit = false } = {}) {
         await db.putRecording({ id: uid('rec'), key: `model:${key}`, ts: Date.now(), kind: 'model', blob });
       } catch {
         noter('caught_video_modele_non_enregistree', 'error');
-        window.alert(arabicText(texteJeu(anciennes && anciennes.length ? 'La vidéo n’a pas pu être enregistrée. L’ancienne est gardée.' : 'La vidéo n’a pas pu être enregistrée (place du téléphone ?).')));
+        window.alert(texteEcran(texteJeu(anciennes && anciennes.length ? 'La vidéo n’a pas pu être enregistrée. L’ancienne est gardée.' : 'La vidéo n’a pas pu être enregistrée (place du téléphone ?).')));
         return;
       }
       await Promise.all(anciennes.map((r) => db.deleteRecording(r.id).catch(() => noter('caught_ancienne_video_non_effacee'))));

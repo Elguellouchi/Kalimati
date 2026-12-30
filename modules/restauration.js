@@ -14,7 +14,7 @@ import { activeChildId, listChildren } from './child-profiles.js';
 import { nomAffiche } from './nom-fichier.js';
 import { isFallbackMode } from './db-fallback.js';
 import { contientFichier, fusionnerFiches, fusionnerReglage, fusionnerRoutines, isExportedKey, preferencesRecues } from './donnees-famille.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { expliquer } from './fichier-recu.js'; // Lot 1 (1.b)
 import { demanderAuRetour } from './genre-enfant.js'; // Lot 1 (1.f)
@@ -135,7 +135,7 @@ export async function ecrire(plan) {
 
 // ---------- Écran ----------
 // Plusieurs phrases dans une fenêtre du téléphone : chacune est traduite à part.
-export const dire = (lines) => lines.filter(Boolean).map((line) => arabicText(line)).join('\n\n');
+export const dire = (lines) => lines.filter(Boolean).map((line) => texteEcran(line)).join('\n\n');
 const jour = (ts) => (ts ? new Date(ts).toLocaleDateString('fr-FR') : '');
 const nom = (value) => String(value || '').trim();
 const compte = (n, un, plusieurs) => (n ? `${n} ${n > 1 ? plusieurs : un}` : '');
@@ -149,7 +149,7 @@ function resume(backup) {
     compte(backup.followups.length, 'dossier du cabinet', 'dossiers du cabinet')].filter(Boolean);
   const n = backup.cards.length;
   return [`Ajouter ${n} carte${n > 1 ? 's' : ''} de la sauvegarde ?`,
-    parts.length ? ['Elle contient aussi :', ...parts].map((part) => arabicText(part)).join('\n• ') : ''];
+    parts.length ? ['Elle contient aussi :', ...parts].map((part) => texteEcran(part)).join('\n• ') : ''];
 }
 
 // Lot 1 (1.f) : ce que le fichier porte vraiment. Les anciens fichiers ne le disent pas toujours : on regarde les cartes et les images.

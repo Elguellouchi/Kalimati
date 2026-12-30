@@ -23,7 +23,7 @@ import {
   FOLLOWUP_KIND, FOLLOWUP_VERSION, CODE_RE, ageBandOf, normalizeFollowup, newFollowupCode, parseFollowupText, percentOf,
 } from './followup-schema.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 import { lignesDonne } from './fichier-donne.js'; // Lot 1 (1.f)
 import { montrerLignes } from './fichier-recu.js';
 import { FICHE_POUR_KEY, FICHE_MOTS_KEY, lirePourQui, detailsPourLaFiche } from './fiche-famille.js';
@@ -407,7 +407,7 @@ export function followupShareBox() {
     if (!prepared) return;
     button.disabled = true;
     try {
-      const result = await deliverBackup(prepared.file, { title: arabicText('Fiche Kalimati') });
+      const result = await deliverBackup(prepared.file, { title: texteEcran('Fiche Kalimati') });
       // Lot 1 (1.f) : téléchargé, on donne le nom du fichier et où le chercher ; Kalimati ne sait pas où le téléphone l'a mis.
       if (messages[result]) status.textContent = messages[result]; else montrerLignes(status, lignesDonne(prepared.file.name, 'donne_envoyer'));
     } catch (err) {

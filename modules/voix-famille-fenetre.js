@@ -20,7 +20,7 @@ import { fermerAvecLeCadenas } from './cadenas-referme.js';
 import { deuxTouchers, sansDoubleToucher } from './deux-touchers.js';
 import { enregistrer } from './enregistrer.js';
 import { getActiveLang } from './section-i18n.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 import { msg } from './messages-adultes.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -51,7 +51,7 @@ export function ouvrirFenetre({ dit, retour = null }) {
     const mot = [motDuJeu(), ...motsCites(dit)].find((x) => x && cleDe(x.dit) === cle);
     return mot ? { dit: mot.dit, affiche: mot.affiche, mot: true, voixDeCarte: mot.voixDeCarte || null } : { dit: String(texte || ''), affiche: '', mot: false, voixDeCarte: null };
   }
-  const deKalimati = (p) => arabicText(p.affiche || p.dit);
+  const deKalimati = (p) => texteEcran(p.affiche || p.dit);
   const nom = () => msg(!phrase.mot ? 'voix_phrase' : cleDe(phrase.dit) === cleDe(motDuJeu()?.dit) ? 'voix_mot' : 'voix_mot_cite');
   const ecrits = (p) => phraseGardee(p.dit)?.texte || deKalimati(p);
   const garder = async (change, ok) => {

@@ -17,7 +17,7 @@ import { attendreSilence, voixOccupee } from './file-voix.js';
 import { garderReglage, PAS_ENREGISTRE } from './garder-reglage.js';
 import { isAmazighLang, isExtraLang } from './languages.js';
 import { isPaused } from './pause.js';
-import { wantsArabic } from './ecran-arabe.js';
+import { ditEnArabe } from './ecran-arabe.js';
 import {
   SCAN_DELAYS_MS,
   SCAN_FOCUS_CLASS,
@@ -171,7 +171,7 @@ export function createScanVoice(getState) {
     const card = id ? cards.find((c) => c.id === id) || { id, fr: word } : null;
     if (card) return sayCard(card, lang);
     if (isAmazighLang(lang)) return null; // aucune voix du téléphone ne lit l'amazigh
-    return speak(word, isExtraLang(lang) && !wantsArabic(lang) ? { lang } : {});
+    return speak(word, isExtraLang(lang) && !ditEnArabe(lang) ? { lang } : {});
   }
 
   return async function announce(text, el = null) {

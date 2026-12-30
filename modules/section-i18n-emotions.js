@@ -7,7 +7,7 @@
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a15.mjs, tools/test-reponses-p.mjs.
-import { cardWord, formatDarijaText, getDarijaScript, hasWord } from './languages.js';
+import { cardWord, formatDarijaText, hasWord } from './languages.js';
 import { emotionLabel } from './section-i18n.js';
 import { childGenderKnown, getChildGender } from './morphology.js';
 import { noter } from './texte-dit.js';
@@ -158,7 +158,7 @@ const CALME = parFrancais(TEXTES_CALME);
 const MOYENS = parFrancais(MOYENS_DE_CALME);
 // 11.07 (réponse 9) : « calme » = هادي. « Je suis calme » s'écrivait « هادئ » (arabe classique), et « Bravo, je suis calme 🌈 » « برافو، أنا 🌈 نتهدّن ».
 const CALME_DR = { 'Je suis calme': ['أنا هادي', 'أنا هادية'], 'Bravo, je suis calme': ['برافو، أنا هادي', 'برافو، أنا هادية'] };
-const lire = (table, fr, lang) => accorder(lang === 'dr' && getDarijaScript() !== 'latin' ? CALME_DR[fr] : table.get(fr)?.[LANGUES_TRADUITES.indexOf(lang)]) || fr;
+const lire = (table, fr, lang) => accorder(lang === 'dr' ? CALME_DR[fr] : table.get(fr)?.[LANGUES_TRADUITES.indexOf(lang)]) || fr;
 
 // Le texte dans la langue de l'enfant ; en français si elle n'est pas traduite ici (darija et arabe : ecran-arabe.js, sauf CALME_DR).
 export const moyenDeCalme = (fr, lang) => lire(MOYENS, fr, lang);

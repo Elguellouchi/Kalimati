@@ -19,7 +19,7 @@ import { h } from './util.js';
 import { appIcon } from './ui-icons.js';
 import { LANGS, htmlDirFor, ui } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 import { ONBOARDING_KEY } from './onboarding.js';
 import { setStudyMode, ETUDE_NON_GARDEE } from './study-mode.js';
 import { appuiLong, feuilleAppui } from './parent-lock.js';
@@ -180,7 +180,7 @@ export function createProfileJourney(app) {
         await app.onboardingDone?.(); // Lot AL (A20-04) : l'encart part aussi de l'accueil déjà ouvert
         if (profileId === 'ecole') {
           const { saved } = await setStudyMode(hideGames);
-          if (hideGames && !saved) window.alert(arabicText(ETUDE_NON_GARDEE)); // Lot AL (A21-19) : les jeux reviendraient demain sans le dire
+          if (hideGames && !saved) window.alert(texteEcran(ETUDE_NON_GARDEE)); // Lot AL (A21-19) : les jeux reviendraient demain sans le dire
         }
         if (typeof app.setLang === 'function') await app.setLang(chosenLang);
         const dest = destinations.find((item) => item.id === start) || destinations[0];

@@ -93,7 +93,7 @@ export function displayWord(fr, lang = 'fr', script = 'arabe', id = '') {
   if (lang !== 'dr' || !text || hasArabicScript(text)) return text;
   const d = darijaOf(text, id);
   if (!d) return text;
-  return script === 'latin' ? (d.lat || d.ar) : d.ar;
+  return script === 'latin' && d.lat ? noter(d.lat, 'dr', { refaire: () => d.ar }) : d.ar;
 }
 
 // Mot à dire : { text, lang, translated, missing }. En darija, le mot darija en lettres arabes

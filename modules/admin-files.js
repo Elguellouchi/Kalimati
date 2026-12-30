@@ -30,7 +30,7 @@ import { APP_VERSION } from './version.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { isStoreApp } from './store-app.js';
 import { jeuxEnPartie, noteDesJeux } from './langues-des-jeux.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 import { noterSauvegarde } from './etat-sauvegarde.js'; // Lot 1 (1.h)
 import { boutonsTrouve, lignesDonne } from './fichier-donne.js'; // Lot 1 (1.f)
 import { montrerLignes } from './fichier-recu.js';
@@ -134,7 +134,7 @@ function showTeamWelcomeModal(roleLabel, onDone) {
   dialog.append(
     h('div', { class: 'stack wizard-box lien-ancien', dir: htmlDirFor(getActiveLang()) },
       h('h2', {}, msg('lien_titre')),
-      h('p', {}, msg('lien_role', { role: arabicText(etiquette, getActiveLang()) })),
+      h('p', {}, msg('lien_role', { role: texteEcran(etiquette, getActiveLang()) })),
       h('div', { class: 'card-box soft-green' },
         h('strong', {}, msg(chemin[0])),
         h('ol', { class: 'lien-chemin' }, chemin.slice(1).map((cle) => h('li', {}, msg(cle))))),

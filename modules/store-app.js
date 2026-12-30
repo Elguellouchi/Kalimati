@@ -48,9 +48,8 @@ const DR_ARABIC = {
 };
 
 const DR_LATIN = {
-  // Lot AL (A05-50) : la phrase darija ci-dessus, recopiée en lettres latines. Seuls les noms de menus restent en
-  // français, entre guillemets : c'est ainsi qu'ils sont écrits à l'écran dans cette écriture.
-  team: 'F tatbi9 dial lmatjar, kolchi kayb9a f had tilifoun. « Mode équipe », « Synchronisation » w « Espace Pro Cloud » kaynin f noskha dial lweb dial Kalimati.',
+  // Lot AL (A05-50) : la phrase darija ci-dessus, recopiée en lettres latines. 11.21 : les noms de menus aussi, comme l'écran les écrit maintenant.
+  team: 'F tatbi9 dial lmatjar, kolchi kayb9a f had tilifoun. « Wad3 l-fari9 », « L-mozamana » w « L-fada2 l-mihani » kaynin f noskha dial lweb dial Kalimati.',
   counter: 'Tatbi9 dial lmatjar ma kaysifet 7ta 3eddad : lmatjar kay7seb tatbitat b wa7do.',
   privacy: 'Siyasat l khoussoussiya',
   privacyNote: 'Sef7a kat7el f lmotasaffi7.',

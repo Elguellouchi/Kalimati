@@ -4,7 +4,7 @@
 //   - anglais, espagnol… : « Choose a sticker. » partait à la voix française, et une consigne restée en français à la voix anglaise.
 // Les fonctions de traduction (tx, exTx, clinicT…) notent ici ce qu'elles viennent de rendre ; speech.js le relit pour choisir la voix.
 // Dépendances : languages.js (écriture de la darija).
-// API exportée : noter, noteDe, enLettresArabes, sansDessins.
+// API exportée : noter, noteDe, noteEcran, enLettresArabes, sansDessins.
 // État partagé : les 1 500 derniers textes traduits (en mémoire seulement, jamais enregistrés).
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a03.mjs, tools/test-dessins-non-dits.mjs.
@@ -13,6 +13,7 @@ import { getDarijaScript, setDarijaScript, isExtraLang } from './languages.js';
 const NOTES_MAX = 1500;
 const notes = new Map(); // texte simplifié → { lang, jumeau, mots }
 // Un émoji, un point ou une majuscule en plus ne change pas la phrase.
+const ecritsEnDarija = new Set(); // 11.21 : les textes déjà écrits en darija, en lettres latines ; gardés plus longtemps que les notes (l'écran relit de vieux textes)
 const cle = (texte) => String(texte ?? '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().toLowerCase();
 
 // Fait un calcul comme si la famille avait choisi les lettres arabes, puis remet son choix.
@@ -32,6 +33,7 @@ export function noter(texte, lang, { traduit = true, refaire = null, mots = true
   if (!latine && !(isExtraLang(lang) && lang !== 'ar')) return texte;
   const k = cle(texte);
   if (!k) return texte;
+  if (latine && traduit) ecritsEnDarija.add(k);
   notes.delete(k);
   notes.set(k, { lang: traduit ? lang : 'fr', jumeau: latine ? refaire : null, mots });
   if (notes.size > NOTES_MAX) notes.delete(notes.keys().next().value);
@@ -44,6 +46,15 @@ export function noteDe(texte) {
   if (!note) return null;
   const jumeau = note.jumeau ? String(enLettresArabes(note.jumeau) || '') : '';
   return { lang: note.lang, mots: note.mots, jumeau: /[\u0600-\u06FF]/.test(jumeau) ? jumeau : '' };
+}
+
+// 11.21 : pour l'écran. Un texte noté en darija y est déjà écrit en lettres latines. Resté en français, son texte en lettres arabes est celui que la voix dit.
+// Sans note, un chiffre au milieu d'un mot (« ma3joun », « 7lib ») dit la même chose : le français n'en a pas (« Réponse attendue : « kayn3ess » » est du français).
+const FRANCAIS = /[éèêëàâçùûîïôœ]|\b(?:les?|des?|du|une?|et|est|pour|avec|sans|dans|sur|vous|votre|viens|je|tu)\b/i;
+const CHIFFRE_LETTRE = /\p{L}[379]\p{L}|(?<![\p{L}\d])[379](?!i?[èe]me)\p{L}{2,}/u;
+export function noteEcran(texte) {
+  if (ecritsEnDarija.has(cle(texte))) return { lang: 'dr', jumeau: '' };
+  return noteDe(texte) || (CHIFFRE_LETTRE.test(String(texte ?? '')) && !FRANCAIS.test(String(texte)) ? { lang: 'dr', jumeau: '' } : null);
 }
 
 // Un dessin ne se dit pas. Collé au texte (« آه غلطت 🙈 »), il empêchait de trouver le son enregistré, et la voix du téléphone

@@ -50,7 +50,7 @@ import { LOT_L_TEXT } from './lot-l-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { attendreSilence } from './file-voix.js';
 import { enPause, minuteurJeu } from './temps-pause.js';
-import { arabicScreenReady, wantsArabic } from './ecran-arabe.js';
+import { arabicScreenReady, ditEnArabe } from './ecran-arabe.js';
 import { arabicTextsReady } from './texte-arabe.js';
 import { chargerPhrases, ouvrirJeu, fermerJeu } from './voix-famille.js';
 import { suivreEcran } from './voix-famille-ecran.js';
@@ -266,7 +266,7 @@ export function createNavigator(app) {
   // (sans message technique) et laisse une trace dans le journal.
   const texteAbsent = () => {
     const L = app.state.lang;
-    if (L === 'fr' || wantsArabic(L)) return 'Cet écran n’a pas pu s’ouvrir. Réessayez dans un instant.';
+    if (L === 'fr' || ditEnArabe(L)) return 'Cet écran n’a pas pu s’ouvrir. Réessayez dans un instant.';
     return tx('exerciseUnavailable', L, { msg: '' }).replace(/[\s:：]+$/, '');
   };
   const ecranAbsent = (error) => {
@@ -387,7 +387,7 @@ export function createNavigator(app) {
     // Lot AL (A10-01) : la mémoire des images et le niveau sont lus AVANT de choisir la première image ; sinon le jeu
     // repartait d'une mémoire vide et l'écrivait. Écran quitté pendant la lecture : le jeu ne démarre pas en cachette.
     // Lot AL (A10-36) : en arabe et en darija, les textes du jeu sont attendus aussi (jamais longtemps).
-    const arabe = wantsArabic(app.state.lang) && !arabicTextsReady();
+    const arabe = ditEnArabe(app.state.lang) && !arabicTextsReady();
     const phrasesLues = chargerPhrases(); // 11.19 : la voix et les mots de la famille, lus en même temps, avant la première phrase
     await Promise.all([jeuPret(goalId), arabe ? arabicScreenReady(app.state.lang) : null]);
     await phrasesLues;

@@ -26,7 +26,7 @@ function nowTexts({ step, rest, after }) {
   if (getActiveLang() === 'dr') {
     const name = (one) => formatDarijaText(one) || one.fr;
     if (isDarijaArabicScript()) return [`دابا: ${name(step)}`, `${rest === 1 ? 'مرحلة وحدة' : `${rest} ديال المراحل`}${after ? ` · ومن بعد ${name(after)}` : ''}`];
-    return [`Daba: ${name(step)}`, `${rest} marahil${after ? ` · men b3d ${name(after)}` : ''}`];
+    return [`Daba : ${name(step)}`, `${rest === 1 ? 'mer7ala we7da' : `${rest} dyal l-mara7il`}${after ? ` · w mn be3d ${name(after)}` : ''}`]; // 11.21 : les mêmes mots qu'en lettres arabes
   }
   const lang = getActiveLang();
   // En arabe classique, une étape écrite par le parent garde son mot arabe, comme dans « Ma journée ».

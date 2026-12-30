@@ -13,7 +13,7 @@ import { clearConfirmNeeded, echoPracticeEnabled, suggestionsFor } from './aac-p
 import { isFallbackMode } from './db-fallback.js';
 import { TROP_VITE_MS } from './deux-touchers.js';
 import { ecrireEnEntier } from './mot-entier.js';
-import { wantsArabic } from './ecran-arabe.js';
+import { ditEnArabe } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { logOrtho } from './ex-ortho.js';
 import { getDarijaScript, isAmazighLang, isExtraLang, langInfo, ui, zhClassifierAt } from './languages.js';
@@ -29,10 +29,8 @@ import { twinOf, twinSwap } from './twin-language.js';
 import { recordUtterance } from './utterance-log.js';
 import { h } from './util.js';
 
-// Lot AE : une seule écriture à la fois. Darija en lettres arabes : la phrase arabe seule.
-const DEUX_ECRITURES = '  ·  ';
-const darijaSentence = ({ sentenceDr, sentenceAr }) => (getDarijaScript() === 'latin'
-  ? [sentenceDr, sentenceAr].filter(Boolean).join(DEUX_ECRITURES) : (sentenceAr || sentenceDr));
+// Lot AE : une seule écriture à la fois. 11.21 : en lettres latines aussi (la phrase s'y écrivait deux fois, avec le français dessous).
+const darijaSentence = ({ sentenceDr, sentenceAr }) => (getDarijaScript() === 'latin' ? sentenceDr || sentenceAr : sentenceAr || sentenceDr);
 // Lot AL (A08-64) : toute panne attrapée va au journal, sans aucun mot de l'enfant.
 const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/strip-controller.js', sev: 'warn' });
 
@@ -231,11 +229,11 @@ export function createStripController(app) {
   };
 
   // 11.15 : ce bouton n'écrit la phrase que si elle dit plus que la barre (« … et regarder le dessin animé »). Pareille, elle serait à
-  // l'écran deux fois. Les petites voyelles de l'arabe ne comptent pas (« أُرِيدُ » est « أريد ») ; en darija latine, seule l'écriture arabe reste.
+  // l'écran deux fois. Les petites voyelles de l'arabe ne comptent pas (« أُرِيدُ » est « أريد »).
   const texteDuCoach = (main, inflected, dessin) => {
     const pareil = (texte) => String(texte || '').replace(/[\u0640\u064B-\u065F\u0670]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
     const barre = pareil(motsDeLaPhrase(state.strip, inflected, label).join(' '));
-    const enPlus = String(main || '').split(DEUX_ECRITURES).filter((texte) => pareil(texte) && pareil(texte) !== barre).join(DEUX_ECRITURES);
+    const enPlus = pareil(main) && pareil(main) !== barre ? main : '';
     return enPlus ? `${dessin} ${enPlus}` : `🔊 ${texteParler('direPhrase', state.lang)}`;
   };
 
@@ -252,7 +250,7 @@ export function createStripController(app) {
     // Lot AL (A08-09) : phrase mélangée (« I want » + « Pain »). Aucune phrase française inventée : le bandeau montre
     // les mots posés et la voix dit chaque carte dans sa langue. Pareil pour des mots français posés avant de passer en
     // darija ou en arabe : la phrase française n'y est jamais dite, le bouton restait muet.
-    const mixed = !inflected.extraLang && !amzActive && (state.strip.some((item) => isExtraLang(item.lang)) || (lang === 'fr' && wantsArabic(state.lang)));
+    const mixed = !inflected.extraLang && !amzActive && (state.strip.some((item) => isExtraLang(item.lang)) || (lang === 'fr' && ditEnArabe(state.lang)));
     const sentences = {
       sentenceFr: inflected.sentenceFr, sentenceDr: inflected.sentenceDr, sentenceAr: inflected.sentenceAr,
       sentenceExtra: inflected.sentenceExtra, extraLang: inflected.extraLang, lang,
@@ -268,7 +266,7 @@ export function createStripController(app) {
         : (lang === 'dr' ? darijaSentence(inflected) : inflected.sentenceFr));
     const sub = mixed ? '' : inflected.extraLang
       ? (inflected.extraLang !== 'ar' && inflected.sentenceFr && inflected.sentenceFr !== inflected.sentenceExtra ? `FR · ${inflected.sentenceFr}` : '')
-      : (amzActive || (lang === 'dr' && getDarijaScript() === 'latin') ? `FR · ${inflected.sentenceFr}` : '');
+      : (amzActive ? `FR · ${inflected.sentenceFr}` : '');
     const speakCoach = async () => {
       if (alreadyReading()) return;
       unlockAudio();

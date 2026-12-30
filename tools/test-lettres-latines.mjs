@@ -1,0 +1,143 @@
+// 11.21 — darija en lettres latines : l'enfant entend la même darija qu'en lettres arabes, et l'écran n'a plus de français.
+// Avant, rien ne changeait le français en darija dans cette écriture : 35 jeux parlaient avec la voix française du téléphone.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { attendre, avancerHeure, journal, jusque } from './fausse-page-j.mjs';
+
+const M = (f) => import(`../${f}`);
+const ok = (t) => console.log(`✅ ${t}`);
+const { chargerEcritureLatine, enLettresLatines } = await M('modules/ecriture-latine.js');
+const ecran = await M('modules/ecran-arabe.js');
+const { setDarijaScript, getDarijaScript } = await M('modules/languages.js');
+const { setActiveLang } = await M('modules/section-i18n.js');
+await chargerEcritureLatine();
+const ecrit = (t) => enLettresLatines(t, { entier: false });
+const ARABE = /[\u0600-\u06FF]/;
+
+// Ceux qui parlaient français en lettres latines avant la 11.21 (compte du 30/12/2026), et quatre jeux qui choisissaient leur contenu selon l'écriture.
+const IDS = ['A.2', 'A.6', 'C.1', 'C.2', 'C.5', 'C.6', 'C.7', 'C.9', 'C.10', 'D.3', 'D.4', 'E.1', 'E.2', 'E.3', 'E.4', 'E.6', 'F.6', 'G.1', 'H.1', 'H.2', 'H.3', 'L.1', 'L.2', 'L.4', 'L.6', 'N.4', 'Q.1', 'Q.2', 'Q.3', 'Q.4', 'Q.5', 'Q.7', 'R.1', 'R.2', 'T.4', 'W.3', 'X.2', 'Y.4'];
+
+if (process.argv[2] === 'jouer') {
+  let g = 1;
+  Math.random = () => { g = (g + 0x6D2B79F5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const graine = (s) => { g = [...s].reduce((n, c) => (Math.imul(n, 31) + c.codePointAt(0)) | 0, 7); };
+  const speech = await M('speech.js');
+  const W = await M('modules/widgets.js');
+  const L = await M('modules/levels.js');
+  const { defaultCards } = await M('data.js');
+  await M('modules/ex-online.js');
+  const JEUX = { ...(await M('modules/spaces.js')).REGISTRY, ...(await M('modules/ex-next.js')).NEXT_EXERCISES };
+  const cards = defaultCards();
+  speech.setCardCatalog(cards);
+  await L.loadLevels();
+  setActiveLang('dr');
+  await speech.loadDefaultVoices();
+  let nettoyer = [];
+  const quitter = () => { W.stopAllChoiceTimers(); nettoyer.forEach((f) => { try { f(); } catch { /* écran déjà quitté */ } }); nettoyer = []; speech.stopSpeaking(); document.body.replaceChildren(); journal.length = 0; };
+  const calme = async (ms) => { await jusque(() => journal.length > 0, ms); let k = -1; for (let t = 0; k !== journal.length && t < 10; t += 1) { k = journal.length; await attendre(12); } };
+  const FRANCAIS = /[éèêëàâçùûîïôœ]|\b(?:les|des|du|une|est|pour|avec|sans|dans|montre|touche|image|images|enfant|adulte|aide|essais?|bravo tu)\b/i;
+  const EMPRUNTS = /caméra|métro|météo|béb[ée]|mètre|bébé|télé|canapé|café|cassé|purée/gi; // les mots que la darija dit ainsi
+  const lireEcran = (textes) => { const lire = (x, exercice) => { if (x.tagName === '#TEXT') { if (!exercice && String(x.texte).trim()) textes.push(String(x.texte).trim()); return; } if (['SCRIPT', 'STYLE'].includes(x.tagName)) return; const non = exercice || x.getAttribute?.('translate') === 'no'; for (const a of ['aria-label', 'placeholder', 'title', 'alt']) { const v = x.getAttribute?.(a); if (v && !non) textes.push(v.trim()); } x.childNodes?.forEach((c) => lire(c, non)); }; lire(document.body, false); };
+  const francais = new Set();
+  async function jouer(id, ecriture) {
+    setDarijaScript(ecriture);
+    await ecran.syncArabicScreen('dr');
+    quitter(); graine(id); navigator.onLine = false; L.setLevel(id, 1); W.setActiveGameId(id); W.markGameDemoSeen(id, { persist: false });
+    const textes = [];
+    const el = JEUX[id]({ lang: 'dr', parent: false, cards, goalId: id, onCleanup: (f) => nettoyer.push(f), back() {}, state: {} });
+    document.body.replaceChildren(el);
+    await calme(60); lireEcran(textes); avancerHeure(2000);
+    const son = [...el.querySelectorAll('button')].find((x) => x.textContent.includes('🔊'));
+    if (son) { graine(`${id}son`); son.click(); await calme(60); lireEcran(textes); }
+    const dits = journal.map((x) => `${x.voix}|${x.id || ''}|${x.texte}`);
+    if (ecriture === 'latin') for (const t of textes) { const vu = ecran.texteEcran(t); if (FRANCAIS.test(vu.replace(EMPRUNTS, ''))) francais.add(`${id} : ${vu}`); }
+    return dits;
+  }
+  const dits = {};
+  for (const id of IDS) dits[id] = await jouer(id, process.argv[3]);
+  quitter();
+  process.stdout.write(JSON.stringify({ dits, francais: [...francais] }), () => process.exit(0));
+  await new Promise(() => {});
+}
+
+// 1. L'écriture, avec les mots d'Aziz (22, 23 et 24 décembre).
+for (const [ar, lat] of [['كيرسم', 'kayrssem'], ['نحسبو', 'n7esbou'], ['نجمعو', 'njem3o'], ['تعنيقة', 't3ni9a'], ['بشوية', 'b chwia'], ['نخوي', 'nekhwi'], ['هيا', 'hiya'], ['القشلة', 'l-9echla'],
+  ['للجردة', 'le-jerda'], ['الضو', 'a ddo'], ['الدوا', 'a ddwa'], ['نغسل جناب فمي ونيفي', 'neghssel jnab fommi w nifi'], ['ندير شوية د معجون د السنان', 'ndir chwia d ma3joun d s-snan'],
+  ['شكون كيصفق؟', 'chkoun kayseffe9 ?'], ['ناخدو القلم ونجيو لهنا', 'nakhdou l-9lem w njiw l hna'], ['3 مع الكبار و3 حوايج', '3 m3a l-kbar w 3 7wayj'], ['لعبة الذاكرة', 'l3bet d-dakira'],
+  ['بطاقات معلقة', 'bita9at m3ell9a'], ['ناخد المعلقة', 'nakhod l-m3el9a']]) assert.equal(ecrit(ar), lat, ar);
+// Une lettre à reconnaître reste ce que l'enfant doit lire ; un petit mot collé s'écrit.
+for (const [ar, lat] of [['وري لي ب', 'wri li ب'], ['فين حرف ل في أول الكلمة؟', 'fin 7erf ل fi lewwel l-kelma ?'], ['بـ', 'بـ'], ['كُـ', 'كُـ'], ['الطبيب يعتني بـ… الناس', 't-tbib ya3tani b… n-nass'], ['أقل من 2 م', 'a9all mn 2 m']]) assert.equal(ecrit(ar), lat, ar);
+assert.equal(enLettresLatines('زقزقزق شي حاجة'), null, 'un mot inconnu : l’écran le sait');
+ok('L’écriture suit les mots d’Aziz ; les lettres à lire restent');
+
+// 2. Tout ce que l'application sait écrire en lettres arabes s'écrit aussi en lettres latines : aucun mot inconnu.
+const { toutesLesPhrases } = await M('modules/filet-arabe.js');
+const phrases = new Set();
+for (let i = 1; i <= 12; i += 1) for (const [, ar, dr] of (await M(`modules/textes-ar-${i}.js`)).TEXTES) phrases.add(dr || ar);
+for (const [, dr] of toutesLesPhrases()) phrases.add(dr);
+const inconnus = [...phrases].filter((p) => ARABE.test(p) && enLettresLatines(p) === null && !/^إي+$/.test(p));
+assert.deepEqual(inconnus.slice(0, 10), [], `${inconnus.length} textes ont un mot sans écriture latine (modules/section-i18n-dr-latin.js)`);
+assert.ok(phrases.size > 7000);
+ok(`${phrases.size} textes s’écrivent en entier`);
+
+// 3. Un texte écrit à la main en lettres latines dit les mêmes mots que la voix (« Hadi ghir de7ka » : la voix dit « ghir kand7ek »).
+const squelette = (t) => t.replace(/[تدك]/g, (c) => ({ ت: 't', د: 'd', ك: 'k' })[c]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[sc]h/g, 'c').replace(/kh/g, 'x').replace(/gh/g, 'g').replace(/q/g, '9').replace(/2/g, '')
+  .split(/[^a-z0-9]+/).map((w) => w.replace(/[aeiouywh]/g, '').replace(/(.)\1+/g, '$1')).join('');
+const distance = (a, b) => { const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i += 1) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j += 1) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
+const ecart = (ar, lat) => { const [a, b] = [squelette(ecrit(ar)), squelette(lat)]; return distance(a, b) / Math.max(1, a.length, b.length); };
+const DONNE_A_LIRE = new Set(['photoHint']); // tableau n° 472 à 478, donné à Aziz le 30/12 : attend sa lecture
+const differents = [];
+for (const [latin, arabe] of [['section-i18n-dr', 'section-i18n-dr-ar'], ['clinic-i18n-dr', 'clinic-i18n-dr-ar']]) {
+  const [L, A] = [await M(`modules/${latin}.js`), await M(`modules/${arabe}.js`)];
+  for (const [nom, table] of Object.entries(L)) for (const [cle, texte] of Object.entries(typeof table === 'object' ? table : {})) {
+    const twin = (A[nom.replace(/DR$/, 'DRA')] || {})[cle];
+    if (typeof texte === 'string' && typeof twin === 'string' && ARABE.test(twin) && ecart(twin, texte) >= 0.25) differents.push(`${nom}.${cle} : écran « ${texte} », voix « ${ecrit(twin)} »`);
+  }
+}
+assert.deepEqual(differents.filter((x) => ![...DONNE_A_LIRE].some((k) => x.includes(`.${k} `))), []);
+ok('Les textes écrits à la main disent les mots de la voix (jeux, ateliers, boutons de Parler)');
+
+// 4. Les jeux : avec le même tirage au sort, l'enfant entend exactement la même chose dans les deux écritures, jamais la voix du téléphone.
+// Une écriture par programme : un jeu se souvient de sa dernière image, et ne la redonne pas tout de suite.
+const programme = (ecriture) => new Promise((rendre, rater) => {
+  const p = spawn(process.execPath, [fileURLToPath(import.meta.url), 'jouer', ecriture], { stdio: ['ignore', 'pipe', 'inherit'] });
+  let sortie = ''; p.stdout.on('data', (d) => { sortie += d; }); p.on('close', () => { try { rendre(JSON.parse(sortie.slice(sortie.indexOf('{"dits"')))); } catch (e) { rater(new Error(`${ecriture} : ${e.message} ${sortie.slice(-300)}`)); } });
+});
+const [arabe, latin] = await Promise.all([programme('arabe'), programme('latin')]);
+const pasPareils = []; let entendus = 0;
+for (const id of IDS) {
+  const [a, l] = [arabe.dits[id], latin.dits[id]];
+  entendus += l.length;
+  if (l.some((x) => x.startsWith('téléphone'))) pasPareils.push(`${id} : voix du téléphone, ${l.find((x) => x.startsWith('téléphone'))}`);
+  else if (JSON.stringify(a) !== JSON.stringify(l)) pasPareils.push(`${id} : ${a.join(' ; ')} ≠ ${l.join(' ; ')}`);
+}
+assert.deepEqual(pasPareils, []);
+assert.ok(entendus >= IDS.length, `${entendus} sons entendus : l’essai écoute vraiment`);
+assert.deepEqual(latin.francais, [], 'aucun français à l’écran de ces jeux');
+ok(`${IDS.length} jeux : mêmes sons dans les deux écritures, ${entendus} sons, aucun par la voix du téléphone, aucun français écrit`);
+
+// 5. Changer d'écriture puis revenir au français, sur la même page : rien n'est perdu.
+document.createTreeWalker = (racine) => { const L2 = []; const aller = (x) => x.childNodes.forEach((c) => { L2.push(c); aller(c); }); aller(racine); let i = -1; return { nextNode() { i += 1; this.currentNode = L2[i]; return i < L2.length; } }; };
+const Faux = Object.getPrototypeOf(document.body);
+if (!('nodeType' in Faux)) Object.defineProperty(Faux, 'nodeType', { get() { return this.tagName === '#TEXT' ? 3 : 1; } });
+if (!('nodeValue' in Faux)) Object.defineProperty(Faux, 'nodeValue', { get() { return this.tagName === '#TEXT' ? this.texte : null; }, set(v) { this.texte = v; } });
+const p = document.createElement('p'); p.append('Je veux'); p.setAttribute('aria-label', 'Avec aide');
+const lettre = document.createElement('b'); lettre.setAttribute('translate', 'no'); lettre.append('chat');
+document.body.replaceChildren(p, lettre);
+const vues = [];
+for (const [langue, ecriture] of [['dr', 'latin'], ['dr', 'arabe'], ['dr', 'latin'], ['fr', 'latin'], ['dr', 'latin']]) { setDarijaScript(ecriture); setActiveLang(langue); await ecran.syncArabicScreen(langue); vues.push(`${p.childNodes[0].texte} / ${p.getAttribute('aria-label')} / ${lettre.childNodes[0].texte}`); }
+assert.equal(vues[0], vues[2]); assert.equal(vues[0], vues[4]);
+assert.ok(ARABE.test(vues[1]) && !ARABE.test(vues[0]) && !/veux|aide/.test(vues[0]), vues.join(' || '));
+assert.equal(vues[3], 'Je veux / Avec aide / chat');
+assert.ok(vues.every((v) => v.endsWith('/ chat')), 'ce qui est marqué translate="no" ne change pas');
+assert.equal(getDarijaScript(), 'latin');
+ok('La même page passe du latin à l’arabe et au français, sans rien perdre');
+
+// 6. Hors ligne : les deux fichiers neufs sont dans la liste gardée par le téléphone.
+const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+for (const f of ['ecriture-latine.js', 'section-i18n-dr-latin.js']) assert.ok(sw.includes(`./modules/${f}`), `${f} manque dans sw.js`);
+assert.ok(readdirSync(new URL('../modules/', import.meta.url)).includes('ecriture-latine.js'));
+ok('L’écriture latine marche sans internet');
+process.exit(0);

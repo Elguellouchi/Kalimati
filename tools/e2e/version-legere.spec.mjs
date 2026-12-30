@@ -11,7 +11,8 @@ import { HOME_TILE_TALK, visibleCards } from './support.mjs';
 import { ancienneVersion, ouvrirSite, publier, versionSuivante } from './site-compteur.mjs';
 
 const AVANT = 'e14fbbb'; // la 11.12, telle qu'elle est chez les familles
-const EN_LIGNE = '51bfe80'; // la 11.18, celle du site depuis le 30/12/2026
+const EN_LIGNE = '51bfe80'; // la 11.18, celle du site le 30/12/2026 dans la journée
+const PUBLIEE = 'a32ea90'; // la 11.19, celle du site depuis le 30/12/2026 à 22:08
 const PROJETS = ['iphone-13-webkit', 'pixel-5-chromium'];
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(240_000);
@@ -29,7 +30,8 @@ test.beforeAll(async ({}, info) => {
   const cassee = versionSuivante(legere, `cassee-${process.pid}`, '99.0', (lire, ecrire) => ecrire('app.js', 'throw new Error("version cassée, pour l’essai");'));
   const apercu = publier(`apercu-${process.pid}`, { mode: 'preview' });
   const enLigne = publier(`en-ligne-${process.pid}`, { source: ancienneVersion(EN_LIGNE, path.join(os.tmpdir(), `kalimati-${EN_LIGNE}-${process.pid}`)) });
-  dossiers = { legere, suivante, ancienne, cassee, apercu, enLigne };
+  const publiee = publier(`publiee-${process.pid}`, { source: ancienneVersion(PUBLIEE, path.join(os.tmpdir(), `kalimati-${PUBLIEE}-${process.pid}`)) });
+  dossiers = { legere, suivante, ancienne, cassee, apercu, enLigne, publiee };
 });
 test.afterAll(() => { for (const dossier of Object.values(dossiers || {})) fs.rmSync(dossier, { recursive: true, force: true }); });
 // Un navigateur avec une vraie mémoire, comme sur un téléphone. En navigation privée (la mémoire habituelle des essais), WebKit oublie ce qu'une
@@ -219,12 +221,12 @@ test('une famille en 11.12 : elle passe à la version légère sans redemander s
   await carte(page, 'e2e-famille', true); await page.close(); await site.compte({ calme: 2000 });
   site.dossier = dossiers.legere; site.zero();
   page = await ouvrir(); await attendrePrete(page);
-  await site.compte({ calme: 2000 }); console.log('de la 11.12 à la 11.19, première ouverture :', site.demandes.length);
+  await site.compte({ calme: 2000 }); console.log('de la 11.12 à la 11.21, première ouverture :', site.demandes.length);
   // Fermer puis rouvrir, sans passer par l'arrière-plan : la version prête prend la place avant l'ouverture.
   await page.close(); page = await ouvrir(); await complet(page);
-  await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter((nom) => /^kalimati-v/.test(nom)).join()).catch(() => ''), { timeout: 60_000 }).toBe('kalimati-v11-19');
-  expect(await version(page)).toBe('v11.19');
-  const apres = await site.compte({ calme: 2000 }); console.log('de la 11.12 à la 11.19, en tout :', JSON.stringify(apres));
+  await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter((nom) => /^kalimati-v/.test(nom)).join()).catch(() => ''), { timeout: 60_000 }).toBe('kalimati-v11-21');
+  expect(await version(page)).toBe('v11.21');
+  const apres = await site.compte({ calme: 2000 }); console.log('de la 11.12 à la 11.21, en tout :', JSON.stringify(apres));
   // Jusqu'à la 11.18, aucun son n'avait changé depuis la 11.12. La 11.19 en apporte : ceux-là seulement, une fois chacun, rien de ce que la famille a déjà.
   expect(mediasDemandes(), 'seulement les sons nouveaux ou changés').toEqual(nouveaux(dossiers.ancienne, dossiers.legere));
   expect(await carte(page, 'e2e-famille')).toBe('Carte de la famille');
@@ -240,8 +242,8 @@ test('une famille en 11.18 : seuls les sons nouveaux arrivent, un son refusé la
   let page = await ouvrir(); await complet(page); await carte(page, 'e2e-famille', true); await page.close(); await site.compte({ calme: 1500 });
   site.dossier = dossiers.legere; site.zero();
   page = await ouvrir(); expect(await version(page)).toBe('v11.18'); await attendrePrete(page); await page.close();
-  page = await ouvrir(); await expect.poll(() => version(page).catch(() => ''), { timeout: 30_000 }).toBe('v11.19'); await complet(page);
-  const compte = await site.compte({ calme: 2000 }); console.log('de la 11.18 à la 11.19 :', JSON.stringify(compte));
+  page = await ouvrir(); await expect.poll(() => version(page).catch(() => ''), { timeout: 30_000 }).toBe('v11.21'); await complet(page);
+  const compte = await site.compte({ calme: 2000 }); console.log('de la 11.18 à la 11.21 :', JSON.stringify(compte));
   expect(mediasDemandes(), 'seulement les sons nouveaux ou changés').toEqual(attendus);
   await uneSeuleVersion(page, dossiers.legere); await page.close();
   site.panne = () => 'coupe'; page = await ouvrir(); // sans internet
@@ -254,6 +256,22 @@ test('une famille en 11.18 : seuls les sons nouveaux arrivent, un son refusé la
   const publie = (nom) => createHash('sha256').update(fs.readFileSync(path.join(dossiers.legere, nom))).digest('hex');
   expect(lus.fichiers).toEqual(Object.fromEntries(sons.map((nom) => [nom, publie(nom)])));
   expect(lus.triangle, 'le mot « triangle » dit dans les jeux').toBe(publie('voix/dr/jeu-triangle.mp3'));
+});
+
+test('une famille en 11.19, en lettres latines : aucun son redemandé, son dossier est là, et la darija s’écrit même sans internet', async () => {
+  site.dossier = dossiers.publiee;
+  let page = await ouvrir(); await complet(page); await carte(page, 'e2e-famille', true);
+  await page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); await db.setSetting('lang', 'dr'); await db.setSetting('darijaScript', 'latin'); });
+  await page.close(); await site.compte({ calme: 1500 });
+  site.dossier = dossiers.legere; site.zero();
+  page = await ouvrir(); expect(await version(page)).toBe('v11.19'); await attendrePrete(page); await page.close();
+  page = await ouvrir(); await expect.poll(() => version(page).catch(() => ''), { timeout: 30_000 }).toBe('v11.21'); await complet(page); await site.compte({ calme: 2000 });
+  expect(mediasDemandes(), 'aucun son ni image à redonner').toEqual(nouveaux(dossiers.publiee, dossiers.legere));
+  await uneSeuleVersion(page, dossiers.legere); await page.close();
+  site.panne = () => 'coupe'; page = await ouvrir(); // sans internet
+  expect(await carte(page, 'e2e-famille')).toBe('Carte de la famille');
+  const ecrit = await page.evaluate(async () => { const { texteEcran, syncArabicScreen } = await import(new URL('modules/ecran-arabe.js', location.href).href); await syncArabicScreen('dr'); return texteEcran('📂 Choisir un fichier'); });
+  expect(ecrit).toMatch(/milf/i);
 });
 
 test('réseau coupé au milieu des paquets : l’application s’ouvre, puis finit ce qui manque, sans tout refaire', async () => {
@@ -272,7 +290,7 @@ test('un son manquant sur le site, une copie abîmée ou un site en panne n’em
   site.panne = ({ chemin }) => (/^paquets\//.test(chemin) ? 503 : null);
   let page = await ouvrir(); await uneSeuleVersion(page, dossiers.legere); await page.close(); // les paquets ne viennent pas : l'application s'ouvre comme avant
   site.panne = null; page = await ouvrir(); await complet(page);
-  await page.evaluate(async () => { const copie = await caches.open('kalimati-v11-19'); await copie.delete('./app.js'); await copie.delete('./modules/pause.js'); });
+  await page.evaluate(async () => { const copie = await caches.open('kalimati-v11-21'); await copie.delete('./app.js'); await copie.delete('./modules/pause.js'); });
   await page.close(); page = await ouvrir(); await uneSeuleVersion(page, dossiers.legere); await page.close();
   site.panne = () => 500;
   page = await ouvrir(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible();

@@ -9,7 +9,8 @@ import { isExtraLang } from './languages.js';
 import { noteDe } from './texte-dit.js';
 import { darijaOf } from './word-lang.js';
 import { GAME_WORDS_DR } from './game-words-dr.js';
-import { wantsArabic } from './ecran-arabe.js';
+import { arabicText, wantsArabic } from './ecran-arabe.js';
+import { hasFrench } from './texte-arabe.js';
 
 // Lot AL (A03-30, A03-31) : le texte affiché est aussi le texte dit. Les traductions notent la langue de ce qu'elles rendent.
 //   Darija en lettres latines : « Wri li » est dit avec le son de « وري لي » ; un texte sans jumeau garde la règle d'avant.
@@ -23,7 +24,10 @@ export function langueDite(words, demande, child) {
     if (!note?.jumeau) {
       // Un nombre seul et « Bravo ! » n'ont pas d'écriture française à respecter : la vraie voix, comme en lettres arabes.
       if (!/\p{L}/u.test(words)) return { words, demande: 'ar' };
-      return /^\s*bravo[\s!.]*$/i.test(words) ? { words: 'برافو', demande: 'ar' } : { words, demande };
+      if (/^\s*bravo[\s!.]*$/i.test(words)) return { words: 'برافو', demande: 'ar' };
+      // 11.21 : sans jumeau noté, le texte passe par la même traduction que les lettres arabes. Avant, il partait à la voix française du téléphone.
+      const dit = arabeDuLatin(words) || arabicText(words, child);
+      return hasFrench(dit) ? { words, demande } : { words: dit, demande: 'ar' };
     }
     const mot = (latin) => (note.mots && (noteDe(latin)?.jumeau || darijaOf(latin)?.ar)) || latin;
     return { words: note.jumeau.replace(MOTS_LATINS, mot), demande: 'ar' };

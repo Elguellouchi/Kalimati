@@ -22,7 +22,7 @@ import { sequenceBoard, praise, bigCard } from './widgets.js';
 import { getTimerShowNumbers, timerVisualState } from './timer.js';
 import { SEQUENCES } from './content.js';
 import { tx, routineLabel, getActiveLang } from './section-i18n.js';
-import { isDarijaArabicScript, isExtraLang } from './languages.js';
+import { formatDarijaText, isExtraLang } from './languages.js';
 import { arabicText as enArabe } from './ecran-arabe.js';
 import { COPING_CHOICES } from './coping-choices.js';
 import { growGardenOncePerDay } from './rewards-kids.js';
@@ -48,7 +48,7 @@ const SCHED_WORDS = {
 };
 function schedWord(key, lang, vars = {}) {
   const table = SCHED_WORDS[key] || SCHED_WORDS.done;
-  const raw = (lang === 'dr' && !isDarijaArabicScript() ? table.drLat : table[lang]) || table.fr;
+  const raw = (lang === 'dr' ? formatDarijaText({ ar: table.dr, dr: table.drLat }) : table[lang]) || table.fr;
   return String(raw).replace(/\{(\w+)\}/g, (match, name) => (vars[name] !== undefined ? String(vars[name]) : match));
 }
 // Fin d'une routine : la même phrase est écrite et dite. « Ta journée est finie » seulement après la routine du soir.
@@ -191,8 +191,7 @@ function sayStep(step, lang) {
 }
 const stepVisual = (step, button = true) => renderVisual({ vkey: step.photo || `step:${step.id}`, emoji: step.emoji, label: step.fr }, { button });
 // Lot AL (A19-04) : une étape tapée par le parent, sans darija, reste telle quelle : la voix la dit ainsi (« Goûter », pas « ندوق »).
-const stepLabel = (step, lang) => h('span', { class: 'sched-label', dir: lang === 'ar' ? 'rtl' : null, translate: step.dr || step.ar || step.fr === 'Nouvelle étape' ? null : 'no' }, texteEtape(step, lang),
-  lang === 'dr' && !isDarijaArabicScript() && step.ar ? h('small', { class: 'ar', dir: 'rtl' }, step.ar) : null);
+const stepLabel = (step, lang) => h('span', { class: 'sched-label', dir: lang === 'ar' ? 'rtl' : null, translate: step.dr || step.ar || step.fr === 'Nouvelle étape' ? null : 'no' }, texteEtape(step, lang)); // 11.21 : une seule écriture à la fois
 // Petites étapes : dans les autres langues du monde, leur traduction voyage avec elles (sequenceBoard, word-lang.js).
 const gestesDans = (sub, lang) => sub.map(([emoji, fr, plus]) => { const mot = etapeDans(fr, lang); return mot ? [emoji, fr, { ...plus, [lang]: mot }] : [emoji, fr, plus]; });
 

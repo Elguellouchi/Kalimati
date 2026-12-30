@@ -297,7 +297,7 @@ await partie('phrases', 'chaque phrase neuve existe en quatre écritures, sans r
   for (const [cle, m] of Object.entries(MESSAGES_ADULTES)) {
     for (const e of ['fr', 'dr', 'dr-ar', 'ar']) { vrai(m[e]?.trim() && m[e] === m[e].trim(), `${cle} : ${e} manque`); egal(trous(m[e] || ''), trous(m.fr), `${cle} : les trous de ${e}`); vrai(!/diagnosti|thérapie|soigne|guéri|traitement|تشخيص|علاج/i.test(m[e]), `${cle} : mot médical en ${e}`); }
     for (const e of ['dr-ar', 'ar']) { vrai(/[\u0600-\u06ff]/.test(m[e]), `${cle} : ${e} pas en arabe`); vrai(!/[a-zà-ÿ]{3,}/i.test(m[e].replace(/\{\w+\}|(?:kalimati|plan-KALI|voix-du-douar)-[\w-]*|\.ob[fz]|WhatsApp/g, '')), `${cle} : du français dans ${e} : ${m[e]}`); }
-    vrai(!/[\u0600-\u06ff]/.test(m.dr.replace(/« مشاركة الشبكة »|› دخّلو شبكة|« عليا »/, '')), `${cle} : de l’arabe dans la darija latine`); vrai(!/الأرطوفونيست/.test(m['dr-ar'] + m.ar), `${cle} : jamais الأرطوفونيست (Aziz, 24/12)`);
+    vrai(!/[\u0600-\u06ff]/.test(m.dr), `${cle} : de l’arabe dans la darija latine`); vrai(!/الأرطوفونيست/.test(m['dr-ar'] + m.ar), `${cle} : jamais الأرطوفونيست (Aziz, 24/12)`);
   }
 });
 
@@ -310,14 +310,15 @@ await partie('sens', 'un nom de fichier se lit de gauche à droite dans une phra
 });
 
 // Une phrase qui dit « touchez ce bouton » doit donner le nom écrit sur le bouton, dans chaque langue. Le nom est relu dans le code de l'écran.
+// 11.21 : en darija latine, l'écran n'est plus en français ; le nom attendu est celui que l'écran écrit maintenant.
 await partie('noms', 'chaque bouton cité porte le nom que l’écran montre', async () => {
   const { MESSAGES_ADULTES } = await mod('modules/messages-adultes.js').catch(() => ({})); if (!vrai(MESSAGES_ADULTES, 'la table existe')) return;
-  await loadArabicTexts(); const { toArabic } = await mod('modules/texte-arabe.js'); const { obfText } = await mod('modules/obf.js'); const { briefT } = await mod('modules/brief-i18n.js');
+  await loadArabicTexts(); const { toArabic } = await mod('modules/texte-arabe.js'); const latine = await mod('modules/ecriture-latine.js'); await latine.chargerEcritureLatine(); const maj = (x) => x.replace(/\p{L}|\d/u, (l) => l.toUpperCase()); const enLatin = (x) => maj(latine.enLettresLatines(x) || x); const { obfText } = await mod('modules/obf.js'); const { briefT } = await mod('modules/brief-i18n.js');
   const net = (x) => x.replace(/^(?:[^\p{L}«]|\p{Script=Tifinagh})+/u, '').replace(/\s*(\(.*| · .*|& «.*|و« .*)$/, '').trim(); const lire = (f) => fs.readFileSync(path.join(RACINE, f), 'utf8');
   const code = ['index.html', 'modules/parent-hub.js', 'modules/followup.js', 'modules/cabinet.js', 'modules/spaces.js', 'modules/dashboard-voix.js', 'modules/section-i18n.js', 'modules/home.js', 'modules/home-adulte.js'].filter((f) => fs.existsSync(path.join(RACINE, f))).map(lire).join('\n') + fs.readdirSync(path.join(RACINE, 'modules')).filter((f) => /home|accueil/.test(f)).map((f) => lire(`modules/${f}`)).join('\n');
-  const ecran = (fr) => { vrai(code.includes(fr), `« ${fr} » est bien écrit dans un écran`); return { fr: net(fr), dr: net(fr), 'dr-ar': net(toArabic(fr, 'dr')), ar: net(toArabic(fr, 'ar')) }; };
+  const ecran = (fr) => { vrai(code.includes(fr), `« ${fr} » est bien écrit dans un écran`); return { fr: net(fr), dr: enLatin(net(toArabic(fr, 'dr'))), 'dr-ar': net(toArabic(fr, 'dr')), ar: net(toArabic(fr, 'ar')) }; };
   const { LOCALES } = await mod('modules/locales-data.js'); const onglet = (code, latin) => (latin ? LOCALES[code].uiLatin : LOCALES[code]?.ui) || {};
-  const partage = [...lire('modules/share-ui.js').matchAll(/ share: '([^']+)'/g)].map((m) => net(m[1])); const table = (f) => ({ fr: f('fr'), dr: f('dr'), 'dr-ar': f('dr'), ar: f('ar') });
+  const partage = [...lire('modules/share-ui.js').matchAll(/ share: '([^']+)'/g)].map((m) => net(m[1])); const table = (f) => ({ fr: f('fr'), dr: enLatin(f('dr')), 'dr-ar': f('dr'), ar: f('ar') });
   const { lotLText } = await mod('modules/lot-l-i18n.js');
   const NOMS = {
     'Sur moi': table((l) => lotLText('aboutMe', l)),
@@ -326,7 +327,7 @@ await partie('noms', 'chaque bouton cité porte le nom que l’écran montre', a
     'Voix amazighes': ecran('ⵣ Voix amazighes & « Voix du Douar »'), 'J’ai reçu un plan': Object.fromEntries(['fr', 'dr', 'dr-ar', 'ar'].map((e) => [e, briefT('planReceive', e === 'dr-ar' ? 'dr' : e, e === 'dr' ? 'latin' : 'arabe')])),
     Accueil: { fr: onglet('fr').home, dr: onglet('dr', true).home, 'dr-ar': onglet('dr').home, ar: onglet('ar').home }, Progrès: { fr: onglet('fr').progress, dr: onglet('dr', true).progress, 'dr-ar': onglet('dr').progress, ar: onglet('ar').progress },
     Parler: { fr: onglet('fr').talk, dr: onglet('dr', true).talk, 'dr-ar': onglet('dr').talk, ar: onglet('ar').talk }, Arrêter: MESSAGES_ADULTES.voix_arreter, // 11.19 : la fenêtre de la voix dans les jeux
-    'Partager la grille': { fr: partage[0], dr: partage[1], 'dr-ar': partage[1], ar: partage[2] }, 'Importer une grille': table((l) => net(obfText(l).importLabel)),
+    'Partager la grille': { fr: partage[0], dr: enLatin(partage[1]), 'dr-ar': partage[1], ar: partage[2] }, 'Importer une grille': table((l) => net(obfText(l).importLabel)),
   };
   let vus = 0; vrai(Object.values(NOMS.Accueil).every(Boolean) && Object.values(NOMS.Progrès).every(Boolean), 'les onglets sont lus');
   for (const [cle, m] of Object.entries(MESSAGES_ADULTES)) {

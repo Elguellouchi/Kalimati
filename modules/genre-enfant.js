@@ -7,7 +7,6 @@
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (child_gender_save_failed).
 // Tests : tools/test-lot-al-a19.mjs, tools/test-lot-1-reparations.mjs.
 import { childGenderKnown, getChildGender, setChildGender } from './morphology.js';
-import { getDarijaScript } from './languages.js';
 import { h } from './util.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 export { childGenderKnown, getChildGender, setChildGender };
@@ -21,7 +20,7 @@ const TEXTES = {
 // null si le parent a déjà répondu. Deux boutons ; la réponse vaut tout de suite et se change dans Progrès, « Profil de l'enfant ».
 export function questionGenre(lang = 'fr') {
   if (childGenderKnown()) return null;
-  const t = TEXTES[lang === 'dr' && getDarijaScript() === 'latin' ? 'fr' : lang] || TEXTES.fr;
+  const t = TEXTES[lang] || TEXTES.fr;
   const etat = h('p', { class: 'note', role: 'status' }, t.note);
   const boutons = ['girl', 'boy'].map((genre) => h('button', { type: 'button', class: 'pill-btn', 'aria-pressed': 'false', 'data-genre': genre }, t[genre]));
   for (const bouton of boutons) {

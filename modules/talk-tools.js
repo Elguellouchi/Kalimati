@@ -15,7 +15,7 @@ import { COUPE, sayCard, speak, stopSpeaking, unlockAudio } from '../speech.js';
 import { firstName } from './aba.js';
 import { MOTOR_STAGES, applyProgressiveStage } from './core-vocabulary-plan.js';
 import { deuxTouchers } from './deux-touchers.js';
-import { arabicText, wantsArabic } from './ecran-arabe.js';
+import { arabicText, ditEnArabe, texteEcran } from './ecran-arabe.js';
 import { garderReglage, PAS_ENREGISTRE } from './garder-reglage.js';
 import { imprimerFeuille } from './impression.js';
 import { LANGS, categoryName, formatDarijaText } from './languages.js';
@@ -160,7 +160,7 @@ export function createTalkTools(app) {
           h('strong', { translate: 'no' }, label(c, 'fr')),
           (c.dr || c.ar) && !c.extra ? h('small', { dir: 'auto', translate: 'no' }, formatDarijaText({ dr: c.dr, ar: c.ar })) : null);
         }))));
-    void imprimerFeuille(area, { titre: arabicText(`Porte-clés de communication · ${title}`) }); // A09-36 : aussi dans l'application des stores
+    void imprimerFeuille(area, { titre: texteEcran(`Porte-clés de communication · ${title}`) }); // A09-36 : aussi dans l'application des stores
   }
   function keyringBox() {
     const options = [['core', 'Mots essentiels (12)'], ...allCategories.map((c) => [`cat:${c.id}`, `Dossier : ${categoryName(c, 'fr')}`]),
@@ -559,7 +559,7 @@ export function createTalkTools(app) {
     // catalogue (« va » → aller) : l'enfant ne voit et n'entend pas de français (A09-61).
     const motDeSecours = (item) => [item.text, item.card.fr].map((mot) => [mot, arabicText(mot, state.lang)]).find(([mot, arabe]) => arabe !== mot)?.[1] || item.text;
     // Carte de Kalimati : sa voix (parent, livrée ou téléphone). Mot de secours : un mot français, dit par la voix française (A09-17).
-    const sayPicto = (item) => (item.card.extra ? speak(motDeSecours(item), { lang: wantsArabic(state.lang) ? undefined : 'fr', duParent: true }) : sayCard(item.card, state.lang));
+    const sayPicto = (item) => (item.card.extra ? speak(motDeSecours(item), { lang: ditEnArabe(state.lang) ? undefined : 'fr', duParent: true }) : sayCard(item.card, state.lang));
     const toucher = (item) => { unlockAudio(); arreterLecture(); sayPicto(item); };
     const pictoEl = (item, big) => {
       if (!item.card) return h('span', { class: `picto-word${big ? ' big' : ''}`, translate: 'no' }, item.text); // Lot AL (A19-04) : mot tapé

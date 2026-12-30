@@ -12,7 +12,7 @@ import { lotLText } from './lot-l-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { formatDarijaText, htmlDirFor, isAmazighLang, isExtraLang, porteSonMot } from './languages.js';
 import { amazighVoiceFor } from './voice-packs.js';
-import { wantsArabic } from './ecran-arabe.js';
+import { ditEnArabe } from './ecran-arabe.js';
 import { enLangue } from './textes-enfant-monde.js';
 import { enregistrer } from './enregistrer.js';
 
@@ -258,7 +258,7 @@ export function kidShortcutsSettingsBox(app) {
   const lang = app?.state?.lang || 'fr';
   const build = (index) => {
     const select = h('select', { class: 'kid-shortcut-select', 'aria-label': `Raccourci ${index + 1}` },
-      ALLOWED.map((id) => h('option', { value: id }, labelOf(id, wantsArabic(lang) ? lang : 'fr'))));
+      ALLOWED.map((id) => h('option', { value: id }, labelOf(id, ditEnArabe(lang) ? lang : 'fr'))));
     select.value = current[index] || DEFAULT_CHOICES[index];
     return select;
   };

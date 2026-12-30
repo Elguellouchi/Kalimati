@@ -8,7 +8,7 @@
 import { escapeHtml } from './util.js';
 import { isNativeApp, nativeSaveFile } from './native-bridge.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 
 // Sans événement « afterprint » (rien ne s'est ouvert), la page retrouve son titre et sa zone d'impression après ce délai.
 const FILET_MS = 60000;
@@ -52,7 +52,7 @@ const CSS = 'body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;colo
 
 // Rend 'shared', 'cancelled' ou 'failed' (nativeSaveFile).
 export function partagerFeuille(contenu, { titre: titreFr = 'Kalimati', nom = 'feuille.html', langue = 'fr', css = '' } = {}) {
-  const titre = arabicText(titreFr);
+  const titre = texteEcran(titreFr);
   const html = `<!doctype html><html lang="${escapeHtml(langue)}" dir="${document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(titre)}</title><style>${CSS}${css}</style></head><body>${contenu.outerHTML}</body></html>`;
   return nativeSaveFile(new File([html], nom, { type: 'text/html' }), { title: titre });
 }

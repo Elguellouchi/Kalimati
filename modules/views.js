@@ -23,7 +23,7 @@ import { appIcon } from './ui-icons.js';
 import { createHomeViews } from './views-home.js';
 import { chercherCartes } from './talk-modes.js';
 import { texteParler } from './parler-textes.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 import { imprimerFeuille } from './impression.js';
 import { arrowTarget, bindScanTouch, printAacBoard } from './parler-grille.js';
 import { amazighVoiceFor, removeParentAmazighVoicesOfCard } from './voice-packs.js';
@@ -561,7 +561,7 @@ export function createViews(app) { installerMissingVisual();
   // Lot AL (A02-01) : en mode secours, l'écran montre les cartes de départ. Les écrire remplacerait les vraies cartes.
   function refuseInFallback() {
     if (!isFallbackMode()) return false;
-    window.alert(arabicText(FALLBACK_BANNER_TEXT));
+    window.alert(texteEcran(FALLBACK_BANNER_TEXT));
     return true;
   }
   async function saveCards(changed) {
@@ -606,7 +606,7 @@ export function createViews(app) { installerMissingVisual();
     editorOpening = true;
     try { await openCardEditor(card); } catch (error) {
       noter('card_editor_open_failed', error, 'error');
-      window.alert(arabicText('Cet écran n’a pas pu s’ouvrir. Réessayez dans un instant.'));
+      window.alert(texteEcran('Cet écran n’a pas pu s’ouvrir. Réessayez dans un instant.'));
     } finally { editorOpening = false; }
   }
   async function openCardEditor(card) {

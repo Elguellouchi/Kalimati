@@ -1,9 +1,11 @@
 // Lot AG (v11.06) — tout ce qui n'apparaît qu'après une action, en darija et en arabe : aucun mot français, écrit ou dit.
+// 11.21 : les mêmes trajets aussi en darija écrite en lettres latines (« latin »). Là, un mot en lettres latines n'est plus une preuve : support.mjs dit ce qui est du français.
 // Défaut du parent (22/12) : « quand on gagne un autocollant, le message est en français ». Les contrôles d'avant ouvraient
 // toujours un jeu d'abord, ce qui mettait la bonne langue. Ici, on part de l'accueil, sans passer par un jeu.
 // Le témoin regarde chaque image dessinée : un message qui passe une demi-seconde est vu aussi.
 import { test, expect } from '@playwright/test';
-import { SANS_CACHES, disableOfflineCache } from './support.mjs';
+import { SANS_CACHES, disableOfflineCache, poserLecteurLatin } from './support.mjs';
+const codeDe = (lang) => (lang === 'latin' ? 'dr' : lang); const ecritureDe = (lang) => (lang === 'latin' ? 'latin' : 'arabe');
 
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ page }, testInfo) => {
@@ -18,32 +20,34 @@ const poser = (page) => page.addInitScript(() => {
   window.AudioContext = undefined; window.webkitAudioContext = undefined;
   window.Audio = class { constructor(url = '') { this.src = url; } load() {} addEventListener() {} removeEventListener() {} play() { window.sons.push(this.src || ''); setTimeout(() => this.onended && this.onended(), 0); return Promise.resolve(); } pause() {} };
   const NOMS = /\b(?:Kalimati|Lina|KALI-[\w-]*|ABC|PDF|QR|ARASAAC)\b/g;
+  const suspect = (text) => (window.pasEncoreDarija ? window.pasEncoreDarija(text) : /[A-Za-z\u00C0-\u024F]{2,}/.test(text.replace(NOMS, '')));
   const lire = () => {
     if (window.temoin && document.body) {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
         const text = walker.currentNode.nodeValue.trim();
         const el = walker.currentNode.parentElement;
-        if (!el || !/[A-Za-z\u00C0-\u024F]{2,}/.test(text.replace(NOMS, '')) || el.closest('style,script,[translate="no"]')) continue;
+        if (!el || !suspect(text) || el.closest('style,script,[translate="no"]')) continue;
         const box = el.getBoundingClientRect();
         if (box.width && box.height && getComputedStyle(el).visibility !== 'hidden') window.vus.add(text);
       }
-      for (const el of document.querySelectorAll('[aria-label]')) if (el.offsetParent && !el.closest('[translate="no"]') && /[A-Za-z\u00C0-\u024F]{2,}/.test(el.getAttribute('aria-label').replace(NOMS, ''))) window.vus.add(`aria : ${el.getAttribute('aria-label')}`);
+      for (const el of document.querySelectorAll('[aria-label]')) if (el.offsetParent && !el.closest('[translate="no"]') && suspect(el.getAttribute('aria-label'))) window.vus.add(`aria : ${el.getAttribute('aria-label')}`);
     }
     requestAnimationFrame(lire);
   };
   requestAnimationFrame(lire);
 });
 
-const accueil = async (page, lang) => {
+const accueil = async (page, lang, ecriture = ecritureDe(lang)) => {
   await page.goto('/');
   await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
-  await page.evaluate(async (code) => {
+  await page.evaluate(async ([code, script]) => {
     const db = await import('/db.js');
-    await db.setSetting('lang', code); await db.setSetting('darijaScript', 'arabe');
-  }, lang);
+    await db.setSetting('lang', code); await db.setSetting('darijaScript', script);
+  }, [codeDe(lang), ecriture]);
   await page.reload();
   await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  if (lang === 'latin') await poserLecteurLatin(page);
   await page.waitForTimeout(600);
   await page.evaluate(() => { window.vus.clear(); window.dits.length = 0; window.sons.length = 0; window.temoin = true; });
 };
@@ -62,7 +66,7 @@ const verdict = async (page, etape) => {
 const toucher = (page, selector, n = 0) => page.locator(selector).nth(n).dispatchEvent('click');
 const parle = async (page) => expect.poll(() => page.evaluate(() => window.dits.length + window.sons.length)).toBeGreaterThan(0);
 
-for (const lang of ['dr', 'ar']) {
+for (const lang of ['dr', 'ar', 'latin']) {
   test(`${lang} : un jeu joué jusqu’à la cinquième étoile, erreurs comprises`, async ({ page }) => {
     test.setTimeout(150000);
     await poser(page);
@@ -76,7 +80,7 @@ for (const lang of ['dr', 'ar']) {
       const { addStar } = await import('/modules/rewards-kids.js');
       for (let i = 0; i < 4; i += 1) { addStar(); await new Promise((r) => { setTimeout(r, 1550); }); }
       spaces.createNavigator({ container: holder, state: { lang: l, parent: false, cards: await db.getAllCards(), onlyReviewed: false }, goHome() {}, renderAll() {}, renderAllTalk() {} }).openGoal('B.1');
-    }, lang);
+    }, codeDe(lang));
     // On touche les images une par une : les mauvaises réponses et l'aide passent aussi devant le témoin.
     // Une limite de temps, pas de touchers : en darija chaque manche attend la fin du vrai son (54 s pour cinq étoiles, 38 s en arabe).
     const fin = Date.now() + 90000;
@@ -147,7 +151,7 @@ for (const lang of ['dr', 'ar']) {
       const { storiesView } = await import('/modules/stories.js');
       const view = storiesView({ isParent: () => false, lang: () => l, onCleanup() {} });
       holder.append(view.element || await view);
-    }, lang);
+    }, codeDe(lang));
     await expect(page.locator('#essai .section-tile').first()).toBeVisible();
     await toucher(page, '#essai .section-tile');
     for (let i = 0; i < 12 && await page.locator('#essai .story-page').count(); i += 1) {
@@ -167,7 +171,7 @@ for (const lang of ['dr', 'ar']) {
       await new Promise((r) => { setTimeout(r, 500); });
       // 11.07 (réponse 49) : l'autocollant de l'ami arrive après 5 réussites, plus 3.
       for (let i = 0; i < 5; i += 1) await recordTrial('B.1', 'plus', { item: `i${i}`, meta: { engine: 'R1' } });
-    }, lang);
+    }, codeDe(lang));
     await expect(page.locator('.friend-reward-card')).toBeVisible();
     await verdict(page, 'ami gagné');
     await toucher(page, '.friend-reward-card .btn.ghost');
@@ -180,12 +184,13 @@ for (const lang of ['dr', 'ar']) {
 
   test(`${lang} : langue changée sans recharger, puis autocollant, album et masque`, async ({ page }) => {
     await poser(page);
-    await accueil(page, 'fr');
+    await accueil(page, 'fr', ecritureDe(lang));
     await page.evaluate(() => { window.temoin = false; });
     // Lot AL (T01) : le vrai geste, le bouton de langue puis la fenêtre. Avant, l'essai touchait un bouton caché des réglages et avalait l'erreur.
     await toucher(page, '#btn-lang');
-    await toucher(page, `.lang-dialog .lang-choice[lang="${lang === 'dr' ? 'ar-MA' : 'ar-SA'}"]`);
-    await expect.poll(() => page.evaluate(async () => (await import('/modules/section-i18n.js')).getActiveLang())).toBe(lang);
+    await toucher(page, `.lang-dialog .lang-choice[lang="${{ dr: 'ar-MA', ar: 'ar-SA', latin: 'ar-Latn' }[lang]}"]`);
+    await expect.poll(() => page.evaluate(async () => (await import('/modules/section-i18n.js')).getActiveLang())).toBe(codeDe(lang));
+    if (lang === 'latin') await poserLecteurLatin(page);
     await page.waitForTimeout(1500);
     await page.evaluate(() => { window.vus.clear(); window.dits.length = 0; window.sons.length = 0; window.temoin = true; });
     await verdict(page, 'accueil après le changement');
@@ -239,6 +244,7 @@ for (const lang of ['dr', 'ar']) {
       await verdict(page, id);
       await page.goto('/');
       await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+      if (lang === 'latin') await poserLecteurLatin(page);
       await page.waitForTimeout(600);
       await page.evaluate(() => { window.vus.clear(); window.dits.length = 0; window.sons.length = 0; window.temoin = true; });
     }

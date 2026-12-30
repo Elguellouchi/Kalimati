@@ -36,7 +36,7 @@ import { isFallbackMode, enableFallbackMode, getFallbackCards } from './modules/
 import { loadOnlineLookupSetting } from './modules/online-bank.js';
 import { loadNetworkMode } from './modules/network-policy.js';
 import { loadStudyMode, spaceVisibleInStudy } from './modules/study-mode.js';
-import { arabicScreenReady, arabicText, wantsArabic } from './modules/ecran-arabe.js';
+import { arabicScreenReady, arabicText, ditEnArabe } from './modules/ecran-arabe.js';
 import { playableCards, setPlayableCards } from './modules/widgets.js';
 import { startAppUpdateWatch } from './modules/app-update.js';
 import { createCardLoader } from './modules/app-boot.js';
@@ -135,11 +135,11 @@ function cardElement(card, { small = false, lang = state.lang, className = '' } 
   // retombe sur le mot français quand la traduction manque, et l’écart est alors masqué.
   const other = small ? null : (jumeauAffiche(state.twin, lang) || (lang === 'fr' && (state.parent || state.space === 'talk') ? 'dr' : null));
   // 11.07 (réponse 55) : en arabe, un mot sans traduction dans la deuxième langue choisie n'est pas montré en français.
-  const twinText = other && (other === 'fr' || !wantsArabic(state.lang) || hasWord(card, other)) ? cardWord(card, other, { scriptMode: state.amazighScript }) : '';
+  const twinText = other && (other === 'fr' || !ditEnArabe(state.lang) || hasWord(card, other)) ? cardWord(card, other, { scriptMode: state.amazighScript }) : '';
   const main = label(card, lang);
   const showTwin = twinText && twinText !== main;
   const deuxLangues = showTwin && motChoisi(state.twin, other, state.lang); // le deuxième mot reste dans sa langue : l'écran arabe ne le traduit pas
-  const ariaLabel = `${main}${showTwin && !(deuxLangues && wantsArabic(state.lang)) ? ` · ${twinText}` : ''}${card.hidden && state.parent ? ' (carte masquée)' : ''}`;
+  const ariaLabel = `${main}${showTwin && !(deuxLangues && ditEnArabe(state.lang)) ? ` · ${twinText}` : ''}${card.hidden && state.parent ? ' (carte masquée)' : ''}`;
   const button = h('button', { type: 'button', class: `card${small ? ' small' : ''}${className ? ` ${className}` : ''}${card.hidden ? ' is-hidden' : ''}`, 'aria-label': ariaLabel, translate: small && motChoisi(state.twin, lang, state.lang) ? 'no' : null },
     cardVisual(card), labelElement(main, lang),
     // v10.70 (lot design A) : le sous-libellé jumeau peut être en arabe même quand

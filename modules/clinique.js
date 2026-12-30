@@ -20,7 +20,7 @@ import { tx } from './section-i18n.js';
 import { clinicT } from './clinic-i18n.js';
 import { arabicText } from './ecran-arabe.js';
 import { inArabic, pickContent } from './contenu-arabe.js'; // Lot AE
-import { cardWord, formatDarijaText, isDarijaArabicScript } from './languages.js';
+import { cardWord, formatDarijaText } from './languages.js';
 import { enLettresArabes } from './texte-dit.js';
 import { aSesMots, complementAtelier, motAtelier, motDit } from './clinic-mots.js';
 import { lifeTool } from './cahier-de-vie.js';
@@ -156,7 +156,7 @@ const MATRICES = [
     items: [
       { emoji: '🍞', fr: 'Pain', frSay: 'du pain', dr: 'Lkhobz', ar: 'الخبز' },
       { emoji: '🍎', fr: 'Pomme', frSay: 'une pomme', dr: 'Ttfa7a', ar: 'التفاحة' },
-      { emoji: '🍌', fr: 'Banane', frSay: 'une banane', dr: 'Lbanan', ar: 'الموزة' },
+      { emoji: '🍌', fr: 'Banane', frSay: 'une banane', dr: 'L-mouza', ar: 'الموزة' },
     ],
   },
   {
@@ -171,7 +171,7 @@ const MATRICES = [
     id: 'play', emoji: '🧸', verbFr: 'Jouer', sayKey: 'sayPlay', sayAr: 'كانلعب ب{x}',
     items: [
       { emoji: '⚽', fr: 'Ballon', frSay: 'le ballon', dr: 'Lkora', ar: 'الكرة' },
-      { emoji: '🪆', fr: 'Poupée', frSay: 'la poupée', dr: 'L3roussa', ar: 'الدمية' },
+      { emoji: '🪆', fr: 'Poupée', frSay: 'la poupée', dr: 'D-domia', ar: 'الدمية' },
       { emoji: '🎵', fr: 'Musique', frSay: 'la musique', dr: 'Lmousi9a', ar: 'الموسيقى' },
     ],
   },
@@ -180,7 +180,7 @@ const MATRICES = [
     items: [
       { emoji: '👟', fr: 'Chaussures', groupe: 'habit', frSay: 'les chaussures', dr: 'Sbbat', ar: 'الصباط' },
       { emoji: '🧥', fr: 'Manteau', groupe: 'habit', frSay: 'le manteau', dr: 'Jakita', ar: 'الجاكيط' },
-      { emoji: '🎩', fr: 'Chapeau', groupe: 'habit', frSay: 'le chapeau', dr: 'Bonia', ar: 'القبعة' },
+      { emoji: '🎩', fr: 'Chapeau', groupe: 'habit', frSay: 'le chapeau', dr: 'L-9obba3a', ar: 'القبعة' },
     ],
   },
   {
@@ -209,9 +209,8 @@ function itemLabel(item, lang) {
 
 // Lot AL (A07-25) : la phrase entière. Ce qui est écrit est ce qui est dit (en darija, les mots des sons enregistrés).
 function phraseEcrite(ctx, matrix, item) {
-  if (ctx.lang === 'dr' && isDarijaArabicScript()) return matrix.sayAr.replace('{x}', item.ar);
-  const x = ctx.lang === 'dr' ? item.dr
-    : ctx.lang === 'ar' ? arabicText(item.fr, 'ar').split(' ').map((mot) => mot.replace(/^(?!ال)/, 'ال')).join(' ')
+  if (ctx.lang === 'dr') return matrix.sayAr.replace('{x}', item.ar); // 11.21 : dans les deux écritures
+  const x = ctx.lang === 'ar' ? arabicText(item.fr, 'ar').split(' ').map((mot) => mot.replace(/^(?!ال)/, 'ال')).join(' ')
       : complementAtelier(ctx.lang, matrix.id, matrix.items.indexOf(item)) || item.frSay;
   return ctx.T(matrix.sayKey, { x });
 }
@@ -711,7 +710,7 @@ function drawTool(ctx) {
 
 // ---------- Pépite 33 : cartes d'urgence ----------
 const URGENT_CARDS = [
-  ['🆘', 'Aide-moi', '3awnouni', 'ساعدوني'],
+  ['🆘', 'Aide-moi', 'Sa3douni', 'ساعدوني'],
   ['😣', 'J’ai mal', 'Kaydarni', 'كيضرني'],
   ['😨', 'J’ai peur', 'Khayef', 'خايف'],
   ['💧', 'Eau', 'Lma', 'الماء'],

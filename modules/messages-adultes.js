@@ -4,7 +4,7 @@
 // API exportée : MESSAGES_ADULTES, msg.
 // État partagé : aucun. Journal erreurs : par lot-x-i18n.js si une clé manque.
 // Tests : tools/test-lot-1-reparations.mjs.
-// Les noms de boutons suivent l'écran : en darija latine, la plupart restent en français, et ceux de la grille restent en lettres arabes. Vérifié par l'essai.
+// Les noms de boutons suivent l'écran, dans chaque écriture (11.21 : en darija latine aussi, plus aucun nom en français ni en lettres arabes). Vérifié par l'essai.
 // Darija et arabe : à relire par une personne de la langue. Aucun texte ici n'est montré à l'enfant.
 import { getDarijaScript } from './languages.js';
 import { makeText } from './lot-x-i18n.js';
@@ -21,7 +21,7 @@ export const MESSAGES_ADULTES = {
     'ضبط هذا الهاتف فقط على « {role} ». سيُكتب هذا الاسم بجانب المحاولات المسجلة هنا.'),
   lien_pro: t('Pour recevoir les progrès de l’enfant :', 'Bach ywesslkoum t-taqaddom dyal t-tfel:', 'باش يوصلكم التقدم ديال الطفل:', 'لتصلكم معلومات تقدم الطفل:'),
   lien_pro_1: t('Gardez le doigt 3 secondes sur le cadenas. Sur l’Accueil, touchez « Espace thérapeute ».',
-    'B9aw daghtin 3 tawani 3la l-9fel. F « Dar », dghtou 3la « Espace thérapeute ».',
+    'B9aw daghtin 3 tawani 3la l-9fel. F « Dar », dghtou 3la « Fada2 l-akhissa2i / l-akhissa2iya ».',
     'بقاو ضاغطين 3 ثواني على القفل. ف « الدار »، ضغطو على « فضاء الأخصائي / الأخصائية ».',
     'أبقوا الإصبع 3 ثوان على القفل. في الرئيسية، المسوا « فضاء الأخصائي / الأخصائية ».'),
   lien_pro_2: t('Créez un dossier. Kalimati donne un code : envoyez-le à la famille.',
@@ -29,12 +29,12 @@ export const MESSAGES_ADULTES = {
     'صاوبو ملف. كلماتي كتعطي رمز: صيفطوه للعائلة.',
     'أنشئوا ملفا. يعطيكم كلماتي رمزا: أرسلوه إلى العائلة.'),
   lien_pro_3: t('La famille ouvre Progrès › Partage avec le thérapeute, écrit ce code, puis vous envoie la fiche.',
-    'L-3aila kat7ell Taqaddum › Partage avec le thérapeute, katkteb had l-code, w katsift likoum l-wer9a.',
+    'L-3aila kat7ell Taqaddum › L-mocharaka m3a l-akhissa2i / l-akhissa2iya, katkteb had l-code, w katsift likoum l-wer9a.',
     'العائلة كتحل تقدم › المشاركة مع الأخصائي / الأخصائية، كتكتب هاد الرمز، وكتصيفط ليكم الورقة.',
     'تفتح العائلة التقدم › المشاركة مع الأخصائي / الأخصائية، وتكتب هذا الرمز، ثم ترسل إليكم الورقة.'),
   lien_autre: t('Pour avoir les cartes et les progrès de l’enfant :', 'Bach ykounou 3endkoum l-kartat w t-taqaddom dyal t-tfel:', 'باش يكونو عندكم البطاقات والتقدم ديال الطفل:', 'للحصول على بطاقات الطفل وتقدمه:'),
   lien_autre_1: t('La famille ouvre Réglages parent › Sauvegarde et restauration, puis touche « Sauvegarder ».',
-    'L-3aila kat7ell Réglages parent › Sauvegarde et restauration, w katdghet 3la « Sauvegarder ».',
+    'L-3aila kat7ell I3dadat l-walidin › N-naskh l-i7tiyati w l-istirja3, w katdghet 3la « 7ifd ».',
     'العائلة كتحل إعدادات الوالدين › النسخ الاحتياطي والاسترجاع، وكتضغط على « حفظ ».',
     'تفتح العائلة إعدادات الوالدين › النسخ الاحتياطي والاسترجاع، ثم تلمس « حفظ ».'),
   lien_autre_2: t('Elle vous envoie le fichier, si elle est d’accord. Il contient tout le dossier de l’enfant.',
@@ -42,7 +42,7 @@ export const MESSAGES_ADULTES = {
     'كتصيفط ليكم الملف، إلا كانت موافقة. فيه كلشي ديال الطفل.',
     'ترسل إليكم الملف إن وافقت. فيه كل ملف الطفل.'),
   lien_autre_3: t('Sur votre téléphone, ouvrez la même page et touchez « Restaurer ».',
-    'F t-tilifoun dyalkoum, 7ellou nefs s-saf7a w dghtou 3la « Restaurer ».',
+    'F t-tilifoun dyalkoum, 7ellou nefs s-saf7a w dghtou 3la « Istirja3 ».',
     'فالتيليفون ديالكم، حلو نفس الصفحة وضغطو على « استرجاع ».',
     'على هاتفكم، افتحوا الصفحة نفسها والمسوا « استرجاع ».'),
   compris: t('J’ai compris', 'Fhemt', 'فهمت', 'فهمت'),
@@ -61,7 +61,7 @@ export const MESSAGES_ADULTES = {
   recu_fermee: t('C’est une sauvegarde de Kalimati, fermée par un mot de passe.', 'Hadi nouskha 7tiyatiya dyal Kalimati, msedouda b kelmat s-ser.', 'هادي نسخة احتياطية ديال كلماتي، مسدودة بكلمة السر.', 'هذه نسخة احتياطية من كلماتي، مغلقة بكلمة سر.'),
   recu_cle: t('C’est la clé d’une sauvegarde, pas la sauvegarde.', 'Hada s-sarout dyal n-nouskha, machi n-nouskha.', 'هادا الساروت ديال النسخة، ماشي النسخة.', 'هذا مفتاح نسخة احتياطية، وليس النسخة.'),
   recu_grille: t('C’est une grille de mots.', 'Hadi chabaka dyal l-kelmat.', 'هادي شبكة ديال الكلمات.', 'هذه شبكة كلمات.'),
-  recu_voix: t('C’est un fichier de voix, « Voix du Douar ».', 'Hada milf dyal l-aswat, « Voix du Douar ».', 'هادا ملف ديال الأصوات، « صوت الدوار ».', 'هذا ملف أصوات، « صوت الدوار ».'),
+  recu_voix: t('C’est un fichier de voix, « Voix du Douar ».', 'Hada milf dyal l-aswat, « Sout d-douar ».', 'هادا ملف ديال الأصوات، « صوت الدوار ».', 'هذا ملف أصوات، « صوت الدوار ».'),
   recu_reglages: t('C’est la feuille des réglages, à imprimer. Elle ne contient pas de progrès.', 'Hadi l-wer9a dyal l-i3dadat, bach tteba3. Ma fihach t-taqaddom.', 'هادي الورقة ديال الإعدادات، باش تطبع. ما فيهاش التقدم.', 'هذه ورقة الإعدادات، للطباعة. لا تحتوي على التقدم.'),
   recu_pdf: t('C’est un document à lire ou à imprimer.', 'Hadi wati9a bach t9raw wla tteb3ou.', 'هادي وثيقة باش تقراو ولا تطبعو.', 'هذه وثيقة للقراءة أو للطباعة.'),
   recu_image: t('C’est une image.', 'Hadi tswira.', 'هادي تصويرة.', 'هذه صورة.'),
@@ -86,8 +86,8 @@ export const MESSAGES_ADULTES = {
     'اختاروا الملف الذي وصلكم: يبدأ اسمه بـ kalimati-fiche-. أو ألصقوا النص، إذا وصلكم في رسالة.'),
   // Le geste suivant, selon l'écran où l'on est.
   geste_coller: t('Collez d’abord le texte reçu, ou choisissez le fichier.', 'Lesse9ou n-noss li wsselkoum, wla khtarou l-milf.', 'لصقو النص اللي وصلكم، ولا ختارو الملف.', 'ألصقوا النص الذي وصلكم أولا، أو اختاروا الملف.'),
-  geste_cabinet: t('Demandez la fiche à la famille. Chez elle : Progrès › Partage avec le thérapeute.', 'Tlbou l-wer9a mn l-3aila. 3endha: Taqaddum › Partage avec le thérapeute.', 'طلبو الورقة من العائلة. عندها: تقدم › المشاركة مع الأخصائي / الأخصائية.', 'اطلبوا الورقة من العائلة. عندها: التقدم › المشاركة مع الأخصائي / الأخصائية.'),
-  geste_choisir: t('Touchez « Choisir un fichier », puis choisissez ce fichier.', 'Dghtou 3la « Choisir un fichier », w khtarou had l-milf.', 'ضغطو على « اختيار ملف »، وختارو هاد الملف.', 'المسوا « اختيار ملف »، ثم اختاروا هذا الملف.'),
+  geste_cabinet: t('Demandez la fiche à la famille. Chez elle : Progrès › Partage avec le thérapeute.', 'Tlbou l-wer9a mn l-3aila. 3endha: Taqaddum › L-mocharaka m3a l-akhissa2i / l-akhissa2iya.', 'طلبو الورقة من العائلة. عندها: تقدم › المشاركة مع الأخصائي / الأخصائية.', 'اطلبوا الورقة من العائلة. عندها: التقدم › المشاركة مع الأخصائي / الأخصائية.'),
+  geste_choisir: t('Touchez « Choisir un fichier », puis choisissez ce fichier.', 'Dghtou 3la « Ikhtiyar milf », w khtarou had l-milf.', 'ضغطو على « اختيار ملف »، وختارو هاد الملف.', 'المسوا « اختيار ملف »، ثم اختاروا هذا الملف.'),
   geste_pas_texte: t('Demandez à la famille d’envoyer le fichier, pas le texte.', 'Goulou l l-3aila tsift l-milf, machi n-noss.', 'قولو للعائلة تصيفط الملف، ماشي النص.', 'اطلبوا من العائلة إرسال الملف، لا النص.'),
   geste_renvoyer: t('Demandez qu’on vous le renvoie.', 'Tlbou y3awdou ysiftouh likoum.', 'طلبو يعاودو يصيفطوه ليكم.', 'اطلبوا إعادة إرساله إليكم.'),
   geste_plan: t('Demandez le plan au thérapeute. Le nom du fichier commence par plan-KALI-.', 'Tlbou l-khitta mn l-akhissa2i. S-smiya dyal l-milf katbda b plan-KALI-.', 'طلبو الخطة من الأخصائي. السمية ديال الملف كتبدا ب plan-KALI-.', 'اطلبوا الخطة من الأخصائي. يبدأ اسم الملف بـ plan-KALI-.'),
@@ -95,14 +95,14 @@ export const MESSAGES_ADULTES = {
   geste_autre_copie: t('Essayez une autre sauvegarde. Rien n’a changé sur ce téléphone.', 'Jarrbou nouskha khra. Walou ma tbeddel f had t-tilifoun.', 'جربو نسخة أخرى. والو ما تبدل فهاد التيليفون.', 'جربوا نسخة أخرى. لم يتغير شيء في هذا الهاتف.'),
   geste_grille: t('Cherchez un fichier de grille : son nom finit par .obf ou .obz.', '9ellbou 3la milf dyal chabaka: s-smiya dyalo katsali b .obf wla .obz.', 'قلبو على ملف ديال شبكة: السمية ديالو كتسالي ب .obf ولا .obz.', 'ابحثوا عن ملف شبكة: ينتهي اسمه بـ .obf أو .obz.'),
   geste_voix: t('Cherchez un fichier dont le nom commence par voix-du-douar-.', '9ellbou 3la milf s-smiya dyalo katbda b voix-du-douar-.', 'قلبو على ملف السمية ديالو كتبدا ب voix-du-douar-.', 'ابحثوا عن ملف يبدأ اسمه بـ voix-du-douar-.'),
-  geste_qr: t('Sur l’autre téléphone, touchez « Partager la grille », puis collez ici le lien reçu.', 'F t-tilifoun l-akhor, dghtou 3la « مشاركة الشبكة », w lesse9ou hna r-rabit li wsselkoum.', 'فالتيليفون الآخر، ضغطو على « مشاركة الشبكة »، ولصقو هنا الرابط اللي وصلكم.', 'على الهاتف الآخر، المسوا « مشاركة الشبكة »، ثم ألصقوا هنا الرابط الذي وصلكم.'),
+  geste_qr: t('Sur l’autre téléphone, touchez « Partager la grille », puis collez ici le lien reçu.', 'F t-tilifoun l-akhor, dghtou 3la « Mocharakat ch-chabaka », w lesse9ou hna r-rabit li wsselkoum.', 'فالتيليفون الآخر، ضغطو على « مشاركة الشبكة »، ولصقو هنا الرابط اللي وصلكم.', 'على الهاتف الآخر، المسوا « مشاركة الشبكة »، ثم ألصقوا هنا الرابط الذي وصلكم.'),
   geste_maj: t('Mettez Kalimati à jour, puis recommencez.', 'Jeddedou Kalimati, w 3awdou.', 'جدّدو كلماتي، وعاودو.', 'حدّثوا كلماتي ثم أعيدوا المحاولة.'),
   // Où ouvrir ce qui n'est pas au bon endroit.
   ouvrir_fiche: t('Envoyez-la au thérapeute : elle s’ouvre dans son espace.', 'Siftouha l l-akhissa2i: kat7ell f l-fada2 dyalo.', 'صيفطوها للأخصائي: كتحل فالفضاء ديالو.', 'أرسلوها إلى الأخصائي: تُفتح في فضائه.'),
-  ouvrir_plan: t('Pour l’ouvrir : Réglages parent › Enfant et profil › J’ai reçu un plan.', 'Bach t7ellouha: Réglages parent › Enfant et profil › Tawassalt b khitta.', 'باش تحلوها: إعدادات الوالدين › الطفل والملف الشخصي › توصلت بخطة.', 'لفتحها: إعدادات الوالدين › الطفل والملف الشخصي › تلقيت خطة.'),
-  ouvrir_sauvegarde: t('Pour l’ouvrir : Réglages parent › Sauvegarde et restauration › Restaurer.', 'Bach t7ellouha: Réglages parent › Sauvegarde et restauration › Restaurer.', 'باش تحلوها: إعدادات الوالدين › النسخ الاحتياطي والاسترجاع › استرجاع.', 'لفتحها: إعدادات الوالدين › النسخ الاحتياطي والاسترجاع › استرجاع.'),
-  ouvrir_grille: t('Pour l’ouvrir : Réglages parent › Partage › Importer une grille.', 'Bach t7ellouha: Réglages parent › Partage › دخّلو شبكة.', 'باش تحلوها: إعدادات الوالدين › المشاركة › دخّلو شبكة.', 'لفتحها: إعدادات الوالدين › المشاركة › استيراد شبكة.'),
-  ouvrir_voix: t('Pour l’ouvrir : Progrès › Voix amazighes.', 'Bach t7ellouh: Taqaddum › Voix amazighes.', 'باش تحلوه: تقدم › الأصوات الأمازيغية.', 'لفتحه: التقدم › الأصوات الأمازيغية.'),
+  ouvrir_plan: t('Pour l’ouvrir : Réglages parent › Enfant et profil › J’ai reçu un plan.', 'Bach t7ellouha: I3dadat l-walidin › T-tfel w l-milf ch-chakhsi › Tawassalt b khitta.', 'باش تحلوها: إعدادات الوالدين › الطفل والملف الشخصي › توصلت بخطة.', 'لفتحها: إعدادات الوالدين › الطفل والملف الشخصي › تلقيت خطة.'),
+  ouvrir_sauvegarde: t('Pour l’ouvrir : Réglages parent › Sauvegarde et restauration › Restaurer.', 'Bach t7ellouha: I3dadat l-walidin › N-naskh l-i7tiyati w l-istirja3 › Istirja3.', 'باش تحلوها: إعدادات الوالدين › النسخ الاحتياطي والاسترجاع › استرجاع.', 'لفتحها: إعدادات الوالدين › النسخ الاحتياطي والاسترجاع › استرجاع.'),
+  ouvrir_grille: t('Pour l’ouvrir : Réglages parent › Partage › Importer une grille.', 'Bach t7ellouha: I3dadat l-walidin › L-mocharaka › Dekhlou chabaka.', 'باش تحلوها: إعدادات الوالدين › المشاركة › دخّلو شبكة.', 'لفتحها: إعدادات الوالدين › المشاركة › استيراد شبكة.'),
+  ouvrir_voix: t('Pour l’ouvrir : Progrès › Voix amazighes.', 'Bach t7ellouh: Taqaddum › L-aswat l-amazighiya.', 'باش تحلوه: تقدم › الأصوات الأمازيغية.', 'لفتحه: التقدم › الأصوات الأمازيغية.'),
 
   // ---------- 1.f : un fichier donné au téléphone. Kalimati ne voit pas où le téléphone le range. ----------
   donne: t('Kalimati a donné ce fichier au téléphone :', 'Kalimati 3tat had l-milf l t-tilifoun:', 'كلماتي عطات هاد الملف للتيليفون:', 'سلّم كلماتي هذا الملف إلى الهاتف:'),
@@ -119,7 +119,7 @@ export const MESSAGES_ADULTES = {
 
   // ---------- 1.h : une sauvegarde sans les photos ni les voix le dit partout, même le lendemain ----------
   sauv_sans: t('Sauvegardé, sans les photos ni les voix', 'N-nouskha kayna, bla tsawer w bla aswat', 'النسخة كاينة، بلا تصاور وبلا أصوات', 'نسخة احتياطية من دون الصور والأصوات'),
-  sauv_sans_fiche: t('Sauvegardé, sans la fiche « Sur moi »', 'N-nouskha kayna, bla l-wer9a « عليا »', 'النسخة كاينة، بلا الورقة « عليا »', 'نسخة احتياطية من دون ورقة « عني »'),
+  sauv_sans_fiche: t('Sauvegardé, sans la fiche « Sur moi »', 'N-nouskha kayna, bla l-wer9a « 3liya »', 'النسخة كاينة، بلا الورقة « عليا »', 'نسخة احتياطية من دون ورقة « عني »'),
   sauv_medias_vieux: t('Photos et voix sauvegardées {quand}', 'T-tsawer w l-aswat: akher nouskha {quand}', 'التصاور والأصوات: آخر نسخة {quand}', 'الصور والأصوات: آخر نسخة {quand}'),
   sauv_jour_0: t('aujourd’hui', 'l-youm', 'اليوم', 'اليوم'),
   sauv_jour_1: t('hier', 'l-bare7', 'البارح', 'أمس'),
@@ -128,11 +128,11 @@ export const MESSAGES_ADULTES = {
   sauv_jours: t('il y a {n} jours', 'hadi {n} youm', 'هادي {n} يوم', 'منذ {n} يوما'),
   sauv_jours_cent: t('il y a {n} jours', 'hadi {n} youm', 'هادي {n} يوم', 'منذ {n} يوم'), // 100, 101, 102, 200…
   sauv_barre_sans: t('Dernière sauvegarde : {quand}, sans les photos ni les voix.', 'Akher nouskha: {quand}, bla tsawer w bla aswat.', 'آخر نسخة: {quand}، بلا تصاور وبلا أصوات.', 'آخر نسخة احتياطية: {quand}، من دون الصور والأصوات.'),
-  sauv_barre_sans_fiche: t('Dernière sauvegarde : {quand}, sans la fiche « Sur moi ».', 'Akher nouskha: {quand}, bla l-wer9a « عليا ».', 'آخر نسخة: {quand}، بلا الورقة « عليا ».', 'آخر نسخة احتياطية: {quand}، من دون ورقة « عني ».'),
+  sauv_barre_sans_fiche: t('Dernière sauvegarde : {quand}, sans la fiche « Sur moi ».', 'Akher nouskha: {quand}, bla l-wer9a « 3liya ».', 'آخر نسخة: {quand}، بلا الورقة « عليا ».', 'آخر نسخة احتياطية: {quand}، من دون ورقة « عني ».'),
   sauv_barre_medias: t('Dernière sauvegarde : {quand}. Photos et voix : {medias}.', 'Akher nouskha: {quand}. T-tsawer w l-aswat: {medias}.', 'آخر نسخة: {quand}. التصاور والأصوات: {medias}.', 'آخر نسخة احتياطية: {quand}. الصور والأصوات: {medias}.'),
   sauv_pastille: t('Sauvegarde · partielle', 'N-nouskha · na9ssa', 'النسخة · ناقصة', 'النسخة · ناقصة'),
   sauv_progres_sans: t('Sans les photos ni les voix', 'Bla tsawer w bla aswat', 'بلا تصاور وبلا أصوات', 'من دون الصور والأصوات'),
-  sauv_progres_sans_fiche: t('Sans la fiche « Sur moi »', 'Bla l-wer9a « عليا »', 'بلا الورقة « عليا »', 'من دون ورقة « عني »'),
+  sauv_progres_sans_fiche: t('Sans la fiche « Sur moi »', 'Bla l-wer9a « 3liya »', 'بلا الورقة « عليا »', 'من دون ورقة « عني »'),
   sauv_progres_medias: t('Photos et voix à refaire', 'T-tsawer w l-aswat khasshoum nouskha jdida', 'التصاور والأصوات خاصهم نسخة جديدة', 'الصور والأصوات تحتاج إلى نسخة جديدة'),
   // Progrès : le nombre seul, sans « il y a ». Le « j » français restait en darija et en arabe, et « 5 يوم » n'existe pas : le mot suit le nombre.
   sauv_duree_1: t('1 j', 'youm wa7ed', 'يوم واحد', 'يوم واحد'),
@@ -149,7 +149,7 @@ export const MESSAGES_ADULTES = {
   sauv_ajouter: t('Ajouter et sauvegarder', 'Zidou w 7efdou', 'زيدو وحفظو', 'إضافة وحفظ'),
   sauv_plus_tard: t('Plus tard', 'Mba3d', 'مبعد', 'لاحقا'),
   sauv_note_sans: t('Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix.',
-    'Bla tsawer, bla aswat, bla fidyowat w bla l-wer9a « عليا ». Bach tkhelliwhom, 3llmou 3la l-khana dyal t-tsawer w l-aswat.',
+    'Bla tsawer, bla aswat, bla fidyowat w bla l-wer9a « 3liya ». Bach tkhelliwhom, 3llmou 3la l-khana dyal t-tsawer w l-aswat.',
     'بلا تصاور، بلا أصوات، بلا فيديوات وبلا الورقة « عليا ». باش تخليوهم، علّمو على الخانة ديال التصاور والأصوات.',
     'من دون الصور والأصوات والفيديوهات وورقة « عني ». للاحتفاظ بها، ضعوا علامة على خانة الصور والأصوات.'),
   sauv_note_avec: t('Ce fichier contient vos photos et vos voix. Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance.',

@@ -245,7 +245,7 @@ const EX_UI_DR_LATIN = {
   exAskLetter: 'Sowlo: « Chno had l7arf ? »',
   exLetterSound: 'Chno l7arf li kaydir had sswt ?',
   exSlideLetter: 'Njerrou 7arf 3la a wla ou wla i : kaylse9o w kayt9raw.',
-  exQuantity: 'Kmiya :',
+  exQuantity: 'L-kemmiya :',
   exHowMany: 'Ch7al ?',
   exCloudCount: 'Nkebsou 3la s7aba li jaya m3a kol ra9m kaygolo ttfel.',
   exShowName: 'Wri li smiytek',
@@ -258,9 +258,9 @@ const EX_UI_DR_LATIN = {
   exShowGoesWith: 'Wri li chno kaymchi m3a {word}',
   exSortBoxes: 'N7ettou kol tsawra f sandou9 lme9ada.',
   exTouchFirstThen: 'Nkebsou 3la {first} lwel, 3ad nkebsou 3la {second}',
-  exRightOrder: 'F tertib lme9ada !',
+  exRightOrder: 'B t-tertib l-m9ad !',
   exTryTogether: 'N3awdo m3a b3adna.',
-  exNextTry: '➜ Mohawla jaya',
+  exNextTry: '➜ L-mo7awala l-jaya',
   exMirrorNote: 'Lmraya kaywri ttfel rasso. Ma kaytsjjel walo.',
   exShowSequence: '▶ Wri t-tasalsol',
   exThreeGestures: '3 icharat',
@@ -270,9 +270,9 @@ const EX_UI_DR_LATIN = {
   exStop: '⏹ 7bess',
   exListenPhrase: '🔊 Nsem3ou ljomla',
   exSayInstruction: '🔊 Nsem3ou sso2al',
-  exInstruction: 'Tta3lima',
+  exInstruction: 'T-ta3lima',
   exAdultText: '👁 Nness l lkbir',
-  exOnScreen: '📱 F chacha',
+  exOnScreen: '📱 F ch-chacha',
   exInReal: '🧍 F l7a9i9a',
   sessionEnd: 'Salina lyoum',
   sessionDoneNote: '{n} mo7awalat m3a b3dna',
@@ -281,7 +281,7 @@ const EX_UI_DR_LATIN = {
   sessionRemaining: 'Ba9i {n} mo7awalat w nweqfo',
   sessionRemainingOne: 'Ba9i mo7awala we7da w nweqfo',
   // Lot S (L S-05, L S-07) : libellés adultes proposés, à faire relire par un locuteur natif.
-  lotSSwitchFadeHelp: 'L3awn li kaytlf',
+  lotSSwitchFadeHelp: 'L-mossa3ada li katkhef',
   lotSSwitchErrorBlock: 'Men ba3d ghelta',
   lotSSwitchSoloPraise: 'Bravo kbir ghir l najah bla mosa3ada',
   lotSSwitchGates: 'Biban n-najah',
@@ -456,7 +456,7 @@ export const getActiveLang = () => activeLang;
 
 // Lot AG : un écran ouvert sans langue (autocollants, fenêtres communes) recevait « fr » par défaut et parlait français
 // à un enfant en darija ou en arabe. Dans ces deux modes, le français n'est jamais une réponse.
-export const langueEcran = (lang) => ((!lang || lang === 'fr') && (activeLang === 'ar' || (activeLang === 'dr' && getDarijaScript() !== 'latin')) ? activeLang : lang);
+export const langueEcran = (lang) => ((!lang || lang === 'fr') && (activeLang === 'ar' || activeLang === 'dr') ? activeLang : lang); // 11.21 : dans les deux écritures
 
 export function tx(key, langue, vars) {
   const lang = langueEcran(langue);

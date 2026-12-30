@@ -13,7 +13,7 @@ import { resizePhoto } from '../media.js';
 import { profile } from './aba.js';
 import { nomsPrives, sansPrenom } from './carte-partagee.js';
 import { isFallbackMode } from './db-fallback.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import {
   addImportedGrids, catalogueEnvoi, catalogueRecu, demander, grilleTexte, importedGridBox, refreshImportedGrids, uniqueGridName,
@@ -189,7 +189,7 @@ export function createObfUi(app) {
   // Lot AL (A18-45, A18-30) : dit où le fichier est allé, et ce qu'il ne contient pas.
   async function envoyer(fichier, status) {
     const text = obfText(state.lang);
-    const result = await deliverBackup(fichier.file, { title: arabicText('Grille Kalimati') });
+    const result = await deliverBackup(fichier.file, { title: texteEcran('Grille Kalimati') });
     if (result === 'cancelled') { setStatus(status, ''); return; }
     montrerLignes(status, [
       ...(result === 'shared' ? [text.shared] : lignesDonne(fichier.file.name)),

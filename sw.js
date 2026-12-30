@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v11-19';
+const CACHE_VERSION = 'v11-21';
 // Version légère (11.13). Vide dans le dépôt : ce fichier travaille alors comme jusqu'à la 11.12 (un fichier, une demande). À la publication,
 // tools/paquets.mjs y écrit l'empreinte de la liste des fichiers publiés : voir « Version légère » plus bas.
 const EMPREINTE = '';
@@ -33,7 +33,7 @@ const FILES = [
   './modules/ex-autonomy.js', './modules/ex-hygiene.js', './modules/hygiene-langues.js', './modules/ex-abc.js', './modules/ex-ortho.js', './modules/ortho-mots-arabe.js', './modules/ortho-sons.js', './modules/compte-messages.js', './modules/ortho-report.js', './modules/atec.js', './modules/admin-beta.js', './modules/app-address.js', './modules/admin-files.js', './modules/core-vocabulary-plan.js',
   './modules/ui-icons.js', './modules/about.js', './modules/rewards-kids.js', './modules/darija-lexicon.js', './modules/friends.js', './modules/morphology.js', './modules/morphology-data.js', './modules/cloud-sync.js', './modules/cloud-cohort.js', './modules/eye-and-packs.js', './modules/version.js', './modules/network-policy.js', './modules/team-mode.js', './modules/study-mode.js', './modules/utterance-log.js', './modules/utterance-stats.js', './modules/utterance-journal.js',
   './modules/feuille-impression.js',
-  './modules/section-i18n.js', './modules/section-i18n-dr.js',
+  './modules/section-i18n.js', './modules/section-i18n-dr.js', './modules/section-i18n-dr-latin.js', './modules/ecriture-latine.js',
   // Lot 10 : pause parent (écran figé) — fichier servi au navigateur
   './modules/pause.js', './modules/shell-pills.js',
   // Lot C (v10.73) : hub de la barre parent (six sections repliables)

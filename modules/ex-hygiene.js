@@ -23,7 +23,8 @@ import { draggable, hitTest } from './drag.js';
 import { levelOf } from './levels.js';
 import { renderVisual } from './visuals.js';
 import { unlockFriendSticker } from './friends.js';
-import { formatDarijaText, isDarijaArabicScript } from './languages.js';
+import { formatDarijaText } from './languages.js';
+import { ecritEnDarija } from './darija-des-jeux.js';
 import { soinDans, texteSoin, phraseSoin } from './hygiene-langues.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -232,7 +233,7 @@ export const HYGIENE_ROUTINES = [
 export const getHygieneRoutine = (id) => HYGIENE_ROUTINES.find((r) => r.id === id) || HYGIENE_ROUTINES[0];
 
 const arabicVoice = (lang) => (lang === 'dr' || lang === 'ar') && arabicVoiceLikely();
-const arabicAsk = (lang) => lang === 'ar' || (lang === 'dr' && isDarijaArabicScript());
+const arabicAsk = (lang) => lang === 'ar' || lang === 'dr'; // 11.21 : dans les deux écritures ; ecran-arabe.js écrit en lettres latines
 // Lot AL (A13-24, A13-23) : en arabe, le texte est en arabe classique (avant : en darija) ; dans une autre langue du monde, il est
 // traduit et dit avec la voix de cette langue. Ce qui est dit est toujours ce qui est écrit.
 const stepLabel = (step, lang) => texteSoin(step, lang);
@@ -246,12 +247,11 @@ export function direSoin(step, lang) {
 // 11.19 : le texte que direPhrase dira, pour le 🎙️ de la voix de la famille.
 export const ditPhrase = (id, lang, francais, x) => phraseSoin(id, lang, x) || francais;
 export const direPhrase = (id, lang, francais, x) => { const t = phraseSoin(id, lang, x); return t ? speak(t, { lang }) : speak(francais); };
-// v10.24 : l'écriture affichée suit le réglage parent. En lettres latines, les deux écritures restent
-// côte à côte sur le titre (pépite 2 : bilinguisme sans déplacement) ; sur les tuiles, une seule ligne.
+// v10.24 : l'écriture affichée suit le réglage parent. 11.21 : une seule écriture à la fois, aussi en lettres latines.
 const routineShort = (routine, lang) => (lang === 'dr'
   ? formatDarijaText({ ar: routine.arTitle, dr: routine.drTitle })
   : texteSoin({ fr: routine.title, ar: routine.arTitle }, lang));
-const routineTitle = (routine, lang) => (lang === 'dr' && !isDarijaArabicScript() ? `${routine.drTitle} · ${routine.arTitle}` : routineShort(routine, lang));
+const routineTitle = routineShort;
 const stepVisual = (step, button = false) => renderVisual({ vkey: step.vkey, emoji: step.emoji, label: step.fr }, { button });
 function shake(el) { el.classList.remove('shake-soft'); void el.offsetWidth; el.classList.add('shake-soft'); }
 
@@ -381,14 +381,13 @@ function hygieneNextStep(routine, ctx) {
     const question = phraseSoin('ensuite', ctx.lang, stepLabel(current, ctx.lang)) || `Je viens de : ${current.fr.toLowerCase()}. Qu’est-ce que je fais ensuite ?`;
     // v10.24 : la consigne de séquençage s'écrit dans l'écriture darija choisie, la voix garde les lettres arabes.
     const darijaAr = `كملت: ${current.ar}. شنو ندير من بعد؟`;
-    const darija = isDarijaArabicScript() ? darijaAr : `Kmelt: ${current.dr}. Shno ndir men be3d?`;
+    const darija = ecritEnDarija([darijaAr, `Kmelt : ${current.dr}. Chno ndir mn be3d ?`]); // 11.21 : une seule écriture à la fois
     // Lot AL (A13-24) : la question dite est la question écrite (en arabe : arabe classique, plus la darija).
     const ask = () => (ctx.lang === 'dr' && arabicVoice(ctx.lang) ? speak(darijaAr, { lang: 'ar' }) : direPhrase('ensuite', ctx.lang, question, stepLabel(current, ctx.lang)));
     const after = h('div', { class: 'row center' });
     ask();
     root.replaceChildren(
       h('p', { class: 'ask', dataset: { dit: ctx.lang === 'dr' ? darijaAr : question } }, ctx.lang === 'dr' ? darija : question, btn('🔊', ask, 'ghost tiny')),
-      ctx.lang === 'dr' && !isDarijaArabicScript() ? h('p', { class: 'note', dir: 'rtl' }, darijaAr) : null,
       h('div', { class: 'big-card model-card' }, stepVisual(current), h('span', { class: 'label' }, stepLabel(current, ctx.lang))),
       choiceBoard({
         cols: 2,
@@ -475,8 +474,7 @@ function hygieneReal(routine, ctx) {
       }, String(j + 1)))),
       h('button', { type: 'button', class: 'big-card toilet-now', onclick: () => direSoin(step, ctx.lang) },
         stepVisual(step, true),
-        h('span', { class: 'label' }, stepLabel(step, ctx.lang)),
-        ctx.lang === 'dr' && !isDarijaArabicScript() ? h('small', { class: 'note' }, step.ar) : null),
+        h('span', { class: 'label' }, stepLabel(step, ctx.lang))),
       step.timerSec ? stepBubbles(step.timerSec, () => go(index + 1)) : null,
       routine.hasNailCounter && (step.id === 'main_gauche' || step.id === 'main_droite' || step.id === 'pieds')
         ? nailCounterWidget(ctx.lang, ongles, step.id === 'pieds' ? 'pieds' : 'mains')

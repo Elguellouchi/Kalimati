@@ -17,7 +17,7 @@ import * as db from '../db.js';
 import { h, btn, dayKey } from './util.js';
 import { onTrial, onTrialCorrection, onTrialRemoved, profile } from './aba.js';
 import { speak } from '../speech.js';
-import { wantsArabic } from './ecran-arabe.js';
+import { ditEnArabe } from './ecran-arabe.js';
 import { getActiveLang, tx } from './section-i18n.js';
 import { exPraise } from './ex-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -133,7 +133,7 @@ export function isFastClimbEnabled() {
 // ne change (ecran-arabe.js traduit la bulle, la phrase est enregistrée). Ailleurs : « Niveau N » et « Bravo ! » déjà traduits.
 function celebrate(fromLevel, nextLevel) {
   const lang = getActiveLang();
-  const arabe = wantsArabic(lang);
+  const arabe = ditEnArabe(lang);
   const texte = lang === 'fr' || arabe ? `🌟 Niveau ${fromLevel} terminé ! Passage au niveau ${nextLevel}`
     : `🌟 ${tx('levelBadge', lang, { n: fromLevel })} ✅ ➜ ${tx('levelBadge', lang, { n: nextLevel })}`;
   const toast = h('div', { class: 'level-toast', role: 'status' }, texte);

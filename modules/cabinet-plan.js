@@ -22,7 +22,7 @@ import { briefT } from './brief-i18n.js';
 import { GOALS } from './goals.js';
 import { goalTitle } from './section-i18n.js';
 import { deuxTouchers } from './deux-touchers.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 import { PRO_PLANS_KEY, jourDeReception, normalizePlansPro, planProT, planProVide } from './plan-pro.js';
 import { ROLES_PRO } from './fiche-detail.js';
 import { garderPlanPro, lignesDuPlan } from './plan-famille.js';
@@ -87,7 +87,7 @@ export function sendPlanButton({ code, latest = null, lang = 'fr', onStatus = nu
       const plan = buildPlan({ focus, pinned, day, par, pro: court ? null : pro });
       const name = planFileName(code, day, par);
       const file = new File([JSON.stringify(plan, null, 2)], name, { type: 'application/json;charset=utf-8' });
-      const outcome = await deliverBackup(file, { title: arabicText('Plan Kalimati') }); // A07-51 : plus « Sauvegarde Kalimati »
+      const outcome = await deliverBackup(file, { title: texteEcran('Plan Kalimati') }); // A07-51 : plus « Sauvegarde Kalimati »
       if (outcome === 'downloaded') montrerLignes(status, lignesDonne(name, 'donne_a_envoyer')); // Lot 1 (1.f)
       else report(outcome === 'cancelled' ? '' : t('planSent'));
     } catch (error) {

@@ -21,10 +21,10 @@ import { goalById } from './goals.js';
 import { visualTimer } from './timer.js';
 import { renderVisual } from './visuals.js';
 import { TOILET_STEPS } from './content.js';
-import { isDarijaArabicScript } from './languages.js';
+import { ecritEnDarija } from './darija-des-jeux.js';
 import { hygieneRoutineView, direSoin, direPhrase, ditPhrase } from './ex-hygiene.js';
 import { texteSoin, phraseSoin } from './hygiene-langues.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 import { imprimerFeuille } from './impression.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -298,7 +298,7 @@ function printStrips() {
     h('span', { class: 'cut-start' }, '✂️'), h('div', { class: 'cut-line' }), h('span', { class: 'cut-end' }, '⭐')));
   const feuille = h('div', { class: 'print-sheet' }, h('h1', {}, `Atelier découpage ${ofName()}`), ...strips);
   // Lot AL (A07-20, A08-61) : l'outil commun retire la feuille (avec le prénom) après coup ; dans l'application des stores, il la partage.
-  void imprimerFeuille(h('div', { class: 'print-area' }, feuille), { titre: arabicText('Atelier découpage') }); // 11.07 (réponse 71) : le titre du partage n'a pas le prénom
+  void imprimerFeuille(h('div', { class: 'print-area' }, feuille), { titre: texteEcran('Atelier découpage') }); // 11.07 (réponse 71) : le titre du partage n'a pas le prénom
 }
 
 // Z.3 : pince digitale multi-touch — rapprocher pouce et index pour saisir une perle et la glisser sur le fil.
@@ -448,13 +448,12 @@ function toiletNextStep(ctx) {
     const distractors = [...near, ...far].slice(0, steps.length >= 6 ? 3 : 2);
     const question = phraseSoin('ensuite', ctx.lang, toiletLabel(current, ctx.lang)) || `Je viens de : ${current.fr.toLowerCase()}. Qu’est-ce que je fais ensuite ?`;
     const darijaAr = `كملت: ${current.ar}. شنو ندير من بعد؟`;
-    const darija = isDarijaArabicScript() ? darijaAr : `Kmelt: ${current.dr}. Shno ndir men be3d?`;
+    const darija = ecritEnDarija([darijaAr, `Kmelt : ${current.dr}. Chno ndir mn be3d ?`]); // 11.21 : une seule écriture à la fois
     const ask = () => (ctx.lang === 'dr' && arabicVoice(ctx.lang) ? speak(darijaAr, { lang: 'ar' }) : direPhrase('ensuite', ctx.lang, question, toiletLabel(current, ctx.lang)));
     const after = h('div', { class: 'row center' });
     ask();
     root.replaceChildren(
       h('p', { class: 'ask', dataset: { dit: ctx.lang === 'dr' ? darijaAr : question } }, ctx.lang === 'dr' ? darija : question, btn('🔊', ask, 'ghost tiny')),
-      ctx.lang === 'dr' && !isDarijaArabicScript() ? h('p', { class: 'note', dir: 'rtl' }, darijaAr) : null,
       h('div', { class: 'big-card model-card' }, toiletVisual(current), h('span', { class: 'label' }, toiletLabel(current, ctx.lang))),
       choiceBoard({ cols: 2, praise: 'Bravo !', gameId: 'X.2', targetId: answer.id,
         choices: [answer, ...distractors].map((s) => ({ correct: s === answer, targetId: s.id, label: toiletLabel(s, ctx.lang), render: () => toiletVisual(s) })),
@@ -509,7 +508,7 @@ function toiletReal(ctx) {
     root.replaceChildren(
       h('div', { class: 'order-slots' }, TOILET_STEPS.map((_, j) => h('span', { class: `order-slot${j < index ? ' on' : ''}` }, String(j + 1)))),
       h('button', { type: 'button', class: 'big-card toilet-now', onclick: () => sayToilet(step, ctx.lang) }, toiletVisual(step, true),
-        h('span', { class: 'label' }, toiletLabel(step, ctx.lang)), ctx.lang === 'dr' && !isDarijaArabicScript() ? h('small', { dir: 'rtl' }, step.ar) : null),
+        h('span', { class: 'label' }, toiletLabel(step, ctx.lang))),
       step.id === 'frotter' ? bubbles(() => go(index + 1)) : null,
       btn(phraseSoin('fait', ctx.lang) || '✅ C’est fait !', () => go(index + 1), 'primary wide'),
       index > 0 ? btn(phraseSoin('avant', ctx.lang) || '↩︎ Étape précédente', () => go(index - 1), 'ghost tiny') : null);

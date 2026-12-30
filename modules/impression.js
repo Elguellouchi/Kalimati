@@ -9,7 +9,7 @@
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : tools/test-lot-al-a08.mjs, tools/test-page-partagee.mjs, tools/e2e/print.spec.mjs.
 import { isNativeApp, nativeSaveFile } from './native-bridge.js';
-import { arabicText, arabicTextDans } from './ecran-arabe.js';
+import { arabicTextDans, texteEcran } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { dayKey, escapeHtml } from './util.js';
 
@@ -65,7 +65,7 @@ async function partager(area, titreFr) {
   // 11.19 : la feuille partagée se lit de droite à gauche en arabe et en darija, comme l'écran. Sans « dir », le tableau et les phrases sortaient à l'envers.
   const page = `<!doctype html><html lang="${escapeHtml(document.documentElement.lang || 'fr')}" dir="${document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(titre)}</title><style>${STYLE}</style></head><body>${copie.outerHTML}</body></html>`;
   const resultat = await nativeSaveFile(new File([page], `kalimati-feuille-${dayKey()}.html`, { type: 'text/html' }), { title: titre });
-  if (resultat === 'failed') window.alert(arabicText('La feuille n’a pas pu être préparée. Réessayez dans un instant.'));
+  if (resultat === 'failed') window.alert(texteEcran('La feuille n’a pas pu être préparée. Réessayez dans un instant.'));
 }
 
 // area : l'élément « .print-area » déjà construit. Rend une promesse tenue quand l'impression (ou le partage) est lancée.
@@ -87,6 +87,6 @@ export async function imprimerFeuille(area, { titre = 'Kalimati' } = {}) {
   } catch (error) {
     noter('print_failed', error);
     retirer();
-    window.alert(arabicText('La feuille n’a pas pu être préparée. Réessayez dans un instant.'));
+    window.alert(texteEcran('La feuille n’a pas pu être préparée. Réessayez dans un instant.'));
   }
 }

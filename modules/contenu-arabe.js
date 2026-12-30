@@ -7,12 +7,13 @@
 // Traduire « vé-lo » n'a pas de sens : en darija et en arabe, ces jeux prennent un vrai contenu arabe,
 // en arabe classique simple (celui de l'école), avec les voyelles écrites quand l'enfant lit une syllabe.
 import { getActiveLang } from './section-i18n.js';
-import { arabicText, wantsArabic } from './ecran-arabe.js';
+import { arabicText, ditEnArabe } from './ecran-arabe.js';
 import { SONS_TENUS } from './lettres-arabe.js'; // Lot AJ
 import { nomEtVerbe, verbeEcrit, verbeEntendu } from './darija-des-jeux.js';
 import { darijaOf } from './word-lang.js';
 
-export const inArabic = () => wantsArabic(getActiveLang());
+// 11.21 : le contenu d'un jeu suit la langue de l'enfant, pas l'écriture. En lettres latines, l'enfant recevait « Frère Jacques » et des mots français à lire.
+export const inArabic = () => ditEnArabe(getActiveLang());
 export const pickContent = (french, arabic) => (inArabic() ? arabic : french);
 
 // Q.1, Q.2 : lettres et sons. Les lettres qui se ressemblent servent de pièges dès l'étape 3.

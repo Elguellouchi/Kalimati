@@ -12,7 +12,7 @@ import { playBlob } from '../speech.js';
 import { formatDarijaText } from './languages.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { premierSigne } from './schedule-day.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 import { imprimerFeuille } from './impression.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -202,5 +202,5 @@ export function imprimerRoutines(routines, titre, stepVisual, envoi = titre) {
       stepVisual(s, false), h('span', { class: 'ps-label' }, s.fr, h('small', {}, formatDarijaText(s))), h('span', { class: 'ps-circle' }))));
   const area = h('div', { class: 'print-area routine-print' }, h('div', { class: 'print-sheet routine-sheet' },
     h('h1', {}, titre), h('div', { class: 'ps-cols' }, routines.map(colonne))));
-  return imprimerFeuille(area, { titre: arabicText(envoi) });
+  return imprimerFeuille(area, { titre: texteEcran(envoi) });
 }

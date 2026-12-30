@@ -39,7 +39,7 @@ const DICT = {
   'Dans le bon ordre !': { dr: 'F tertib lme9ada !', dra: 'بالترتيب المقاد!', ar: 'بالترتيب الصحيح!' },
   // L S-11 (Lot S-bis) : mot neutre fixe « ttfel » / « الطفل », sans prénom, pour garder l'accord des verbes.
   'Ne posez pas de question : attendez que l’enfant nomme l’image.': { dr: 'Ma tsewwlouch : tsennaw ttfel isemmi tsawra.', dra: 'ما تسولوش: تسناو الطفل يسمي التصويرة.', ar: 'لا تسألوا: انتظروا أن يسمي الطفل الصورة.' },
-  'Toutes les images sont passées !': { dr: 'Kollhom tsawer dawzo !', dra: 'كاملهم التصاور دازو!', ar: 'كل الصور مرت!' },
+  'Toutes les images sont passées !': { dr: 'Kamlhom t-tsawer dazou !', dra: 'كاملهم التصاور دازو!', ar: 'كل الصور مرت!' },
   'Nouvelles images': { dr: 'Tsawer jdad', dra: 'تصاور جداد', ar: 'صور جديدة' },
   '🔀 Nouvelles images': { dr: '🔀 Tsawer jdad', dra: '🔀 تصاور جداد', ar: '🔀 صور جديدة' },
   'Autre exemple': { dr: 'Mital akhor', dra: 'مثال آخر', ar: 'مثال آخر' },
@@ -70,7 +70,7 @@ const DICT = {
   'Lis la phrase et montre l’image': { dr: 'N9raw ljomla w nwerriw tsawra', dra: 'نقراو الجملة ونوريو التصويرة', ar: 'نقرأ الجملة ونشير إلى الصورة' },
   'Compte en touchant chaque objet': { dr: 'N7esbou w nkebsou 3la kol 7aja', dra: 'نحسبو ونكبسو على كل حاجة', ar: 'نعدّ ونلمس كل شيء' },
   'Montre le groupe qui en a autant': { dr: 'Wri li 3ndo b7al hada', dra: 'وري لي عنده بحال هادا', ar: 'نشير إلى المجموعة التي لها نفس العدد' },
-  'Quel nombre manque ?': { dr: 'Chno ra9m n9ess ?', dra: 'شنو الرقم الناقص؟', ar: 'ما الرقم الناقص؟' },
+  'Quel nombre manque ?': { dr: 'Chno r-r9em n-na9ess ?', dra: 'شنو الرقم الناقص؟', ar: 'ما الرقم الناقص؟' },
   // 11.07 (réponses 2 et 5) : consignes nouvellement dites. En darija, les mots des cartes (طبلة، طبسيل، كاس، معيلقة، فرشيطة) et la forme
   // « nous » pour tous. À relire par Aziz avant l'enregistrement.
   'On met la table : assiette, verre, cuillère, fourchette': { dr: 'Nwejdo tabla: tbsil, kass, m3il9a, frchiTa', dra: 'نوجدو الطبلة: طبسيل، كاس، معيلقة، فرشيطة', ar: 'نجهز المائدة: صحن، كأس، ملعقة، شوكة' },
@@ -80,7 +80,7 @@ const DICT = {
   'Suis le trait avec ton doigt.': { dr: 'Ntab3o lkhett b sbe3.', dra: 'نتبعو الخط بالصبع.', ar: 'نتبع الخط بالإصبع.' },
   'Fais pareil': { dr: 'Ndirou kif kif', dra: 'نديرو كيف كيف', ar: 'نفعل مثله' },
   'Cherche la même image': { dr: 'N9elbou 3la nafs tsawra', dra: 'نقلبو على نفس التصويرة', ar: 'نبحث عن الصورة نفسها' },
-  'Bravo, tout est trouvé !': { dr: 'Bravo, kolchi twjjed !', dra: 'برافو، كلشي تلقى!', ar: 'أحسنت، كل شيء وُجد!' },
+  'Bravo, tout est trouvé !': { dr: 'Bravo, kolchi tel9a !', dra: 'برافو، كلشي تلقى!', ar: 'أحسنت، كل شيء وُجد!' },
   'La table est mise !': { dr: 'Tabla wjdat !', dra: 'الطابلة وجدت!', ar: 'الطاولة جاهزة!' },
   // Questions de compréhension (ex-next.js, jeu H.2) : le libellé des choix reste celui du vocabulaire.
   'Où on dort ?': { dr: 'Fin kanemchiw n3esso ?', dra: 'فين كانمشيو نعسو؟', ar: 'أين ننام؟' },
@@ -332,7 +332,7 @@ const INSTRUCTION_VARIANTS = {
     long: [
       { fr: 'Montre-moi l’image', dr: 'Wri li tsawra', dra: 'وري لي التصويرة', ar: 'نشير إلى الصورة' },
       { fr: 'Montre bien avec ton doigt', dr: 'Wri mzyan b seba3ek', dra: 'وري مزيان بصباعك', ar: 'نشير جيداً بالإصبع' },
-      { fr: 'Où est l’image ?', dr: 'Fin kayna tsawra ?', dra: 'فين كاينة التصويرة؟', ar: 'أين الصورة؟' },
+      { fr: 'Où est l’image ?', dr: 'Fin kaynat t-tesswira ?', dra: 'فين كاينة التصويرة؟', ar: 'أين الصورة؟' },
     ],
   },
   'Regarde bien…': {
@@ -357,7 +357,7 @@ const INSTRUCTION_VARIANTS = {
     short: { fr: 'Il manque quoi ?', dr: 'Chno n9ess ?', dra: 'شنو نقص؟', ar: 'ما الناقص؟' },
     normal: { fr: 'Qu’est-ce qui manque ?', dr: 'Chno n9ess ?', dra: 'شنو نقص؟', ar: 'ما الناقص؟' },
     long: [
-      { fr: 'Quelle image manque ?', dr: 'Chno tsawra n9essa ?', dra: 'شنو التصويرة الناقصة؟', ar: 'أي صورة ناقصة؟' },
+      { fr: 'Quelle image manque ?', dr: 'Chno t-tesswira n-na9essa ?', dra: 'شنو التصويرة الناقصة؟', ar: 'أي صورة ناقصة؟' },
       { fr: 'Cherche ce qui manque', dr: 'N9elbou 3la li n9ess', dra: 'نقلبو على لي نقص', ar: 'نبحث عن الناقص' },
       { fr: 'Qu’est-ce qu’on a oublié ?', dr: 'Chno nsina ?', dra: 'شنو نسينا؟', ar: 'ماذا نسينا؟' },
     ],
@@ -385,7 +385,7 @@ const INSTRUCTION_VARIANTS = {
     normal: { fr: 'Regarde, puis fais pareil', dr: 'Nchoufou, w ndirou kif kif', dra: 'نشوفو، ونديرو كيف كيف', ar: 'ننظر ثم نفعل مثله' },
     long: [
       { fr: 'Regarde bien, puis reproduis la même chose.', dr: 'Nchoufou mzyan, w men ba3d ndirou nafs chi.', dra: 'نشوفو مزيان، ومن بعد نديرو نفس الشي.', ar: 'ننظر جيداً ثم نعيد الشيء نفسه.' },
-      { fr: 'Observe le modèle et imite-le.', dr: 'Nchoufou lmodel w ndirou b7alo.', dra: 'نشوفو النموذج ونديرو بحالو.', ar: 'ننظر إلى النموذج ونقلده.' },
+      { fr: 'Observe le modèle et imite-le.', dr: 'Nchoufou n-namoudaj w ndirou b7alo.', dra: 'نشوفو النموذج ونديرو بحالو.', ar: 'ننظر إلى النموذج ونقلده.' },
       { fr: 'À ton tour de faire comme moi.', dr: 'Daba ddor dyalek. Ndirou b7al b7al.', dra: 'دابا الدور ديالك. نديرو بحال بحال.', ar: 'حان الدور. نفعل نفس الشيء.' },
     ],
   },
@@ -467,9 +467,9 @@ const PRAISE_VARIANTS = {
   },
   'Toutes les images sont passées !': {
     short: { fr: 'Toutes passées !', dr: 'Dazoo kolhom !', dra: 'دازو كاملهم!', ar: 'كلها مرت!' },
-    normal: { fr: 'Toutes les images sont passées !', dr: 'Kollhom tsawer dawzo !', dra: 'كاملهم التصاور دازو!', ar: 'كل الصور مرت!' },
+    normal: { fr: 'Toutes les images sont passées !', dr: 'Kamlhom t-tsawer dazou !', dra: 'كاملهم التصاور دازو!', ar: 'كل الصور مرت!' },
     long: [
-      { fr: 'Toutes les images sont passées !', dr: 'Kollhom tsawer dawzo !', dra: 'كاملهم التصاور دازو!', ar: 'كل الصور مرت!' },
+      { fr: 'Toutes les images sont passées !', dr: 'Kamlhom t-tsawer dazou !', dra: 'كاملهم التصاور دازو!', ar: 'كل الصور مرت!' },
       { fr: 'Tu as vu toutes les images !', dr: 'Chofti kollhom tsawer !', dra: 'شفتي كاملهم التصاور!', ar: 'رأيت كل الصور!' },
       { fr: 'Toutes les images sont terminées !', dr: 'Kollhom tsawer kmlo !', dra: 'كاملهم التصاور كملو!', ar: 'انتهت كل الصور!' },
     ],

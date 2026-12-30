@@ -7,7 +7,7 @@
 // Tests : tools/test-lot-al-a08.mjs.
 import { GRAMMAR } from '../data.js';
 import { firstName } from './aba.js';
-import { arabicText } from './ecran-arabe.js';
+import { texteEcran } from './ecran-arabe.js';
 import { imprimerFeuille } from './impression.js';
 import { categoryName, formatDarijaText } from './languages.js';
 import { allCategories } from './lexique-rules.js';
@@ -103,5 +103,5 @@ export function printAacBoard({ cards, cardVisual, label }) {
       h('h1', {}, `Tableau de communication CAA · ${firstName()}`),
       h('p', { class: 'note' }, 'Support papier / plastifié pour la maison, le cartable et la classe.'),
       ...cols));
-  void imprimerFeuille(area, { titre: arabicText('Tableau de communication CAA') });
+  void imprimerFeuille(area, { titre: texteEcran('Tableau de communication CAA') });
 }

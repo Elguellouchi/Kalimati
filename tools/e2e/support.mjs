@@ -194,3 +194,18 @@ export async function trialsOf(page, goalId) {
     }));
   }, goalId);
 }
+
+// 11.21 : en darija écrite en lettres latines, un mot en lettres latines n'est plus une preuve de français. Le lecteur rend « vrai » si :
+// l'écran pouvait encore écrire ce texte en darija, un mot est resté en lettres arabes (une lettre ou une syllabe à lire a le droit d'y être),
+// ou un petit mot du français est là, qu'aucun mot de la darija n'écrit pareil.
+export const poserLecteurLatin = (page, { arabeAdmis = false } = {}) => page.evaluate(async (admis) => {
+  const [{ texteEcran }, { chargerEcritureLatine }] = [await import('/modules/ecran-arabe.js'), await import('/modules/ecriture-latine.js')];
+  await chargerEcritureLatine();
+  const PETITS = /(?<![\p{L}\d’'])(?:des|du|une?|est|sont|pour|avec|sans|dans|sur|sous|vous|votre|vos|nous|notre|nos|je|tu|il|elle|ils|elles|aux?|et|ou|pas|ne|qui|que|quoi|cette|cet?|mon|ton|son|mes|tes|ses|très|bien|mots?|voix|images?|enfant|jour|jouer|dire|parler|toucher|touchez|choisir|choisissez|écoutez|regardez|fermer|ouvrir|terminé|encore|suivant|retour)(?![\p{L}\d’'])/iu;
+  const connus = new Map();
+  window.pasEncoreDarija = (texte) => {
+    const t = String(texte ?? '').trim(); if (!/\p{L}{2}/u.test(t)) return false;
+    if (!connus.has(t)) connus.set(t, texteEcran(t) !== t || (!admis && /[\u0621-\u064A]{3,}/.test(t)) || PETITS.test(t));
+    return connus.get(t);
+  };
+}, arabeAdmis);

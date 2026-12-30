@@ -67,9 +67,8 @@ export function nomEtVerbe(nomArabe, nomFrancais, verbe, feminin, avant) {
   const paire = VERBES_DR[verbe];
   if (!enDarija() || !paire) return avant;
   const [ar, lat] = feminin ? auFeminin(paire) : paire;
-  if (isDarijaArabicScript()) return `${nomArabe} ${ar}`;
-  const nom = darijaOf(nomFrancais)?.lat;
-  return nom ? `${nom} ${lat}` : avant;
+  const nom = isDarijaArabicScript() ? '' : darijaOf(nomFrancais)?.lat;
+  return nom ? `${nom} ${lat}` : `${nomArabe} ${ar}`; // 11.21 : sans mot en lettres latines, ecran-arabe.js écrit le texte dit
 }
 
 // ---------- C.10 : il, elle, ils (n° 29 à 37). « ils » et « elles » se disent pareil : trois réponses, pas quatre ----------
@@ -115,8 +114,6 @@ const CHANSONS = [
 export function chansonsDarija(avant) {
   if (!enDarija()) return avant;
   const pretes = CHANSONS.filter((c) => c.lines.every(([, [ar]]) => aUnSonDarija(ar))).map((c) => ({ id: c.id, fr: ecritEnDarija(c.titre), lines: c.lines.map(([image, paire]) => [image, ecritEnDarija(paire)]) }));
-  // Lettres latines : les chansons d'avant sont en français. Dès qu'une chanson est prête en darija, il n'y a plus qu'elles.
-  if (!isDarijaArabicScript()) return pretes.length ? pretes : avant;
   return avant.map((c) => pretes.find((p) => p.id === c.id) || c);
 }
 

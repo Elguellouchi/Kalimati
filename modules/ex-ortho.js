@@ -20,7 +20,7 @@ import { creerMicro, sonGarde } from './capteurs.js';
 import { nativeSpeak, nativeTtsAvailable } from './native-bridge.js';
 import { clinic, profile, firstName, midSister } from './aba.js';
 import { arabicText } from './ecran-arabe.js';
-import { getDarijaScript } from './languages.js';
+import { formatDarijaText } from './languages.js';
 import { childGenderKnown, getChildGender } from './morphology.js';
 import { enTete } from './articles-fr.js';
 import { renderVisual } from './visuals.js';
@@ -74,7 +74,7 @@ const useArabic = (lang) => lang === 'dr' && arabicVoiceLikely();
 const arabicOf = (item, lang) => (lang === 'ar' ? item.std : (useArabic(lang) ? item.ar : '')) || '';
 const sayWord = (item, lang, rate = 0.85) => (arabicOf(item, lang) ? speak(arabicOf(item, lang), { lang: 'ar', rate }) : speak(item.fr, { rate }));
 // Lot AL (A14-77) : en darija, le mot écrit est le mot dit, dans l'écriture choisie par le parent.
-const darijaEcrite = (item) => (getDarijaScript() === 'latin' ? item.dr : item.ar) || item.fr;
+const darijaEcrite = (item) => formatDarijaText(item) || item.fr;
 function shake(el) { el.classList.remove('shake-soft'); void el.offsetWidth; el.classList.add('shake-soft'); }
 
 // ---------- Atelier 1 : DTTC ----------
@@ -358,7 +358,7 @@ const enArabe = (lang) => lang === 'dr' || lang === 'ar';
 const aUnSonDarija = ([mot]) => Boolean(defaultVoiceUrl({ ar: mot }, 'dr'));
 const pairesDe = (lang) => (!enArabe(lang) ? PAIRS : PAIRES_AR.filter(([, a, b]) => lang === 'ar' || (aUnSonDarija(a) && aUnSonDarija(b))));
 // Le mot montré : en darija, dans l'écriture choisie par le parent. Le mot dit reste word[0].
-const motMontre = (word, lang) => (lang === 'dr' && getDarijaScript() === 'latin' ? word[2] : word[0]);
+const motMontre = (word, lang) => (lang === 'dr' ? formatDarijaText({ ar: word[0], dr: word[2] }) : word[0]);
 // L'image : l'emoji, ou le dessin libre du mot quand aucun emoji ne va (la figue). Deux emojis côte à côte sont plus petits.
 function imageDuMot([, emoji, , dessin]) {
   const signe = () => h('span', { class: `emoji dttc-emoji${emoji.match(/\p{Extended_Pictographic}/gu).length > 1 ? ' dttc-duo' : ''}` }, emoji);

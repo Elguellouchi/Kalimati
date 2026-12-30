@@ -1,9 +1,11 @@
 // ecran-arabe.js — Lot AE (v10.99) : applique texte-arabe.js à tout ce qui s'affiche, en darija et en arabe.
-// Dépendances : texte-arabe.js, word-lang.js, languages.js (écriture de la darija).
-// API exportée : wantsArabic, syncArabicScreen, arabicScreenReady, arabicText, arabicTextDans, langueDans, sansHomonymes.
+// Dépendances : texte-arabe.js, word-lang.js, languages.js (écriture de la darija), ecriture-latine.js, texte-dit.js.
+// API exportée : wantsArabic, ditEnArabe, syncArabicScreen, arabicScreenReady, arabicText, texteEcran, arabicTextDans, langueDans, sansHomonymes.
 // État partagé : un seul observateur de la page ; le texte d'origine de chaque morceau est gardé pour revenir en arrière.
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-ae.mjs (moteur), tools/test-lot-al-a19.mjs, e2e « pas de français en darija ».
+// Tests : tools/test-lot-ae.mjs (moteur), tools/test-lot-al-a19.mjs, tools/test-lettres-latines.mjs, e2e « pas de français en darija ».
+// 11.21 : la LANGUE et l'ÉCRITURE sont deux choses. ditEnArabe(« dr ») est vrai dans les deux écritures : ce que l'enfant entend, et le contenu des jeux,
+// ne changent pas. wantsArabic dit seulement si l'écran s'écrit en lettres arabes. En lettres latines, l'écran écrit le même texte avec ecriture-latine.js.
 // 11.19 : un élément marqué data-arabe="ecole" (page d'un professionnel) s'écrit en arabe de l'école seulement, même quand la famille a choisi la
 // darija : avant, la même page mélangeait les deux. Dedans, data-arabe="enfant" garde la langue de l'enfant (les mots qu'il a dits).
 // Un élément marqué translate="no" est laissé tel quel : lettres et syllabes qui SONT l'exercice, texte tapé par le parent.
@@ -11,8 +13,11 @@ import { loadArabicTexts, toArabic, arabicTextsIncomplete, arabicTextsReady, has
 import { brancherTableArabe } from './locales.js';
 import { getDarijaScript } from './languages.js';
 import { LETTRES_LATINES, motDitDarija } from './word-lang.js';
+import { chargerEcritureLatine, ecritureLatinePrete, enLettresLatines } from './ecriture-latine.js';
+import { noteEcran } from './texte-dit.js';
 
 const MOT_LATIN = new RegExp(`[${LETTRES_LATINES}]{2}`);
+const LETTRE_ARABE = /[\u0621-\u06D3\u06D5-\u06FF]/;
 const ATTRS = ['aria-label', 'placeholder', 'title', 'alt'];
 const SKIP = 'script,style,textarea,[contenteditable="true"],[translate="no"]';
 let current = 'fr';
@@ -21,22 +26,47 @@ let veilleur = null; // après un retour au français : ne fait que remettre les
 const texts = new WeakMap(); // nœud → { from, to, lang }
 const attrs = new WeakMap(); // élément → { nom: { from, to, lang } }
 
-// Darija en lettres arabes et arabe : tout passe en arabe. Darija en lettres latines : rien ne change.
+// L'écran s'écrit en lettres arabes : l'arabe, et la darija sauf si la famille a choisi les lettres latines.
 export const wantsArabic = (lang) => lang === 'ar' || (lang === 'dr' && getDarijaScript() !== 'latin');
+// L'enfant entend de l'arabe ou de la darija, quelle que soit l'écriture : pour la voix et pour le contenu d'un jeu.
+export const ditEnArabe = (lang) => lang === 'ar' || lang === 'dr';
+const enLatin = () => current === 'dr' && !wantsArabic(current);
+const peinture = () => (enLatin() ? 'dr-latin' : current); // la langue et l'écriture déjà posées sur un texte
 
-// Texte pour la langue en cours : utile à la voix, qui ne lit pas l'écran.
-export const arabicText = (text, lang = current) => (wantsArabic(lang) ? toArabic(text, lang) : text);
+// Texte pour la langue en cours, toujours en lettres arabes : utile à la voix, qui ne lit pas l'écran, et au contenu des jeux.
+export const arabicText = (text, lang = current) => (ditEnArabe(lang) ? toArabic(text, lang) : text);
+
+// 11.21 : la darija en lettres latines. Un texte déjà écrit ainsi par l'écran (texte-dit.js le sait) reste ; un texte français passe par la même
+// traduction que les lettres arabes, puis s'écrit en lettres latines. Un mot inconnu dans un texte français d'adulte : le texte entier reste.
+const MAJUSCULE = /^[^\p{L}]*\p{Lu}/u;
+const COEUR = /[\p{L}\p{N}](?:[\s\S]*[\p{L}\p{N}])?/u;
+const DEBUT = /^([^\p{L}\p{N}]*)(\p{Ll})/u;
+function ecrireLatin(value) {
+  const arabe = LETTRE_ARABE.test(value);
+  const note = noteEcran(value);
+  if (!arabe && (note?.lang === 'dr' || !MOT_LATIN.test(value))) return value;
+  let source = toArabic(value, 'dr');
+  if (!arabe && note?.jumeau && (source === value || hasFrench(source))) source = value.replace(COEUR, () => COEUR.exec(note.jumeau)?.[0] || note.jumeau); // les dessins et les signes autour restent
+  if (!LETTRE_ARABE.test(source)) return value;
+  const latin = enLettresLatines(source, { entier: !arabe });
+  if (latin === null) return value;
+  // Une phrase commence par une majuscule, comme les textes déjà écrits ; un mot seul garde l'écriture de la table.
+  const grande = arabe ? /[ \u00a0]/.test(value.trim()) || /[?!.…؟]\s*$/.test(value) : MAJUSCULE.test(value);
+  return grande ? latin.replace(DEBUT, (_, avant, lettre) => avant + lettre.toUpperCase()) : latin;
+}
+// Le même texte, comme l'écran l'écrit : titre d'une feuille, fenêtre du téléphone.
+export const texteEcran = (text, lang = current) => (wantsArabic(lang) ? toArabic(text, lang) : lang === 'dr' ? ecrireLatin(String(text ?? '')) : text);
 // Lot AL (A18-23) : cardWord (languages.js) sait ainsi si un mot de carte a sa traduction ici ; sinon l'écran montre le mot arabe de la carte.
 brancherTableArabe((fr) => arabicTextsReady() && hasFrench(toArabic(fr, 'ar')));
 // La langue écrite à cet endroit de la page, et un texte pour cet endroit.
 const langueIci = (el) => (current === 'dr' && el?.closest?.('[data-arabe]')?.getAttribute('data-arabe') === 'ecole' ? 'ar' : current);
 export const langueDans = (el) => (wantsArabic(current) ? langueIci(el) : current); // pour un texte déjà écrit dans chaque langue (messages-adultes.js)
-export const arabicTextDans = (el, text) => (wantsArabic(current) ? toArabic(text, langueIci(el)) : text);
+export const arabicTextDans = (el, text) => (wantsArabic(current) ? toArabic(text, langueIci(el)) : texteEcran(text));
 // Deux mots français peuvent n'en faire qu'un (balle et ballon : كورة). Dans un même jeu, l'enfant aurait
 // deux bonnes réponses : on n'en garde qu'un.
 // 11.07 (mot 13) : en darija c'est le mot DIT qui compte, aussi quand l'enfant lit des lettres latines (« guer3a » et « gar3a » : ڭرعة).
 export function sansHomonymes(list, lang = current) {
-  if (lang !== 'dr' && !wantsArabic(lang)) return list;
+  if (!ditEnArabe(lang)) return list;
   const seen = new Set();
   return list.filter((c) => {
     const name = (lang === 'dr' && motDitDarija(c.fr, c.id)) || arabicText(c.fr, lang);
@@ -47,21 +77,23 @@ export function sansHomonymes(list, lang = current) {
 }
 
 const skipped = (el) => !el || Boolean(el.closest && el.closest(SKIP));
+const aEcrire = (value) => MOT_LATIN.test(value) || (enLatin() && LETTRE_ARABE.test(value));
+const ecrire = (value, el) => (enLatin() ? ecrireLatin(value) : toArabic(value, langueIci(el)));
 
 function paintText(node) {
   const known = texts.get(node);
   const deja = known && known.to === node.nodeValue;
-  if (deja && known.lang === current) return;
+  if (deja && known.lang === peinture()) return;
   // Lot AL (A19-37) : une fenêtre gardée de côté, traduite dans l'autre langue, repart de son texte d'origine.
   const value = deja ? known.from : node.nodeValue;
-  if (!value || !MOT_LATIN.test(value)) return;
+  if (!value || !aEcrire(value)) return;
   const parent = node.parentElement;
   if (skipped(parent)) return;
-  const to = toArabic(value, langueIci(parent));
+  const to = ecrire(value, parent);
   if (to === value) { if (deja) { node.nodeValue = value; texts.delete(node); } return; }
   // Une option sans « value » vaut son texte : on garde la valeur d'origine pour le code qui la relit.
   if (parent.tagName === 'OPTION' && !parent.hasAttribute('value')) parent.setAttribute('value', parent.text);
-  texts.set(node, { from: value, to, lang: current });
+  texts.set(node, { from: value, to, lang: peinture() });
   node.nodeValue = to;
 }
 
@@ -70,12 +102,12 @@ function paintAttrs(el) {
     const kept = attrs.get(el) || {};
     const ecrit = el.getAttribute(name);
     const deja = kept[name] && kept[name].to === ecrit;
-    if (!ecrit || (deja && kept[name].lang === current)) continue;
+    if (!ecrit || (deja && kept[name].lang === peinture())) continue;
     const value = deja ? kept[name].from : ecrit;
     if (el.closest('[translate="no"]')) continue;
-    const to = toArabic(value, langueIci(el));
+    const to = ecrire(value, el);
     if (to === ecrit) continue;
-    kept[name] = { from: value, to, lang: current };
+    kept[name] = { from: value, to, lang: peinture() };
     attrs.set(el, kept);
     el.setAttribute(name, to);
   }
@@ -130,27 +162,32 @@ function start(lang) {
 }
 
 let wanted = 'fr';
+const aPeindre = (lang) => wantsArabic(lang) || lang === 'dr'; // une langue du monde ou l'amazigh : l'écran n'est pas touché
+let peinte = ''; // langue et écriture à l'écran : changer seulement l'écriture relit la page
 // À appeler à chaque changement de langue ou d'écriture. Ne bloque jamais l'écran.
 export function syncArabicScreen(lang) {
   wanted = lang || 'fr';
   if (typeof document === 'undefined' || !document.body) return Promise.resolve(false);
-  if (!wantsArabic(wanted)) { stop(); current = wanted; return Promise.resolve(false); }
-  if (arabicTextsReady()) {
-    if (current !== wanted || !observer || observer === veilleur) start(wanted);
+  if (!aPeindre(wanted)) { stop(); peinte = ''; current = wanted; return Promise.resolve(false); }
+  const latin = !wantsArabic(wanted);
+  const signature = latin ? 'dr-latin' : wanted;
+  if (arabicTextsReady() && (!latin || ecritureLatinePrete())) {
+    if (current !== wanted || peinte !== signature || !observer || observer === veilleur) { start(wanted); peinte = signature; }
     // Lot AL (A19-34) : une table qui manquait est redemandée ; si elle arrive, l'écran est relu avec elle.
-    if (arabicTextsIncomplete()) void loadArabicTexts().then(() => { if (!arabicTextsIncomplete() && wantsArabic(wanted)) start(wanted); });
+    if (arabicTextsIncomplete()) void loadArabicTexts().then(() => { if (!arabicTextsIncomplete() && aPeindre(wanted)) start(wanted); });
     return Promise.resolve(true);
   }
   current = wanted;
-  return loadArabicTexts().then((ok) => {
-    if (!ok || !wantsArabic(wanted)) return false;
+  return Promise.all([loadArabicTexts(), latin ? chargerEcritureLatine() : true]).then(([ok]) => {
+    if (!ok || !aPeindre(wanted)) return false;
     start(wanted);
+    peinte = peinture();
     return true;
   });
 }
 
 // Avant le premier écran : attend les textes, mais jamais plus de « ms ».
-export const arabicScreenReady = (lang, ms = 1500) => (wantsArabic(lang)
+export const arabicScreenReady = (lang, ms = 1500) => (aPeindre(lang)
   ? Promise.race([syncArabicScreen(lang), new Promise((resolve) => { setTimeout(() => resolve(false), ms); })])
   : syncArabicScreen(lang));
 
@@ -158,6 +195,6 @@ export const arabicScreenReady = (lang, ms = 1500) => (wantsArabic(lang)
 if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
   for (const name of ['alert', 'confirm', 'prompt']) {
     const open = window[name].bind(window);
-    window[name] = (message, ...rest) => open(arabicText(message), ...rest);
+    window[name] = (message, ...rest) => open(texteEcran(message), ...rest);
   }
 }
