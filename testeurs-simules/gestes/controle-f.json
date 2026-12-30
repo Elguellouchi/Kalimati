@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "controle-f",
- "depuis": 0,
+ "depuis": 2,
  "gestes": [
   {
    "do": "tenir",
@@ -9,16 +9,8 @@
    "s": 3.5
   },
   {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
+   "do": "chercher",
+   "texte": "Noter"
   },
   {
    "do": "toucher",
@@ -30,27 +22,35 @@
   },
   {
    "do": "toucher",
+   "texte": "Moment difficile"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
    "texte": "Progrès"
   },
   {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
+   "do": "chercher",
+   "texte": "Rien à signaler"
   },
   {
    "do": "toucher",
    "texte": "Réglages parent"
   },
   {
-   "do": "defiler",
-   "sens": "bas"
+   "do": "chercher",
+   "texte": "Carnet du jour"
   },
   {
    "do": "toucher",
    "texte": "Carnet du jour"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   },
   {
    "do": "defiler",
