@@ -292,6 +292,7 @@ await partie('n22', 'la ligne d’un enfant ne garde plus de français en arabe'
 // ---------- Les phrases ----------
 await partie('phrases', 'chaque phrase neuve existe en quatre écritures, sans rouge, sans mot médical', async () => {
   const { MESSAGES_ADULTES } = await mod('modules/messages-adultes.js').catch(() => ({})); if (!vrai(MESSAGES_ADULTES, 'la table existe')) return;
+  vrai(MESSAGES_ADULTES.lien_role?.['dr-ar'].startsWith('غير ظبط '), 'phrase 294 : le mot relu et choisi par Aziz, le 30 décembre');
   const trous = (x) => [...x.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
   for (const [cle, m] of Object.entries(MESSAGES_ADULTES)) {
     for (const e of ['fr', 'dr', 'dr-ar', 'ar']) { vrai(m[e]?.trim() && m[e] === m[e].trim(), `${cle} : ${e} manque`); egal(trous(m[e] || ''), trous(m.fr), `${cle} : les trous de ${e}`); vrai(!/diagnosti|thérapie|soigne|guéri|traitement|تشخيص|علاج/i.test(m[e]), `${cle} : mot médical en ${e}`); }
