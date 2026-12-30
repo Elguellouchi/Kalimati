@@ -1,0 +1,22 @@
+image 11 · 390x664 · téléphone 1
+geste : {"do": "toucher", "texte": "Enregistrer le fichier"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button#backup-save « 📤 Enregistrer le fichier »
+À CÔTÉ : la fenêtre Partager du téléphone s'ouvre (imitée) : Sauvegarde Kalimati · fichier kalimati-sauvegarde-2026-12-30.json
+bouton « Langue : Français. Changer de langue » centre=(343,44)
+bouton « Réglages parent » centre=(85,111)
+bouton « Toilettes, 0 sur 4 » centre=(69,161)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(153,161)
+bouton « Sauvegarde · aujourd’hui » centre=(260,111)
+bouton « Partage Lien, QR, fiche pour l’orthophoniste » centre=(195,209)
+bouton « 🌍 Exporter la grille (.obf) » centre=(195,266)
+bouton « 🗂️ Exporter avec les images (.obz) » centre=(195,318)
+bouton « 📄 Préparer la fiche de réglage » centre=(195,430)
+bouton « 🔗 Partager la grille » centre=(195,482)
+bouton « 📤 Envoyer cette grille (QR) » centre=(195,542)
+bouton « Accueil » centre=(36,628)
+bouton « Parler » centre=(99,628)
+bouton « Jeux » centre=(163,628)
+bouton « Ma journée » centre=(227,628)
+bouton « Émotions » centre=(290,628)
+bouton « Progrès » centre=(354,628)
