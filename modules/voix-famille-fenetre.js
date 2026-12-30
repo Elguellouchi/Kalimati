@@ -11,10 +11,10 @@
 // État partagé : la fenêtre ouverte (une seule). Journal erreurs : LOG_TYPES.JS_RUNTIME (family_voice_mic_failed), jamais le texte.
 // Tests : tools/test-voix-famille.mjs, tools/e2e/voix-dans-les-jeux.spec.mjs.
 import { h, btn } from './util.js';
-import { speak, stopSpeaking, playBlob, aSaVoix } from '../speech.js';
+import { speak, stopSpeaking, playBlob, aVoixKalimati } from '../speech.js';
 import { canRecord } from '../media.js';
 import { creerMicro, sonGarde } from './capteurs.js';
-import { garderPhrase, oublierPhrase, phraseGardee, phrasesDites, motDuJeu, motsCites, cleDe } from './voix-famille.js';
+import { garderPhrase, oublierPhrase, phraseGardee, sonDesMots, voixDe, phrasesDites, motDuJeu, motsCites, cleDe } from './voix-famille.js';
 import { enPause, poserPause } from './temps-pause.js';
 import { fermerAvecLeCadenas } from './cadenas-referme.js';
 import { deuxTouchers, sansDoubleToucher } from './deux-touchers.js';
@@ -25,6 +25,7 @@ import { msg } from './messages-adultes.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const SON_MAX_MS = 30000; // un micro oublié s'arrête tout seul, et garde ce qui a été dit
+const FRAPPE_MS = 800;
 let ouverte = null;
 export const fermerFenetre = () => ouverte?.quitter();
 
@@ -38,10 +39,9 @@ export function ouvrirFenetre({ dit, retour = null }) {
   let enregistre = false; // le micro garde la voix
   let attend = false; // le téléphone demande l'accès au micro
   let minuteur = 0;
-  let phrase = decrire(dit);
+  let frappe = 0;
   let sale = false; // des mots tapés, pas encore gardés
-  const zone = h('div', { class: 'stack voix-zone' });
-  const autres = h('div', { class: 'voix-autres' });
+  let phrase = decrire(dit);
   const alerte = h('p', { class: 'hint', role: 'alert' });
   const gardee = h('p', { class: 'hint-muted voix-gardee', role: 'status' });
 
@@ -60,36 +60,117 @@ export function ouvrirFenetre({ dit, retour = null }) {
     if (fait && ok) gardee.textContent = ok;
     return fait;
   };
-  const garderMots = async () => {
-    if (!sale) return true;
-    const ecrit = await garder({ texte: zone.querySelector('textarea').value }, msg('voix_garde'));
-    if (!ecrit) return false; // les mots tapés restent dans la case
-    sale = false;
-    dessiner();
-    return true;
-  };
 
-  function etat() {
-    const p = phraseGardee(phrase.dit);
-    if (enregistre) return msg('voix_etat_micro');
-    if (p?.audio) return msg('voix_etat_voix');
-    if (p?.texte) return getActiveLang() === 'dr' && aSaVoix(p.texte) ? msg('voix_etat_mots_kalimati') : msg('voix_etat_mots_tel');
-    if (phrase.voixDeCarte) return msg('voix_etat_carte');
-    return msg('voix_etat_kalimati');
+  // ---------- Les boutons : posés une seule fois. Les redessiner pendant un toucher le faisait perdre, et le clavier perdait sa place ----------
+  const champ = h('textarea', { rows: '2', maxlength: '200', dir: 'auto', translate: 'no' });
+  const titreChamp = h('span', { class: 'voix-nom' });
+  const etat = h('p', { class: 'voix-etat', role: 'status' });
+  const rec = btn('', () => { void basculer(); }, 'primary');
+  const entendre = btn(`▶ ${msg('voix_ecouter')}`, async () => { await garderMots(); if (!fermee) ecouter(); }, 'ghost');
+  const deux = deuxTouchers();
+  const versKalimati = `↩︎ ${msg('voix_kalimati')}`;
+  const revenir = btn(versKalimati, () => { void rendre(); }, 'ghost');
+  const avant = h('p', { class: 'hint-muted voix-avant' });
+  const conseil = h('p', { class: 'hint-muted' });
+  const autres = h('div', { class: 'voix-autres' });
+  rec.disabled = !canRecord();
+  // Les mots se gardent un instant après la dernière lettre : la ligne « L'enfant entend… » dit vrai pendant que l'adulte écrit.
+  champ.oninput = () => { sale = true; clearTimeout(frappe); frappe = setTimeout(() => { void garderMots(); }, FRAPPE_MS); };
+  champ.onchange = () => { void garderMots().then((garde) => { if (garde) remplir(); }); };
+  rec.setAttribute('autofocus', ''); // à l'ouverture, pas la case des mots : le clavier du téléphone cacherait la fenêtre
+  const zone = h('div', { class: 'stack voix-zone' }, h('label', { class: 'voix-champ' }, titreChamp, champ), etat, h('div', { class: 'row voix-gestes' }, rec, entendre, revenir),
+    canRecord() ? null : h('p', { class: 'hint-muted' }, msg('voix_sans_micro')), avant, conseil);
+
+  const ecrire = (el, texte) => { if (el.textContent !== texte) el.textContent = texte; }; // un message déjà lu n'est pas relu
+  function motEtat(p) {
+    if (enregistre) return 'voix_etat_micro';
+    if (p?.audio) return 'voix_etat_voix';
+    if (p?.texte) return aVoixKalimati(sonDesMots(p)) ? 'voix_etat_mots_kalimati' : 'voix_etat_mots_tel';
+    return phrase.voixDeCarte ? 'voix_etat_carte' : 'voix_etat_kalimati';
   }
-  const ecouter = () => {
+  // Les mots de la phrase dans la case : seulement quand l'adulte n'est pas en train d'écrire. Une case vidée pour recommencer reste vide.
+  const remplir = () => { if (!sale && !fermee && champ.value !== ecrits(phrase)) champ.value = ecrits(phrase); };
+  function montrer() {
+    if (fermee) return;
+    const p = phraseGardee(phrase.dit);
+    ecrire(titreChamp, nom());
+    champ.setAttribute('aria-label', nom());
+    champ.disabled = enregistre;
+    ecrire(etat, msg(motEtat(p)));
+    ecrire(rec, enregistre ? `⏹ ${msg('voix_arreter')}` : `🎙️ ${msg(p?.audio ? 'voix_refaire' : 'voix_enregistrer')}`);
+    rec.classList.toggle('recording', enregistre);
+    rec.classList.toggle('primary', !enregistre);
+    entendre.disabled = enregistre;
+    revenir.hidden = !p || enregistre;
+    avant.hidden = !p?.texte || deKalimati(phrase) === p.texte;
+    avant.replaceChildren(`${msg('voix_avant')} `, h('span', { translate: 'no', dir: 'auto' }, deKalimati(phrase)));
+    const aide = phrase.mot ? 'voix_mot_partout' : motsCites(phrase.dit).length ? 'voix_mots_changent' : '';
+    conseil.hidden = !aide;
+    ecrire(conseil, aide ? msg(aide) : '');
+    listerAutres();
+  }
+  // Les autres phrases de ce jeu : celle du bouton, les mots, puis ce qui a été dit depuis l'ouverture.
+  let listee = '';
+  function listerAutres() {
+    const liste = [dit, motDuJeu()?.dit, ...motsCites(dit).map((x) => x.dit), ...phrasesDites().map((x) => x.dit)].filter(Boolean).filter((x, i, tous) => cleDe(x) !== cleDe(phrase.dit) && tous.findIndex((y) => cleDe(y) === cleDe(x)) === i);
+    autres.hidden = !liste.length || enregistre;
+    const signes = JSON.stringify(liste.map((x) => [cleDe(x), marque(x), ecrits(decrire(x))]));
+    if (listee === signes) return; // rien de nouveau : les boutons sous le doigt restent les mêmes
+    listee = signes;
+    autres.replaceChildren(h('p', { class: 'voix-nom' }, msg('voix_autres')), h('div', { class: 'voix-liste' }, liste.map((x) => h('button', { type: 'button', class: 'btn ghost voix-choix', translate: 'no', dir: 'auto', onclick: () => { void choisir(x); } }, `${marque(x)}${ecrits(decrire(x))}`))));
+  }
+  const marque = (x) => { const g = phraseGardee(x); return g?.audio ? '🎙️ ' : g ? '✏️ ' : ''; };
+  async function choisir(texte) {
+    if (!await garderMots() || fermee) return; // la mémoire a refusé : les mots tapés restent sous les yeux, avec le message
+    stopSpeaking();
+    gardee.textContent = '';
+    alerte.textContent = '';
+    deux.annuler();
+    phrase = decrire(texte);
+    remplir();
+    montrer();
+    reprendre(); // le bouton touché n'existe plus
+  }
+
+  const reprendre = () => (rec.disabled ? entendre : rec).focus?.(); // pas la case des mots : le clavier du téléphone cacherait la moitié de la fenêtre
+
+  // ---------- Garder, écouter, revenir ----------
+  async function garderMots() {
+    clearTimeout(frappe);
+    if (!sale || fermee) return true;
+    const mots = champ.value;
+    if (!await garder({ texte: mots }, msg('voix_garde'))) return false; // les mots tapés restent dans la case
+    if (champ.value === mots) sale = false;
+    montrer();
+    return true;
+  }
+  function ecouter() {
     stopSpeaking();
     const p = phraseGardee(phrase.dit);
-    if (p?.audio) void playBlob(p.audio);
+    if (p?.audio) void playBlob(voixDe(p));
     else if (!p && phrase.voixDeCarte) void playBlob(phrase.voixDeCarte);
     else void speak(phrase.dit);
-  };
+  }
+  async function rendre() {
+    const montrerQuestion = () => { revenir.textContent = msg('voix_confirmer'); };
+    if (phraseGardee(phrase.dit)?.audio && !deux.confirme({ montrer: montrerQuestion, cacher: () => { revenir.textContent = versKalimati; } })) return;
+    stopSpeaking();
+    alerte.textContent = '';
+    if (!await enregistrer(() => oublierPhrase(phrase), { note: alerte, code: 'family_phrase', module: 'modules/voix-famille-fenetre.js' })) return;
+    sale = false;
+    gardee.textContent = msg('voix_revenue');
+    remplir();
+    montrer();
+    reprendre(); // le bouton « revenir » vient de disparaître
+  }
 
-  // Rend true si la voix est gardée.
+  // ---------- Le micro ----------
+  // Rend true si la voix est gardée. Fenêtre fermée entre-temps par le cadenas ou la sortie du jeu : rien n'est gardé.
   async function finirSon() {
     clearTimeout(minuteur);
     enregistre = false;
     const son = sonGarde(await micro.fermer());
+    if (fermee) return false;
     if (son) return garder({ audio: son }, msg('voix_garde'));
     alerte.textContent = msg('voix_vide');
     return false;
@@ -97,12 +178,13 @@ export function ouvrirFenetre({ dit, retour = null }) {
   async function basculer() {
     if (attend) return;
     alerte.textContent = '';
-    if (enregistre) { await finirSon(); if (!fermee) dessiner(); return; }
+    if (enregistre) { await finirSon(); montrer(); return; }
     attend = true;
     stopSpeaking();
     try {
       await garderMots();
-      if (await micro.enregistrer()) {
+      if (fermee) return; // fermée pendant l'écriture des mots : le micro ne s'ouvre pas
+      if (await micro.enregistrer() && !fermee) {
         enregistre = true;
         minuteur = setTimeout(() => { if (enregistre) void basculer(); }, SON_MAX_MS);
       }
@@ -111,49 +193,20 @@ export function ouvrirFenetre({ dit, retour = null }) {
       alerte.textContent = msg(error?.name === 'NotAllowedError' ? 'voix_refuse' : 'voix_occupe');
     } finally {
       attend = false;
-      if (!fermee) dessiner();
+      montrer();
     }
   }
 
-  function dessiner() {
-    const p = phraseGardee(phrase.dit);
-    const champ = h('textarea', { rows: '2', maxlength: '200', dir: 'auto', translate: 'no', disabled: enregistre, value: ecrits(phrase), 'aria-label': nom() });
-    champ.oninput = () => { sale = true; };
-    champ.onchange = () => { void garderMots(); };
-    const rec = btn(enregistre ? `⏹ ${msg('voix_arreter')}` : `🎙️ ${msg(p?.audio ? 'voix_refaire' : 'voix_enregistrer')}`, () => { void basculer(); }, enregistre ? 'recording' : 'primary');
-    rec.disabled = !canRecord();
-    const entendre = btn(`▶ ${msg('voix_ecouter')}`, async () => { await garderMots(); ecouter(); }, 'ghost');
-    entendre.disabled = enregistre;
-    const deux = deuxTouchers();
-    const revenir = btn(`↩︎ ${msg('voix_kalimati')}`, async () => {
-      if (phraseGardee(phrase.dit)?.audio && !deux.confirme({ montrer: () => { revenir.textContent = msg('voix_confirmer'); }, cacher: () => { revenir.textContent = `↩︎ ${msg('voix_kalimati')}`; } })) return;
-      stopSpeaking();
-      sale = false;
-      if (await enregistrer(() => oublierPhrase(phrase), { note: alerte, code: 'family_phrase', module: 'modules/voix-famille-fenetre.js' })) { gardee.textContent = msg('voix_revenue'); dessiner(); }
-    }, 'ghost');
-    revenir.hidden = !p || enregistre;
-    zone.replaceChildren(
-      h('label', { class: 'voix-champ' }, h('span', { class: 'voix-nom' }, nom()), champ),
-      h('p', { class: 'voix-etat', role: 'status' }, etat()),
-      h('div', { class: 'row voix-gestes' }, rec, entendre, revenir),
-      canRecord() ? null : h('p', { class: 'hint-muted' }, msg('voix_sans_micro')),
-      p?.texte && deKalimati(phrase) !== p.texte ? h('p', { class: 'hint-muted voix-avant' }, `${msg('voix_avant')} `, h('span', { translate: 'no', dir: 'auto' }, deKalimati(phrase))) : null,
-      phrase.mot ? h('p', { class: 'hint-muted' }, msg('voix_mot_partout')) : motsCites(phrase.dit).length ? h('p', { class: 'hint-muted' }, msg('voix_mots_changent')) : null,
-    );
-    // Les autres phrases de ce jeu : celle du bouton, les mots, puis ce qui a été dit depuis l'ouverture.
-    const liste = [dit, motDuJeu()?.dit, ...motsCites(dit).map((x) => x.dit), ...phrasesDites().map((x) => x.dit)].filter(Boolean).filter((x, i, tous) => cleDe(x) !== cleDe(phrase.dit) && tous.findIndex((y) => cleDe(y) === cleDe(x)) === i);
-    autres.replaceChildren(...(liste.length && !enregistre ? [h('p', { class: 'voix-nom' }, msg('voix_autres')), h('div', { class: 'voix-liste' }, liste.map((x) => {
-      const q = decrire(x);
-      const g = phraseGardee(x);
-      return h('button', { type: 'button', class: 'btn ghost voix-choix', translate: 'no', dir: 'auto', onclick: async () => { await garderMots(); stopSpeaking(); gardee.textContent = ''; alerte.textContent = ''; phrase = q; dessiner(); } }, `${g?.audio ? '🎙️ ' : g ? '✏️ ' : ''}${ecrits(q)}`);
-    }))] : []));
-  }
-
+  // Toute fermeture passe ici, même celle que le téléphone décide seul : le micro est toujours coupé.
   const nettoyer = () => {
     if (fermee) return;
     fermee = true;
+    enregistre = false;
     ouverte = null;
     clearTimeout(minuteur);
+    clearTimeout(frappe);
+    deux.annuler();
+    void micro.fermer();
     arreterCadenas();
     stopSpeaking();
     if (!etaitEnPause) poserPause(false);
@@ -163,22 +216,22 @@ export function ouvrirFenetre({ dit, retour = null }) {
   // Fermée par l'adulte : tout est gardé. Fermée par le cadenas ou la sortie du jeu : le micro se coupe et rien de plus n'est écrit.
   const terminer = async () => {
     const [voix, mots] = [!enregistre || await finirSon(), await garderMots()];
-    if (voix && mots) nettoyer(); else if (!fermee && !sale) dessiner(); // le message et les mots tapés restent sous les yeux de l’adulte
+    if (voix && mots) nettoyer(); else montrer(); // le message et les mots tapés restent sous les yeux de l’adulte
   };
-  const quitter = () => { void micro.fermer(); enregistre = false; nettoyer(); };
-  const arreterCadenas = fermerAvecLeCadenas(quitter);
-  ouverte = { quitter };
+  const arreterCadenas = fermerAvecLeCadenas(nettoyer);
+  ouverte = { quitter: nettoyer };
 
   const lang = getActiveLang();
   dialog.append(h('div', { class: 'editor' },
     h('h2', { id: 'voix-titre' }, `🎙️ ${msg('voix_titre')}`),
     zone, alerte, gardee, autres,
     h('p', { class: 'hint-muted' }, msg('voix_ou', { langue: msg(`voix_en_${['fr', 'dr', 'ar'].includes(lang) ? lang : 'autre'}`) })),
-    btn(msg('voix_termine'), () => { void terminer(); }, 'primary')));
+    h('div', { class: 'voix-fin' }, btn(msg('voix_termine'), () => { void terminer(); }, 'primary'))));
   dialog.addEventListener('cancel', (event) => { event.preventDefault(); void terminer(); });
   dialog.addEventListener('close', nettoyer);
   stopSpeaking();
   poserPause(true);
-  dessiner();
+  remplir();
+  montrer();
   if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
 }

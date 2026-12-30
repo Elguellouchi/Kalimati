@@ -8,7 +8,7 @@ import { isNativeApp, nativeSaveFile } from './modules/native-bridge.js'; // Lot
 import { defaultCards, foldLegacyAudio } from './data.js';
 import { isLexicallyCustomized, mergeLexicalCard, sanitizeLexiconMetadata } from './modules/lexique-core.js';
 import { retentionCutoff, validateUtteranceLogEntry } from './modules/utterance-log.js';
-import { estFichier, fusionnerReglage, phrasesPropres, reglagesValides } from './modules/donnees-famille.js';
+import { estFichier, estSon, fichierDuSon, fusionnerReglage, phrasesPropres, rangerSons, reglagesValides } from './modules/donnees-famille.js';
 import { GRID_SIZES } from './modules/grid-layout.js';
 import { dayKey } from './modules/util.js';
 
@@ -129,6 +129,7 @@ async function textToMedia(value, kinds, lost) {
 }
 // Remplace, dans une histoire ou une routine, chaque fichier par son texte (ou null si le parent n'inclut pas les photos et les voix).
 async function mediaInside(value, includeMedia) {
+  if (estSon(value)) return mediaInside(fichierDuSon(value), includeMedia); // 11.19 : une voix rangée en octets
   if (estFichier(value)) return includeMedia ? mediaToText(value, familyOf(value.type) === 'image' ? 'image' : 'audio') : null;
   if (Array.isArray(value)) { const out = []; for (const item of value) out.push(await mediaInside(item, includeMedia)); return out; }
   if (!value || typeof value !== 'object') return value;
@@ -545,7 +546,7 @@ export async function parseBackup(parsed) {
   const settings = withoutSecrets(reglagesValides(parsed.settings));
   delete settings.installCount; // Lot T : le compteur d'installations reste propre à chaque téléphone
   if (settings.stories) settings.stories = await readStories(settings.stories, lost);
-  if (settings.phrasesJeux) settings.phrasesJeux = phrasesPropres(await readSounds(settings.phrasesJeux, lost)); // 11.19 : la voix de la famille dans les jeux
+  if (settings.phrasesJeux) settings.phrasesJeux = phrasesPropres(await rangerSons(await readSounds(settings.phrasesJeux, lost))); // 11.19 : la voix de la famille dans les jeux
   const visuals = (await readPhotos(parsed.visuals, 'key', lost)).map(({ raw, id, blob }) => ({
     // Lot AL (A02-46) : l'origine d'une image revient (un pictogramme ARASAAC peut repartir dans un export de grille).
     // Lot AL (A11-23) : l'ancienne photo commune des mots arabes (clé « obj: ») garde le mot où elle a été posée, sinon elle ne serait plus montrée.

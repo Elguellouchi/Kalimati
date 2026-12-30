@@ -470,7 +470,7 @@ test('L Q-14 — B.5/B.6 tri : 2..5 boîtes, 2..4 objets par boîte, boîtes voi
 test('L Q-15 — C.2 : catégorie/fonction, couleur, négation, 2 critères, lieu', async ({ page }) => {
   await boot(page);
   await openGoal(page, 'C.2');
-  const askText = async () => (await page.locator('.exercise-body .ask').innerText()).replace(/🔊/g, '').replace(/\s+/g, ' ').trim();
+  const askText = async () => (await page.locator('.exercise-body .ask').innerText()).replace(/🔊|🎙️/gu, '').replace(/\s+/g, ' ').trim();
   const choiceCount = () => page.locator('.exercise-body .choices .choice').count();
   const forbidden = /de couleur|ne se mange pas|ce qu'on trouve/;
 
@@ -756,8 +756,8 @@ test('L Q-19 — R.2 : maximum par étape, addition étape 5, « Il en reste com
   await boot(page);
   await openGoal(page, 'R.2');
   // 11.07 (réponse 5 d'Aziz) : la question est dite, et un bouton 🔊 la redit. On lit la question sans le bouton.
-  const askText = async () => (await page.locator('.exercise-body .ask').innerText()).replace(/🔊/g, '').replace(/\s+/g, ' ').trim();
-  await expect(page.locator('.exercise-body .ask button')).toHaveText('🔊');
+  const askText = async () => (await page.locator('.exercise-body .ask').innerText()).replace(/🔊|🎙️/gu, '').replace(/\s+/g, ' ').trim();
+  await expect(page.locator('.exercise-body .ask button:not(.voix-btn)')).toHaveText('🔊'); // 11.19 : à côté, le 🎙️ de l'adulte (voix-dans-les-jeux.spec.mjs)
   const basic = [[1, 3, 2], [51, 5, 3], [151, 7, 4], [301, 10, 5]];
   for (const [level, max, choices] of basic) {
     await setLevel(page, level);

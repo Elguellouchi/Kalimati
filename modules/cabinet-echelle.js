@@ -10,6 +10,7 @@ import { GOALS } from './goals.js';
 import { shortDay } from './followup-schema.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { msg } from './messages-adultes.js';
+import { langueDans } from './ecran-arabe.js';
 
 export const MARCHES = [[-2, 'Bien moins que prévu'], [-1, 'Un peu moins que prévu'], [0, 'Comme prévu'], [1, 'Un peu mieux que prévu'], [2, 'Bien mieux que prévu']];
 const GARDEES = 24;
@@ -35,7 +36,7 @@ export function echelleBox({ record, card, garderPro }) {
         try {
           await garderPro((pro) => noterMarche(pro, id, niveau, dayKey()));
           montrer();
-          etat.textContent = notee() ? msg('marche_enlever') : '';
+          etat.textContent = notee() ? msg('marche_enlever', {}, langueDans(etat)) : '';
         } catch (error) {
           logDiagnostic(LOG_TYPES.JS_RUNTIME, `echelle_failed:${error?.name || 'error'}`, { module: 'cabinet-echelle.js', sev: 'error' });
           etat.textContent = '⚠️ Le choix n’a pas été gardé. Réessayez.';

@@ -25,7 +25,7 @@ globalThis.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'andro
 if (!globalThis.FileReader) globalThis.FileReader = class { readAsDataURL(b) { b.arrayBuffer().then((a) => { this.result = `data:text/html;base64,${Buffer.from(a).toString('base64')}`; this.onload?.({ target: this }); this.onloadend?.({ target: this }); }); } };
 
 const { setDarijaScript, htmlDirFor, htmlLangFor } = await mod('languages.js'); const { setActiveLang } = await mod('section-i18n.js'); const ecran = await mod('ecran-arabe.js');
-const { toArabic } = await mod('texte-arabe.js'); const { imprimerEspace } = await mod('cabinet-feuille.js'); const { h } = await mod('util.js');
+const { toArabic } = await mod('texte-arabe.js'); const { imprimerEspace } = await mod('cabinet-feuille.js'); const { h } = await mod('util.js'); const { msg } = await mod('messages-adultes.js');
 const langue = async (l, ecriture = 'arabe') => { setDarijaScript(ecriture); setActiveLang(l); document.documentElement.dir = htmlDirFor(l); document.documentElement.lang = htmlLangFor(l); await ecran.syncArabicScreen(l); };
 
 const detail = { journal: true, maintenant: { enfant: 180, jours: 4, mots: 83, adulte: 0 }, avant: { enfant: 0, jours: 0, mots: 0, adulte: 0 }, compare: false, sansRelecture: true, langue: 'dr', plan: null,
@@ -62,6 +62,10 @@ await langue('dr'); {
   document.body.append(pro, famille); const dr = toArabic('Enfant', 'dr'); const ar = toArabic('Enfant', 'ar'); assert.notEqual(dr, ar);
   assert.equal(pro.querySelector('p').textContent, ar); assert.equal(pro.querySelector('b').getAttribute('title'), ar); assert.equal(pro.querySelector('li').textContent, dr); assert.equal(famille.textContent, dr);
   assert.equal(ecran.arabicTextDans(pro, 'Enfant'), ar); assert.equal(ecran.arabicTextDans(famille, 'Enfant'), dr); assert.equal(ecran.arabicText('Enfant'), dr);
+  // Un message écrit dans chaque langue suit la page où il est posé, et la recherche trouve un objectif par le titre que cette page montre.
+  assert.equal(ecran.langueDans(pro), 'ar'); assert.equal(ecran.langueDans(famille), 'dr'); for (const cle of ['importer_aide', 'marche_enlever']) assert.notEqual(msg(cle, {}, ecran.langueDans(pro)), msg(cle), cle);
+  assert.match(lire('modules/cabinet.js'), /goalTitles = [^\n]*arabicTextDans\(root, goal\.title\)/); assert.match(lire('modules/cabinet.js'), /msg\('importer_aide', \{\}, langueDans\(root\)\)/); assert.match(lire('modules/cabinet-echelle.js'), /msg\('marche_enlever', \{\}, langueDans\(etat\)\)/);
+  await langue('dr', 'latin'); assert.equal(ecran.langueDans(pro), 'dr', 'en lettres latines, la page garde ses lettres'); await langue('dr');
   await langue('fr'); assert.equal(pro.querySelector('p').textContent, 'Enfant', 'le français revient'); pro.remove(); famille.remove();
 }
 ok('L’écran du professionnel a un seul arabe ; les mots de l’enfant et l’écran de la famille gardent la darija');
