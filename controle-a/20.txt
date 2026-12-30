@@ -1,0 +1,22 @@
+image 20 · 360x780 · téléphone 1
+geste : {"do": "tenir", "texte": "Mode parent", "s": 3.5}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : div « ⏰⏪ Hier⏺ Maintenant⏩ Après🔊 Dire la phrase »
+bouton « Réglages parent » centre=(84,30)
+bouton « Toilettes, 0 sur 4 » centre=(70,80)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(157,80)
+bouton « Sauvegarde · jamais » centre=(244,30)
+bouton « ⏪ Hier » centre=(62,130)
+bouton « ⏺ Maintenant » centre=(143,130)
+bouton « ⏩ Après » centre=(229,130)
+texte « Mode parent ouvert · l’enfant peut voir cet écran » centre=(180,192)
+bouton « Noter un moment du jour » centre=(68,360)
+bouton « Bonjour Mon enfant ! Qu’est-ce qu’on fait aujourd’hui ? » centre=(180,446)
+bouton « Parler Mes cartes et ma voix » centre=(92,561)
+bouton « Jeux Les jeux pour apprendre » centre=(268,561)
+bouton « Accueil » centre=(33,744)
+bouton « Parler » centre=(92,744)
+bouton « Jeux » centre=(151,744)
+bouton « Ma journée » centre=(209,744)
+bouton « Émotions » centre=(268,744)
+bouton « Progrès » centre=(327,744)
