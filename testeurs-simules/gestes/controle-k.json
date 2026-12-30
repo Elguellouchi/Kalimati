@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "controle-k",
- "depuis": 0,
+ "depuis": 7,
  "gestes": [
   {
    "do": "toucher",
@@ -30,59 +30,27 @@
   },
   {
    "do": "toucher",
-   "texte": "Accueil"
+   "texte": "🏫 Journée d’école"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "chercher",
+   "texte": "Modifier toute la routine"
   },
   {
    "do": "toucher",
-   "texte": "Noter une séance"
+   "texte": "Modifier toute la routine"
   },
   {
    "do": "defiler",
    "sens": "bas"
   },
   {
-   "do": "toucher",
-   "texte": "Démarrer la séance"
-  },
-  {
-   "do": "defiler",
-   "sens": "haut"
-  },
-  {
-   "do": "defiler",
-   "sens": "haut"
-  },
-  {
-   "do": "toucher",
-   "texte": "Accueil"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "toucher",
-   "texte": "Ma journée"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "toucher",
-   "texte": "Accueil"
+   "do": "chercher",
+   "texte": "Aller à l"
   }
  ]
 }
