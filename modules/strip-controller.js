@@ -416,7 +416,7 @@ export function createStripController(app) {
     const clearBtn = $('#btn-clear');
     const dessin = clearBtn.childNodes?.length ? [...clearBtn.childNodes] : ['✕']; // la croix et « Effacer » (C02-24)
     // Lot 1 (T3) : « ↩ » et « ✕ ? » tiennent dans la largeur de « Effacer ». Sur tablette, le bouton rétrécissait et ▶ glissait vers lui.
-    const ecrire = (signe) => { if (clearBtn.style) clearBtn.style.minWidth = `${clearBtn.offsetWidth || 44}px`; clearBtn.textContent = signe; };
+    const ecrire = (signe) => { if (clearBtn.style) clearBtn.style.minWidth = `${clearBtn.getBoundingClientRect?.().width || 44}px`; clearBtn.textContent = signe; };
     const redessinerCroix = () => { clearBtn.replaceChildren(...dessin); nameClear(); if (clearBtn.style) clearBtn.style.minWidth = ''; clearBtn.setAttribute('aria-label', 'Tout effacer'); };
     let undoTimer = null;
     endUndo = () => {

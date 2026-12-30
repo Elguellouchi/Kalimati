@@ -43,7 +43,7 @@
   flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
-  min-height: 50px;
+  min-height: 52px; /* Lot 1 (T3) : la hauteur d’une carte, même vide. À 50, ▶ descendait d’un point avec le premier mot. */
   padding: 0;
   background: transparent;
   border: 0;

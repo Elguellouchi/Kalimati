@@ -88,7 +88,7 @@ Côté enfant, rien d'autre que 1.e, 1.i et 1.l ne change. Aucun rouge, aucun mo
 - `tools/test-lot-1-reparations.mjs` : 17 parties, 2 309 vérifications. Sur la 11.15, les 17 échouent.
 - `tools/test-lot-1-cadenas.mjs` : 54 vérifications. Sur la 11.15, 23 échouent.
 - `tools/test-lot-1-sauvegarde.mjs` (1.h) : 11 parties, 338 vérifications. Sur la 11.15, les 11 échouent.
-- `tools/test-lot-1-gestes.mjs` (1.i à 1.l) : 56 vérifications. Sur la 11.15, 27 échouent.
+- `tools/test-lot-1-gestes.mjs` (1.i à 1.l) : 57 vérifications. Sur la 11.15, 27 échouent.
 - `tools/e2e/lot-1-reparations.spec.mjs` : 8 essais dans de vrais navigateurs, sur les machines de GitHub. Sur la 11.15, les 8 échouent.
 - Premier passage complet des navigateurs : 1 173 essais bons, 31 rouges. Aucun n'était un défaut de Kalimati : 5 anciens essais attendaient les phrases d'avant, 3 essais neufs allaient trop vite. Ils sont mis à jour, sans être affaiblis.
 - Passage complet avec les points 1.a à 1.g (ecd2319) : 1 204 essais bons, aucun rouge, six machines.

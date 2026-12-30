@@ -52,6 +52,7 @@ if (garde) {
   doigt(a, { apres: 5000 }); doigt(a, { apres: 150 }); essai('choix', 2, 'deux touchers sur le même bouton comptent tous les deux');
   doigt(ouvre, { apres: 5000 }); doigt(a, { apres: 100, detail: 0 }); essai('choix', 1, 'le clavier et le contacteur ne sont jamais retenus');
   doigt(ouvre, { apres: 5000 }); partir(a, 'click', { isTrusted: false, detail: 1, clientX: 100, clientY: 100, timeStamp: horloge + 50 }); essai('choix', 1, 'un geste fait par l’application n’est pas un doigt');
+  const liste = h('select', {}); zone.append(liste); doigt(ouvre, { apres: 5000 }); partir(liste, 'change', {}); doigt(a, { apres: 200 }); essai('choix', 1, 'une liste changée entre-temps : le toucher suivant est voulu');
   document.elementFromPoint = () => b; doigt(b, { apres: 5000 }); doigt(a, { apres: 200, x: 125 }); essai('choix', 1, 'deux boutons voisins déjà là : les deux comptent'); delete document.elementFromPoint;
   ouvre.remove(); zone.remove();
 }
@@ -85,7 +86,7 @@ if (plus) {
 
 // T3, en vrai : « ↩ » prend la largeur de la croix.
 const croix = document.getElementById('btn-clear'); await espace('talk', false);
-state.strip = [{ card: state.cards[0], lang: 'fr' }]; app.renderStrip(); Object.defineProperty(croix, 'offsetWidth', { value: 104, configurable: true });
+state.strip = [{ card: state.cards[0], lang: 'fr' }]; app.renderStrip(); croix.getBoundingClientRect = () => ({ left: 0, top: 0, width: 104, height: 44 });
 croix.click(); vrai(texte(croix) === '↩', 'T3 : effacer propose « ↩ »'); vrai(croix.style.minWidth === '104px', `T3 : « ↩ » garde la largeur de « Effacer », ▶ ne glisse pas vers lui (${croix.style.minWidth || 'rien'})`);
 croix.click(); vrai(state.strip.length === 1 && !croix.style.minWidth, 'T3 : la phrase revient, et la croix reprend sa largeur'); state.strip = []; app.renderStrip();
 
