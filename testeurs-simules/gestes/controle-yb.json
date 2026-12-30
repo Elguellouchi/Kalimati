@@ -1,0 +1,56 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-yb",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Commencer maintenant"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "🥤 Boire"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "chercher",
+   "texte": "Afficher ma grille"
+  },
+  {
+   "do": "toucher",
+   "texte": "Afficher ma grille"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Sauvegarde · jamais"
+  },
+  {
+   "do": "toucher",
+   "texte": "💾 Sauvegarder"
+  },
+  {
+   "do": "chercher",
+   "texte": "Enregistrer le fichier"
+  },
+  {
+   "do": "toucher",
+   "texte": "Enregistrer le fichier"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  }
+ ]
+}
