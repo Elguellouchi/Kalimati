@@ -1,0 +1,15 @@
+image 20 · 360x780 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+case « Mot en français » (valeur : Doudou) centre=(180,55)
+case « Petit texte sous le mot (ex. « Ma sœur ») » centre=(180,149)
+case « Mot en darija (lettres latines) » centre=(180,224)
+case « Mot en darija (lettres arabes, pour la voix arabe) » centre=(180,318)
+case « Emoji (si pas d'image) » centre=(180,401)
+texte « Place et couleur » centre=(106,452)
+case « Catégorie Essentiel Manger Boire Jouer Actions Personnes Besoins Émotions Décrire Lieux Animaux Corps Vêtement » (valeur : Mes premiers mots) (choix : Essentiel | Manger | Boire | Jouer | Actions | Personnes | Besoins | Émotions | Décrire | Lieux | Animaux | Corps | Vêtements | Maison | École | Temps et dates | Nature | Transport | Métiers | Hygiène | Nombres | Outils | Mes premiers mots) centre=(113,529)
+case « Couleur (rôle dans la phrase) Personnes / pronoms Verbes d’action Noms / objets / aliments Adjectifs / couleur » (valeur : Noms / objets / aliments) (choix : Personnes / pronoms | Verbes d’action | Noms / objets / aliments | Adjectifs / couleurs / émotions | Mots sociaux / urgences) centre=(247,529)
+case « Ligne » centre=(113,604)
+case « Colonne » centre=(247,604)
+bouton « Masquer (la place reste vide) » (valeur : off) centre=(180,656)
+texte « Vidéo courte (3 à 5 s, pour un verbe ou un geste) » centre=(180,716)

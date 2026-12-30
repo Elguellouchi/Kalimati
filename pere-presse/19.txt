@@ -1,0 +1,10 @@
+image 19 · 360x780 · téléphone 1
+geste : {"do": "ecrire", "texte": "Doudou"}
+la page elle-même ne défile pas (une partie peut défiler)
+texte « Nouvelle carte » centre=(180,63)
+texte « Aperçu et image » centre=(108,95)
+bouton « 🔍 Pictogramme (ARASAAC) » centre=(161,408)
+bouton « Retirer l'image de la carte » centre=(115,480)
+texte « Mots et lecture » centre=(104,542)
+case « Mot en français » (valeur : Doudou) centre=(180,599)
+case « Petit texte sous le mot (ex. « Ma sœur ») » centre=(180,693)
