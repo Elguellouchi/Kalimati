@@ -1,0 +1,9 @@
+==========================================================
+🔐 CLÉ DE CHIFFREMENT FAMILIALE KALIMATI (AES-256-GCM)
+==========================================================
+Clé secrète AES-256 : KALI-AES-EX8N-PB85-KPBC
+Date de création : 30/12/2026 14:39:47
+
+IMPORTANT : Conservez précieusement ce fichier sur votre PC ou dans vos notes.
+Cette clé est indispensable pour déchiffrer vos sauvegardes (.kalimati.enc)
+si vous changez de téléphone ou partagez le dossier avec l'AVS / l'orthophoniste.

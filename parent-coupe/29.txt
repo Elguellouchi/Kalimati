@@ -1,0 +1,7 @@
+image 29 · 393x727 · téléphone 1
+geste : {"do": "toucher", "x": 196, "y": 454}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : le téléphone demande une photo ou un fichier : le donner avec le geste « fichier »
+texte « 📷 Photo : Le compagnon » centre=(196,101)
+bouton « 🎨 Chercher une image ARASAAC » centre=(196,518)
+bouton « Fermer » centre=(317,608)
