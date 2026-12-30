@@ -1,0 +1,12 @@
+image 04 · 412x839 · téléphone 1
+geste : {"do": "chercher", "texte": "Remplacer par ma voix"}
+GESTE IMPOSSIBLE : « Remplacer par ma voix » introuvable jusqu'en bas (0 défilements). Le parcours s'arrête ici.
+la page elle-même ne défile pas (une partie peut défiler)
+texte « Modifier la carte » centre=(206,65)
+texte « Aperçu et image » centre=(108,97)
+bouton « 🔍 Pictogramme (ARASAAC) » centre=(161,410)
+bouton « Retirer l'image de la carte » centre=(115,482)
+texte « Mots et lecture » centre=(104,544)
+case « Mot en français » (valeur : Oui) centre=(206,602)
+case « Petit texte sous le mot (ex. « Ma sœur ») » centre=(206,676)
+case « Mot en darija (lettres latines) » (valeur : Ah) centre=(206,751)
