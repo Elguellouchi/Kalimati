@@ -1,0 +1,13 @@
+image 05 · 768x1024 · téléphone 1
+geste : {"do": "toucher", "texte": "Suivant"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button#onb-next « Suivant »
+texte « La grille de mon enfant est prête » centre=(384,130)
+texte « Touchez une image pour entendre le mot. Les photos viendront après. » centre=(384,173)
+texte « Votre enfant est une fille ou un garçon ? » centre=(384,232)
+bouton « Une fille » centre=(58,280)
+bouton « Un garçon » centre=(143,280)
+texte « Pour dire « contente » ou « content ». » centre=(384,311)
+texte « 🍽️ Manger ناكل » centre=(143,426)
+texte « 🥤 Boire نشرب » centre=(384,426)
+bouton « Afficher ma grille » centre=(384,547)

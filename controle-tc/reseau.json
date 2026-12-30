@@ -1,0 +1,13 @@
+{
+ "testeur_simule": "controle-tc",
+ "version": "v11.18",
+ "navigateur": "webkit",
+ "gestes_joues": 7,
+ "arret": null,
+ "essai_de_sortie": {
+  "https://example.com/": "refusée : Page.goto: Error resolving “example.com”: Temporary failure in name resolution",
+  "https://api.arasaac.org/": "refusée : Page.goto: Error resolving “api.arasaac.org”: Temporary failure in name resolution"
+ },
+ "adresses_exterieures_demandees": {},
+ "secondes": 19
+}
