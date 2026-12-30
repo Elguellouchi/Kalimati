@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "controle-e",
- "depuis": 0,
+ "depuis": 15,
  "gestes": [
   {
    "do": "toucher",
@@ -61,31 +61,22 @@
    "nom": "Fiche-exemple-KALI-7Q4M-complete.json"
   },
   {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
    "do": "toucher",
-   "texte": "Objectifs"
+   "texte": "Sons"
   },
   {
    "do": "toucher",
    "texte": "Communication"
   },
   {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
    "do": "toucher",
-   "texte": "Aperçu"
+   "texte": "Séances"
   },
   {
    "do": "quitter_revenir"
+  },
+  {
+   "do": "mesurer"
   },
   {
    "do": "tenir",
