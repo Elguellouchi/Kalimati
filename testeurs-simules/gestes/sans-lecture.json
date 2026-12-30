@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "sans-lecture",
- "depuis": 20,
+ "depuis": 22,
  "gestes": [
   {
    "do": "toucher",
@@ -111,6 +111,20 @@
   {
    "do": "defiler",
    "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "x": 312,
+   "y": 44
+  },
+  {
+   "do": "toucher",
+   "x": 148,
+   "y": 702
   },
   {
    "do": "defiler",
