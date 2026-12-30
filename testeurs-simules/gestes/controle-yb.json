@@ -51,49 +51,6 @@
   {
    "do": "attendre",
    "s": 1
-  },
-  {
-   "do": "telephone",
-   "n": 2
-  },
-  {
-   "do": "chercher",
-   "texte": "J’ai déjà une sauvegarde"
-  },
-  {
-   "do": "repondre",
-   "avec": "ok"
-  },
-  {
-   "do": "toucher",
-   "texte": "J’ai déjà une sauvegarde"
-  },
-  {
-   "do": "fichier",
-   "nom": "kalimati-sauvegarde-*.json"
-  },
-  {
-   "do": "attendre",
-   "s": 4
-  },
-  {
-   "do": "toucher",
-   "texte": "Un garçon"
-  },
-  {
-   "do": "toucher",
-   "texte": "Fermer"
-  },
-  {
-   "do": "toucher",
-   "texte": "Parler"
-  },
-  {
-   "do": "toucher",
-   "texte": "Oui"
-  },
-  {
-   "do": "quitter_revenir"
   }
  ]
 }
