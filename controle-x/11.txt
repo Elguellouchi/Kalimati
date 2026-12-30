@@ -1,11 +1,16 @@
 image 11 · 390x664 · téléphone 1
-geste : {"do": "double", "texte": "Moment difficile", "ms": 60}
+geste : {"do": "chercher", "texte": "Fermer"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : button « Moment difficile »
-À CÔTÉ : toucher reçu par : input « Un mot sur ce moment »
-texte « Noté. Moment difficile » centre=(195,222)
-case « Un mot sur ce moment » centre=(195,296)
-texte « 140 caractères au plus » centre=(195,342)
-bouton « Enregistrer le mot » centre=(113,384)
-bouton « Non merci » centre=(256,384)
-bouton « Remplir l’ABC complet » centre=(195,434)
+À CÔTÉ : trouvé après 4 défilement(s)
+bouton « ⵣ Tachelhit Souss & Anti-Atlas · ⵜⴰⵛⵍⵃⵉⵜ » centre=(170,65)
+bouton « Écouter : Tachelhit » centre=(333,65)
+bouton « ⵣ Tamazight Moyen & Haut Atlas · ⵜⴰⵎⴰⵣⵉⵖⵜ » centre=(170,139)
+bouton « Écouter : Tamazight » centre=(333,139)
+bouton « ⵣ Tarifit Rif & Oriental · ⵜⴰⵔⵉⴼⵉⵜ » centre=(170,213)
+bouton « Écouter : Tarifit » centre=(333,213)
+bouton « ⵣ Tamazight IRCAM Standard scolaire · ⵜⴰⵎⴰⵣⵉⵖⵜ » centre=(170,287)
+bouton « Écouter : Tamazight IRCAM » centre=(333,287)
+texte « Les jeux sont complets en français, en darija et en arabe. Dans les autres langues, une partie des jeux est en » centre=(195,357)
+texte « Français, darija, arabe, anglais et espagnol : votre voix, si vous l’enregistrez sur la carte. Autres langues  » centre=(195,430)
+texte « Amazigh (ⵣ) : la carte dit votre voix, enregistrée en mode parent. Sans voix enregistrée, elle reste muette. M » centre=(195,512)
+bouton « Fermer » centre=(195,590)
