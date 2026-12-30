@@ -1,29 +1,6 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "sans-lecture",
- "depuis": 2,
- "gestes": [
-  {
-   "do": "toucher",
-   "x": 92,
-   "y": 700
-  },
-  {
-   "do": "tenir",
-   "x": 310,
-   "y": 116,
-   "s": 3.5
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "internet",
-   "etat": "coupe"
-  },
-  {
-   "do": "quitter_revenir"
-  }
- ]
+ "depuis": 0,
+ "gestes": []
 }
