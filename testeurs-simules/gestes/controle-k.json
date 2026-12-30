@@ -1,0 +1,88 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-k",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "AVS, enseignant"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "La journée en images"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "toucher",
+   "texte": "Ouvrir mon espace"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "toucher",
+   "texte": "Noter une séance"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Démarrer la séance"
+  },
+  {
+   "do": "defiler",
+   "sens": "haut"
+  },
+  {
+   "do": "defiler",
+   "sens": "haut"
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Ma journée"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  }
+ ]
+}
