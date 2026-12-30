@@ -1,0 +1,10 @@
+image 08 · 320x568 · téléphone 1
+geste : {"do": "toucher", "x": 68, "y": 300}
+la page elle-même ne défile pas (une partie peut défiler)
+texte « Touchez une image pour entendre le mot. Les photos viendront après. » centre=(160,24)
+texte « Votre enfant est une fille ou un garçon ? » centre=(160,103)
+bouton « Une fille » centre=(58,162)
+bouton « Un garçon » centre=(143,162)
+texte « Accords mis à jour ✅ » centre=(160,193)
+texte « 🥤 Boire نشرب » centre=(68,308)
+bouton « Afficher ma grille » centre=(160,429)
