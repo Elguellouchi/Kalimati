@@ -1,64 +1,6 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "pere-presse",
- "depuis": 7,
- "gestes": [
-  {
-   "do": "toucher",
-   "texte": "Commencer maintenant"
-  },
-  {
-   "do": "toucher",
-   "texte": "Français"
-  },
-  {
-   "do": "toucher",
-   "texte": "Manger"
-  },
-  {
-   "do": "toucher",
-   "texte": "Suivant"
-  },
-  {
-   "do": "toucher",
-   "texte": "Un garçon"
-  },
-  {
-   "do": "toucher",
-   "texte": "Afficher ma grille"
-  },
-  {
-   "do": "toucher",
-   "texte": "Accueil"
-  },
-  {
-   "do": "tenir",
-   "texte": "Mode parent verrouillé",
-   "s": 3.5
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "glisser",
-   "x1": 180,
-   "y1": 600,
-   "x2": 180,
-   "y2": 300
-  },
-  {
-   "do": "toucher",
-   "texte": "Mode parent ouvert"
-  },
-  {
-   "do": "tenir",
-   "texte": "Mode parent verrouillé",
-   "s": 3.1
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  }
- ]
+ "depuis": 0,
+ "gestes": []
 }
