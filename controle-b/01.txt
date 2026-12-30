@@ -1,0 +1,19 @@
+image 01 · 390x664 · téléphone 1
+geste : {"do": "mesurer"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : mesure : {"langue_du_telephone": "ar-MA", "en_ligne": true, "page": "fr-FR", "sens": "ltr", "heure": "Wed Dec 30 2026 09:10:41"}
+bouton « Langue : Français. Changer de langue » centre=(343,44)
+bouton « Toilettes, 0 sur 4 » centre=(61,117)
+bouton « Pause » centre=(164,117)
+bouton « Aide » centre=(267,117)
+bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(350,117)
+texte « Bienvenue dans Kalimati » centre=(195,318)
+texte « Votre enfant peut dire son premier mot ce soir. Trois minutes, sans compte. Vos données restent dans ce téléph » centre=(195,399)
+bouton « Commencer maintenant » centre=(195,471)
+texte « Les photos et la voix de votre enfant restent dans ce téléphone. Sans compte. » centre=(195,520)
+texte « Vous êtes professionnel ? » centre=(195,554)
+bouton « Accueil » centre=(36,628)
+bouton « Parler » centre=(99,628)
+bouton « Jeux » centre=(163,628)
+bouton « Ma journée » centre=(227,628)
+bouton « Émotions » centre=(290,628)
