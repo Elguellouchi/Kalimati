@@ -275,7 +275,7 @@ function consigne(fr, langue, vars) {
       const latins = new Map(); // darija en lettres latines : morceau français → mot du lexique, ou null
       const parts = m.slice(1).map((part) => {
         if (lang === 'dr' && arabeScript(lang) && enArabeDe(part)) return enArabeDe(part); // le même mot, pour la voix
-        if (lang === 'dr' && !arabeScript(lang) && !MOT_EXERCICE.test(key)) {
+        if (lang === 'dr' && !arabeScript(lang)) { // 11.21 : le mot à écrire aussi (« Nketbou l-kelma : rass », plus « tête ») ; ses lettres restent arabes
           latins.set(part, motLatin(part));
           return latins.get(part) || part;
         }

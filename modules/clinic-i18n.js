@@ -154,7 +154,8 @@ const PORTE_ATELIERS = {
   nl: 'Ateliers', tr: 'Atölyeler', zh: '工作坊', ar: 'ورشات', dr: 'الورشات',
 };
 export const nomsDesPortes = (lang) => ({
-  jeux: localeUi('session', lang, getDarijaScript()), ateliers: PORTE_ATELIERS[lang] || PORTE_ATELIERS.fr,
+  jeux: localeUi('session', lang, getDarijaScript()), // 11.21 : en lettres latines, le bouton s'écrit « L-warachat » (ecriture-latine.js)
+  ateliers: lang === 'dr' && getDarijaScript() === 'latin' ? 'L-warachat' : PORTE_ATELIERS[lang] || PORTE_ATELIERS.fr,
 });
 
 export function clinicT(key, langue = 'fr', vars) {

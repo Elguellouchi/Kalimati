@@ -40,19 +40,22 @@ export const arabicText = (text, lang = current) => (ditEnArabe(lang) ? toArabic
 // traduction que les lettres arabes, puis s'écrit en lettres latines. Un mot inconnu dans un texte français d'adulte : le texte entier reste.
 const MAJUSCULE = /^[^\p{L}]*\p{Lu}/u;
 const COEUR = /[\p{L}\p{N}](?:[\s\S]*[\p{L}\p{N}])?/u;
-const DEBUT = /^([^\p{L}\p{N}]*)(\p{Ll})/u;
+const DEBUT = /^([^\p{L}\p{N}]*)(\p{Ll})|([.!?] [^\p{L}\p{N}]*)(\p{Ll})/gu; // le début du texte, et celui de chaque phrase
 function ecrireLatin(value) {
   const arabe = LETTRE_ARABE.test(value);
   const note = noteEcran(value);
   if (!arabe && (note?.lang === 'dr' || !MOT_LATIN.test(value))) return value;
   let source = toArabic(value, 'dr');
-  if (!arabe && note?.jumeau && (source === value || hasFrench(source))) source = value.replace(COEUR, () => COEUR.exec(note.jumeau)?.[0] || note.jumeau); // les dessins et les signes autour restent
+  if (!arabe && note?.jumeau && (source === value || hasFrench(source))) { // les dessins et les signes autour restent
+    const jumeau = toArabic(note.jumeau, 'dr'); // un mot français peut rester dans le jumeau : « نكتبو الكلمة: tête »
+    source = value.replace(COEUR, () => COEUR.exec(jumeau)?.[0] || jumeau);
+  }
   if (!LETTRE_ARABE.test(source)) return value;
   const latin = enLettresLatines(source, { entier: !arabe });
   if (latin === null) return value;
   // Une phrase commence par une majuscule, comme les textes déjà écrits ; un mot seul garde l'écriture de la table.
   const grande = arabe ? /[ \u00a0]/.test(value.trim()) || /[?!.…؟]\s*$/.test(value) : MAJUSCULE.test(value);
-  return grande ? latin.replace(DEBUT, (_, avant, lettre) => avant + lettre.toUpperCase()) : latin;
+  return grande ? latin.replace(DEBUT, (_, avant, lettre, point, suite) => (lettre ? avant + lettre.toUpperCase() : point + suite.toUpperCase())) : latin;
 }
 // Le même texte, comme l'écran l'écrit : titre d'une feuille, fenêtre du téléphone.
 export const texteEcran = (text, lang = current) => (wantsArabic(lang) ? toArabic(text, lang) : lang === 'dr' ? ecrireLatin(String(text ?? '')) : text);

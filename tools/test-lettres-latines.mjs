@@ -135,6 +135,18 @@ assert.ok(vues.every((v) => v.endsWith('/ chat')), 'ce qui est marqué translate
 assert.equal(getDarijaScript(), 'latin');
 ok('La même page passe du latin à l’arabe et au français, sans rien perdre');
 
+// 5 bis. Un mot glissé dans une phrase est en darija lui aussi : le mot à écrire (T.4), le mot de départ (C.4), le titre d'un puzzle.
+{
+  const S = await M('modules/section-i18n.js'); setDarijaScript('latin'); S.setActiveLang('dr'); await ecran.syncArabicScreen('dr');
+  const X = await M('modules/ex-i18n.js'); const { CATALOG } = await M('modules/catalog.js'); const { darijaOf } = await M('modules/word-lang.js'); const restes = [];
+  const emprunt = (fr) => { const d = darijaOf(fr); return [d?.lat, d && enLettresLatines(d.ar)].some((x) => String(x).toLowerCase() === fr.toLowerCase()); }; // « kiwi », « panda » : le même mot
+  for (const c of CATALOG.filter((x) => !emprunt(x.fr))) for (const t of [X.exTx(`Écris le mot : ${c.fr}`, 'dr'), S.tx('exShowGoesWith', 'dr', { word: c.fr }), X.exTx(`Puzzle : ${c.fr}`, 'dr'), X.exTx(`Montre-moi ce qui va avec : ${c.fr}`, 'dr')]) {
+    const vu = ecran.texteEcran(t); if (vu.endsWith(` ${c.fr}`)) restes.push(vu);
+  }
+  assert.deepEqual(restes, []);
+  ok(`${CATALOG.length} mots de jeux glissés dans quatre phrases : jamais le mot français`);
+}
+
 // 6. Hors ligne : les deux fichiers neufs sont dans la liste gardée par le téléphone.
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 for (const f of ['ecriture-latine.js', 'section-i18n-dr-latin.js']) assert.ok(sw.includes(`./modules/${f}`), `${f} manque dans sw.js`);

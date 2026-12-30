@@ -111,6 +111,7 @@ await check('A15-45 : remettre les histoires garde celles du parent et les voix 
 
 // ---------- Consignes ----------
 const { exTx, missingExTranslations, clearMissingExTranslations } = await load('modules/ex-i18n.js');
+const { displayWord } = await load('modules/word-lang.js');
 const { getErrorLogSnapshot } = await load('modules/error-log.js');
 await check('A15-27 : une consigne complétée en arabe n’est plus notée comme un manque', () => {
   enLangue('dr'); clearMissingExTranslations();
@@ -141,7 +142,9 @@ await check('A15-31 : en lettres latines, un mot qui manque fait passer toute la
   for (const t of ['Montre-moi ce qui sert à couper', 'Montre : le chat sur la boîte', 'Remets les étapes dans l’ordre']) assert.ok(!LATIN.test(exTx(t, 'dr')), `${t} → ${exTx(t, 'dr')}`);
   for (const g of [...GROUPS, ...FUNCTIONS]) { const mot = g.label.toLowerCase(); const dit = exTx(`Montre-moi ${mot}`, 'dr'); assert.ok(!dit.includes(mot) && !(LATIN.test(dit) && /[\u0600-\u06FF]/.test(dit)), dit); }
   assert.equal(langues.getDarijaScript(), 'latin', 'le choix de la famille est remis');
-  assert.match(exTx('Écris le mot : eau', 'dr'), /^Nketbou lkelma : eau$/);
+  // 11.21 : les lettres à poser sont arabes dans les deux écritures ; le mot demandé est donc en darija, plus en français.
+  assert.equal(exTx('Écris le mot : eau', 'dr'), `Nketbou lkelma : ${displayWord('eau', 'dr', 'latin')}`);
+  assert.ok(!/ eau$/.test(exTx('Écris le mot : eau', 'dr')));
   enLangue('fr');
 });
 await check('A12-03 : « sur la boîte » n’est plus « d’une boîte » en arabe', () => {
