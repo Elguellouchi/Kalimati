@@ -1,0 +1,10 @@
+image 01 · 320x568 · téléphone 1
+geste : {"do": "toucher", "texte": "Commencer maintenant"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Commencer maintenant »
+bouton « Plus tard » centre=(270,54)
+texte « Quelle langue parlez-vous à la maison ? » centre=(160,165)
+texte « Vous pourrez changer plus tard. » centre=(160,224)
+bouton « 🇫🇷 Français La grille en français » centre=(160,287)
+bouton « 🇲🇦 Darija بالعربية · écriture arabe » centre=(160,359)
+bouton « 🌙 العربية Arabe littéraire » centre=(160,431)

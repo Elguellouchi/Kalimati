@@ -1,0 +1,12 @@
+image 06 · 320x568 · téléphone 1
+geste : {"do": "chercher", "texte": "Afficher ma grille"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : trouvé après 1 défilement(s)
+texte « Touchez une image pour entendre le mot. Les photos viendront après. » centre=(160,24)
+texte « Votre enfant est une fille ou un garçon ? » centre=(160,103)
+bouton « Une fille » centre=(58,162)
+bouton « Un garçon » centre=(143,162)
+texte « Pour dire « contente » ou « content ». » centre=(160,193)
+texte « 🍽️ Manger ناكل » centre=(68,308)
+texte « 🥤 Boire نشرب » centre=(160,308)
+bouton « Afficher ma grille » centre=(160,429)

@@ -1,0 +1,16 @@
+image 12 · 320x568 · téléphone 1
+geste : {"do": "toucher", "texte": "Langue"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button#btn-lang « Langue : Français. Changer de langue »
+texte « 🌍 Langue / اللغة / Language » centre=(150,55)
+bouton « Écouter l’aide pour choisir la langue » centre=(76,102)
+bouton « 🇫🇷 Français » centre=(135,164)
+bouton « Écouter : Français » centre=(263,164)
+bouton « 🇲🇦 Darija » centre=(135,233)
+bouton « Écouter : Darija » centre=(263,233)
+bouton « 🌙 العربية » centre=(135,302)
+bouton « Écouter : العربية » centre=(263,302)
+bouton « 🇬🇧 English Games: partly in French » centre=(135,382)
+bouton « Écouter : English » centre=(263,382)
+bouton « 🇪🇸 Español Juegos: en parte en francés » centre=(135,472)
+bouton « Écouter : Español » centre=(263,472)
