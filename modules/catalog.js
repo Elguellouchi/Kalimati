@@ -219,8 +219,9 @@ export function isConceptHidden(concept) {
   return Boolean(s && hiddenConceptSlugs.has(s)) || attendSonMot(concept);
 }
 // 11.07 (réponse 8) : le mot « joues » (😊), qui disait « لعب » (jeu), est devenu « visage » : « وجه » en darija, avec son son d'Achird.
-// Un mot écrit dans cette liste n'est proposé par aucun jeu en darija tant que son son n'est pas livré. Aucun mot n'attend plus.
-const ATTENDENT_LEUR_SON = new Set([]);
+// Un mot écrit dans cette liste n'est proposé par aucun jeu en darija tant que son son n'est pas livré.
+// 11.19 : « triangle ». Aziz a refusé son ancien son le 30/12/2026. Il revient avec le nouveau : l'enlever d'ici et de tools/attendent-leur-son.mjs.
+const ATTENDENT_LEUR_SON = new Set(['triangle']);
 export const attendSonMot = (concept) => getActiveLang() === 'dr' && ATTENDENT_LEUR_SON.has(slug(concept?.fr || concept?.id || ''));
 // === [FIN MODIF v10.9-lot-A] ===
 

@@ -28,6 +28,13 @@ La demande, le 30 décembre 2026 : une orthophoniste veut enregistrer les sons a
 | Vraie darija | `modules/darija-des-jeux.js`. Une question n'est jamais à moitié darija. |
 | Page partagée | `modules/impression.js` écrit le sens de lecture. `data-arabe="ecole"` donne un seul arabe aux pages des professionnels. |
 
+## Les sons du 17e passage
+Aziz a écouté les 69 sons le 30 décembre à 18:48 : 66 acceptés, 3 à refaire.
+- **66 sons rangés**, chacun avec l'essai qu'il a choisi : 52 nouveaux, 2 anciens remplacés (vélo, puzzle) et 12 anciens confirmés. Comparés à la page d'écoute, image audio par image audio : 66 sur 66 identiques, sur 3 978 images. Aucun réencodage ; seul le volume est réglé, par pas sans perte.
+- **« Il se coiffe » et « Papa demande : On dort ? »** gardent leur ancienne phrase, entière, avec sa voix enregistrée.
+- **« Triangle »** : l'ancien son est refusé, donc retiré. En attendant, aucun jeu en darija ne propose ce mot seul. « Triangle bleu », « petit triangle vert » et les autres se disent avec leur ancienne phrase, enregistrée. La voix du téléphone ne le dit dans aucun jeu.
+- **Pourquoi ces trois-là, d'après la mesure** (il ne l'a pas dit) : le « ط » de « كيمشط » fondait dans le mot suivant ; le premier « ن » de « ننعسو » était deux fois trop court ; le début de « موتلّات » était coupé. La consigne donnée à la voix a changé pour chacun.
+
 ## Les causes
 - **Les verbes** : la table des verbes n'avait que l'arabe de l'école. La darija existait pour 17 verbes, sans être utilisée dans 15 cas.
 - **La page à l'envers** : le fichier partagé n'écrivait pas son sens de lecture. L'autre façon de partager, elle, l'écrivait. Toutes les pages envoyées ont été relues.
@@ -69,15 +76,14 @@ Cas semblables, trouvés en cherchant :
 - **D'autres messages** bougeaient la page sans besoin : l'éditeur de carte et les paquets d'images.
 
 ## Exigences non faites et pourquoi
-- **55 sons** sont fabriqués (17e passage), pas encore dans l'application. Un texte est à refaire : « ماما كتسول: نخرجو؟ ». Aucun n'entre sans l'écoute d'Aziz.
-- **13 sons déjà présents** n'ont jamais été écoutés par lui. Ils sont sur la même page d'écoute, avec « بيكالا » et « پازل ».
+- **4 sons sont à refaire** (18e passage) : « كيمشط شعرو », « بابا كيسول: ننعسو؟ », « ماما كتسول: نخرجو؟ » et « موتلّات » (triangle). **Tant que « triangle » n'a pas son nouveau son, cette version ne doit pas être publiée** : la liste `tools/attendent-leur-son.mjs` le dit.
 - **36 textes de la fenêtre** (n° 405 à 440), **31 écritures en lettres latines** (n° 441 à 471) et **7 phrases des réparations** (n° 472 à 478) attendent sa lecture.
 - **Deux écritures en lettres latines** diffèrent déjà dans l'application : « njma » et « nejma », « Murab3a » et « mrebba3 ». Une seule restera, après sa réponse.
 - **Les 8 autres défauts des testeurs simulés** sont proposés, pas décidés. Rien n'est fait.
 
 ## Défauts connus qui restent
 1. Dans les jeux, d'autres phrases restent en arabe de l'école : « ما اسمك؟ » (H.1), la météo (U.4), le repas (V.1 à V.3), et environ 150 textes en tout. Ils sont déjà dans le tableau « Arabe classique par écran », avec une proposition, et attendent la lecture d'Aziz.
-2. Un mot en darija prend la place du mot d'avant dans C.9 seulement quand son son existe. Jusqu'aux nouveaux sons, 26 verbes restent en arabe de l'école.
+2. Dans C.9, un seul verbe sur 45 reste en arabe de l'école : « se coiffe », dont le son est à refaire.
 3. Hors du cabinet, les écrans d'adulte mélangent encore la darija et l'arabe de l'école. C'était déjà là.
 4. L'objectif D.3 demande 3 chansons différentes. En arabe et en darija, il n'y en a que 2 : il ne peut pas être atteint. C'était déjà là en lettres arabes. En lettres latines, les 3 chansons étaient en français. Il faut écrire une troisième chanson, avec les mots d'Aziz.
 5. Un mot changé après « le » ou « la » en français, ou collé à un autre mot en darija, ne change pas dans la phrase. C'est voulu : la phrase serait fausse. L'adulte peut changer la phrase entière.
@@ -88,6 +94,7 @@ Cas semblables, trouvés en cherchant :
 10. En arabe, une seule carte (« الأخصائي / الأخصائية ») reste un peu coupée, sur un téléphone de 360 points de type iPhone.
 11. En amazigh, de 1 à 17 mots sur 93 restent coupés sur les petites cartes. C'était déjà là, un peu plus souvent. Le travail sur l'amazigh est en pause.
 12. À 320 points, « Pause » s'écrit « Pau… » dans la barre du haut. C'était déjà là.
+13. En darija, au moins 83 jeux sur 134 disent encore un ou plusieurs sons plus anciens, de la même voix, qui ne sont pas dans la liste des sons acceptés par Aziz : 616 sons différents. Les plus entendus : « مزيان بزاف! » et « زوين » (plus de 20 jeux chacun). Aucun jeu n'a parlé avec la voix du téléphone. Compté en ouvrant chaque jeu plus de 50 fois, avec des touchers au hasard, cadenas fermé. Le nombre peut être un peu plus grand. Le détail par jeu n'est pas dans le dépôt.
 
 ## Tests lancés et résultat
 - `npm test` : 165 contrôles, 165 bons.
@@ -101,5 +108,5 @@ Cas semblables, trouvés en cherchant :
 Des navigateurs de type iPhone et Android, sur les machines de GitHub. **Aucun vrai téléphone, aucune vraie tablette, aucun vrai micro.** Le bouton « retour » d'Android, fenêtre ouverte, n'a pas été essayé. Aucun parent ni professionnel ne l'a essayé.
 
 ## Questions pour Aziz
-- Les sons, après son écoute.
+- Les 4 sons à refaire, après son écoute.
 - La mise en ligne, seulement quand il aura tout vu.

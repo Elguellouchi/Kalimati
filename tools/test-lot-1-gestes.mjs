@@ -71,7 +71,7 @@ const notes = async () => normalizeCarnet(await db.getSetting(CARNET_KEY, [])).l
 const espace = async (id, parent) => { state.parent = parent; app.renderAll(); app.openSpace(id); await dodo(60); await jusque(() => vue.firstChild && !vue.querySelector('.skeleton'), 3000); };
 
 // T2, en vrai : « ＋ Noter » touché deux fois.
-await espace('home', true);
+await espace('home', true); await jusque(() => vue.querySelector('.carnet-quick-btn'), 3000); // machine chargée : l'accueil arrive en deux temps
 const plus = vue.querySelector('.carnet-quick-btn'); vrai(plus, 'T2 : « ＋ Noter » est sur l’accueil de l’adulte');
 const fenetre = () => document.querySelectorAll('[data-fenetre="carnet-choix"]').at(-1);
 const choixDe = (motif) => fenetre()?.querySelectorAll('button').find((b) => motif.test(texte(b)));
