@@ -73,6 +73,12 @@ TEMOINS_JS = r"""(() => {
   try { Object.defineProperty(Navigator.prototype, 'clipboard', { configurable: true, get: () => presse }); } catch { /* refusé */ }
 })();"""
 
+# Pour les profils de contrôle : quel bouton reçoit vraiment le toucher.
+CLICS_JS = r"""(() => {
+  const nom = (e) => e ? `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''} « ${(e.getAttribute?.('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50)} »` : 'rien';
+  for (const t of ['contextmenu', 'click']) window.addEventListener(t, (ev) => { try { window.__noter(t === 'click' ? 'toucher reçu par' : 'appui long vu par', nom(ev.target.closest?.('button,a,summary,label,li,input') || ev.target)); } catch { /* page fermée */ } }, true);
+})();"""
+
 # Les rectangles des lettres et des chiffres visibles (pas les dessins), pour les flouter.
 LETTRES_JS = r"""() => {
   const v = window.visualViewport; const out = []; const rg = document.createRange();
@@ -116,7 +122,10 @@ class Telephone(Browser):
         self.presse, self.choix, self.en_main, self.reponse = "", None, None, "annuler"
         self.a_ranger, self.telephones, self.numero, self.a_nous = [], {}, 0, False
         self.fichiers = sortie / "fichiers-du-telephone"
-        self.browser = getattr(pw, self.engine).launch(headless=True)
+        self.fenetres, self.debit = {}, profil.get("reglages", {}).get("internet") == "lent"
+        # « micro » : un faux micro et une fausse caméra existent, et le téléphone refuse de les prêter.
+        faux = ["--use-fake-device-for-media-stream"] if self.engine == "chromium" and profil.get("reglages", {}).get("micro") else []
+        self.browser = getattr(pw, self.engine).launch(headless=True, args=faux)
         self.prendre(1)
 
     # --- un ou deux téléphones ---
@@ -133,6 +142,8 @@ class Telephone(Browser):
             contexte.expose_binding("__coller", lambda src: self.presse)
             contexte.expose_binding("__recevoir", lambda src, nom, b64: self.recevoir(nom, b64))
             contexte.add_init_script(TEMOINS_JS)
+            if r.get("clics"):
+                contexte.add_init_script(CLICS_JS)
             contexte.on("request", self.guetter)
             contexte.on("page", self.onglet)
             self.telephones[n] = {"contexte": contexte, "pages": []}
@@ -160,6 +171,8 @@ class Telephone(Browser):
 
     def ouvrir(self):
         self.surveiller(self.nouvelle_page())
+        if self.debit:
+            self.ralentir()
         try:
             self.page.goto(URL, wait_until="domcontentloaded", timeout=60000)
         except Exception as e:  # hors ligne sans copie : c'est ce que la personne voit
@@ -248,6 +261,12 @@ class Telephone(Browser):
         cdp.send("Input.synthesizeScrollGesture", {"x": x, "y": y, "yDistance": -dy, "gestureSourceType": "touch", "speed": 1200})
         cdp.detach()
 
+    def ralentir(self):
+        """Un internet lent (2 secondes d'attente, 50 Ko par seconde), possible seulement sur le type Android."""
+        cdp = self.context.new_cdp_session(self.page)
+        cdp.send("Network.enable")
+        cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": 2000, "downloadThroughput": 50000, "uploadThroughput": 20000})
+
     def geste(self, g):
         quoi = g["do"]
         if quoi in ("toucher", "tenir", "double"):
@@ -260,7 +279,7 @@ class Telephone(Browser):
             else:
                 self.cmd_tap([x, y])
                 if quoi == "double":
-                    self.pump(120)
+                    self.pump(int(g.get("ms", 120)))
                     self.cmd_tap([x, y])
         elif quoi == "ecrire":
             r = self.cmd_type([str(g.get("texte", ""))])
@@ -308,6 +327,23 @@ class Telephone(Browser):
         elif quoi == "tourner":
             t = self.page.viewport_size
             self.page.set_viewport_size({"width": t["height"], "height": t["width"]})
+        elif quoi == "fenetre":  # une deuxième fenêtre de Kalimati dans le même téléphone
+            self.fenetres.setdefault(1, self.pages[0])
+            n = int(g["n"])
+            if n not in self.fenetres:
+                self.ouvrir()
+                self.fenetres[n] = self.page
+            else:
+                self.pages.remove(self.fenetres[n])
+                self.pages.append(self.fenetres[n])
+                self.page.bring_to_front()
+            self.vie.append(f"fenêtre {n} de Kalimati")
+        elif quoi == "horloge":  # le téléphone change de jour ou d'heure
+            self.context.clock.set_system_time(g["date"])
+            self.vie.append(f"le téléphone est maintenant au {g['date']}")
+        elif quoi == "mesurer":
+            self.vie.append("mesure : " + json.dumps(self.page.evaluate("""() => ({ langue_du_telephone: navigator.language, en_ligne: navigator.onLine,
+              page: document.documentElement.lang, sens: document.documentElement.dir, heure: new Date().toString().slice(0, 24) })"""), ensure_ascii=False))
         elif quoi == "attendre":
             self.pump(int(min(20, float(g.get("s", 2))) * 1000))
         else:

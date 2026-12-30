@@ -99,6 +99,118 @@
    "locale": "es-ES",
    "depart": "téléphone vide",
    "reglages": {}
+  },
+  {
+   "id": "controle-a",
+   "telephone": "Galaxy S24",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-b",
+   "telephone": "iPhone 13",
+   "moteur": "webkit",
+   "locale": "ar-MA",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-c",
+   "telephone": "iPhone SE",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-d",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-e",
+   "telephone": "Galaxy A55",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-f",
+   "telephone": "iPhone 13",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-g",
+   "telephone": "iPhone 14 Plus",
+   "moteur": "webkit",
+   "locale": "es-ES",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-h",
+   "telephone": "Pixel 7",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true,
+    "micro": "refusé"
+   }
+  },
+  {
+   "id": "controle-i",
+   "telephone": "Galaxy S24",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true,
+    "internet": "lent"
+   }
+  },
+  {
+   "id": "controle-j",
+   "telephone": "Galaxy S9+",
+   "moteur": "chromium",
+   "locale": "ar-MA",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-k",
+   "telephone": "Galaxy Tab S9",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
   }
  ]
 }
