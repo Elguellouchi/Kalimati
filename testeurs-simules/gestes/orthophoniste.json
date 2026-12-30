@@ -1,6 +1,11 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "orthophoniste",
- "depuis": 0,
- "gestes": []
+ "depuis": 1,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Orthophoniste"
+  }
+ ]
 }
