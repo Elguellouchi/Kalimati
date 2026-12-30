@@ -129,7 +129,7 @@ export const MESSAGES_ADULTES = {
   sauv_barre_sans: t('Dernière sauvegarde : {quand}, sans les photos ni les voix.', 'Akher nouskha: {quand}, bla tsawer w bla aswat.', 'آخر نسخة: {quand}، بلا تصاور وبلا أصوات.', 'آخر نسخة احتياطية: {quand}، من دون الصور والأصوات.'),
   sauv_barre_sans_fiche: t('Dernière sauvegarde : {quand}, sans la fiche « Sur moi ».', 'Akher nouskha: {quand}, bla l-wer9a « عليا ».', 'آخر نسخة: {quand}، بلا الورقة « عليا ».', 'آخر نسخة احتياطية: {quand}، من دون ورقة « عني ».'),
   sauv_barre_medias: t('Dernière sauvegarde : {quand}. Photos et voix : {medias}.', 'Akher nouskha: {quand}. T-tsawer w l-aswat: {medias}.', 'آخر نسخة: {quand}. التصاور والأصوات: {medias}.', 'آخر نسخة احتياطية: {quand}. الصور والأصوات: {medias}.'),
-  sauv_pastille: t('Sauvegarde · incomplète', 'N-nouskha · na9ssa', 'النسخة · ناقصة', 'النسخة الاحتياطية · ناقصة'),
+  sauv_pastille: t('Sauvegarde · partielle', 'N-nouskha · na9ssa', 'النسخة · ناقصة', 'النسخة · ناقصة'),
   sauv_progres_sans: t('Sans les photos ni les voix', 'Bla tsawer w bla aswat', 'بلا تصاور وبلا أصوات', 'من دون الصور والأصوات'),
   sauv_progres_sans_fiche: t('Sans la fiche « Sur moi »', 'Bla l-wer9a « عليا »', 'بلا الورقة « عليا »', 'من دون ورقة « عني »'),
   sauv_progres_medias: t('Photos et voix à refaire', 'T-tsawer w l-aswat khasshoum nouskha jdida', 'التصاور والأصوات خاصهم نسخة جديدة', 'الصور والأصوات تحتاج إلى نسخة جديدة'),

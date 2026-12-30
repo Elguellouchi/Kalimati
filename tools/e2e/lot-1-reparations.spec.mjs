@@ -105,7 +105,7 @@ test('Lot 1 f — la sauvegarde : le nom du fichier, « Je l’ai trouvé », et
   await page.locator('#export').click(); await expect(page.locator('#backup-save')).toBeVisible(); const attente = page.waitForEvent('download'); await page.locator('#backup-save').click(); const fait = await attente;
   const panneau = page.locator('#backup-panel'); await expect(panneau).toContainText(fait.suggestedFilename()); await expect(panneau).toContainText('Vérifiez qu’il est bien là'); await expect(panneau).toContainText('ne sont pas dedans'); await expect(panneau).not.toContainText('téléchargée'); await largeur(page, 'la sauvegarde');
   const date = () => page.evaluate(async () => (await (await import(new URL('db.js', location.href).href)).getSetting('lastBackupAt')) || 0); expect(await date(), 'pas datée avant que l’adulte ait trouvé le fichier').toBe(0);
-  await panneau.getByRole('button', { name: 'Je l’ai trouvé' }).click(); await expect(panneau).toContainText('Gardez aussi une copie ailleurs'); expect(await date()).toBeGreaterThan(0);
+  await panneau.getByRole('button', { name: 'Je l’ai trouvé' }).click(); await expect(panneau).toContainText('Gardez aussi une copie ailleurs'); await expect.poll(date, 'datée, une fois écrite dans le téléphone').toBeGreaterThan(0);
   const contenu = readFileSync(await fait.path()); const dialogues = []; page.on('dialog', async (d) => { dialogues.push(d.message()); await d.accept(); });
   const relue = page.waitForEvent('load'); await page.locator('#import').setInputFiles({ name: fait.suggestedFilename(), mimeType: 'application/json', buffer: contenu }); await relue;
   expect(dialogues.join('\n')).toContain('Les photos et les voix ne sont pas dedans.');
@@ -141,10 +141,10 @@ test('Lot 1 h — sauvegardé hier sans les photos ni les voix : tous les écran
   }, voix);
   await hier(true); await unlockParent(page); await accueilAdulte(page);
   const note = page.locator('.adult-door-note'); const pastille = page.locator('#backup-pill-label'); const barre = page.locator('#backup-age'); const rappel = page.locator('#backup-reminder');
-  await expect(note).toHaveText('Sauvegardé, sans les photos ni les voix'); await expect(pastille).toHaveText('Sauvegarde · incomplète'); await largeur(page, 'l’accueil');
+  await expect(note).toHaveText('Sauvegardé, sans les photos ni les voix'); await expect(pastille).toHaveText('Sauvegarde · partielle'); await largeur(page, 'l’accueil');
   const entiere = (locator) => locator.evaluate((el) => { const r = el.getBoundingClientRect(); return el.scrollWidth <= el.clientWidth + 1 && r.left >= 0 && r.right <= innerWidth + 1; }); expect(await entiere(page.locator('#backup-pill')), 'la pastille est entière').toBe(true);
   await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click(); await expect(page.locator('.pg-kpi.sauvegarde')).toContainText('Sans les photos ni les voix'); await expect(page.locator('.pg-kpi.sauvegarde')).toHaveClass(/due/);
-  await reglages(page); await expect(barre).toHaveText(/Dernière sauvegarde : hier, sans les photos ni les voix\./); await expect(page.locator('.hub-sauvegarde .hub-note')).toContainText('sans les photos ni les voix'); await expect(rappel).toContainText('Sauvegardé, sans les photos ni les voix.'); await largeur(page, 'le rappel'); await pasDeRouge(page, '#backup-reminder');
+  await reglages(page); await expect(barre).toHaveText('⚠️ Dernière sauvegarde : hier, sans les photos ni les voix.'); await expect(page.locator('.hub-sauvegarde .hub-note')).toContainText('sans les photos ni les voix'); await expect(rappel).toContainText('Sauvegardé, sans les photos ni les voix.'); await largeur(page, 'le rappel'); await pasDeRouge(page, '#backup-reminder');
   await expect(page.getByLabel('Ajouter aussi les photos et les voix')).not.toBeChecked();
   // Darija et arabe : les mêmes endroits, sans français, et rien ne dépasse.
   for (const lang of ['dr', 'ar']) {
