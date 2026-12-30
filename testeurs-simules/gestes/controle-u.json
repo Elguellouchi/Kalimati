@@ -1,0 +1,72 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-u",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler",
+   "n": 2
+  },
+  {
+   "do": "attendre",
+   "s": 4
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "glisser",
+   "x1": 196,
+   "y1": 600,
+   "x2": 196,
+   "y2": 250
+  },
+  {
+   "do": "glisser",
+   "x1": 100,
+   "y1": 390,
+   "x2": 100,
+   "y2": 200
+  },
+  {
+   "do": "toucher",
+   "texte": "Manger"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler",
+   "n": 2
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  }
+ ]
+}
