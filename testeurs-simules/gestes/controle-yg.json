@@ -4,23 +4,82 @@
  "depuis": 0,
  "gestes": [
   {
-   "do": "internet",
-   "etat": "coupe"
+   "do": "toucher",
+   "texte": "Parler"
   },
   {
-   "do": "attendre",
-   "s": 1
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "chercher",
+   "texte": "Taille"
+  },
+  {
+   "do": "choisir",
+   "texte": "Taille des cartes dans la grille",
+   "option": "Petites"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
   },
   {
    "do": "toucher",
    "texte": "Parler"
   },
   {
-   "do": "quitter_revenir"
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
   },
   {
-   "do": "attendre",
-   "s": 2
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "chercher",
+   "texte": "Taille"
+  },
+  {
+   "do": "choisir",
+   "texte": "Taille des cartes dans la grille",
+   "option": "Grandes"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "chercher",
+   "texte": "Taille"
+  },
+  {
+   "do": "choisir",
+   "texte": "Taille des cartes dans la grille",
+   "option": "Très grandes"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
   },
   {
    "do": "toucher",
