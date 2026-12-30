@@ -1,7 +1,7 @@
 image 03 · 640x1024 · téléphone 1
-geste : {"do": "toucher", "texte": "🍽️ Manger"}
+geste : {"do": "toucher", "texte": "🥤 Boire"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : button « 🍽️Mangerناكل »
+À CÔTÉ : toucher reçu par : button « 🥤Boireنشرب »
 bouton « Retour » centre=(598,54)
 texte « Choisissez 1 à 3 mots pour commencer » centre=(320,150)
 bouton « 👩 Maman ماما » centre=(110,237)
