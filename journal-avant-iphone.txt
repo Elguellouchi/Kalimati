@@ -1,0 +1,14 @@
+
+Running 9 tests using 3 workers
+
+  ✓  3 [iphone] › tools/controle-latin/regards.spec.mjs:47:3 › écrans latin (27.6s)
+  ✓  1 [iphone] › tools/controle-latin/regards.spec.mjs:30:30 › jeux latin 1 (36.8s)
+  ✓  2 [iphone] › tools/controle-latin/regards.spec.mjs:30:30 › jeux latin 0 (37.6s)
+  ✓  4 [iphone] › tools/controle-latin/regards.spec.mjs:30:30 › jeux arabe 0 (30.5s)
+  ✓  6 [iphone] › tools/controle-latin/regards.spec.mjs:47:3 › écrans arabe (21.8s)
+  ✓  5 [iphone] › tools/controle-latin/regards.spec.mjs:30:30 › jeux arabe 1 (30.7s)
+  ✓  9 [iphone] › tools/controle-latin/regards.spec.mjs:47:3 › écrans fr (20.2s)
+  ✓  7 [iphone] › tools/controle-latin/regards.spec.mjs:30:30 › jeux fr 0 (29.8s)
+  ✓  8 [iphone] › tools/controle-latin/regards.spec.mjs:30:30 › jeux fr 1 (29.8s)
+
+  9 passed (1.6m)
