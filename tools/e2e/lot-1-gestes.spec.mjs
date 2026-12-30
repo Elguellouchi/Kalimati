@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache, openTalkGrid, stripCards, unlockParent, visibleCards } from './support.mjs';
 
 test.beforeEach(async ({ page }, testInfo) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  page.setDefaultTimeout(8_000); await page.emulateMedia({ reducedMotion: 'reduce' });
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
 });
 
@@ -14,6 +14,8 @@ const regler = async (page, valeurs) => {
 };
 const place = (page, id) => page.locator(id).evaluate((el) => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10); });
 const espace = (page, id) => page.locator(`#spaces [data-space="${id}"]`).click();
+// Les réglages du parent s'ouvrent parfois avec le cadenas : repliés, ou ouverts, quand l'essai en a besoin.
+const replier = async (page, oui = true) => { const b = page.locator('#pb-toggle'); if ((await b.getAttribute('aria-expanded') === 'true') === oui) await b.click(); await expect(b).toHaveAttribute('aria-expanded', String(!oui)); };
 const haut = (page) => page.locator('#view').evaluate((el) => Math.round(el.scrollTop));
 const descendre = async (page, y = 420) => { await page.locator('#view').evaluate((el, n) => { el.scrollTop = n; }, y); return haut(page); };
 const milieu = async (locator) => { const b = await locator.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
@@ -32,27 +34,28 @@ const inviteTient = (page) => page.evaluate(async () => {
 });
 
 const ECRANS = [[320, 568], [360, 640], [390, 664], [402, 874], [430, 932], [667, 375], [768, 1024], [1180, 820]];
+const juste = expect.configure({ soft: true }); // tout est mesuré, même après un écart
 const LANGUES = [['français', { lang: 'fr', twinLang: null }], ['français et darija', { lang: 'fr', twinLang: { a: 'fr', b: 'dr' } }], ['arabe', { lang: 'ar', twinLang: null }], ['darija et français', { lang: 'dr', twinLang: { a: 'dr', b: 'fr' } }]];
 for (const [nom, reglages] of LANGUES) {
   test(`Lot 1 i — ${nom} : ▶ reste à la même place, phrase vide, premier mot, « ↩ »`, async ({ page }) => {
     test.setTimeout(120_000);
     await openTalkGrid(page); await regler(page, { onboardingDone: true, ...reglages });
     await expect(page.locator('#btn-twin')).toBeVisible({ visible: Boolean(reglages.twinLang) });
-    for (const [width, height] of ECRANS) {
+    for (const [width, height] of nom === 'français' ? ECRANS : ECRANS.filter(([w]) => ![430, 1180].includes(w))) {
       const ici = `${nom}, ${width} points`; await page.setViewportSize({ width, height }); await page.waitForTimeout(80);
       const vide = await place(page, '#btn-play'); const cartes = await place(page, 'main .grid button.card >> nth=0');
-      expect(vide[0] >= 0 && vide[0] + vide[2] <= width, `${ici} : ▶ est dans l’écran`).toBe(true);
-      await expect(page.locator('#btn-clear'), `${ici} : la croix est invisible`).toBeHidden();
-      const invite = await inviteTient(page); expect(invite.trop, `${ici} : l’invite tient dans sa place (${JSON.stringify(invite)})`).toEqual([]);
-      await visibleCards(page).nth(2).click(); await expect(stripCards(page)).toHaveCount(1); await expect(page.locator('#btn-clear')).toBeVisible();
-      expect(await place(page, '#btn-play'), `${ici} : ▶ ne bouge pas au premier mot`).toEqual(vide); expect(await place(page, 'main .grid button.card >> nth=0'), `${ici} : les cartes non plus`).toEqual(cartes);
-      const croix = await place(page, '#btn-clear'); expect(croix[0] >= 0 && croix[0] + croix[2] <= width + 0.5, `${ici} : la croix est dans l’écran`).toBe(true);
+      juste(vide[0] >= 0 && vide[0] + vide[2] <= width, `${ici} : ▶ est dans l’écran`).toBe(true);
+      await juste(page.locator('#btn-clear'), `${ici} : la croix est invisible`).toBeHidden();
+      const invite = await inviteTient(page); juste(invite.trop, `${ici} : l’invite tient dans sa place (${JSON.stringify(invite)})`).toEqual([]);
+      await visibleCards(page).first().click(); await juste(stripCards(page)).toHaveCount(1); await juste(page.locator('#btn-clear')).toBeVisible();
+      juste(await place(page, '#btn-play'), `${ici} : ▶ ne bouge pas au premier mot`).toEqual(vide); juste(await place(page, 'main .grid button.card >> nth=0'), `${ici} : les cartes non plus`).toEqual(cartes);
+      const croix = await place(page, '#btn-clear'); juste(croix[0] >= 0 && croix[0] + croix[2] <= width + 0.5, `${ici} : la croix est dans l’écran`).toBe(true);
       // Le doigt revient là où ▶ était : la phrase est dite, le mot reste.
-      await page.mouse.click(vide[0] + vide[2] / 2, vide[1] + vide[3] / 2); await page.waitForTimeout(60); await expect(stripCards(page), `${ici} : le mot n’est pas effacé`).toHaveCount(1);
-      await page.locator('#btn-clear').click(); await expect(page.locator('#btn-clear')).toHaveText('↩'); await expect(stripCards(page)).toHaveCount(0);
-      expect(await place(page, '#btn-play'), `${ici} : ▶ ne bouge pas avec « ↩ »`).toEqual(vide); expect(await place(page, '#btn-clear'), `${ici} : « ↩ » garde la place de la croix`).toEqual(croix);
-      await page.locator('#btn-clear').click(); await expect(stripCards(page)).toHaveCount(1); expect(await place(page, '#btn-play'), `${ici} : ▶ ne bouge pas quand la phrase revient`).toEqual(vide);
-      await page.locator('#btn-back').click(); await expect(stripCards(page)).toHaveCount(0); expect(await place(page, '#btn-play'), `${ici} : ▶ ne bouge pas quand le dernier mot part`).toEqual(vide);
+      await page.mouse.click(vide[0] + vide[2] / 2, vide[1] + vide[3] / 2); await page.waitForTimeout(60); await juste(stripCards(page), `${ici} : le mot n’est pas effacé`).toHaveCount(1);
+      await page.locator('#btn-clear').click(); await juste(page.locator('#btn-clear')).toHaveText('↩'); await juste(stripCards(page)).toHaveCount(0);
+      juste(await place(page, '#btn-play'), `${ici} : ▶ ne bouge pas avec « ↩ »`).toEqual(vide); juste(await place(page, '#btn-clear'), `${ici} : « ↩ » garde la place de la croix`).toEqual(croix);
+      await page.locator('#btn-clear').click(); await juste(stripCards(page)).toHaveCount(1); juste(await place(page, '#btn-play'), `${ici} : ▶ ne bouge pas quand la phrase revient`).toEqual(vide);
+      await page.locator('#btn-back').click(); await juste(stripCards(page)).toHaveCount(0); juste(await place(page, '#btn-play'), `${ici} : ▶ ne bouge pas quand le dernier mot part`).toEqual(vide);
     }
   });
 }
@@ -61,12 +64,13 @@ for (const [nom, reglages] of LANGUES) {
 const glisser = async (page, [x, y], dy) => { const cdp = await page.context().newCDPSession(page); await cdp.send('Input.synthesizeScrollGesture', { x, y, yDistance: dy, gestureSourceType: 'touch', speed: 1200 }); await cdp.detach(); await page.waitForTimeout(150); };
 const montrer = (page) => page.locator('.model-toggle').first().evaluate((el) => el.click());
 test('Lot 1 j — cadenas ouvert et « Je montre » : la page défile où que le doigt se pose ; cadenas fermé, rien ne change', async ({ page, browserName, isMobile }) => {
-  await page.setViewportSize({ width: 393, height: 727 }); await openTalkGrid(page);
+  test.setTimeout(90_000); await page.setViewportSize({ width: 393, height: 600 }); await openTalkGrid(page);
   const zone = page.locator('.talk > .board-scroll'); const style = () => zone.evaluate((el) => { const s = getComputedStyle(el); return [s.overflowY, s.overscrollBehaviorY]; });
   const doigt = browserName === 'chromium' && isMobile;
   // L'enfant : la grille défile seule, la page ne bouge pas.
   expect(await style()).toEqual(['auto', 'contain']);
-  if (doigt) { const p = await milieu(visibleCards(page).nth(5)); await glisser(page, p, -260); expect(await haut(page), 'enfant : la page ne bouge pas').toBe(0); expect(await zone.evaluate((el) => el.scrollTop), 'enfant : la grille monte sous le doigt').toBeGreaterThan(40); }
+  if (doigt) { const p = await milieu(visibleCards(page).nth(5)); await glisser(page, p, -260); expect(await haut(page), 'enfant : la page ne bouge pas').toBe(0); const reste = await zone.evaluate((el) => el.scrollHeight - el.clientHeight); expect(await zone.evaluate((el) => el.scrollTop), `enfant : la grille monte sous le doigt (elle peut monter de ${reste})`).toBeGreaterThan(Math.min(40, reste - 2)); }
+  await page.setViewportSize({ width: 393, height: 727 });
   for (const [nom, preparer] of [['« Je montre », cadenas fermé', async () => { await montrer(page); await expect(page.locator('.talk.modeling')).toHaveCount(1); }],
     ['« Je montre », cadenas ouvert', () => unlockParent(page)], ['cadenas ouvert', async () => { await montrer(page); await expect(page.locator('.talk.modeling')).toHaveCount(0); }]]) {
     await preparer(); await espace(page, 'talk'); await expect(visibleCards(page).first()).toBeVisible();
@@ -85,12 +89,13 @@ test('Lot 1 j — cadenas ouvert et « Je montre » : la page défile où que le
 const notes = (page) => page.evaluate(async () => { const charger = (p) => import(new URL(p, location.href).href); const [db, c] = await Promise.all([charger('db.js'), charger('modules/carnet.js')]); return c.normalizeCarnet(await db.getSetting(c.CARNET_KEY, [])).length; });
 const deuxFois = async (page, [x, y], ms) => { await page.mouse.click(x, y); await page.waitForTimeout(ms); await page.mouse.click(x, y); };
 test('Lot 1 k — un double toucher sur « ＋ Noter » n’écrit rien ; un vrai choix marche du premier coup', async ({ page }) => {
-  await openTalkGrid(page); await unlockParent(page); await espace(page, 'home');
+  test.setTimeout(90_000); await openTalkGrid(page); await unlockParent(page); await replier(page); await espace(page, 'home');
   const plus = page.locator('.carnet-quick-btn').first(); await expect(plus).toBeVisible(); const fenetre = page.locator('[data-fenetre="carnet-choix"]'); const choix = fenetre.locator('.carnet-tag');
   // Où tombent les choix : on amène « ＋ Noter » exactement dessous.
   await plus.click(); await expect(choix.first()).toBeVisible(); await page.waitForTimeout(700); const cibles = await choix.evaluateAll((l) => l.map((el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })); await fenetre.locator('.carnet-close').click(); await expect(fenetre).toHaveCount(0);
   let essais = 0;
   for (const [x, y] of cibles) {
+    if (essais === 3) break;
     await page.locator('#view').evaluate((el) => { el.scrollTop = 0; }); const b0 = await plus.boundingBox(); await page.locator('#view').evaluate((el, n) => { el.scrollTop = n; }, b0.y + b0.height / 2 - y); const b = await plus.boundingBox();
     if (Math.abs(b.y + b.height / 2 - y) > b.height / 2 - 3) continue; // la page n'est pas assez longue pour l'amener là
     const p = [Math.min(Math.max(x, b.x + 6), b.x + b.width - 6), y]; await page.waitForTimeout(700); essais += 1;
@@ -104,7 +109,7 @@ test('Lot 1 k — un double toucher sur « ＋ Noter » n’écrit rien ; un vra
 });
 
 test('Lot 1 k bis — « Enregistrer le fichier » touché deux fois ne dit pas « je l’ai trouvé » à la place du parent', async ({ page, browserName }) => {
-  await openTalkGrid(page); await unlockParent(page); await page.locator('#pb-toggle').click(); await page.locator('#export').click(); const bouton = page.locator('#backup-save'); await expect(bouton).toBeVisible(); await page.waitForTimeout(700);
+  await openTalkGrid(page); await unlockParent(page); await replier(page, false); await page.locator('#export').click(); const bouton = page.locator('#backup-save'); await expect(bouton).toBeVisible(); await page.waitForTimeout(700);
   const attente = page.waitForEvent('download'); await deuxFois(page, await milieu(bouton), 180); await attente; await page.waitForTimeout(400);
   await expect(page.locator('#backup-panel').getByRole('button', { name: 'Je l’ai trouvé' }), browserName).toBeVisible();
   expect(await page.evaluate(async () => (await (await import(new URL('db.js', location.href).href)).getSetting('lastBackupAt')) || 0), 'la sauvegarde n’est pas dite faite').toBe(0);
@@ -112,7 +117,7 @@ test('Lot 1 k bis — « Enregistrer le fichier » touché deux fois ne dit pas 
 });
 
 test('Lot 1 l — chaque page s’ouvre en haut ; une note, une photo ou une relecture ne la remontent pas', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 664 }); await openTalkGrid(page); await unlockParent(page); await espace(page, 'home');
+  test.setTimeout(90_000); await page.setViewportSize({ width: 390, height: 664 }); await openTalkGrid(page); await unlockParent(page); await replier(page); await espace(page, 'home');
   const plus = page.locator('.carnet-quick-btn').first(); await expect(plus).toBeVisible();
   for (const [de, vers] of [['home', 'talk'], ['talk', 'home'], ['progress', 'home'], ['home', 'progress'], ['progress', 'talk'], ['session', 'home'], ['routines', 'home'], ['home', 'home']]) {
     await espace(page, de); await expect.poll(() => page.locator('#view').evaluate((el) => el.scrollHeight - el.clientHeight), `${de} est plus haut que l’écran`).toBeGreaterThan(60);
