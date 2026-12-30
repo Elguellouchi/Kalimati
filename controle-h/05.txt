@@ -1,0 +1,20 @@
+image 05 · 412x839 · téléphone 1
+geste : {"do": "toucher", "texte": "Remplacer par ma voix"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : 2 boutons portent ce nom, le premier est touché
+À CÔTÉ : toucher reçu par : button « 🎙️ Remplacer par ma voix »
+texte « Vidéo courte (3 à 5 s, pour un verbe ou un geste) » centre=(206,79)
+bouton « Retirer la vidéo de la carte » centre=(311,132)
+texte « Votre voix » centre=(87,194)
+bouton « ▶ Voix par défaut » centre=(125,266)
+bouton « 🎙️ Remplacer par ma voix » centre=(154,336)
+bouton « ▶ Ma voix » centre=(99,406)
+bouton « ✕ » centre=(176,406)
+bouton « ▶ Voix par défaut » centre=(125,506)
+bouton « 🎙️ Remplacer par ma voix » centre=(154,576)
+bouton « ▶ Ma voix » centre=(99,646)
+bouton « ✕ » centre=(176,646)
+texte « Le micro ne répond pas. Fermez les autres applications qui l’utilisent, puis réessayez. » centre=(206,719)
+bouton « Supprimer cette carte » centre=(112,782)
+bouton « Annuler les modifications » centre=(211,782)
+bouton « Enregistrer la carte » centre=(317,782)
