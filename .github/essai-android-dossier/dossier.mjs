@@ -21,11 +21,16 @@ async function ouvrir() {
   page = await (await device.webView({ pkg: PKG }, { timeout: 90_000 })).page(); page.setDefaultTimeout(25_000); await page.waitForLoadState('domcontentloaded');
 }
 const accueil = async () => { await page.locator('.home-grid .tile-talk').waitFor({ timeout: 60_000 }); await pause(2500); };
-async function placer() { adb('shell', 'uiautomator', 'dump', '/sdcard/ecran.xml'); const vue = [...adb('shell', 'cat', '/sdcard/ecran.xml').matchAll(/<node [^>]*>/g)].map((m) => m[0]).find((nd) => /class="android\.webkit\.WebView"/.test(nd)); coin = vue.match(/bounds="\[(\d+),(\d+)\]/).slice(1).map(Number); }
+// La place de la page à l'écran. Android ne sait la lire que si l'écran est calme : on réessaie, puis on la demande à l'activité elle-même.
+async function placer() {
+  if (coin.lu) return;
+  for (let i = 0; i < 6; i += 1) { try { adb('shell', 'uiautomator', 'dump', '/sdcard/ecran.xml'); const vue = [...adb('shell', 'cat', '/sdcard/ecran.xml').matchAll(/<node [^>]*>/g)].map((m) => m[0]).find((nd) => /class="android\.webkit\.WebView"/.test(nd)); if (vue) { coin = vue.match(/bounds="\[(\d+),(\d+)\]/).slice(1).map(Number); coin.lu = true; dire(`page posée à ${coin} (essai ${i + 1})`); return; } } catch { /* écran pas calme */ } await pause(1500); }
+  const ligne = adb('shell', 'dumpsys', 'activity', 'top').split('\n').find((l) => /CapacitorWebView\{/.test(l)) || ''; const lu = ligne.match(/ (\d+),(\d+)-(\d+),(\d+)/); if (!lu) throw new Error('place de la page introuvable'); coin = [Number(lu[1]), Number(lu[2])]; coin.lu = true; dire(`page posée à ${coin}, lu dans l'activité : ${ligne.trim().slice(0, 140)}`);
+}
 const milieu = async (lieu) => { const b = await lieu.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, d: devicePixelRatio, mot: el.textContent.trim().slice(0, 20) }; }); return { x: Math.round(coin[0] + b.x * b.d), y: Math.round(coin[1] + b.y * b.d), mot: b.mot }; };
 const toucher = async (lieu) => { const p = await milieu(lieu); adb('shell', 'input', 'tap', String(p.x), String(p.y)); return p; };
 const carte = (id) => page.locator(`main .grid button.card[data-card-id="${id}"]`).filter({ visible: true }).first();
-const parler = async () => { await page.locator('nav button, .tabs button, #tabs button').filter({ hasText: 'Parler' }).first().evaluate((el) => el.click()); await carte('c-base-je-veux').waitFor(); await pause(1500); await placer(); };
+const parler = async () => { await page.locator('#spaces [data-space="talk"]').evaluate((el) => el.click()); await carte('c-base-je-veux').waitFor(); await pause(1500); await placer(); };
 const cadenas = async () => { const p = await milieu(page.locator('#lock')); adb('shell', 'input', 'swipe', String(p.x), String(p.y), String(p.x), String(p.y), '4000'); await page.waitForFunction(() => document.body.classList.contains('parent'), null, { timeout: 10_000 }); await pause(1200); };
 
 // Tout le dossier, avec l'empreinte de chaque photo et de chaque voix.
@@ -67,6 +72,9 @@ try {
   await page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); await db.setSettings({ onboardingDone: true, onboardingPending: false, essaiDossier: 'enfant inventé, 11.15' }); await db.writesDone(); });
   await page.reload(); await accueil(); dire(`avant : ${(await page.locator('.app-version').first().textContent()).trim()}`);
 
+  if (process.env.PARTIE === 'glissement') {
+    await lesTroisGlissements('11.15', false); adb('shell', 'am', 'force-stop', PKG); adb('install', '-r', process.env.APK_1118); await ouvrir(); await accueil(); dire(`après : ${(await page.locator('.app-version').first().textContent()).trim()}`); await lesTroisGlissements('11.18', true); throw new Error('FIN');
+  }
   // Les mots dits : le journal allumé, trois cartes touchées par un vrai doigt, puis ▶.
   await page.evaluate(async () => { await (await import(new URL('modules/utterance-log.js', location.href).href)).setUtteranceJournalEnabled(true); });
   await parler(); for (const id of ['c-base-je-veux', 'c-base-encore', 'c-base-merci']) { if (await carte(id).count()) { await toucher(carte(id)); await pause(1200); } }
@@ -88,7 +96,6 @@ try {
   note(Boolean(avant.choisies[vraie]?.photo), '11.15 : photo gardée par la vraie fenêtre', avant.choisies[vraie]?.photo || 'aucune');
   note(Boolean(avant.choisies[vraie]?.voix.fr), '11.15 : voix enregistrée au micro du téléphone simulé', avant.choisies[vraie]?.voix.fr || 'aucune');
   note(avant.mots.length > 0, '11.15 : mots dits écrits dans le journal', `${avant.mots.length} lignes`);
-  await ouvrir(); await accueil(); await lesTroisGlissements('11.15', false);
 
   adb('shell', 'am', 'force-stop', PKG); note(/Success/.test(adb('install', '-r', process.env.APK_1118)), 'mise à jour 11.15 → 11.18 acceptée par Android');
   await ouvrir(); await accueil(); const version = (await page.locator('.app-version').first().textContent()).trim(); note(/11\.18/.test(version), 'la 11.18 s’ouvre sur l’accueil', version);
@@ -99,13 +106,12 @@ try {
   comparer(await lire(), 'après la mise à jour'); await parler(); photo('11.18-parler-photo-de-la-famille');
   const entendu = await seVoitEtSEntend(vraie); note(entendu.images.some((i) => /^blob: [1-9]/.test(i)), 'la photo se voit sur sa carte', entendu.images.join(', '));
   const micros = Object.entries(entendu.voix); note(micros.length >= 2 && micros.every(([, v]) => v.startsWith('jouée')), 'chaque voix de la famille se joue jusqu’au bout', JSON.stringify(entendu.voix));
-  await lesTroisGlissements('11.18', true);
 
   adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable'); try { adb('shell', 'svc', 'wifi', 'disable'); adb('shell', 'svc', 'data', 'disable'); } catch { /* déjà coupé */ } await pause(5000);
   let coupe = false; try { adb('shell', 'ping', '-c', '1', '-W', '3', '8.8.8.8'); } catch { coupe = true; } note(coupe, 'mode avion : réseau coupé');
   await ouvrir(); await accueil(); comparer(await lire(), 'mode avion'); await parler(); const avion = await seVoitEtSEntend(vraie); photo('11.18-mode-avion');
   note(avion.images.some((i) => /^blob: [1-9]/.test(i)) && Object.values(avion.voix).every((v) => v.startsWith('jouée')), 'mode avion : photo vue, voix jouées', JSON.stringify(avion));
-} catch (e) { note(false, 'déroulé de l’essai', String((e && e.message) || e).split('\n').slice(0, 3).join(' ')); try { photo('erreur'); } catch { /* rien */ } } finally {
+} catch (e) { if (e?.message !== 'FIN') { note(false, 'déroulé de l’essai', String((e && e.stack) || e).split('\n').slice(0, 6).join(' ')); try { photo('erreur'); } catch { /* rien */ } } } finally {
   try { adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable'); } catch { /* rien */ } await device.close().catch(() => {});
 }
 writeFileSync(join(IMAGES, 'resultats.md'), `${resultats.map((r) => `- ${r.ok ? '✅' : '❌'} ${r.quoi}${r.detail ? ` — ${r.detail}` : ''}`).join('\n')}\n`);
