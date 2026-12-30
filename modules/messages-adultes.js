@@ -16,8 +16,8 @@ export const MESSAGES_ADULTES = {
   // ---------- 1.a : un ancien lien d'équipe, un code écrit au mauvais endroit ----------
   lien_titre: t('Ce lien ne contient pas de progrès', 'Had r-rabit ma fihch t-taqaddom dyal t-tfel', 'هاد الرابط ما فيهش التقدم ديال الطفل', 'هذا الرابط لا يحتوي على تقدم الطفل'),
   lien_role: t('Il a seulement réglé ce téléphone sur « {role} ». Ce nom sera écrit à côté des essais notés ici.',
-    'Ghir 7att had t-tilifoun 3la « {role} ». Had s-smiya ghadi tktteb 7da l-mo7awalat li tsejjlou hna.',
-    'غير حط هاد التيليفون على « {role} ». هاد السمية غادي تكتب حدا المحاولات اللي تسجلو هنا.',
+    'Ghir dbet had t-tilifoun 3la « {role} ». Had s-smiya ghadi tktteb 7da l-mo7awalat li tsejjlou hna.',
+    'غير ظبط هاد التيليفون على « {role} ». هاد السمية غادي تكتب حدا المحاولات اللي تسجلو هنا.',
     'ضبط هذا الهاتف فقط على « {role} ». سيُكتب هذا الاسم بجانب المحاولات المسجلة هنا.'),
   lien_pro: t('Pour recevoir les progrès de l’enfant :', 'Bach ywesslkoum t-taqaddom dyal t-tfel:', 'باش يوصلكم التقدم ديال الطفل:', 'لتصلكم معلومات تقدم الطفل:'),
   lien_pro_1: t('Gardez le doigt 3 secondes sur le cadenas. Sur l’Accueil, touchez « Espace thérapeute ».',
