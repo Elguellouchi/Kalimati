@@ -1,0 +1,9 @@
+image 38 · 412x839 · téléphone 1
+geste : {"do": "toucher", "texte": "Moment difficile"}
+la page elle-même ne défile pas (une partie peut défiler)
+texte « Noté. Moment difficile » centre=(206,309)
+case « Un mot sur ce moment » centre=(206,384)
+texte « 140 caractères au plus » centre=(206,430)
+bouton « Enregistrer le mot » centre=(113,473)
+bouton « Non merci » centre=(257,473)
+bouton « Remplir l’ABC complet » centre=(206,523)
