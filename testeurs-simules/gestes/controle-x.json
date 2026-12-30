@@ -1,0 +1,75 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-x",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "chercher",
+   "texte": "Noter",
+   "sens": "haut"
+  },
+  {
+   "do": "toucher",
+   "texte": "Noter"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "double",
+   "texte": "Moment difficile",
+   "ms": 60
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Non merci"
+  },
+  {
+   "do": "double",
+   "texte": "Noter",
+   "ms": 250
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Non merci"
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "chercher",
+   "texte": "Carnet du jour"
+  },
+  {
+   "do": "toucher",
+   "texte": "Carnet du jour"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  }
+ ]
+}
