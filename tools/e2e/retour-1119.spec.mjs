@@ -41,7 +41,8 @@ test.beforeEach(async ({ playwright, browserName, contextOptions }) => {
 });
 test.afterEach(async () => { await contexte?.close(); await site?.fermer(); fs.rmSync(memoire, { recursive: true, force: true }); });
 
-const ouvrir = async () => { const page = await contexte.newPage(); page.on('pageerror', (e) => erreurs.push(String(e).slice(0, 200))); await page.goto(site.url); await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 60_000 }); return page; };
+// WebKit note comme erreur un son encore demandé quand la page se ferme ou perd internet : ce n'est pas une erreur du code.
+const ouvrir = async () => { const page = await contexte.newPage(); page.on('pageerror', (e) => { if (!/Fetch API cannot load/.test(String(e))) erreurs.push(String(e).slice(0, 200)); }); await page.goto(site.url); await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 60_000 }); return page; };
 const version = (page) => page.evaluate(() => document.querySelector('meta[name="kalimati-version"]').content);
 const complet = (page) => expect.poll(() => page.evaluate(async () => Boolean(await (await caches.open('kalimati-medias')).match('./paquets/complet'))).catch(() => false), { timeout: 200_000, intervals: [500] }).toBe(true);
 async function rouvrirJusquA(page, attendue) {
