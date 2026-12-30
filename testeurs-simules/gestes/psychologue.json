@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "psychologue",
- "depuis": 3,
+ "depuis": 5,
  "gestes": [
   {
    "do": "toucher",
@@ -18,6 +18,11 @@
   {
    "do": "toucher",
    "texte": "Suivant"
+  },
+  {
+   "do": "tenir",
+   "texte": "Ouvrir mon espace",
+   "s": 3.5
   }
  ]
 }
