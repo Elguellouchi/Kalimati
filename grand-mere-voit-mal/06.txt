@@ -1,0 +1,10 @@
+image 06 · 320x568 · téléphone 1
+geste : {"do": "toucher", "texte": "🥤 Boire"}
+la page elle-même ne défile pas (une partie peut défiler)
+texte « La grille de mon enfant est prête » centre=(160,145)
+texte « Touchez une image pour entendre le mot. Les photos viendront après. » centre=(160,214)
+texte « Votre enfant est une fille ou un garçon ? » centre=(160,293)
+bouton « Une fille » centre=(58,352)
+bouton « Un garçon » centre=(143,352)
+texte « Accords mis à jour ✅ » centre=(160,383)
+texte « 🥤 Boire نشرب » centre=(68,498)
