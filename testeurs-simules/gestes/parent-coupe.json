@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-coupe",
- "depuis": 32,
+ "depuis": 36,
  "gestes": [
   {
    "do": "tenir",
@@ -145,6 +145,18 @@
   {
    "do": "toucher",
    "texte": "Sauvegarde · jamais"
+  },
+  {
+   "do": "toucher",
+   "texte": "Ajouter aussi les photos"
+  },
+  {
+   "do": "toucher",
+   "texte": "💾 Sauvegarder"
+  },
+  {
+   "do": "attendre",
+   "s": 3
   }
  ]
 }
