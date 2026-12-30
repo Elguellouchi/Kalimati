@@ -1,6 +1,5 @@
 image 18 · 390x664 · téléphone 1
-geste : {"do": "toucher", "texte": "📍 الأماكن"}
-GESTE IMPOSSIBLE : « 📍 الأماكن » n'est pas visible sur cet écran. Le parcours s'arrête ici.
+geste : {"do": "glisser", "x1": 330, "y1": 211, "x2": 60, "y2": 211}
 la page elle-même ne défile pas (une partie peut défiler)
 bouton « اللغة: الدارجة. تغيير اللغة » centre=(59,44)
 bouton « طواليط، 0 من 4 » centre=(329,117)
@@ -8,9 +7,10 @@ bouton « نرتاح » centre=(226,117)
 bouton « عاوني » centre=(123,117)
 bouton « وضع الوالدين مقفل: اضغطوا 3 ثوان لفتحه » centre=(40,117)
 texte « نهضر » centre=(195,165)
-bouton « 🧼 النظافة » centre=(299,211)
-bouton « 🔢 الأرقام » centre=(182,211)
-bouton « 🔨 الأدوات » centre=(66,211)
+bouton « 🌳 الطبيعة » centre=(361,211)
+bouton « 🚌 النقل » centre=(249,211)
+bouton « 🧑‍🔧 المهن » centre=(143,211)
+bouton « 🧼 النظافة » centre=(29,211)
 bouton « ماما » centre=(335,298)
 bouton « ناكل » centre=(242,299)
 bouton « نشرب » centre=(148,298)
