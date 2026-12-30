@@ -1,0 +1,23 @@
+- ✅ 11.15 : photo gardée par la vraie fenêtre — image/jpeg 58082 33d5d6957d92c5b02a9b
+- ✅ 11.15 : voix enregistrée au micro du téléphone simulé — audio/webm;codecs=opus 60188 1fd52a854102bfd30fc7
+- ✅ 11.15 : mots dits écrits dans le journal — 4 lignes
+- ✅ mise à jour 11.15 → 11.19 acceptée par Android
+- ✅ la 11.19 s’ouvre sur l’accueil — Kalimati v11.19 · tout reste dans ce téléphone
+- ✅ après la mise à jour : photos et voix pareilles, octet par octet — {"c-base-aide-moi":{"fr":"Aide-moi","photo":"image/jpeg 58082 33d5d6957d92c5b02a9b","voix":{"fr":"audio/webm;codecs=opus 60188 1fd52a854102bfd30fc7"}},"c-essai-voix":{"fr":"Carte inventée","photo":null,"voix":{"fr":"audio/mpeg 19533 36cb4c1e54f450cd19c4","ar":"audio/mpeg 19533 36cb4c1e54f450cd19c4"}}}
+- ✅ après la mise à jour : mots dits tous là — 4 avant, 4 après, 0 perdu
+- ✅ après la mise à jour : essai de jeu pareil — 1
+- ✅ après la mise à jour : cartes et réglages pareils — 94 cartes avant, 94 après
+- ✅ la photo se voit sur sa carte — blob: 640
+- ✅ chaque voix de la famille se joue jusqu’au bout — {"c-base-aide-moi fr":"jouée jusqu'au bout, 3.66 s","c-essai-voix fr":"jouée jusqu'au bout, 3.16 s","c-essai-voix ar":"jouée jusqu'au bout, 3.16 s"}
+- ✅ 11.19 : la voix et les mots mis dans un jeu sont gardés — {"fr|trouve le même":{"texte":"Mots inventés de la famille","voix":"audio/webm;codecs=opus 74678 8a0c45d05b77cb1d7eae"}}
+- ✅ 11.19 : le jeu dit la voix de la famille — Kalimati [] s, famille [4.62] s
+- ✅ après une fermeture : voix et mots du jeu pareils, octet par octet
+- ✅ après une fermeture : le jeu dit et montre ceux de la famille — en s'ouvrant [4.62] s, au doigt sur 🔊 [4.62] s, « Mots inventés de la famille 🔊 🎙️ »
+- ✅ mode avion : réseau coupé
+- ✅ mode avion : photos et voix pareilles, octet par octet — {"c-base-aide-moi":{"fr":"Aide-moi","photo":"image/jpeg 58082 33d5d6957d92c5b02a9b","voix":{"fr":"audio/webm;codecs=opus 60188 1fd52a854102bfd30fc7"}},"c-essai-voix":{"fr":"Carte inventée","photo":null,"voix":{"fr":"audio/mpeg 19533 36cb4c1e54f450cd19c4","ar":"audio/mpeg 19533 36cb4c1e54f450cd19c4"}}}
+- ✅ mode avion : mots dits tous là — 4 avant, 4 après, 0 perdu
+- ✅ mode avion : essai de jeu pareil — 1
+- ✅ mode avion : cartes et réglages pareils — 94 cartes avant, 94 après
+- ✅ mode avion : photo vue, voix jouées — {"images":["blob: 640"],"voix":{"c-base-aide-moi fr":"jouée jusqu'au bout, 3.66 s","c-essai-voix fr":"jouée jusqu'au bout, 3.16 s","c-essai-voix ar":"jouée jusqu'au bout, 3.16 s"}}
+- ✅ mode avion : voix et mots du jeu pareils, octet par octet
+- ✅ mode avion : le jeu dit et montre ceux de la famille — en s'ouvrant [4.62] s, au doigt sur 🔊 [4.62] s, « Mots inventés de la famille 🔊 🎙️ »
