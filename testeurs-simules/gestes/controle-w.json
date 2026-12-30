@@ -1,0 +1,120 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-w",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler",
+   "n": 2
+  },
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "glisser",
+   "x1": 55,
+   "y1": 600,
+   "x2": 55,
+   "y2": 300
+  },
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "glisser",
+   "x1": 196,
+   "y1": 600,
+   "x2": 196,
+   "y2": 300
+  },
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "glisser",
+   "x1": 196,
+   "y1": 300,
+   "x2": 196,
+   "y2": 600
+  },
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "glisser",
+   "x1": 244,
+   "y1": 600,
+   "x2": 244,
+   "y2": 300
+  },
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler",
+   "n": 2
+  },
+  {
+   "do": "glisser",
+   "x1": 196,
+   "y1": 600,
+   "x2": 196,
+   "y2": 300
+  },
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "glisser",
+   "x1": 55,
+   "y1": 600,
+   "x2": 55,
+   "y2": 300
+  },
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "glisser",
+   "x1": 196,
+   "y1": 600,
+   "x2": 196,
+   "y2": 300
+  },
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "toucher",
+   "texte": "Jeux"
+  },
+  {
+   "do": "glisser",
+   "x1": 196,
+   "y1": 600,
+   "x2": 196,
+   "y2": 300
+  },
+  {
+   "do": "mesurer"
+  }
+ ]
+}
