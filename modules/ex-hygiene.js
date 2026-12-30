@@ -243,6 +243,8 @@ export function direSoin(step, lang) {
   return traduit ? speak(traduit, { lang }) : speak(step.fr);
 }
 // Phrase du jeu : la traduction si elle existe, sinon le texte français (mis en arabe par ecran-arabe.js en darija et en arabe).
+// 11.19 : le texte que direPhrase dira, pour le 🎙️ de la voix de la famille.
+export const ditPhrase = (id, lang, francais, x) => phraseSoin(id, lang, x) || francais;
 export const direPhrase = (id, lang, francais, x) => { const t = phraseSoin(id, lang, x); return t ? speak(t, { lang }) : speak(francais); };
 // v10.24 : l'écriture affichée suit le réglage parent. En lettres latines, les deux écritures restent
 // côte à côte sur le titre (pépite 2 : bilinguisme sans déplacement) ; sur les tuiles, une seule ligne.
@@ -350,13 +352,14 @@ function hygienePuzzle(routine, ctx) {
       });
       return card;
     }));
+    const ordre = arabicVoice(ctx.lang) ? (ctx.lang === 'dr' ? 'رتب الخطوات' : 'نرتب الخطوات بالترتيب') : ditPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre');
     root.replaceChildren(
       // Lot AD : en darija (lettres arabes) ou en arabe, consigne en arabe classique, jamais en français.
       // 11.07 (réponses 24 et 28) : « nous » pour tous, en darija et en arabe.
-      h('p', { class: 'ask' }, arabicAsk(ctx.lang) ? `${ctx.lang === 'dr' ? 'نرتبو' : 'نرتب'} خطوات « ${routineTitle(routine, ctx.lang)} »`
+      h('p', { class: 'ask', dataset: { dit: ordre } }, arabicAsk(ctx.lang) ? `${ctx.lang === 'dr' ? 'نرتبو' : 'نرتب'} خطوات « ${routineTitle(routine, ctx.lang)} »`
         : ctx.lang === 'dr' ? `Nrettbou l khotwat d « ${routine.drTitle} »`
           : phraseSoin('ordreDe', ctx.lang, routineTitle(routine, ctx.lang)) || `Remets les étapes de « ${routine.title} » dans l’ordre`,
-        btn('🔊', () => (arabicVoice(ctx.lang) ? speak(ctx.lang === 'dr' ? 'رتب الخطوات' : 'نرتب الخطوات بالترتيب', { lang: 'ar' }) : direPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre')), 'ghost tiny')),
+        btn('🔊', () => (arabicVoice(ctx.lang) ? speak(ordre, { lang: 'ar' }) : direPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre')), 'ghost tiny')),
       h('div', { class: 'puzzle-slots', style: { '--cols': Math.min(steps.length, 3) } }, slots),
       tray,
       after);
@@ -384,7 +387,7 @@ function hygieneNextStep(routine, ctx) {
     const after = h('div', { class: 'row center' });
     ask();
     root.replaceChildren(
-      h('p', { class: 'ask' }, ctx.lang === 'dr' ? darija : question, btn('🔊', ask, 'ghost tiny')),
+      h('p', { class: 'ask', dataset: { dit: ctx.lang === 'dr' ? darijaAr : question } }, ctx.lang === 'dr' ? darija : question, btn('🔊', ask, 'ghost tiny')),
       ctx.lang === 'dr' && !isDarijaArabicScript() ? h('p', { class: 'note', dir: 'rtl' }, darijaAr) : null,
       h('div', { class: 'big-card model-card' }, stepVisual(current), h('span', { class: 'label' }, stepLabel(current, ctx.lang))),
       choiceBoard({

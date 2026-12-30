@@ -104,14 +104,14 @@ export const tables = new Map();
 let refuser = false; // vrai = la mémoire du téléphone est pleine
 const table = (nom, mode) => {
   if (!tables.has(nom)) tables.set(nom, new Map());
-  const t = tables.get(nom); const req = (result) => Object.assign(new IDBRequest(), { result });
+  const t = tables.get(nom); const req = (result) => { const r = Object.assign(new IDBRequest(), { result }); queueMicrotask(() => r.onsuccess?.({ target: r })); return r; };
   const ecrire = (f) => { if (refuser) throw Object.assign(new Error('plein'), { name: 'QuotaExceededError' }); assert.equal(mode, 'readwrite'); return req(f()); };
   const copie = (x) => (x && typeof x === 'object' ? { ...x } : x);
   return { put: (v, k) => ecrire(() => { t.set(k ?? v.id ?? v.key, copie(v)); }), add: (v, k) => ecrire(() => { t.set(k ?? v.id ?? v.key, copie(v)); }), delete: (k) => ecrire(() => { t.delete(k); }), clear: () => ecrire(() => t.clear()),
     get: (k) => req(copie(t.get(k))), getAll: () => req([...t.values()].map(copie)), getAllKeys: () => req([...t.keys()]), count: () => req(t.size), index: (champ) => ({ getAll: (v) => req([...t.values()].filter((x) => x[champ] === v).map(copie)) }) };
 };
 poser('indexedDB', { open: () => { const r = { result: { objectStoreNames: { contains: () => true }, close() {}, transaction: (nom, mode) => {
-  const tr = { objectStore: (n) => table(n, mode), abort() {} }; vraiTimeout(() => tr.oncomplete?.(), 0); return tr;
+  let annulee = false; const tr = { objectStore: (n) => table(n, mode), abort() { annulee = true; } }; vraiTimeout(() => (annulee ? tr.onabort?.() : tr.oncomplete?.()), 0); return tr;
 } } }; vraiTimeout(() => r.onsuccess(), 0); return r; } });
 
 // ---------- Faux lecteurs : le journal garde ce qui est vraiment dit ----------

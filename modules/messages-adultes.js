@@ -1,4 +1,4 @@
-// messages-adultes.js — Lot 1 (v11.18) : les phrases nouvelles des écrans d'adulte, chacune en quatre écritures.
+// messages-adultes.js — Lot 1 (v11.18), puis 11.19 : les phrases nouvelles des écrans d'adulte, chacune en quatre écritures.
 // Rôle : une seule table pour le français, la darija en lettres latines, la darija en lettres arabes et l'arabe. Le tableau à relire en vient.
 // Dépendances : lot-x-i18n.js, section-i18n.js (langue ouverte), languages.js (écriture de la darija).
 // API exportée : MESSAGES_ADULTES, msg.
@@ -163,6 +163,56 @@ export const MESSAGES_ADULTES = {
   retirer_plan_seul: t('Retirer le plan, garder le reste', '7eydou l-khitta w khelliw l-ba9i', 'حيدو الخطة وخليو الباقي', 'إزالة الخطة والاحتفاظ بالباقي'),
   retirer_non: t('Ne rien retirer', 'Ma n7eydou walou', 'ما نحيدو والو', 'عدم إزالة أي شيء'),
   marche_enlever: t('Pour enlever une marche notée aujourd’hui, touchez-la encore.', 'Bach t7eydou darja tsejjlat l-youm, dghtou 3liha 3awtani.', 'باش تحيدو درجة تسجلات اليوم، ضغطو عليها عاوتاني.', 'لإزالة درجة سُجلت اليوم، المسوها مرة أخرى.'),
+
+  // ---------- 11.19 : la voix et les mots de la famille dans les jeux ----------
+  voix_bouton: t('Mettre votre voix ou vos mots', 'Diro sotkoum wla klamkoum', 'ديرو صوتكم ولا كلامكم', 'ضعوا صوتكم أو كلماتكم'),
+  voix_du_jeu: t('Votre voix dans ce jeu', 'Sotkoum f had l-lo3ba', 'صوتكم فهاد اللعبة', 'صوتكم في هذه اللعبة'),
+  voix_astuce: t('🎙️ Touchez 🎙️ pour mettre votre voix et vos mots.', '🎙️ Dghtou 3la 🎙️ bach tdiro sotkoum w klamkoum.', '🎙️ ضغطو على 🎙️ باش تديرو صوتكم وكلامكم.', '🎙️ المسوا 🎙️ لوضع صوتكم وكلماتكم.'),
+  voix_exclu: t('🎙️ Ici, le son fait partie de l’exercice. La voix ne se change pas.', '🎙️ Hna, s-sot howa t-temrin. Ma ymkench tbeddlouh.', '🎙️ هنا، الصوت هو التمرين. ما يمكنش تبدلوه.', '🎙️ هنا، الصوت جزء من التمرين. لا يمكن تغييره.'),
+  voix_titre: t('Votre voix et vos mots', 'Sotkoum w klamkoum', 'صوتكم وكلامكم', 'صوتكم وكلماتكم'),
+  voix_phrase: t('La phrase du jeu', 'J-jomla dyal l-lo3ba', 'الجملة ديال اللعبة', 'جملة اللعبة'),
+  voix_mot: t('Le mot dit après la bonne réponse', 'L-kelma li katgal mn be3d l-jawab s-s7i7', 'الكلمة اللي كتڭال من بعد الجواب الصحيح', 'الكلمة التي تقال بعد الجواب الصحيح'),
+  voix_mot_cite: t('Un mot de la question', 'Kelma mn s-sou2al', 'كلمة من السؤال', 'كلمة من السؤال'),
+  voix_enregistrer: t('Enregistrer ma voix', 'Nsejjel soti', 'نسجل صوتي', 'تسجيل صوتي'),
+  voix_refaire: t('Refaire ma voix', 'N3awed nsejjel soti', 'نعاود نسجل صوتي', 'إعادة تسجيل صوتي'),
+  voix_arreter: t('Arrêter', '7bess', 'حبس', 'إيقاف'),
+  voix_ecouter: t('Écouter', 'Sme3', 'سمع', 'استماع'),
+  voix_kalimati: t('Revenir à Kalimati', 'Nrje3 l Kalimati', 'نرجع لكلماتي', 'الرجوع إلى كلماتي'),
+  voix_confirmer: t('Effacer ma voix ?', 'Nmse7 soti?', 'نمسح صوتي؟', 'حذف صوتي؟'),
+  voix_etat_kalimati: t('L’enfant entend la voix de Kalimati.', 'T-tfel kaysme3 sot Kalimati.', 'الطفل كيسمع صوت كلماتي.', 'يسمع الطفل صوت كلماتي.'),
+  voix_etat_voix: t('L’enfant entend votre voix. ✅', 'T-tfel kaysme3 sotkoum. ✅', 'الطفل كيسمع صوتكم. ✅', 'يسمع الطفل صوتكم. ✅'),
+  voix_etat_mots_kalimati: t('L’enfant entend vos mots, avec la voix de Kalimati.', 'T-tfel kaysme3 klamkoum, b sot Kalimati.', 'الطفل كيسمع كلامكم، بصوت كلماتي.', 'يسمع الطفل كلماتكم بصوت كلماتي.'),
+  voix_etat_mots_tel: t('L’enfant entend vos mots, lus par le téléphone. Avec votre voix, ce sera plus clair.',
+    'T-tfel kaysme3 klamkoum, kay9rah t-tilifoun. B sotkoum ghadi ykoun wade7 kter.',
+    'الطفل كيسمع كلامكم، كيقراه التيليفون. بصوتكم غادي يكون واضح كتر.',
+    'يسمع الطفل كلماتكم، يقرؤها الهاتف. بصوتكم ستكون أوضح.'),
+  voix_etat_carte: t('L’enfant entend déjà votre voix, enregistrée dans « Parler ».', 'T-tfel kaysme3 sotkoum, li sejjeltou f « Nhder ».', 'الطفل كيسمع صوتكم، اللي سجلتو ف « نهضر ».', 'يسمع الطفل صوتكم المسجل في « أتكلم ».'),
+  voix_etat_micro: t('Parlez, puis touchez « Arrêter ».', 'Hedrou, w mn be3d dghtou 3la « 7bess ».', 'هضرو، ومن بعد ضغطو على « حبس ».', 'تكلموا، ثم المسوا « إيقاف ».'),
+  voix_vide: t('Rien n’a été enregistré. Laissez le micro allumé pendant que vous parlez, puis touchez « Arrêter ».',
+    'Ma tsejjel walou. Khelliw l-micro mech3oul melli katehdrou, w mn be3d dghtou 3la « 7bess ».',
+    'ما تسجل والو. خليو الميكرو شاعل ملي كتهضرو، ومن بعد ضغطو على « حبس ».',
+    'لم يُسجل أي صوت. اتركوا الميكروفون مفتوحا وأنتم تتكلمون، ثم المسوا « إيقاف ».'),
+  voix_refuse: t('Le micro est refusé. Autorisez-le dans les réglages du téléphone.', 'L-micro ma msmou7ch bih. Sem7ou bih f les réglages dyal t-tilifoun.', 'الميكرو ما مسموحش بيه. سمحو بيه فالإعدادات ديال التيليفون.', 'الميكروفون غير مسموح به. اسمحوا به في إعدادات الهاتف.'),
+  voix_occupe: t('Le micro ne répond pas. Fermez les autres applications qui l’utilisent, puis réessayez.',
+    'L-micro ma kayjawebch. Seddou les applications lakhrin li khddamin bih, w 3awdou.',
+    'الميكرو ما كيجاوبش. سدو التطبيقات الأخرى اللي خدامة بيه، وعاودو.',
+    'الميكروفون لا يستجيب. أغلقوا التطبيقات الأخرى التي تستعمله، ثم حاولوا من جديد.'),
+  voix_sans_micro: t('Ce téléphone ne peut pas enregistrer ici. Vous pouvez changer les mots.', 'Had t-tilifoun ma ymkenlouch ysejjel hna. T9drou tbeddlou l-klam.', 'هاد التيليفون ما يمكنلوش يسجل هنا. تقدرو تبدلو الكلام.', 'لا يمكن لهذا الهاتف التسجيل هنا. يمكنكم تغيير الكلمات.'),
+  voix_garde: t('Gardé ✅', 'Tsejjel ✅', 'تسجل ✅', 'تم الحفظ ✅'),
+  voix_revenue: t('La voix de Kalimati est revenue ✅', 'Rje3 sot Kalimati ✅', 'رجع صوت كلماتي ✅', 'رجع صوت كلماتي ✅'),
+  voix_avant: t('Kalimati disait :', 'Kalimati kanet katgoul:', 'كلماتي كانت كتڭول:', 'كانت كلماتي تقول:'),
+  voix_autres: t('Aussi dans ce jeu', '7tta f had l-lo3ba', 'حتى فهاد اللعبة', 'أيضا في هذه اللعبة'),
+  voix_mot_partout: t('Si vous changez ce mot, il change aussi dans les phrases des jeux.', 'Ila beddeltou had l-kelma, katbeddel 7tta f j-jomal dyal l-al3ab.', 'إلا بدلتو هاد الكلمة، كتبدل حتى فالجمل ديال الألعاب.', 'إذا غيرتم هذه الكلمة، تتغير أيضا في جمل الألعاب.'),
+  voix_mots_changent: t('Les mots de cette phrase changent à chaque fois. Il vaut mieux changer un mot, plus bas.', 'L-kelmat dyal had j-jomla kaybeddlou kol merra. 7sen tbeddlou kelma, lte7t.', 'الكلمات ديال هاد الجملة كيتبدلو كل مرة. حسن تبدلو كلمة، لتحت.', 'كلمات هذه الجملة تتغير كل مرة. الأفضل تغيير كلمة، في الأسفل.'),
+  voix_ou: t('Change dans tous les jeux, {langue}, pour cet enfant seulement. « Parler » ne change pas.',
+    'Katbeddel f l-al3ab kamlin, {langue}, l had t-tfel bou7dou. « Nhder » ma katbeddelch.',
+    'كتبدل فالألعاب كاملين، {langue}، لهاد الطفل بوحدو. « نهضر » ما كتبدلش.',
+    'تتغير في كل الألعاب، {langue}، لهذا الطفل فقط. « أتكلم » لا تتغير.'),
+  voix_en_fr: t('en français', 'b l-français', 'بالفرنسية', 'بالفرنسية'),
+  voix_en_dr: t('en darija', 'b d-darija', 'بالدارجة', 'بالدارجة'),
+  voix_en_ar: t('en arabe', 'b l-3arbiya', 'بالعربية', 'بالعربية'),
+  voix_en_autre: t('dans cette langue', 'b had l-logha', 'بهاد اللغة', 'بهذه اللغة'),
+  voix_termine: t('Terminé', 'Salit', 'ساليت', 'انتهيت'),
 };
 
 const texte = makeText(MESSAGES_ADULTES, 'modules/messages-adultes.js');

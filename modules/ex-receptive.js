@@ -146,7 +146,7 @@ function c3screen() {
     direBientot(ask);
     const speaker = btn('🔊', () => speak(ask), 'ghost tiny');
     const askLine = p.stage >= 5
-      ? h('p', { class: 'ask', 'aria-label': L('exInstruction') }, speaker)
+      ? h('p', { class: 'ask', 'aria-label': L('exInstruction'), dataset: { dit: ask } }, speaker)
       : h('p', { class: 'ask' }, ask, speaker);
     const buttons = shuffle(objects).map((o) => h('button', { type: 'button', class: 'choice', onclick: (e) => {
       if (clickOrder.length >= steps || clickOrder.includes(o.id)) return; // Lot AL (A12-04) : un double toucher n'est pas un deuxième choix

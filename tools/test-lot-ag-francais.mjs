@@ -211,7 +211,8 @@ const speech = lire('speech.js');
 if (!/noterFrancais\(run\.text/.test(speech)) faute('speech.js', 'un texte resté en français est encore lu par la voix française');
 // ex-academic.js : le nom d'une lettre latine du prénom (Lot AL, A14-03), comme le tracé d'une lettre dans trace-sound.js.
 // stories.js : seulement la phrase que le parent a écrite dans son histoire (Lot AL, A15-50), montrée et dite telle quelle.
-const VOULUS = ['modules/trace-sound.js', 'modules/ex-academic.js', 'modules/stories.js', 'modules/backup-ui.js', 'modules/dashboard-voix.js', 'modules/admin-files.js'];
+// voix-famille.js (11.19) : il ne la demande pas, il laisse passer telle quelle la phrase qu'un autre fichier de cette liste a demandée.
+const VOULUS = ['modules/voix-famille.js', 'modules/trace-sound.js', 'modules/ex-academic.js', 'modules/stories.js', 'modules/backup-ui.js', 'modules/dashboard-voix.js', 'modules/admin-files.js'];
 // speech.js définit « enFrancais » ; tous les autres fichiers de l'application sont regardés.
 for (const f of [...modules.map((m) => `modules/${m}`), ...fichiers.filter((x) => !x.includes('/') && x !== 'speech.js')]) if (/enFrancais/.test(lire(f)) && !VOULUS.includes(f)) faute(f, 'demande la voix française : à justifier dans ce contrôle');
 if (ROOT === ICI) for (const f of VOULUS) if (!/enFrancais/.test(lire(f))) faute('contrôle', `exception inutile : ${f} ne demande plus la voix française`);

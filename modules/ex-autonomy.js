@@ -22,7 +22,7 @@ import { visualTimer } from './timer.js';
 import { renderVisual } from './visuals.js';
 import { TOILET_STEPS } from './content.js';
 import { isDarijaArabicScript } from './languages.js';
-import { hygieneRoutineView, direSoin, direPhrase } from './ex-hygiene.js';
+import { hygieneRoutineView, direSoin, direPhrase, ditPhrase } from './ex-hygiene.js';
 import { texteSoin, phraseSoin } from './hygiene-langues.js';
 import { arabicText } from './ecran-arabe.js';
 import { imprimerFeuille } from './impression.js';
@@ -429,7 +429,7 @@ function toiletPuzzle(ctx) {
       });
       return card;
     }));
-    root.replaceChildren(h('p', { class: 'ask' }, phraseSoin('ordre', ctx.lang) || 'Remets les étapes dans l’ordre', btn('🔊', () => direPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre'), 'ghost tiny')),
+    root.replaceChildren(h('p', { class: 'ask', dataset: { dit: ditPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre') } }, phraseSoin('ordre', ctx.lang) || 'Remets les étapes dans l’ordre', btn('🔊', () => direPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre'), 'ghost tiny')),
       h('div', { class: 'puzzle-slots', style: { '--cols': Math.min(steps.length, 3) } }, slots), tray, after);
   };
   start();
@@ -453,7 +453,7 @@ function toiletNextStep(ctx) {
     const after = h('div', { class: 'row center' });
     ask();
     root.replaceChildren(
-      h('p', { class: 'ask' }, ctx.lang === 'dr' ? darija : question, btn('🔊', ask, 'ghost tiny')),
+      h('p', { class: 'ask', dataset: { dit: ctx.lang === 'dr' ? darijaAr : question } }, ctx.lang === 'dr' ? darija : question, btn('🔊', ask, 'ghost tiny')),
       ctx.lang === 'dr' && !isDarijaArabicScript() ? h('p', { class: 'note', dir: 'rtl' }, darijaAr) : null,
       h('div', { class: 'big-card model-card' }, toiletVisual(current), h('span', { class: 'label' }, toiletLabel(current, ctx.lang))),
       choiceBoard({ cols: 2, praise: 'Bravo !', gameId: 'X.2', targetId: answer.id,

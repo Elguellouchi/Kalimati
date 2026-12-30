@@ -44,7 +44,7 @@ assert.match(wf, /secrets\.ASC_KEY_ID/);
 assert.match(wf, /secrets\.ASC_ISSUER_ID/);
 assert.match(wf, /secrets\.ASC_KEY_P8/);
 assert.match(wf, /npm test/);
-assert.match(wf, /KALIMATI_BUILD_NUMBER: 1118\.\$\{\{ github\.run_number \}\}/);
+assert.match(wf, /KALIMATI_BUILD_NUMBER: 1119\.\$\{\{ github\.run_number \}\}/);
 assert.match(fast, /skip_submission: true/);
 assert.match(fast, /distribute_external: false/);
 assert.doesNotMatch(fast + wf, /submit_for_review|upload_to_app_store|deliver\(/);
@@ -121,15 +121,15 @@ ok('L AC-05 — fiche App Store : nom, sous-titre, mots-clés dans les limites, 
 
 // L AC-06 : version 11.11 partout, test branché, compte rendu.
 const { APP_VERSION, CACHE_VERSION } = await import(pathToFileURL(path.join(ROOT, 'modules/version.js')).href);
-assert.equal(APP_VERSION, 'v11.18');
-assert.equal(CACHE_VERSION, 'kalimati-v11-18');
-assert.match(read('sw.js'), /const CACHE_VERSION = 'v11-18';/);
-assert.equal(JSON.parse(read('package.json')).version, '11.18');
+assert.equal(APP_VERSION, 'v11.19');
+assert.equal(CACHE_VERSION, 'kalimati-v11-19');
+assert.match(read('sw.js'), /const CACHE_VERSION = 'v11-19';/);
+assert.equal(JSON.parse(read('package.json')).version, '11.19');
 assert.equal(JSON.parse(read('mobile/package.json')).version, '11.1.0');
 const pbx = read('mobile/ios/App/App.xcodeproj/project.pbxproj');
-assert.equal((pbx.match(/MARKETING_VERSION = 11\.18;/g) || []).length, 2);
-assert.equal((pbx.match(/CURRENT_PROJECT_VERSION = 1118;/g) || []).length, 2);
-assert.match(read('mobile/android/app/build.gradle'), /versionCode 1118\n\s+versionName "11\.18"/);
+assert.equal((pbx.match(/MARKETING_VERSION = 11\.19;/g) || []).length, 2);
+assert.equal((pbx.match(/CURRENT_PROJECT_VERSION = 1119;/g) || []).length, 2);
+assert.match(read('mobile/android/app/build.gradle'), /versionCode 1119\n\s+versionName "11\.19"/);
 assert.ok(JSON.parse(read('package.json')).scripts.test.includes('node tools/test-lot-ac.mjs'));
 assert.ok(exists('docs/comptes-rendus/lot-AC.md'));
-ok('L AC-06 — version 11.18 alignée (web, Android 1118, iOS 11.18 build 1118), test branché, compte rendu');
+ok('L AC-06 — version 11.19 alignée (web, Android 1119, iOS 11.19 build 1119), test branché, compte rendu');

@@ -13,7 +13,7 @@ import { profile } from './aba.js';
 import { activeChildId, listChildren } from './child-profiles.js';
 import { nomAffiche } from './nom-fichier.js';
 import { isFallbackMode } from './db-fallback.js';
-import { fusionnerFiches, fusionnerReglage, fusionnerRoutines, isExportedKey, preferencesRecues } from './donnees-famille.js';
+import { contientFichier, fusionnerFiches, fusionnerReglage, fusionnerRoutines, isExportedKey, preferencesRecues } from './donnees-famille.js';
 import { arabicText } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { expliquer } from './fichier-recu.js'; // Lot 1 (1.b)
@@ -154,7 +154,7 @@ function resume(backup) {
 
 // Lot 1 (1.f) : ce que le fichier porte vraiment. Les anciens fichiers ne le disent pas toujours : on regarde les cartes et les images.
 export const avecMedias = (backup) => Boolean(backup.visuals.length || backup.sceneImages.length
-  || backup.cards.some((card) => card.photo || card.video || Object.keys(card.audios || {}).length));
+  || backup.cards.some((card) => card.photo || card.video || Object.keys(card.audios || {}).length) || contientFichier(backup.settings.phrasesJeux));
 
 // Lot AL (A02-13) : la sauvegarde d'un enfant ne se mélange pas à celle d'un autre sans que l'adulte le sache.
 function bonEnfant(backup) {

@@ -21,6 +21,7 @@
 //                              Rend null si les deux sont illisibles.
 //   fusionnerReglage(cle, local, recu, { neuf = false, origine })   règle de fusion d'un réglage. neuf = téléphone sans vraies données.
 //   fusionnerAtteints(local, recu)   dates « Atteint le… » (objectifs-atteints.js) : aucune ne se perd, la plus ancienne gagne.
+//   phrasesPropres(valeur), fusionnerPhrases(local, recu, { neuf })   11.19 : les phrases des jeux changées par la famille (voix-famille.js).
 //   reglagesValides(reglages)  copie sans les valeurs impossibles (fichier abîmé).
 // Règle commune : un son ou une photo du téléphone n'est JAMAIS remplacé par rien ni par {} ; il ne peut l'être que par un vrai fichier.
 // Aucune fonction ne modifie ce qu'elle reçoit.
@@ -39,6 +40,7 @@ export const EXPORTED_SETTINGS = ['lang', 'twinLang', 'cols', 'darijaScript', 'a
   'pinnedTips', 'obfGrids', 'installedThematicPacks', 'orthoPath', 'wordOfWeekId', 'sessionLength', 'helpTypes', 'lotSSwitches', 'equalPraise',
   'hintDelaySec', 'fixedChoiceCount', 'calmMode', 'ratingDetail', 'lotAGameStats', 'lotADemosSeen', 'decisionSwitchLog', 'followupCode',
   'followupTherapistCode', 'goalsReached',
+  'phrasesJeux', // 11.19 : la voix et les mots de la famille dans les jeux (voix-famille.js)
   'ficheFor', 'ficheWords', 'proPlans', 'proPlanAnswers']; // Lot AM : pour qui est la fiche, et les plans reçus du psychologue et de l'orthophoniste
 export const EXPORTED_PREFIXES = ['trialState:']; // les essais en cours de chaque jeu
 const hasPrefix = (key) => EXPORTED_PREFIXES.some((prefix) => key.startsWith(prefix));
@@ -320,6 +322,26 @@ export function fusionnerAtteints(local, recu) {
   return { ...ici, v: 1, depuis, ...(depuis === ici.depuis ? {} : { vus: -1 }), atteints };
 }
 
+// 11.19 : les phrases des jeux changées par la famille. Une fiche abîmée, ou qui ne porte ni mots ni voix, n'est pas gardée.
+export function phrasesPropres(valeur) {
+  const out = {};
+  for (const [cle, p] of Object.entries(isPlain(valeur) ? valeur : {})) {
+    if (!isPlain(p) || typeof p.dit !== 'string' || typeof p.lang !== 'string' || !cle.startsWith(`${p.lang}|`)) continue;
+    const texte = typeof p.texte === 'string' ? p.texte : '';
+    const audio = estFichier(p.audio) ? p.audio : null;
+    if (texte.trim() || audio) out[cle] = { ...p, affiche: typeof p.affiche === 'string' ? p.affiche : '', texte, audio };
+  }
+  return out;
+}
+// Phrase par phrase. Le téléphone gagne (un téléphone neuf : le fichier). Une voix n'est jamais remplacée par rien, et ne passe jamais
+// sur d'autres mots : la voix reçue ne sert que si les mots sont les mêmes.
+export function fusionnerPhrases(local, recu, { neuf = false } = {}) {
+  const [a, b] = neuf ? [phrasesPropres(recu), phrasesPropres(local)] : [phrasesPropres(local), phrasesPropres(recu)];
+  const out = { ...b, ...a };
+  for (const cle of Object.keys(a)) if (b[cle] && !a[cle].audio && b[cle].audio && a[cle].texte === b[cle].texte) out[cle] = { ...a[cle], audio: b[cle].audio };
+  return out;
+}
+
 const LIST_LIMITS = { atecHistory: Infinity, atec_history: Infinity, placeBoards: 20, visualScenes: 12, obfGrids: 200, installedThematicPacks: Infinity, decisionSwitchLog: 100 };
 const FORMS = ['profile', 'clinic', 'aboutMe']; // fiches remplies par l'adulte : case par case
 const TABLES = ['customSchedules', 'scheduleTempOverrides', 'touch', 'helpTypes', 'lotSSwitches', 'lotAGameStats', 'lotADemosSeen', 'eyeTrackingConfig', 'switchScan'];
@@ -343,6 +365,7 @@ export function fusionnerReglage(cle, local, recu, { neuf = false, origine = [] 
   if (cle === 'carnetJour') return mergeCarnet(local, recu);
   if (cle === 'focusGoals') return normalizeFocus(mergeFocusById(local, recu));
   if (cle === 'pinnedTips') return normalizePinned(mergeFocusById(local, recu));
+  if (cle === 'phrasesJeux') return fusionnerPhrases(local, recu, { neuf });
   if (cle === 'stories') return fusionnerHistoires(local, recu, { gagne: neuf ? 'recu' : 'local', origine });
   // Lot AL (A09-21) : le curseur suivi par la caméra se choisit sur chaque appareil. Une sauvegarde n'allume jamais la caméra d'un autre téléphone.
   if (cle === 'eyeTrackingConfig' && isPlain(recu)) return { ...(isPlain(local) ? mergeObjects(cle, local, recu, neuf) : recu), headCamera: isPlain(local) && local.headCamera === true };
@@ -361,7 +384,7 @@ export function fusionnerReglage(cle, local, recu, { neuf = false, origine = [] 
 // ---------- Contrôle d'un fichier (A02-47) ----------
 const LISTS = ['stories', 'atecHistory', 'atec_history', 'placeBoards', 'visualScenes', 'obfGrids', 'installedThematicPacks', 'decisionSwitchLog',
   'kidShortcuts', 'carnetJour', 'focusGoals', 'pinnedTips'];
-const OBJECTS = ['proPlans', 'proPlanAnswers', 'goalsReached', 'levels', 'aacHistory', 'friendsAlbum', 'orthoPath', 'toiletReminder', ...FORMS, ...TABLES];
+const OBJECTS = ['phrasesJeux', 'proPlans', 'proPlanAnswers', 'goalsReached', 'levels', 'aacHistory', 'friendsAlbum', 'orthoPath', 'toiletReminder', ...FORMS, ...TABLES];
 const SIMPLE = ['string', 'number', 'boolean'];
 function validSetting(key, value) {
   if (!filled(value)) return key === 'therapistName' && value === '';

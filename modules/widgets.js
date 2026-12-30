@@ -9,7 +9,7 @@
 // Composants réutilisés par les exercices : choix sans erreur, séquences, jetons, tri, vidéo modèle.
 import * as db from '../db.js';
 import { h, dayKey } from './util.js';
-import { speak, sayTargetWord } from '../speech.js'; import { attendreSilence } from './file-voix.js';
+import { speak, sayTargetWord, recordingFor } from '../speech.js'; import { attendreSilence } from './file-voix.js';
 import { setCalmModeAudio, isCalmModeAudio } from '../media.js';
 import { nour } from './nour.js';
 import { enPause, minuteurJeu } from './temps-pause.js';
@@ -26,6 +26,7 @@ import { levelParams, effectiveChoices } from './level-engine.js';
 import { applyStageHelpDelay, autoHelpAllowed, FIRST_LOOK_MS } from './lot-q.js';
 import { prepareBoardChoices, markBoardShown, ignoreBoardTap, boardWrongTap, boardCorrect, boardHelpDelay, boardErrorlessOpacity, markBoardHelped, helpTypeFor, previewCelebration, targetKeyOf, boardKind, boardAwardsStar } from './choice-trial.js';
 import { attenteAcces } from './temps-acces.js';
+import { findCardForTarget } from './carte-du-mot.js'; import { noterMot } from './voix-famille.js'; import { spokenWord } from './word-lang.js';
 import { finDeSeanceBientot } from './session-plan.js';
 import {
   MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, normalizeTrialScore, computeAdaptiveChoiceCount as computeAdaptiveChoiceCountPure,
@@ -470,6 +471,14 @@ function sansJumelles(liste, choisir, mot, dessin, dit = () => '') {
   }
 }
 
+// Le mot de la bonne réponse, tel que la voix le dira, son étiquette, et la voix que la famille a déjà mise dans Parler.
+function noterMotDuJeu(words, winChoice, targetWord, id) {
+  const mot = words.spoken(winChoice, targetWord);
+  if (!mot) { noterMot(null); return; }
+  const carte = findCardForTarget(id, String(mot), catalogCardsState);
+  noterMot({ dit: spokenWord(String(mot), words.wordLang, id).text, affiche: words.label(String(targetWord || mot), id), voixDeCarte: (carte && recordingFor(carte, words.wordLang)) || null });
+}
+
 export function choiceBoard({
   choices,
   cols = 2,
@@ -538,6 +547,7 @@ export function choiceBoard({
   const boardChoices = prepareBoardChoices(gId, selectedChoices, correctIndex, { assessment, stage: ctx ? levelParams(ctx.level).stage : 1, targetId });
   const helpType = assessment ? 'main' : helpTypeFor(gId);
   const errTargetId = targetKeyOf(correctIndex >= 0 ? selectedChoices[correctIndex] : null, targetId);
+  if (!assessment && localizeWords) noterMotDuJeu(words, winChoice, targetWord, errTargetId); // 11.19 : le mot dit après la bonne réponse peut prendre la voix de la famille
   const buttons = boardChoices.map((choice) => {
     const el = h('button', { type: 'button', class: 'choice' },
       dessin(choice), choice.label ? h('span', { class: 'label' }, words.label(choice.label, choice.targetId)) : null);

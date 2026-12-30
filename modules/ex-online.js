@@ -258,7 +258,7 @@ function pairsGame(goalId, spoken) {
       } });
     chainCleanup(boardEl, memory);
     return h('div', { class: 'stack' },
-      spoken ? h('p', { class: 'ask' }, askMasked ? null : ask, btn('🔊', () => speak(ask), 'ghost tiny')) : ecrire(ask), // B.4 : 11.07 (réponse 5)
+      spoken ? h('p', { class: 'ask', dataset: { dit: ask } }, askMasked ? null : ask, btn('🔊', () => speak(ask), 'ghost tiny')) : ecrire(ask), // B.4 : 11.07 (réponse 5)
       modelBlock,
       boardEl,
       after);
@@ -440,7 +440,7 @@ function c3() {
       after.replaceChildren(ok ? praise(praiseTx('C.3', 'Dans le bon ordre !', p)) : h('p', { class: 'note' }, askTx('C.3', 'On réessaie ensemble.', p)), ok ? nextBtn(next) : retryBtn(next));
     } }, conceptVisual(o, { style: 'picto' }))));
     // Étape 5 et plus (L Q-16) : plus de consigne écrite ; l'enfant entend seulement la consigne.
-    const askLine = h('p', { class: 'ask' }, stageN >= 5 ? null : ask, btn('🔊', () => speak(ask), 'ghost tiny'));
+    const askLine = h('p', { class: 'ask', dataset: { dit: ask } }, stageN >= 5 ? null : ask, btn('🔊', () => speak(ask), 'ghost tiny'));
     return h('div', { class: 'stack' }, askLine, grid, after);
   });
 }

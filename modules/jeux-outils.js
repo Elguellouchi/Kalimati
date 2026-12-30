@@ -137,7 +137,7 @@ export const pickSet = (pick, rand, list, idOf, want, fallback) => {
 // ---------- Morceaux d'écran ----------
 export const emojiTile = (emoji, variant = 0) => { const s = h('span', { class: 'visual concept-visual' }); s.append(gameSvg(emojiSvg(emoji, variant))); return s; };
 export const pic = (c, style = 'picto', famille = true) => conceptVisual(c, { style, famille });
-export const askLine = (text, dit = text) => h('p', { class: 'ask' }, text, btn('🔊', () => speak(dit), 'ghost tiny')); // Lot AJ : dit = ce que la voix lit
+export const askLine = (text, dit = text) => h('p', { class: 'ask', dataset: { dit } }, text, btn('🔊', () => speak(dit), 'ghost tiny')); // Lot AJ : dit = ce que la voix lit
 export const nextBtn = (next) => autoNext(next); // v10.43 : passage automatique
 export const retryBtn = (next) => btn('➜ ' + exTx('Essai suivant', getActiveLang()), next, 'primary'); // après une erreur, l'adulte aide puis continue
 // C.3 : la même consigne en ligne et hors ligne (en darija, ses morceaux sont enregistrés).

@@ -311,7 +311,7 @@ function pairsExercise(goalId, spoken) {
     boardEl = board;
     return h('div', { class: 'stack' },
       spokenHidden
-        ? h('p', { class: 'ask' }, btn('🔊', () => speak(ask), 'ghost tiny'))
+        ? h('p', { class: 'ask', dataset: { dit: ask } }, btn('🔊', () => speak(ask), 'ghost tiny'))
         : spoken ? h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')) : ecrire(ask),
       spokenHidden ? null : (memory ? memory.element : modelCard),
       board,

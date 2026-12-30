@@ -52,6 +52,8 @@ import { attendreSilence } from './file-voix.js';
 import { enPause, minuteurJeu } from './temps-pause.js';
 import { arabicScreenReady, wantsArabic } from './ecran-arabe.js';
 import { arabicTextsReady } from './texte-arabe.js';
+import { chargerPhrases, ouvrirJeu, fermerJeu } from './voix-famille.js';
+import { suivreEcran } from './voix-famille-ecran.js';
 import { TEXTES_JEUX_MONDE } from './textes-jeux-monde.js';
 
 // v10.86 (Lot P) : le niveau pilote le nombre d'images des jeux qui le suivent.
@@ -386,8 +388,11 @@ export function createNavigator(app) {
     // repartait d'une mémoire vide et l'écrivait. Écran quitté pendant la lecture : le jeu ne démarre pas en cachette.
     // Lot AL (A10-36) : en arabe et en darija, les textes du jeu sont attendus aussi (jamais longtemps).
     const arabe = wantsArabic(app.state.lang) && !arabicTextsReady();
+    const phrasesLues = chargerPhrases(); // 11.19 : la voix et les mots de la famille, lus en même temps, avant la première phrase
     await Promise.all([jeuPret(goalId), arabe ? arabicScreenReady(app.state.lang) : null]);
+    await phrasesLues;
     if (!voulu()) return ecranQuitte();
+    ouvrirJeu(goalId);
     const goal = goalById(goalId);
     let local = []; // nettoyages propres à l'exercice affiché (micro, caméra, minuteurs)
     let niveauAffiche = 0; // niveau du jeu posé dans la page
@@ -403,6 +408,8 @@ export function createNavigator(app) {
     };
     const unmount = () => { stopAllChoiceTimers(); local.forEach((fn) => { try { fn(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_deja_ferme', { module: 'modules/spaces.js', sev: 'warn' }); } }); local = []; stopSpeaking(); };
     const holder = h('div', { class: 'exercise-body' }, mount());
+    const indice = photoHint();
+    const voix = suivreEcran(holder, { parent: app.state.parent, indice });
     // Changer de niveau relance l'exercice avec les nouveaux paramètres.
     const remount = () => { relance += 1; unmount(); holder.replaceChildren(mount()); };
     // Lot AL (A09-25) : le jeu du nouveau niveau arrive quand le mot et le « Bravo » sont finis, juste avant le passage automatique à
@@ -442,6 +449,8 @@ export function createNavigator(app) {
     cleanups.push(() => {
       relance += 1;
       unmount();
+      voix.fermer();
+      fermerJeu();
       if (bar) bar.cleanup();
       offLevel();
     });
@@ -450,7 +459,7 @@ export function createNavigator(app) {
     const headTitle = kid && group ? kidText(group.title, app.state.lang) : title;
     return h('div', { class: `screen${kid ? ' kid-screen screen-exercise' : ''}` },
       header(app.state.parent ? `${goal.id} · ${title}` : headTitle, app.state.parent ? tx('criterion', app.state.lang, { text: goal.criterion }) : title, levelChip),
-      isStudyMode() ? null : starBar(app.state.lang), kid ? levelLine : bar, adultClinicBar(), photoHint(), holder, missionReward(friendOfGoal(goalId), (trial) => trial.goalId === goalId));
+      isStudyMode() ? null : starBar(app.state.lang), kid ? levelLine : bar, adultClinicBar(), indice, holder, missionReward(friendOfGoal(goalId), (trial) => trial.goalId === goalId));
   }
 
   // Liste d'objectifs d'une activité enfant (I5, maquette E06).

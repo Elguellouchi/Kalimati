@@ -325,6 +325,7 @@ await partie('noms', 'chaque bouton cité porte le nom que l’écran montre', a
     'Sauvegarde et restauration': ecran('Sauvegarde et restauration'), Sauvegarder: ecran('💾 Sauvegarder'), Restaurer: ecran('📂 Restaurer'), 'Choisir un fichier': ecran('📂 Choisir un fichier'), 'Enfant et profil': ecran('Enfant et profil'), Partage: ecran('Partage'),
     'Voix amazighes': ecran('ⵣ Voix amazighes & « Voix du Douar »'), 'J’ai reçu un plan': Object.fromEntries(['fr', 'dr', 'dr-ar', 'ar'].map((e) => [e, briefT('planReceive', e === 'dr-ar' ? 'dr' : e, e === 'dr' ? 'latin' : 'arabe')])),
     Accueil: { fr: onglet('fr').home, dr: onglet('dr', true).home, 'dr-ar': onglet('dr').home, ar: onglet('ar').home }, Progrès: { fr: onglet('fr').progress, dr: onglet('dr', true).progress, 'dr-ar': onglet('dr').progress, ar: onglet('ar').progress },
+    Parler: { fr: onglet('fr').talk, dr: onglet('dr', true).talk, 'dr-ar': onglet('dr').talk, ar: onglet('ar').talk }, Arrêter: MESSAGES_ADULTES.voix_arreter, // 11.19 : la fenêtre de la voix dans les jeux
     'Partager la grille': { fr: partage[0], dr: partage[1], 'dr-ar': partage[1], ar: partage[2] }, 'Importer une grille': table((l) => net(obfText(l).importLabel)),
   };
   let vus = 0; vrai(Object.values(NOMS.Accueil).every(Boolean) && Object.values(NOMS.Progrès).every(Boolean), 'les onglets sont lus');

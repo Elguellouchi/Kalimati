@@ -4,7 +4,7 @@
 //   2) elle attend son tour (file-voix.js), la fin de la pause de l'adulte, et ne part plus si l'enfant a quitté l'écran ;
 //   3) en darija, elle se dit toute seule seulement avec un son enregistré. Sans son, elle reste écrite, et le jour où le son
 //      arrive elle parle sans autre changement.
-// Dépendances : util.js, speech.js, section-i18n.js, texte-dit.js, temps-pause.js.
+// Dépendances : util.js, speech.js, section-i18n.js, texte-dit.js, temps-pause.js, voix-famille.js.
 // API exportée : avecSon, consigneDuJeu.
 // État partagé : aucun (chaque jeu ouvert garde sa dernière consigne).
 // Journal erreurs : aucun.
@@ -14,11 +14,13 @@ import { speak, aSaVoix, loadDefaultVoices } from '../speech.js';
 import { getActiveLang } from './section-i18n.js';
 import { noteDe } from './texte-dit.js';
 import { minuteurJeu } from './temps-pause.js';
+import { aVersion } from './voix-famille.js';
 
 const AVANT_MS = 300; // le temps que l'écran s'affiche, comme les autres jeux
 
 // Vrai si la vraie voix peut dire ce texte. Darija en lettres latines : le son est celui du même texte en lettres arabes.
-const enregistre = (texte) => aSaVoix(noteDe(texte)?.jumeau || texte);
+// 11.19 : une phrase qui a la voix ou les mots de la famille se dit toujours toute seule.
+const enregistre = (texte) => aVersion(texte) || aSaVoix(noteDe(texte)?.jumeau || texte);
 
 // Plusieurs façons d'écrire la même consigne : en darija, la première qui a son enregistrement. Dans les autres langues, la première.
 export const avecSon = (...textes) => textes.filter(Boolean).find(enregistre) || textes[0];

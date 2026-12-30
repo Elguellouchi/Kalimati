@@ -15,8 +15,10 @@ import { takeVoice, forgetVoice } from './modules/voice-ready.js';
 import { playVoiceBuffer, playBlobBuffer, stopVoiceBuffer, bufferReady, decodeVoiceNow, canUseVoiceBuffers, sessionMicro } from './modules/voice-audio.js';
 import { direDansOrdre, viderFile, estBravo, prolonger, surSonBloque, COUPE } from './modules/file-voix.js'; // Lot AF : un son après l'autre, le mot puis le bravo
 import { nativeTtsAvailable, nativeSpeak, nativeStopSpeaking } from './modules/native-bridge.js'; // Lot V : voix de l'appli iOS / Android
-import { scriptRuns, spokenWord, darijaOf } from './modules/word-lang.js'; // Lot AD : chaque écriture a sa voix
-import { noteDe, sansDessins } from './modules/texte-dit.js'; // Lot AL : la langue des textes traduits, sans leurs dessins
+import { scriptRuns, spokenWord } from './modules/word-lang.js'; // Lot AD : chaque écriture a sa voix
+import { sansDessins } from './modules/texte-dit.js'; // Lot AL : la langue des textes traduits, sans leurs dessins
+import { LETTRE_LATINE, langueDite } from './modules/langue-dite.js';
+import { aVersion, direFamille, noterDite } from './modules/voix-famille.js'; // 11.19 : la voix et les mots de la famille dans les jeux
 import { morceauxDarija, nomsDuProfil } from './modules/morceaux-darija.js'; // Lot AF : la vraie voix, phrase entière ou morceaux
 import { cardCatalog, setCardCatalog, findCardForTarget } from './modules/carte-du-mot.js';
 import { APP_VERSION } from './modules/version.js';
@@ -173,7 +175,8 @@ export function unlockAudio() {
 // Lot AL : garder: true = jamais oublié quand l'enfant touche très vite (les nombres d'un compte, A03-18) ;
 // cle = ce qui distingue deux gestes qui disent le même texte (« با » posé deux fois, A03-19).
 export function speak(words, { lang, rate = RATE, bravo = estBravo(words), enFrancais = false, duParent = false, garder = false, cle = '' } = {}) {
-  return direDansOrdre(() => direTexte(words, { lang, rate, enFrancais, duParent }), { key: `t|${lang || ''}|${rate}|${words}|${cle}`, bravo, garder });
+  const dire = () => { const token = queueToken; return direFamille(words, { lang, rate, enFrancais, duParent }, { lire: lireBlob, dire: direTexte, coupe: () => token !== queueToken }); };
+  return direDansOrdre(dire, { key: `t|${lang || ''}|${rate}|${words}|${cle}`, bravo, garder });
 }
 // Lot AL (A03-09) : dire une consigne « dans un instant ». Si l'écran est quitté entre-temps (stopSpeaking), elle
 // n'est pas dite : avant, la consigne d'un jeu fermé était dite pendant le jeu suivant. Renvoie de quoi l'annuler.
@@ -213,31 +216,6 @@ async function direTexte(dit, { lang: demandee, rate = RATE, enFrancais = false,
     }
   }
   return undefined;
-}
-
-// Lot AL (A03-30, A03-31) : le texte affiché est aussi le texte dit. Les traductions notent la langue de ce qu'elles rendent.
-//   Darija en lettres latines : « Wri li » est dit avec le son de « وري لي » ; un texte sans jumeau garde la règle d'avant.
-//   Anglais, espagnol… : un texte traduit prend la voix de l'enfant, une consigne restée en français la voix française.
-const LATIN = 'A-Za-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u024F'; // sans × ni ÷ (A19-40)
-const LETTRE_LATINE = new RegExp(`[${LATIN}]`);
-const MOTS_LATINS = new RegExp(`[${LATIN}](?:[${LATIN}'’ -]*[${LATIN}])?`, 'g');
-function langueDite(words, demande, child) {
-  if (child === 'dr' && !wantsArabic(child)) {
-    const note = noteDe(words);
-    if (!note?.jumeau) {
-      // Un nombre seul et « Bravo ! » n'ont pas d'écriture française à respecter : la vraie voix, comme en lettres arabes.
-      if (!/\p{L}/u.test(words)) return { words, demande: 'ar' };
-      return /^\s*bravo[\s!.]*$/i.test(words) ? { words: 'برافو', demande: 'ar' } : { words, demande };
-    }
-    const mot = (latin) => (note.mots && (noteDe(latin)?.jumeau || darijaOf(latin)?.ar)) || latin;
-    return { words: note.jumeau.replace(MOTS_LATINS, mot), demande: 'ar' };
-  }
-  if (isExtraLang(child) && child !== 'ar' && (!demande || demande === 'fr' || demande === child)) {
-    const note = noteDe(words);
-    if (note) return { words, demande: note.lang };
-    if (!demande && !/\p{L}/u.test(words)) return { words, demande: child }; // un nombre seul se dit dans la langue de l'enfant
-  }
-  return { words, demande };
 }
 
 // Prénoms de la famille, cartes et étapes écrites par le parent : ce sont ses mots, ils sont dits tels quels.
@@ -592,8 +570,9 @@ export { setCardCatalog, findCardForTarget };
 // française, pas avec l'accent anglais ou espagnol. S'il est traduit, texte-dit.js le sait et la voix de l'enfant le dit.
 const voixDuMot = (said, lang) => (isExtraLang(lang) && !wantsArabic(lang) && !said.translated ? 'fr' : said.lang);
 export function sayWordIn(word, lang = 'fr') {
-  if (lang === 'dr' && carteDuMot(word)) return sayCard(carteDuMot(word), lang);
   const said = spokenWord(word, lang);
+  if (aVersion(said.text)) return speak(said.text); // 11.19 : ce mot a la voix ou les mots de la famille
+  if (lang === 'dr' && carteDuMot(word)) { noterDite(said.text); return sayCard(carteDuMot(word), lang); }
   if (said.missing) logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'missing_darija_word', { ctx: { lang } });
   return speak(said.text, said.missing || (wantsArabic(lang) && said.lang === 'fr') ? {} : { lang: voixDuMot(said, lang) });
 }
@@ -605,6 +584,7 @@ export function sayWordIn(word, lang = 'fr') {
 export async function sayTargetWord(targetId, word, lang = 'fr', cards = []) {
   const card = findCardForTarget(targetId, word, cards);
   const said = word ? spokenWord(word, lang, targetId) : null;
+  if (said && aVersion(said.text)) return speak(said.text); // 11.19 : changé dans les jeux, il passe avant la carte de Parler
   const gameId = /^[a-z0-9-]+$/.test(String(targetId || '')) ? `jeu-${targetId}` : '';
   const gameCard = lang === 'dr' && said?.translated ? carteDuMot(word) || (gameId ? { id: gameId, fr: String(word), ar: said.text, audios: {} } : null) : null;
   const cardSaysIt = card && ((card.sayAr || card.ar) === said?.text || recordingFor(card, lang));
