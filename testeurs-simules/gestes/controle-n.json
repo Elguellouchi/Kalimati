@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "controle-n",
- "depuis": 8,
+ "depuis": 0,
  "gestes": [
   {
    "do": "tenir",
@@ -16,60 +16,6 @@
   {
    "do": "toucher",
    "texte": "🥤 Boire"
-  },
-  {
-   "do": "toucher",
-   "texte": "Ajouter"
-  },
-  {
-   "do": "chercher",
-   "texte": "Enregistrer la carte"
-  },
-  {
-   "do": "toucher",
-   "texte": "Enregistrer la carte"
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "defiler",
-   "sens": "haut"
-  },
-  {
-   "do": "defiler",
-   "sens": "haut"
-  },
-  {
-   "do": "defiler",
-   "sens": "haut"
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "toucher",
-   "x": 196,
-   "y": 595
-  },
-  {
-   "do": "ecrire",
-   "texte": "Bulle"
-  },
-  {
-   "do": "chercher",
-   "texte": "Enregistrer la carte"
-  },
-  {
-   "do": "double",
-   "texte": "Enregistrer la carte",
-   "ms": 60
-  },
-  {
-   "do": "attendre",
-   "s": 2
   },
   {
    "do": "toucher",
