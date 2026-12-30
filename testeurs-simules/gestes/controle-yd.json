@@ -1,0 +1,102 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-yd",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Progrès"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "chercher",
+   "texte": "Imprimer mes réglages"
+  },
+  {
+   "do": "toucher",
+   "texte": "Imprimer mes réglages"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "retour"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Émotions"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Ma journée"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  }
+ ]
+}
