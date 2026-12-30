@@ -1,0 +1,18 @@
+image 35 · 390x664 · téléphone 1
+geste : {"do": "defiler", "sens": "haut"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « اللغة: الدارجة. تغيير اللغة » centre=(111,44)
+bouton « طواليط، 0 من 4 » centre=(329,117)
+bouton « نرتاح » centre=(226,117)
+bouton « عاوني » centre=(123,117)
+bouton « وضع الوالدين مقفل: اضغطوا 3 ثوان لفتحه » centre=(40,117)
+bouton « السلام ولدي ! شنو غادي نديرو اليوم؟ » centre=(195,269)
+bouton « نهضر بالبطاقات و الصوت » centre=(290,376)
+bouton « لعب لعب باش نتعلم » centre=(100,376)
+bouton « نهاري الصباح و المساء » centre=(290,512)
+bouton « إحساس الفرحة، الحزن، القلق… » centre=(100,512)
+bouton « الدار » centre=(36,628)
+bouton « نهضر » centre=(99,628)
+bouton « لعب » centre=(163,628)
+bouton « نهاري » centre=(227,628)
+bouton « إحساس » centre=(290,628)
