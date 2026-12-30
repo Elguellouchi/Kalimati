@@ -1,21 +1,10 @@
 image 05 · 390x664 · téléphone 1
-geste : {"do": "toucher", "texte": "Noter"}
-GESTE IMPOSSIBLE : « Noter » n'est pas visible sur cet écran. Le parcours s'arrête ici.
+geste : {"do": "toucher", "texte": "Moment difficile"}
 la page elle-même ne défile pas (une partie peut défiler)
-bouton « Réglages parent » centre=(85,30)
-bouton « Toilettes, 0 sur 4 » centre=(69,80)
-bouton « Mode parent ouvert : toucher pour verrouiller » centre=(153,80)
-bouton « Sauvegarde · jamais » centre=(246,30)
-bouton « Ma journée Ma routine du matin et du soir » centre=(100,176)
-bouton « Émotions Content, triste, fâché… » centre=(290,176)
-bouton « Réglages et suivi · Jamais sauvegardé · pensez à sauvegarder » centre=(195,286)
-bouton « Espace thérapeute · cabinet de plusieurs enfants » centre=(195,354)
-bouton « Profil de cet appareil : Parent ou famille · Changer » centre=(195,423)
-texte « Kalimati v11.15 · 1 enfant sur ce téléphone » centre=(195,478)
-bouton « Mes ateliers Ma séance de 15 minutes et des jeux calmes » centre=(195,538)
-bouton « Accueil » centre=(36,628)
-bouton « Parler » centre=(99,628)
-bouton « Jeux » centre=(163,628)
-bouton « Ma journée » centre=(227,628)
-bouton « Émotions » centre=(290,628)
-bouton « Progrès » centre=(354,628)
+À CÔTÉ : toucher reçu par : button « Moment difficile »
+texte « Noté. Moment difficile » centre=(195,222)
+case « Un mot sur ce moment » centre=(195,296)
+texte « 140 caractères au plus » centre=(195,342)
+bouton « Enregistrer le mot » centre=(113,384)
+bouton « Non merci » centre=(256,384)
+bouton « Remplir l’ABC complet » centre=(195,434)
