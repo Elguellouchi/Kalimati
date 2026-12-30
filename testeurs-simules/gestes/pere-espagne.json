@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "pere-espagne",
- "depuis": 26,
+ "depuis": 31,
  "gestes": [
   {
    "do": "toucher",
@@ -150,6 +150,60 @@
   {
    "do": "defiler",
    "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "x": 146,
+   "y": 554
+  },
+  {
+   "do": "ecrire",
+   "texte": "quiero"
+  },
+  {
+   "do": "toucher",
+   "x": 340,
+   "y": 554
+  },
+  {
+   "do": "toucher",
+   "texte": "Mi día"
+  },
+  {
+   "do": "toucher",
+   "texte": "Juegos"
+  },
+  {
+   "do": "toucher",
+   "texte": "Emociones"
+  },
+  {
+   "do": "toucher",
+   "texte": "Progreso"
+  },
+  {
+   "do": "toucher",
+   "texte": "Hablar"
+  },
+  {
+   "do": "toucher",
+   "texte": "Beber"
+  },
+  {
+   "do": "toucher",
+   "texte": "Dire la phrase"
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
   }
  ]
 }
