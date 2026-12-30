@@ -1,5 +1,5 @@
 // Lot AC — captures d'écran pour l'App Store (et Google Play), fabriquées depuis la vraie application.
-// Tailles exigées par Apple : iPhone 6,9 pouces 1290 × 2796, iPad 13 pouces 2064 × 2752.
+// Tailles Apple (branche apple-captures-11.12) : iPhone 6,9 pouces 1290 × 2796, iPad 13 pouces 2064 × 2752.
 // Lancement : npx playwright test -c tools/store-shots/playwright.config.mjs (machine GitHub, workflow captures-stores.yml).
 import { defineConfig, devices } from '@playwright/test';
 
