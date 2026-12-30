@@ -1,0 +1,23 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "pere-presse",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Commencer maintenant"
+  },
+  {
+   "do": "toucher",
+   "texte": "Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "Manger"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  }
+ ]
+}
