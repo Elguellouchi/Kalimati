@@ -1,0 +1,73 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-k",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "AVS, enseignant"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "La journée en images"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "toucher",
+   "texte": "Ouvrir mon espace"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "🏫 Journée d’école"
+  },
+  {
+   "do": "chercher",
+   "texte": "Modifier toute la routine"
+  },
+  {
+   "do": "toucher",
+   "texte": "Modifier toute la routine"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "x": 320,
+   "y": 543
+  },
+  {
+   "do": "ecrire",
+   "texte": "Récréation"
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "toucher",
+   "texte": "Ma journée"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  }
+ ]
+}
