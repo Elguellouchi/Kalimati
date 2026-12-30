@@ -1,12 +1,20 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-coupe",
- "depuis": 1,
+ "depuis": 2,
  "gestes": [
   {
    "do": "tenir",
    "texte": "Mode parent",
    "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   }
  ]
 }
