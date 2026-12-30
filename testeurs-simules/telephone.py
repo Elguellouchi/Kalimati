@@ -86,7 +86,7 @@ LETTRES_JS = r"""() => {
         const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         if (r.width < 2 || cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) continue;
         const haut = document.elementFromPoint(cx, cy);
-        if (haut && !(haut === p || haut.contains(p) || p.contains(haut))) continue;
+        if (haut && !(haut === p || haut.contains(p) || p.contains(haut)) && getComputedStyle(p).pointerEvents !== 'none') continue;
         out.push([(r.left - ox) * S, (r.top - oy) * S, (r.right - ox) * S, (r.bottom - oy) * S]);
       }
     }
@@ -94,6 +94,9 @@ LETTRES_JS = r"""() => {
   for (const c of document.querySelectorAll('input,textarea,select')) { const r = c.getBoundingClientRect(); if (r.width > 40 && r.bottom > 0 && r.top < innerHeight) out.push([r.left, r.top, r.right, r.bottom]); }
   return out;
 }"""
+
+# Où en sont toutes les zones qui défilent.
+PLACES_JS = "() => [document.scrollingElement, ...document.querySelectorAll('*')].filter((e) => e && e.scrollHeight > e.clientHeight + 2 && e.scrollTop > 0).map((e) => Math.round(e.scrollTop)).join()"
 
 net = lambda s: re.sub(r"\s+", " ", str(s or "")).strip()  # noqa: E731
 cle = lambda s: re.sub(r"[^\w]+", " ", net(s).lower()).strip()  # noqa: E731
@@ -255,9 +258,16 @@ class Telephone(Browser):
             if not self.cmd_type([self.presse]).get("focused"):
                 raise Echec("aucune case n'attend du texte : la toucher d'abord")
         elif quoi == "defiler":
-            r = self.cmd_scroll(["up" if g.get("sens") == "haut" else "down"])
-            if r and r.get("note"):
-                self.vie.append("la page n'a pas bougé sous le doigt")
+            haut, avant = g.get("sens") == "haut", self.page.evaluate(PLACES_JS)
+            self.cmd_scroll(["up" if haut else "down"])
+            self.pump(500)
+            if self.page.evaluate(PLACES_JS) == avant:  # deuxième essai, avec le doigt : l'outil perd parfois le premier
+                t = self.page.viewport_size
+                y1, y2 = (t["height"] * 0.3, t["height"] * 0.8) if haut else (t["height"] * 0.8, t["height"] * 0.3)
+                self.cmd_swipe([t["width"] * 0.5, y1, t["width"] * 0.5, y2])
+                self.pump(500)
+                if self.page.evaluate(PLACES_JS) == avant:
+                    self.vie.append("la page n'a pas bougé : rien de plus dans ce sens")
         elif quoi == "glisser":
             self.cmd_swipe([g["x1"], g["y1"], g["x2"], g["y2"]])
         elif quoi == "choisir":
