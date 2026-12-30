@@ -1,0 +1,4 @@
+image 03 · 353x745 · téléphone 1
+geste : {"do": "toucher", "x": 50, "y": 280}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : un son enregistré démarre : durée 1.9 s
