@@ -321,6 +321,126 @@
    "reglages": {
     "clics": true
    }
+  },
+  {
+   "id": "controle-ta",
+   "telephone": "Galaxy Tab S9",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "tablette vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-tb",
+   "telephone": "Galaxy Tab S9 landscape",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "tablette vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-tc",
+   "telephone": "iPad Mini",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "tablette vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-td",
+   "telephone": "iPad Mini landscape",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "tablette vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-ya",
+   "telephone": "Galaxy S24",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-yb",
+   "telephone": "iPhone 13",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-yc",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-yd",
+   "telephone": "iPhone 13",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-ye",
+   "telephone": "Galaxy A55",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-yf",
+   "telephone": "Galaxy S9+",
+   "moteur": "chromium",
+   "locale": "ar-MA",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-yg",
+   "telephone": "Pixel 7",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-yh",
+   "telephone": "iPhone SE",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
   }
  ]
 }
