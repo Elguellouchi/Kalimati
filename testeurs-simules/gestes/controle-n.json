@@ -1,0 +1,122 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-n",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler",
+   "n": 2
+  },
+  {
+   "do": "chercher",
+   "texte": "Ajouter"
+  },
+  {
+   "do": "toucher",
+   "texte": "Ajouter"
+  },
+  {
+   "do": "chercher",
+   "texte": "Mot en français"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mot en français"
+  },
+  {
+   "do": "double",
+   "texte": "Enregistrer la carte",
+   "ms": 60
+  },
+  {
+   "do": "ecrire",
+   "texte": "Bulle"
+  },
+  {
+   "do": "double",
+   "texte": "Enregistrer la carte",
+   "ms": 60
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Ajouter"
+  },
+  {
+   "do": "chercher",
+   "texte": "Mot en français"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mot en français"
+  },
+  {
+   "do": "ecrire",
+   "texte": "Un très très long mot avec des accents éèà et شوكولاتة 🍫 pour voir si la carte tient"
+  },
+  {
+   "do": "toucher",
+   "texte": "Enregistrer la carte"
+  },
+  {
+   "do": "toucher",
+   "texte": "Un très"
+  },
+  {
+   "do": "toucher",
+   "texte": "Annuler"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Un très"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "chercher",
+   "texte": "Noter"
+  },
+  {
+   "do": "double",
+   "texte": "Noter",
+   "ms": 60
+  },
+  {
+   "do": "double",
+   "texte": "Moment difficile",
+   "ms": 60
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  }
+ ]
+}
