@@ -94,7 +94,7 @@ test('les boutons de Parler parlent darija, jamais avec la voix du téléphone',
   await ouvrirEnLatin(page); await poserLecteurLatin(page);
   await page.locator('#spaces [data-space="talk"]').dispatchEvent('click');
   await expect(page.locator('.talk')).toBeVisible();
-  const puces = page.locator('.rail-chip').filter({ visible: true }); const n = await puces.count(); expect(n).toBeGreaterThan(3);
+  const puces = page.locator('.rail-chip').filter({ visible: true }); const n = await puces.count(); expect(n).toBeGreaterThan(2); // trois sur un petit téléphone
   for (let i = 0; i < n; i += 1) { await puces.nth(i).dispatchEvent('click'); await page.waitForTimeout(250); }
   const { dits, sons } = await page.evaluate(() => ({ dits: window.dits, sons: window.sons }));
   expect(sons.filter((x) => x.includes('/voix/dr/')).length).toBeGreaterThan(2);

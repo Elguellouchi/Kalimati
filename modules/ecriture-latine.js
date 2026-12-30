@@ -5,12 +5,13 @@
 //   1) mot par mot, avec la table de section-i18n-dr-latin.js. L'article et les petits mots collés (و، ف، ب، ل) sont écrits à part ;
 //   2) un mot absent de la table rend null : l'écran garde alors ce qu'il avait (texte d'adulte), ou l'écrit lettre par lettre (texte de l'enfant) ;
 //   3) une lettre seule ou une syllabe à lire (« ب », « كُـ ») reste en lettres arabes : elle EST l'exercice.
-// Dépendances : section-i18n-dr-latin.js (chargé seulement dans cette écriture), error-log.js.
+// Dépendances : section-i18n-dr-latin.js (chargé seulement dans cette écriture), texte-dit.js, error-log.js.
 // API exportée : chargerEcritureLatine, ecritureLatinePrete, enLettresLatines, syllabeLatine.
 // État partagé : la table lue une fois ; un cache des textes déjà écrits.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (latin_table_failed : la table n'est pas arrivée).
 // Tests : tools/test-lettres-latines.mjs.
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { noterDejaEnDarija } from './texte-dit.js';
 
 let mots = null; // Map : mot en lettres arabes, sans voyelles → lettres latines
 let demande = null;
@@ -18,7 +19,8 @@ const cache = new Map();
 
 export const ecritureLatinePrete = () => mots !== null;
 export function chargerEcritureLatine() {
-  demande = demande || import('./section-i18n-dr-latin.js').then(({ MOTS_LATINS }) => {
+  demande = demande || import('./section-i18n-dr-latin.js').then(({ MOTS_LATINS, DEJA_EN_DARIJA }) => {
+    noterDejaEnDarija(DEJA_EN_DARIJA);
     mots = new Map(MOTS_LATINS.split('|').map((ligne) => { const i = ligne.indexOf(' '); return [ligne.slice(0, i), ligne.slice(i + 1)]; }));
     cache.clear();
     return true;

@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import {
-  openTalkGrid, SANS_CACHES, disableOfflineCache, HOME_TILE_TALK, waitCachedApp, unlockParent, estRouge,
+  openTalkGrid, SANS_CACHES, disableOfflineCache, HOME_TILE_TALK, waitCachedApp, unlockParent, estRouge, texteColle,
 } from './support.mjs';
 
 test.beforeEach(async ({ page }, testInfo) => {
@@ -654,7 +654,7 @@ test('L X-e2e l — les quatre langues : carnet et résumé affichés, sens de l
     const card = page.locator('.brief-card[data-lotx="brief-progress"]');
     await expect(card.locator('.brief-sheet')).toBeVisible({ timeout: 10_000 });
     await expect(card.locator('.brief-sheet')).toHaveAttribute('dir', row.rtl ? 'rtl' : 'ltr');
-    await expect(card.locator('.brief-sheet-title')).toHaveText(row.summaryTitle);
+    await expect(card.locator('.brief-sheet-title')).toHaveText(texteColle(row.summaryTitle));
     await expect(card.locator(':scope > p.note')).toHaveText(row.summarySub);
   }
 });

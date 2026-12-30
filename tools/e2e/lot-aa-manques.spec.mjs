@@ -5,7 +5,7 @@
 // Aucun compte, aucune requête Supabase, rien dans le mode enfant.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { openTalkGrid, SANS_CACHES, disableOfflineCache, HOME_TILE_TALK, unlockParent } from './support.mjs';
+import { openTalkGrid, SANS_CACHES, disableOfflineCache, HOME_TILE_TALK, unlockParent, texteColle } from './support.mjs';
 
 const WORD_TO_REMOVE = 'pat' + 'ient';
 
@@ -374,7 +374,7 @@ test('L AA-e2e e — porte Ateliers guidés : note corrigée en français, darij
     await page.locator('.home-tile.tile-clinic').click();
     const hub = page.locator('.screen.clinic');
     await expect(hub).toBeVisible();
-    await expect(hub.locator('.clinic-more-games')).toHaveText(row.text);
+    await expect(hub.locator('.clinic-more-games')).toHaveText(texteColle(row.text));
   }
 });
 

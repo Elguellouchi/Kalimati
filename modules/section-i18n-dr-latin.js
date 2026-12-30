@@ -3,7 +3,7 @@
 // D'abord les mots relus par Aziz (cartes, mots des jeux, tableaux n° 293 à 478), puis la même façon d'écrire pour les autres : 3 = ع, 7 = ح, 9 = ق,
 //   ch, gh, kh, ou, lettre double pour la chadda. Sans « ال » : l'article est ajouté à la lecture (« l-kora », « t-tfel »).
 // Une ligne = des couples « mot écriture », séparés par « | ». À relire par Aziz : tableau « Darija en lettres latines ».
-// Dépendances : aucune. API exportée : MOTS_LATINS. État partagé : aucun. Journal erreurs : aucun.
+// Dépendances : aucune. API exportée : MOTS_LATINS, DEJA_EN_DARIJA. État partagé : aucun. Journal erreurs : aucun.
 // Tests : tools/test-lettres-latines.mjs.
 export const MOTS_LATINS = [
   'آبل apple|آتي ati|آخذ aakhod|آخر akher|آخرون akharoun|آخرين akharin|آدم adam|آراء ara2|آسف assif|آكل aakol|آلات alat|آلي ali|آلية aliya|آمن amin|آمنا aminan|آمنة amina|آن an|آه ah|آي i',
@@ -23,7 +23,7 @@ export const MOTS_LATINS = [
   'أستاذ oustad|أستاذة oustada|أستطيع astati3|أستعمل asta3mil|أستعير asta3ir|أستلم astalim|أستمع astami3|أستنشق astanchi9|أستيقظ astay9id|أسحب as7ab|أسخن oussakhkhin|أسد assad|أسر ossar',
   'أسرة osra|أسرتكم osratikoum|أسرهم ossarihim|أسطوانة ostowana|أسعل as3ol|أسفل asfal|أسفله asfalah|أسقط as9ot|أسكت askot|أسلم ossallim|أسماء asma2|أسماك asmak|أسمع asma3|أسمعك asma3ok',
   'أسنان asnan|أسنانك asnanak|أسناننا asnanina|أسنانه asnanoh|أسنانها asnanaha|أسناني asnani|أسهل ashal|أسود aswad|أش ach|أشارك ocharik|أشاهد ochahid|أشجار achjar|أشخاص achkhas|أشرب achrab',
-  'أشرح achra7|أشطف achtof|أشعر ach3or|أشكال achkal|أشكر achkor|أشم achomm|أشمن achmen|أشهر achhor|أشياء achya2|أشير ochir|أشيرد achired|أشيروا achirou|أصابع assabi3|أصابعي assabi3i|أصب asobb',
+  'أشرح achra7|أشطف achtof|أشعر ach3or|أشكال achkal|أشكر achkor|أشم achomm|أشمن achmen|أشهر achhor|أشياء achya2|أشير ochir|أشيرد Achird|أشيروا achirou|أصابع assabi3|أصابعي assabi3i|أصب asobb',
   'أصبحت asba7at|أصحاب as7ab|أصدقاء asdi9a2|أصرخ asrokh|أصعب as3ab|أصعد as3ad|أصغر asghar|أصفر asfar|أصل asl|أصلح osli7|أصلي asli|أصلية asliya|أصوات aswat|أصواتكم aswatikoum|أضاء ada2a',
   'أضافت adafat|أضافتها adafatha|أضافها adafaha|أضحك ad7ak|أضداد addad|أضرب adrib|أضع ada3|أضواء adwa2|أضيفت odifat|أضيفوا adifou|أضيفوها adifouha|أطباء atibba2|أطبخ atbokh|أطراف atraf',
   'أطعمة at3ima|أطفال atfal|أطلب atlob|أطلبها atlobha|أطلس atlas|أطواق atwa9|أطول atwal|أطوي atwi|أظافر adafir|أظافري adafiri|أظهروا adhirou|أظهروه adhirouh|أعاد a3ada|أعانق o3ani9',
@@ -61,12 +61,12 @@ export const MOTS_LATINS = [
   'استنتاجا istintajan|استنشاق istincha9|استوديو studio|استيراد istirad|استيقاظ isti9ad|اسحبوا is7abou|اسم ism|اسما isman|اسمحوا isma7ou|اسمك ismok|اسمه ismoh|اسمي ismi|اشتراك ichtirak',
   'اشمئزاز ichmi2zaz|اصطناعيان istina3iyan|اضرب drb|اضغطوا dghtou|اطرحوا itra7ou|اطلبوا otlobou|اعترفوا i3tarifou|اعتنوا i3tanou|اعرضوا i3ridou|اغتسال ightissal|افتحوا fet7ou|افتحوه fet7ouh',
   'اقبلوا i9balou|اقتراح i9tira7|اقتراحات i9tira7at|اقتراحكم i9tira7ikoum|اقترحوا i9tari7ou|اكتبوا ktbou|اكتبوها oktobouha|اكتشاف iktichaf|اكتمل iktamal|اكتملت iktamalat|اكل akl|الأخير l-akhir',
-  'الأربعة l-arb3a|الأول l-awal|الا ila|الاتنين l-tnin|الاثنين l-itnin|البارح l-bare7|التلاتة t-tlata|التي allati|الجمعة j-jem3a|الجمل l-jomal|الحد l-7edd|الخميس l-khmis|الدوا a ddwa|الذي alladi',
-  'الذين alladin|السبت s-sebt|الضو a ddo|اللصاق l-lessa9|الله llah|اللول l-lewwel|اللي lli|الما l-ma|النقا n-n9a|الهند l-hend|الهندية l-hendiya|اليوم l-youm|امتلاء imtila2|امتنان imtinan',
-  'امدحوا imda7ou|امسحوا mes7ou|امسحوه imsa7ouh|املؤوا mla2ou|انا ana|انتباه intibah|انتباهه intibahoh|انتبه intabih|انتظار intidar|انتظاركم intidarikoum|انتظام intidam|انتظر intadir',
-  'انتظرت intadart|انتظرني intadirni|انتظروا intadirou|انتقال inti9al|انتقلت inta9alat|انتقلوا inta9ilou|انتهت intahat|انتهى intaha|انتهيت intahayt|انتهينا intahayna|انخفاض inkhifad',
-  'انخفض inkhafad|انزعاج inzi3aj|انزعج inza3aj|انزلق inzala9|انسخوا insakhou|انسخوه insakhouh|انسكب insakab|انضمام indimam|انطباع intiba3|انظر ondor|انظروا ondorou|انفعال infi3al|انقطاع in9ita3',
-  'انقطاعات in9ita3at|انقطع in9ata3|اه ah|اهتمام ihtimam|او aw|ايستيراحا istira7a|بأدب b adab|بأس bas|بأسهم b ashoum|بأي b ay|بأيديكم b aydikoum|بإصبعه b isba3ih|بإصبعي b isba3i',
+  'الأربعة l-arb3a|الأول l-awal|الا ila|الاتنين l-tnin|الاثنين l-itnin|البارح l-bare7|التلاتة t-tlata|التي allati|الجمعة j-jem3a|الجمل l-jomal|الحد l-7edd|الخميس l-khmis|الدارجة darija',
+  'الدوا a ddwa|الذي alladi|الذين alladin|السبت s-sebt|الضو a ddo|اللصاق l-lessa9|الله llah|اللول l-lewwel|اللي lli|الما l-ma|النقا n-n9a|الهند l-hend|الهندية l-hendiya|اليوم l-youm',
+  'امتلاء imtila2|امتنان imtinan|امدحوا imda7ou|امسحوا mes7ou|امسحوه imsa7ouh|املؤوا mla2ou|انا ana|انتباه intibah|انتباهه intibahoh|انتبه intabih|انتظار intidar|انتظاركم intidarikoum',
+  'انتظام intidam|انتظر intadir|انتظرت intadart|انتظرني intadirni|انتظروا intadirou|انتقال inti9al|انتقلت inta9alat|انتقلوا inta9ilou|انتهت intahat|انتهى intaha|انتهيت intahayt|انتهينا intahayna',
+  'انخفاض inkhifad|انخفض inkhafad|انزعاج inzi3aj|انزعج inza3aj|انزلق inzala9|انسخوا insakhou|انسخوه insakhouh|انسكب insakab|انضمام indimam|انطباع intiba3|انظر ondor|انظروا ondorou|انفعال infi3al',
+  'انقطاع in9ita3|انقطاعات in9ita3at|انقطع in9ata3|اه ah|اهتمام ihtimam|او aw|ايستيراحا istira7a|بأدب b adab|بأس bas|بأسهم b ashoum|بأي b ay|بأيديكم b aydikoum|بإصبعه b isba3ih|بإصبعي b isba3i',
   'بإصبعين b isb3ayn|بئر bi2r|با ba|باء ba2|بائع ba2i3|باب bab|بابا baba|بابور babbour|بابوش babouch|بات bat|بادية badia|باذنجان badinjan|بارابلي parapluie|باراكا baraka|باربكيو barbecue',
   'بارد bared|باردا baridan|باردة barda|باركينغ parking|باريس Paris|باريط barrette|بازل puzzle|بازلاء bazilla2|باستعمال b isti3mal|باستمرار b istimrar|باسكيت baskets|باسم b ism|باش bach',
   'باطن batin|باطو bateau|باغيط baguette|باقي ba9i|باقية ba9ia|باقيين ba9yin|بال bal|بالة bala|بالصبع b s-sbe3|بالغ baligh|بالغين balighin|بالون ballon|بالونات ballonat|بامبلموس pamplemouss',
@@ -481,3 +481,17 @@ export const MOTS_LATINS = [
   'يومية yawmiya|يومين yawmayn|يونيكورن Unicorn|يونيو younya|پازل puzzle|پاندا panda|پول poule|پيانو piano|پيجامة pijama|پيپي pipi|ڭازو gazo|ڭرعة gar3a|ڭري gri|ڭلس gles|ڭوتي gouter|ڭول goul',
   'ڭولو goulou|ڭيتار guitar|گار gare|گاردي gardi|گاطو gato|گالسين galsin|گزار gezzar|گزارة gzara|گلتي gelti|گلس gles|گوم gomme',
 ].join('|');
+// Textes de darija déjà écrits à la main en lettres latines, sans chiffre qui les distingue du français : l'écran les garde.
+export const DEJA_EN_DARIJA = [
+  'Gles f twalit | Dir s-sabon | Ndir l casque | Nchreb chwiya d l ma | Nghsel snani | Nchellel fommi b l ma | Ndir s-sabon f l gant | Nchellel s-sabon kamel',
+  'Nsedd robini w nkhrej b chwiya | Nsedd robini | Nghsel wejhi | Neghssel jnab fommi w nifi | Nsedd fommi w nssout b nifi | Bit | Bslama | Teffah',
+  'Tomobil | Kas | Kora | Khobz | Chems | Choukran | Safi | Limouna',
+  'f dar | f l kouzina | l ktab | f salon | l kora | f jerda | Ntghedda | Nemchiw l jarda',
+  'Nrsem w nlewwen | Ntferrej f rsoum | Nneqqez f trampoline | Ntsaraw f tomobil | Nqra ktab f salon | Dftar | Chkara | Rassi kayderni',
+  'Kerchi katderni | Dwa | Djaj | Frit | Atay | Tmer | Ntsara | Khobz d-ferran',
+  'Lben | Djaja | Zitouna | Jbel | Ferran | Salam ! Werrini chnou bghiti. | Chwiya b chwiya. | Mchicha',
+  'Bouma | Kayderni | Nakoul | Nchreb | Dar w lbas | Twalit | Talabat dyali | Daba',
+  'Tsenna 5 tawani b skat | Sout hani kafi, bla zyada. | Khtar l-kelma dyal l-kartat. | Lkhobz | Lma | Rjel | Khayef | Makla',
+  'Chorb | Hadi | Iyeh | Skhoun | Bared | Mrid | Tbib | Zid',
+  'Sala | Ndir chwiya dyal l-crème 3la chfayfi | Ndir l-crème 3la idiya w 7naki | N3ayto b l-vidéo | Kann99i snani (8 khatwat) | Aji nl3bou',
+].join(' | ').split(' | ');

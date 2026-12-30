@@ -4,7 +4,7 @@
 //   - anglais, espagnol… : « Choose a sticker. » partait à la voix française, et une consigne restée en français à la voix anglaise.
 // Les fonctions de traduction (tx, exTx, clinicT…) notent ici ce qu'elles viennent de rendre ; speech.js le relit pour choisir la voix.
 // Dépendances : languages.js (écriture de la darija).
-// API exportée : noter, noteDe, noteEcran, enLettresArabes, sansDessins.
+// API exportée : noter, noteDe, noteEcran, noterDejaEnDarija, enLettresArabes, sansDessins.
 // État partagé : les 1 500 derniers textes traduits (en mémoire seulement, jamais enregistrés).
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a03.mjs, tools/test-dessins-non-dits.mjs.
@@ -51,7 +51,10 @@ export function noteDe(texte) {
 // 11.21 : pour l'écran. Un texte noté en darija y est déjà écrit en lettres latines. Resté en français, son texte en lettres arabes est celui que la voix dit.
 // Sans note, un chiffre au milieu d'un mot (« ma3joun », « 7lib ») dit la même chose : le français n'en a pas (« Réponse attendue : « kayn3ess » » est du français).
 const FRANCAIS = /[éèêëàâçùûîïôœ]|\b(?:les?|des?|du|une?|et|est|pour|avec|sans|dans|sur|vous|votre|viens|je|tu)\b/i;
-const CHIFFRE_LETTRE = /\p{L}[379]\p{L}|(?<![\p{L}\d])[379](?!i?[èe]me)\p{L}{2,}/u;
+const CHIFFRE_LETTRE = /\p{L}[379]\p{L}|(?!mp3)\p{L}\p{Ll}[379](?![\p{L}\d])|(?<![\p{L}\d])[379](?!i?[èe]me)\p{L}{2,}/u;
+// Les textes de darija écrits à la main avant la 11.21, sans chiffre (« Nakoul », « Nsedd robini ») : rien ne les distinguait du français, et l'écran
+// les remplaçait par l'arabe de l'école (« Aakol »). Leur liste est à la fin de section-i18n-dr-latin.js.
+export const noterDejaEnDarija = (textes) => textes.forEach((t) => ecritsEnDarija.add(cle(t)));
 export function noteEcran(texte) {
   if (ecritsEnDarija.has(cle(texte))) return { lang: 'dr', jumeau: '' };
   return noteDe(texte) || (CHIFFRE_LETTRE.test(String(texte ?? '')) && !FRANCAIS.test(String(texte)) ? { lang: 'dr', jumeau: '' } : null);

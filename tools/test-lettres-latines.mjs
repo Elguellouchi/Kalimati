@@ -172,6 +172,11 @@ ok('La même page passe du latin à l’arabe et au français, sans rien perdre'
     const vu = ecran.texteEcran(t); if (vu.endsWith(` ${c.fr}`)) restes.push(vu);
   }
   assert.deepEqual(restes, []);
+  // La darija écrite à la main avant la 11.21 reste : la table des écrans y voyait du français et mettait l'arabe de l'école (« Nakoul » → « Aakol »).
+  const { DEJA_EN_DARIJA } = await M('modules/section-i18n-dr-latin.js'); assert.ok(DEJA_EN_DARIJA.length > 80);
+  assert.deepEqual([...DEJA_EN_DARIJA, 'nakoul', '🏠 Dar w lbas', 'Nghsel 3on9i w idiya w kerchi', 'Nmse7 b l papier'].filter((t) => ecran.texteEcran(t) !== t), []);
+  assert.equal(ecran.texteEcran('Manger'), 'Nakoul', 'le français, lui, s’écrit en darija');
+  assert.equal(ecran.texteEcran('Darija'), 'Darija', 'le bouton de langue ne s’élargit pas (« D-darija »)');
   ok(`${CATALOG.length} mots de jeux glissés dans quatre phrases : jamais le mot français`);
 }
 
