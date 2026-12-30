@@ -130,7 +130,9 @@ const demande = (tx, action) => { const r = new DemandeBase(); tx.attente += 1; 
 const magasin = (nom, tx) => {
   const m = magasins[nom] ||= new Map();
   const lu = { get: (k) => demande(tx, () => m.get(k)), getAll: () => demande(tx, () => [...m.values()]), getAllKeys: () => demande(tx, () => [...m.keys()]), count: () => demande(tx, () => m.size) };
-  return { ...lu, index: () => lu, createIndex() {}, indexNames: { contains: () => true }, delete: (k) => demande(tx, () => { m.delete(k); }),
+  // Une fiche après l'autre : `continue` redemande la suivante.
+  const openCursor = () => { const cles = [...m.keys()]; const r = new DemandeBase(); let i = -1; const suite = () => { const d = demande(tx, () => { i += 1; return i < cles.length ? { key: cles[i], value: m.get(cles[i]), continue: suite } : null; }); d.onsuccess = () => { r.result = d.result; r.onsuccess?.({ target: r }); }; }; suite(); return r; };
+  return { ...lu, openCursor, index: () => lu, createIndex() {}, indexNames: { contains: () => true }, delete: (k) => demande(tx, () => { m.delete(k); }),
     put: (v, k) => { return demande(tx, () => { m.set(k ?? v.key ?? v.id, v); return k; }); } };
 };
 poser('indexedDB', { open: () => { const r = {}; r.result = { objectStoreNames: { contains: () => true }, close() {}, transaction: () => { const tx = { attente: 0, objectStore: (nom) => magasin(nom, tx), abort() { if (tx.fini) return; tx.fini = true; setTimeout(() => tx.onabort?.(), 0); } }; return tx; } }; setTimeout(() => r.onsuccess?.(), 0); return r; } });

@@ -30,7 +30,8 @@ import { getAtecHistory, atecSummaryCard, atecScreen } from './atec.js';
 import { parentBetaSettingsBox } from './admin-files.js';
 import { getDarijaScript } from './languages.js';
 import { deliverBackup } from '../backup.js';
-import { backupAgeDays, backupReminderNeeded } from './backup-reminder.js';
+import { lireEtat, phraseProgres } from './etat-sauvegarde.js'; // Lot 1 (1.h)
+import { getActiveLang } from './section-i18n.js';
 import { getStoragePersistedStatus, requestPersistentStorage } from './storage-persist.js';
 import { networkModeBox } from './team-mode.js';
 import { studyModeBox } from './study-mode.js';
@@ -438,6 +439,16 @@ function pgKpi(label, value, sub, tone = '') {
     sub ? h('span', { class: 'pg-k-sub' }, sub) : null);
 }
 
+// Lot 1 (1.h) : même règle que l'accueil et le rappel (backup-reminder.js). La case suit une sauvegarde faite plus bas, sur la même page.
+function kpiSauvegarde(etat) {
+  const jours = etat?.days ?? null;
+  return pgKpi('Sauvegarde', jours === null ? 'Jamais' : jours === 0 ? 'Aujourd’hui' : `${formatNumber(jours, getActiveLang())} j`,
+    phraseProgres(etat || { etat: 'jamais' }), `sauvegarde${!etat || etat.late || etat.etat === 'sans' ? ' due' : ''}`);
+}
+document.addEventListener('kalimati-sauvegarde-faite', () => {
+  if (document.querySelector('.pg-kpi.sauvegarde')) lireEtat().then((etat) => document.querySelector('.pg-kpi.sauvegarde')?.replaceWith(kpiSauvegarde(etat))).catch(() => {});
+});
+
 export function dashboardScreen(nav) {
   const lang = nav?.state?.lang || 'fr';
   const body = h('div', { class: 'stack' }, progressSkeleton(lang));
@@ -459,12 +470,12 @@ export function dashboardScreen(nav) {
         autoByGoal.set(t.goalId, (autoByGoal.get(t.goalId) || 0) + 1);
       }
     }
-    const [abcLogs, orthoLogs, atecHistory, utteranceLogs, lastBackupAt, scheduleLogs] = await Promise.all([
+    const [abcLogs, orthoLogs, atecHistory, utteranceLogs, sauvegarde, scheduleLogs] = await Promise.all([
       safeAsync(db.getAllAbcLogs(), []),
       safeAsync(db.getAllOrthoLogs(), []),
       safeAsync(getAtecHistory(), []),
       safeAsync(db.getAllUtteranceLogs(), []),
-      safeAsync(db.getSetting('lastBackupAt'), null),
+      safeAsync(lireEtat(), null),
       safeAsync(db.getAllScheduleLogs(), []),
     ]);
     // Lot X (L X-09) : même définition que le résumé et followup.js (activityDaysOf).
@@ -478,7 +489,6 @@ export function dashboardScreen(nav) {
     try { words = calculateUtteranceStats(utteranceLogs, { period: '7', lang }).enfant; } catch {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'progress_kpi_words_failed', { module: 'dashboard.js:kpis', sev: 'warn' });
     }
-    const backupDays = backupAgeDays(lastBackupAt); // Lot AL (A02-50) : une seule règle des 14 jours, dans backup-reminder.js
     const overview = h('div', { class: 'pg-overview-block' },
       progressHead(lang),
       progressTabs(),
@@ -490,10 +500,7 @@ export function dashboardScreen(nav) {
         pgKpi('Essais notés', formatNumber(weekTotal, lang), `${formatNumber(moyenneParJour(weekTotal), lang)} par jour en moyenne`, ''),
         pgKpi(briefLabel('regularity'), `${formatNumber(activeWeek, lang)} / 7`, briefLabel('regularityLine', { n: formatNumber(activeWeek, lang) }), ''),
         pgKpi('Mots dits', formatNumber(words.occurrences, lang), `${formatNumber(words.distinct, lang)} mots différents`, ''),
-        pgKpi('Sauvegarde',
-          backupDays === null ? 'Jamais' : backupDays === 0 ? 'Aujourd’hui' : `${formatNumber(backupDays, lang)} j`,
-          backupDays === null ? 'Sauvegarde à faire' : backupReminderNeeded(backupDays) ? 'À refaire bientôt' : 'Sauvegarde récente',
-          backupReminderNeeded(backupDays) ? 'due' : '')));
+        kpiSauvegarde(sauvegarde)));
     const parts = [
       evaluated ? null : h('p', { class: 'note' }, '⚠️ Le calcul des objectifs n’a pas abouti. Les réglages restent disponibles ci-dessous.'),
       safePart('Profil', () => questionGenre(lang)), // Lot AL (A19-14) : tant que le parent n'a pas répondu

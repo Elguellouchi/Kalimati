@@ -1,4 +1,4 @@
-// Lot 1 (11.18), « Lance lot 1 » (Aziz, 30/12/2026) : les réparations 1.a à 1.g dans la vraie application, avec les vrais boutons.
+// Lot 1 (11.18), « Lance lot 1 » (Aziz, 30/12/2026) : les réparations 1.a à 1.h dans la vraie application, avec les vrais boutons.
 // Ce que Node ne sait pas voir est vérifié ici : ce qui est sous les yeux, ce qui est caché derrière une barre, ce qui dépasse d'un petit téléphone.
 // Tout est inventé : aucun enfant réel, aucun prénom. Chaque essai échoue sur la 11.15.
 import { readFileSync } from 'node:fs';
@@ -131,4 +131,33 @@ test('Lot 1 g — les petits défauts qui se voient : retirer un plan, la marche
   });
   await page.reload(); await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await unlockParent(page); await cabinet(page);
   const ligne = page.locator('.cab-patient .pro-row-main'); await expect.poll(async () => (await ligne.innerText()).replace(/KALI-\w+/g, '')).not.toMatch(/[a-zà-ÿ]{3,}/i); await largeur(page, 'le cabinet en arabe');
+});
+
+test('Lot 1 h — sauvegardé hier sans les photos ni les voix : tous les écrans le disent, à 320 points et de droite à gauche ; un geste les ajoute', async ({ page }) => {
+  await page.setViewportSize(PETIT); await openTalkGrid(page);
+  const hier = (voix) => page.evaluate(async (avec) => {
+    const db = await import(new URL('db.js', location.href).href); const eau = (await db.getAllCards()).find((c) => c.id === 'c-boire-eau'); const at = Date.now() - 86400000 - 60000;
+    await db.putCard({ ...eau, audios: avec ? { fr: new Blob(['voix inventée'], { type: 'audio/webm' }) } : {} }); await db.setSetting('lastBackupAt', at); await db.setSetting('lastBackupContent', { at, medias: false, mediasAt: null }); document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-faite'));
+  }, voix);
+  await hier(true); await unlockParent(page); await accueilAdulte(page);
+  const note = page.locator('.adult-door-note'); const pastille = page.locator('#backup-pill-label'); const barre = page.locator('#backup-age'); const rappel = page.locator('#backup-reminder');
+  await expect(note).toHaveText('Sauvegardé, sans les photos ni les voix'); await expect(pastille).toHaveText('Sauvegarde · incomplète'); await largeur(page, 'l’accueil');
+  const entiere = (locator) => locator.evaluate((el) => { const r = el.getBoundingClientRect(); return el.scrollWidth <= el.clientWidth + 1 && r.left >= 0 && r.right <= innerWidth + 1; }); expect(await entiere(page.locator('#backup-pill')), 'la pastille est entière').toBe(true);
+  await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click(); await expect(page.locator('.pg-kpi.sauvegarde')).toContainText('Sans les photos ni les voix'); await expect(page.locator('.pg-kpi.sauvegarde')).toHaveClass(/due/);
+  await reglages(page); await expect(barre).toHaveText(/Dernière sauvegarde : hier, sans les photos ni les voix\./); await expect(page.locator('.hub-sauvegarde .hub-note')).toContainText('sans les photos ni les voix'); await expect(rappel).toContainText('Sauvegardé, sans les photos ni les voix.'); await largeur(page, 'le rappel'); await pasDeRouge(page, '#backup-reminder');
+  await expect(page.getByLabel('Ajouter aussi les photos et les voix')).not.toBeChecked();
+  // Darija et arabe : les mêmes endroits, sans français, et rien ne dépasse.
+  for (const lang of ['dr', 'ar']) {
+    await page.evaluate(async (l) => (await import(new URL('db.js', location.href).href)).setSetting('lang', l), lang); await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await unlockParent(page); await accueilAdulte(page);
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); await expect(note).toContainText(lang === 'dr' ? 'بلا تصاور وبلا أصوات' : 'من دون الصور والأصوات'); await expect(pastille).toContainText('ناقصة'); await largeur(page, `l’accueil (${lang})`); expect(await entiere(page.locator('#backup-pill')), `la pastille est entière (${lang})`).toBe(true);
+    await reglages(page); for (const n of [note, pastille, barre, rappel, page.locator('label:has(#backup-media)')]) expect(await n.innerText(), lang).not.toMatch(/[a-zà-ÿ]{3,}/i); await largeur(page, `les réglages (${lang})`);
+  }
+  await page.evaluate(async () => (await import(new URL('db.js', location.href).href)).setSetting('lang', 'fr')); await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await expect(rappel, 'rien côté enfant').toHaveCount(0); await expect(page.locator('#backup-pill')).toBeHidden();
+  // Un geste.
+  await unlockParent(page); await reglages(page); await rappel.getByRole('button', { name: 'Ajouter et sauvegarder' }).click(); const panneau = page.locator('#backup-panel'); await expect(panneau).toContainText('AVEC photos et voix'); await expect(panneau).toContainText('ne l’envoyez qu’à une personne de confiance');
+  await expect.poll(() => sousLesYeux(panneau), 'le fichier prêt est sous les yeux').toBe(true); await expect(page.locator('#backup-media')).not.toBeChecked();
+  const attente = page.waitForEvent('download'); await page.locator('#backup-save').click(); await attente; await expect(rappel, 'rien n’est dit tant que le fichier n’est pas trouvé').toBeVisible(); await panneau.getByRole('button', { name: 'Je l’ai trouvé' }).click();
+  await expect(rappel).toHaveCount(0); await expect(barre).toHaveText('✅ Sauvegardé aujourd’hui.'); await expect(pastille).toHaveText('Sauvegarde · aujourd’hui');
+  // « Plus tard », puis une famille sans photo ni voix à elle.
+  await hier(true); await rappel.getByRole('button', { name: 'Plus tard' }).click(); await expect(rappel).toHaveCount(0); await expect(barre).toContainText('sans les photos ni les voix'); await hier(false); await expect(barre).toHaveText('✅ Dernière sauvegarde : il y a 1 jour.'); await expect(rappel).toHaveCount(0);
 });

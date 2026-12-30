@@ -40,7 +40,7 @@ has('modules/views-home.js', /parent-mode-banner/, 'le mode parent doit avoir so
 has('modules/views-home.js', /adult-door/, 'une seule porte adulte doit exister');
 has('modules/views-home.js', /'aria-pressed': String\(state\.parent\)/, 'la porte doit dire si le cadenas est ouvert');
 has('modules/views-home.js', /state\.parent \? h\('button', \{ type: 'button', class: 'home-adult home-therapist'/, 'l’espace thérapeute reste accessible en mode parent');
-for (const texte of ['Sauvegarde il y a', 'Sauvegardé aujourd', 'Jamais sauvegardé']) assert.ok(home.includes(texte), `la porte doit rappeler l’âge de la sauvegarde : ${texte}`);
+for (const texte of ['Sauvegarde il y a', 'Sauvegardé aujourd', 'Jamais sauvegardé']) assert.ok(read('modules/etat-sauvegarde.js').includes(texte) && /phraseAccueil\(etat\)/.test(home), `la porte doit rappeler l’âge de la sauvegarde : ${texte}`);
 
 // --- 3. Onboarding : CTA lisible, wordId, reprise ----------------------------------
 const onboarding = read('modules/onboarding.js');
