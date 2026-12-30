@@ -1,0 +1,8 @@
+image 33 · 320x568 · téléphone 1
+geste : {"do": "toucher", "texte": "Aide"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : un son enregistré démarre : voix/fr/c-base-aide-moi.mp3
+texte « Aide » centre=(160,346)
+texte « عاوني » centre=(160,395)
+bouton « 🔊 Redire » centre=(86,447)
+bouton « Fermer » centre=(234,447)
