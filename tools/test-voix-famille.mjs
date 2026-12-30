@@ -145,7 +145,7 @@ await essai('Une voix vide ou illisible : l’enfant entend la suite, jamais le 
 await essai('Le micro : son vide, refus, micro occupé. L’adulte lit pourquoi, la bonne voix reste, ses mots aussi', async () => {
   await ouvrir(); await V.garderPhrase({ dit: question }, { audio: son('maman') }); await ouvrirFenetre();
   micro.taille = 0; await toucher(bouton(/نعاود نسجل/)); await toucher(bouton(/حبس/)); assert.match(texteDe(), /ما تسجل والو/); assert.equal(Object.values(memoire())[0].audio.nom, 'maman');
-  micro.taille = 4; micro.refus = 'NotAllowedError'; await toucher(bouton(/نعاود نسجل/)); assert.match(texteDe(), /الميكرو ما مسموحش/);
+  micro.taille = 4; micro.refus = 'NotAllowedError'; await toucher(bouton(/نعاود نسجل/)); assert.match(texteDe(), /الميكرو ما عندوش الإذن/);
   micro.refus = 'NotReadableError'; await toucher(bouton(/نعاود نسجل/)); assert.match(texteDe(), /ما كيجاوبش/); assert.equal(micro.ouverts, 0); await toucher(bouton(/ساليت/)); assert.equal(fenetre(), null, 'la fenêtre se ferme quand même');
 });
 
