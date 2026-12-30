@@ -1,0 +1,1 @@
+- ❌ déroulé de l’essai — locator.evaluate: Timeout 25000ms exceeded. Call log:   - waiting for locator('.model-toggle').first()      at montrer (/home/runner/work/Kalimati/Kalimati/.github/essai-android-dossier/dossier.mjs:62:75)     at lesTroisGlissements (/home/runner/work/Kalimati/Kalimati/.github/essai-android-dossier/dossier.mjs:64:161)
