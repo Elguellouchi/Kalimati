@@ -18,6 +18,11 @@
    "sens": "bas"
   },
   {
+   "do": "chercher",
+   "texte": "Chercher un mot",
+   "sens": "haut"
+  },
+  {
    "do": "toucher",
    "texte": "Chercher un mot"
   },
