@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-coupe",
- "depuis": 3,
+ "depuis": 6,
  "gestes": [
   {
    "do": "tenir",
@@ -24,6 +24,11 @@
   {
    "do": "ecrire",
    "texte": "doudou"
+  },
+  {
+   "do": "toucher",
+   "x": 93,
+   "y": 473
   }
  ]
 }
