@@ -1,0 +1,13 @@
+{
+ "testeur_simule": "controle-i",
+ "version": "v11.15",
+ "navigateur": "chromium",
+ "gestes_joues": 12,
+ "arret": null,
+ "essai_de_sortie": {
+  "https://example.com/": "refusée : Page.goto: Timeout 8000ms exceeded.",
+  "https://api.arasaac.org/": "refusée : Page.goto: Timeout 8000ms exceeded."
+ },
+ "adresses_exterieures_demandees": {},
+ "secondes": 111
+}
