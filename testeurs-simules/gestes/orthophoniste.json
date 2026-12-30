@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "orthophoniste",
- "depuis": 7,
+ "depuis": 12,
  "gestes": [
   {
    "do": "toucher",
@@ -47,6 +47,14 @@
   {
    "do": "toucher",
    "texte": "Créer le dossier"
+  },
+  {
+   "do": "toucher",
+   "texte": "📋 Copier le code"
+  },
+  {
+   "do": "toucher",
+   "texte": "📥 J’ai reçu la fiche"
   }
  ]
 }
