@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-coupe",
- "depuis": 26,
+ "depuis": 31,
  "gestes": [
   {
    "do": "tenir",
@@ -132,6 +132,30 @@
   {
    "do": "toucher",
    "texte": "Sauvegarde"
+  },
+  {
+   "do": "glisser",
+   "x1": 196,
+   "y1": 610,
+   "x2": 196,
+   "y2": 360
+  },
+  {
+   "do": "toucher",
+   "x": 96,
+   "y": 300
+  },
+  {
+   "do": "repondre",
+   "avec": "ok"
+  },
+  {
+   "do": "fichier",
+   "nom": "kalimati-sauvegarde-2026-12-30.json"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
   }
  ]
 }
