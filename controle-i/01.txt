@@ -1,6 +1,7 @@
 image 01 · 360x780 · téléphone 1
-geste : {"do": "attendre", "s": 3}
+geste : {"do": "mesurer"}
 la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : mesure : {"langue_du_telephone": "fr-FR", "en_ligne": true, "page": "fr-FR", "sens": "ltr", "heure": "Wed Dec 30 2026 09:22:04"}
 bouton « Langue : Français. Changer de langue » centre=(319,44)
 bouton « Toilettes, 0 sur 4 » centre=(56,116)
 bouton « Pause » centre=(149,116)

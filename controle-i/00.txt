@@ -1,5 +1,7 @@
 image 00 · 360x780 · téléphone 1
 la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : premier bouton visible après 19 secondes
+À CÔTÉ : « Commencer maintenant » visible après 19 secondes
 bouton « Langue : Français. Changer de langue » centre=(319,44)
 bouton « Toilettes, 0 sur 4 » centre=(56,116)
 bouton « Pause » centre=(149,116)
