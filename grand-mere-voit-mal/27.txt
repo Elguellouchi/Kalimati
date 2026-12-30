@@ -1,0 +1,18 @@
+image 27 · 320x568 · téléphone 1
+geste : {"do": "defiler", "sens": "haut"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « Langue : Français. Changer de langue » centre=(278,44)
+bouton « Réglages parent » centre=(85,111)
+bouton « Toilettes, 0 sur 4 » centre=(240,161)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(34,211)
+bouton « Sauvegarde · jamais » centre=(95,161)
+bouton « Inclure exceptionnellement les photos et les voix » (valeur : off) centre=(160,239)
+bouton « Chiffrer la sauvegarde par mot de passe » (valeur : off) centre=(160,295)
+bouton « Inclure le journal des mots » (valeur : off) centre=(160,342)
+texte « Restaurer AJOUTE la sauvegarde : les cartes déjà sur le téléphone ne sont pas effacées. » centre=(160,452)
+bouton « Accueil » centre=(30,532)
+bouton « Parler » centre=(81,532)
+bouton « Jeux » centre=(132,532)
+bouton « Ma journée » centre=(183,532)
+bouton « Émotions » centre=(237,532)
+bouton « Progrès » centre=(290,532)
