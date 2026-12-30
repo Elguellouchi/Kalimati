@@ -1,0 +1,35 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-tc",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Commencer maintenant"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "🍽️ Manger"
+  },
+  {
+   "do": "toucher",
+   "texte": "🥤 Boire"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "toucher",
+   "texte": "Afficher ma grille"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  }
+ ]
+}
