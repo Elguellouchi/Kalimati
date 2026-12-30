@@ -1,0 +1,10 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-i",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "mesurer"
+  }
+ ]
+}
