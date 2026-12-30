@@ -1,11 +1,9 @@
 image 18 · 393x727 · téléphone 1
-geste : {"do": "toucher", "x": 196, "y": 595}
+geste : {"do": "double", "texte": "Moment difficile", "ms": 60}
+GESTE IMPOSSIBLE : « Moment difficile » n'est pas visible sur cet écran. Le parcours s'arrête ici.
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : label « Petit texte sous le mot (ex. « Ma sœur ») »
-À CÔTÉ : toucher reçu par : input#ed-sub «  »
-texte « Aperçu et image » centre=(108,51)
-bouton « 🔍 Pictogramme (ARASAAC) » centre=(161,364)
-bouton « Retirer l'image de la carte » centre=(115,436)
-texte « Mots et lecture » centre=(104,497)
-case « Mot en français » centre=(196,555)
-case « Petit texte sous le mot (ex. « Ma sœur ») » centre=(196,630)
+texte « Noté. Bel échange » centre=(196,278)
+case « Un mot sur ce moment » centre=(196,353)
+texte « 140 caractères au plus » centre=(196,399)
+bouton « Enregistrer le mot » centre=(113,442)
+bouton « Non merci » centre=(257,442)
