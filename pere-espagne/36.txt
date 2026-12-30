@@ -1,0 +1,9 @@
+image 36 · 428x746 · téléphone 2
+geste : {"do": "toucher", "texte": "رجوع"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « من بعد » centre=(43,54)
+texte « أشمن لغة كتهضرو بها ف الدار؟ » centre=(214,165)
+texte « تقدرو تبدلوها من بعد. » centre=(214,224)
+bouton « 🇫🇷 Français الشبكة بالفرنسية » centre=(214,287)
+bouton « 🇲🇦 Darija بالعربية · خط عربي » centre=(214,359)
+bouton « 🌙 العربية العربية الفصحى » centre=(214,431)
