@@ -1,0 +1,4 @@
+image 18 · 353x745 · téléphone 1
+geste : {"do": "glisser", "x1": 134, "y1": 300, "x2": 134, "y2": 440}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : un son enregistré démarre : durée 1.9 s
