@@ -1,0 +1,15 @@
+image 04 · 640x1024 · téléphone 1
+geste : {"do": "toucher", "texte": "🥤 Boire"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « 🥤Boireنشرب »
+bouton « Retour » centre=(598,54)
+texte « Choisissez 1 à 3 mots pour commencer » centre=(320,150)
+bouton « 👩 Maman ماما » centre=(110,237)
+bouton « 🍽️ Manger ناكل » centre=(320,237)
+bouton « 🥤 Boire نشرب » centre=(530,237)
+bouton « 🚽 Toilettes طواليط » centre=(110,347)
+bouton « 🧸 Jouer نلعب » centre=(320,347)
+bouton « ✋ Fini صافي » centre=(530,347)
+texte « 2 mots sur 3 » centre=(67,442)
+bouton « Suivant » centre=(320,502)
+texte « Choisissez au moins un mot, et trois au maximum. » centre=(320,553)
