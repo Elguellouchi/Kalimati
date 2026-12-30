@@ -2,12 +2,12 @@
  "testeur_simule": "grand-mere-voit-mal",
  "version": "v11.18",
  "navigateur": "webkit",
- "gestes_joues": 18,
+ "gestes_joues": 21,
  "arret": null,
  "essai_de_sortie": {
   "https://example.com/": "refusée : Page.goto: Timeout 8000ms exceeded.",
   "https://api.arasaac.org/": "refusée : Page.goto: Timeout 8000ms exceeded."
  },
  "adresses_exterieures_demandees": {},
- "secondes": 53
+ "secondes": 60
 }
