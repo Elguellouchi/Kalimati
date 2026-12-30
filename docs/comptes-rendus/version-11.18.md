@@ -50,16 +50,24 @@ Côté enfant, rien d'autre que 1.e ne change. Aucun rouge, aucun mot médical, 
 - **« Envoyer mon retour Bêta »** et les deux phrases du premier démarrage : prévus au lot 5.
 - **« Options adultes » dans Parler** : prévu au lot 2.
 
-## Défauts qui restent, vus pendant ce lot (3)
+## Défauts qui restent, vus pendant ce lot (5)
 1. Le défaut n° 12, ci-dessus.
 2. Après un partage réussi depuis un iPhone, le cabinet dit encore « Plan préparé. Partagez-le avec la famille ».
 3. L'adresse de l'administrateur (`?admin=1`), cadenas fermé, montre encore une phrase pour adulte. Aucun bouton n'y mène.
+4. « Importer une grille » montre deux fois la même petite image devant son nom. Déjà ainsi en 11.15.
+5. La date de sauvegarde est la même avec ou sans les photos. Six endroits rassurent ensuite sans le préciser. Proposé à Aziz, pas décidé.
 
 ## Tests lancés et résultat
 - `npm test` : 159 contrôles, tous bons (157 avant ce lot, plus deux nouveaux).
-- `tools/test-lot-1-reparations.mjs` : 15 parties. Sur la 11.15, les 15 échouent.
-- `tools/test-lot-1-cadenas.mjs` : 54 contrôles. Sur la 11.15, 23 échouent.
-- `tools/e2e/lot-1-reparations.spec.mjs` : 7 essais dans de vrais navigateurs, sur les machines de GitHub.
+- `tools/test-lot-1-reparations.mjs` : 17 parties, 1 888 vérifications. Sur la 11.15, les 17 échouent.
+- `tools/test-lot-1-cadenas.mjs` : 54 vérifications. Sur la 11.15, 23 échouent.
+- `tools/e2e/lot-1-reparations.spec.mjs` : 7 essais dans de vrais navigateurs, sur les machines de GitHub. Sur la 11.15, les 7 échouent.
+- Premier passage complet des navigateurs : 1 173 essais bons, 31 rouges. Aucun n'était un défaut de Kalimati : 5 anciens essais attendaient les phrases d'avant, 3 essais neufs allaient trop vite. Ils sont mis à jour, sans être affaiblis.
+- Constructions iPhone et Android : bonnes. Rien n'est envoyé aux magasins.
+
+## Images avant et après
+- 35 vues, avant et après, sur un petit (360 × 640) et un grand téléphone (402 × 874). Branche `images-lot-1`, faite par la branche de contrôle `controle-images-lot-1`, jamais fusionnée.
+- Les images ont montré six détails, corrigés : noms des onglets en darija, guillemets coupés en bout de ligne, « Une fille » entourée comme déjà choisie, nom du fichier à chercher, nom de fichier à l'envers en arabe, conseils oubliés dans « Retirer ce plan ».
 
 ## Vérifié sur quels appareils
 - Aucun navigateur n'a tourné sur la machine de travail. Les essais de navigateur tournent sur GitHub.

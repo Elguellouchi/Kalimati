@@ -34,7 +34,9 @@ test('L13-07 a — exporter la grille en .obf et en .obz', async ({ page }) => {
   expect(obf.images.length).toBeGreaterThan(0);
   expect(obf.images.every((image) => image.data.startsWith('data:image/'))).toBe(true);
   expect(obf.images.every((image) => image.license && image.license.type)).toBe(true);
-  await expect(page.locator('#obf-status')).toContainText('Grille exportée');
+  // Lot 1 (1.f) : le nom du fichier et où le chercher ; Kalimati n'affirme plus qu'il est rangé.
+  await expect(page.locator('#obf-status')).toContainText(obfDownload.suggestedFilename());
+  await expect(page.locator('#obf-status')).toContainText('Vérifiez qu’il est bien là');
 
   const obzPending = page.waitForEvent('download');
   await page.locator('#obf-export-zip').click();
@@ -44,7 +46,8 @@ test('L13-07 a — exporter la grille en .obf et en .obz', async ({ page }) => {
   expect(obz.subarray(0, 2).toString('latin1')).toBe('PK');
   expect(obz.includes('manifest.json'), 'le classeur contient son sommaire').toBe(true);
   expect(obz.includes('images/'), 'le classeur contient des images').toBe(true);
-  await expect(page.locator('#obf-status')).toContainText('Grille exportée');
+  await expect(page.locator('#obf-status')).toContainText(obzDownload.suggestedFilename());
+  await expect(page.locator('#obf-status')).toContainText('Vérifiez qu’il est bien là');
 });
 
 test('L13-07 b — importer un .obf : une nouvelle grille s’ajoute, rien n’est effacé', async ({ page }, testInfo) => {

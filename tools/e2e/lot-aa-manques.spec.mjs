@@ -289,7 +289,9 @@ test('L AA-e2e c — plan préparé : reprise de la fiche, ajout d’un objectif
   const pending = page.waitForEvent('download');
   await reopened.locator('.cab-plan-send').click();
   const download = await pending;
-  await expect(reopened.locator('.cab-plan-box .plan-status')).toHaveText('Plan préparé. Partagez-le avec la famille.');
+  // Lot 1 (1.f) : téléchargé, le plan a un nom à chercher, puis à envoyer. « Plan préparé » reste pour un vrai partage.
+  await expect(reopened.locator('.cab-plan-box .plan-status')).toContainText('plan-KALI-7Q4M-');
+  await expect(reopened.locator('.cab-plan-box .plan-status')).toContainText('Puis envoyez-le.');
   const plan = JSON.parse(readFileSync(await download.path(), 'utf8'));
   expect(plan.kind).toBe('kalimati-plan');
   expect(plan.focus.map((item) => item.goalId)).toEqual(['D.1', 'B.1']);

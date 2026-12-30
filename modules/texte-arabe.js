@@ -30,12 +30,12 @@ const flip = (text) => text.replace(/[←→⬅➡]/g, (c) => FLIP[c]);
 const cache = new Map();
 
 const darija = new Map(DARIJA.map(([fr, ar]) => [cleDarija(fr), ar]));
-const clean = (text) => String(text).replace(/[’‘]/g, "'").replace(/[\u00a0\u202f\s]+/g, ' ').trim();
+const clean = (text) => String(text).replace(/[\u2060\u2066\u2069]/g, '').replace(/[’‘]/g, "'").replace(/[\u00a0\u202f\s]+/g, ' ').trim();
 const lower = (text) => clean(text).toLowerCase().replace(/ ([!?:;»])/g, '$1').replace(/« /g, '«');
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Sigles, noms de produits, codes et débuts de noms de fichiers (lot 1) : ils s'écrivent en lettres latines dans toutes les langues.
-const PROPER = /\b(?:ARASAAC|PECS|ABA|ABC|ABLLS-R|ATEC|PEI|QR|PDF|CSV|Wi-?Fi|iPhone|iPad|iOS|Android|Safari|Chrome|Google|WhatsApp|Supabase|OpenAI|Shimmer|KALI-[\w…-]*|CC BY[A-Z0-9 .-]*|PMID|DOI)(?![\w])|\b(?:kalimati|plan-KALI|voix-du-douar)-[\w-]*|\.(?:obf|obz|json|csv)\b/g;
+const PROPER = /\b(?:ARASAAC|PECS|ABA|ABC|ABLLS-R|ATEC|PEI|QR|PDF|CSV|Wi-?Fi|iPhone|iPad|iOS|Android|Safari|Chrome|Google|WhatsApp|Supabase|OpenAI|Shimmer|KALI-[\w…-]*|CC BY[A-Z0-9 .-]*|PMID|DOI)(?![\w])|\b(?:kalimati|plan-KALI|voix-du-douar)-[\w\u2060-]*|\.(?:obf|obz|json|csv)\b/g;
 export const hasFrench = (text) => FRENCH_WORD.test(String(text || '').replace(PROPER, ' '));
 export const arabicTextsReady = () => loaded;
 // Une table n'est pas arrivée : à redemander (5 essais au plus, pour ne pas insister hors ligne).

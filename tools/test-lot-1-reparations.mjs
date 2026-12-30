@@ -240,10 +240,10 @@ await partie('n11', 'chercher un mot en arabe trouve ce que l’écran montre', 
 await partie('n15', '« Retirer ce plan » nomme les objectifs donnés et laisse choisir', async () => {
   await langue('fr'); const actifs = async () => activeFocus(await db.getSetting('focusGoals')).map((x) => x.goalId).sort();
   const poser = async () => { await db.setSetting('focusGoals', [but(0), but(1)]); await db.setSetting('pinnedTips', []); await db.setSetting('proPlanAnswers', {}); await db.setSetting('proPlans', { psy: { day: AUJ, recu: AUJ, focus: [G[0]], pinned: [], pro: { message: 'break' } } }); const b = montrer(new Faux('div')); await remplirPlansPro(b, { lang: 'fr' }); return b; };
-  let b = await poser(); b.querySelector('.plan-pro-retirer').click(); await attendre(20); vrai(/Ce plan a donné ces objectifs/.test(texteDe(b)), 'les objectifs du plan sont nommés'); vrai(texteDe(b).includes(GOALS[0].title) && !texteDe(b).includes(GOALS[1].title), 'les siens seulement'); egal(await actifs(), [G[0], G[1]].sort(), 'rien n’est retiré avant le choix');
+  let b = await poser(); b.querySelector('.plan-pro-retirer').click(); await attendre(20); vrai(/Ce plan a aussi ajouté/.test(texteDe(b)), 'les objectifs du plan sont nommés'); vrai(texteDe(b).includes(GOALS[0].title) && !texteDe(b).includes(GOALS[1].title), 'les siens seulement'); egal(await actifs(), [G[0], G[1]].sort(), 'rien n’est retiré avant le choix');
   bouton(b, /Ne rien retirer/)?.click(); await attendre(10); vrai((await db.getSetting('proPlans')).psy, '« Ne rien retirer » garde le plan');
-  b = await poser(); b.querySelector('.plan-pro-retirer').click(); await attendre(20); bouton(b, /Retirer le plan et ses objectifs/)?.click(); vrai(await jusque(async () => !(await db.getSetting('proPlans')).psy, 600), 'le plan part'); egal(await actifs(), [G[1]], 'avec son objectif ; celui de la famille reste');
-  b = await poser(); b.querySelector('.plan-pro-retirer').click(); await attendre(20); bouton(b, /garder les objectifs/)?.click(); vrai(await jusque(async () => !(await db.getSetting('proPlans')).psy, 600), 'l’autre choix retire le plan'); egal(await actifs(), [G[0], G[1]].sort(), 'et garde les objectifs');
+  b = await poser(); b.querySelector('.plan-pro-retirer').click(); await attendre(20); bouton(b, /Retirer le plan et tout cela/)?.click(); vrai(await jusque(async () => !(await db.getSetting('proPlans')).psy, 600), 'le plan part'); egal(await actifs(), [G[1]], 'avec son objectif ; celui de la famille reste');
+  b = await poser(); b.querySelector('.plan-pro-retirer').click(); await attendre(20); bouton(b, /garder le reste/)?.click(); vrai(await jusque(async () => !(await db.getSetting('proPlans')).psy, 600), 'l’autre choix retire le plan'); egal(await actifs(), [G[0], G[1]].sort(), 'et garde les objectifs');
 });
 await partie('n16', 'un plan reçu dans la journée ne prend pas la réponse donnée à l’ancien', async () => {
   await db.setSetting('focusGoals', []); await db.setSetting('proPlans', { psy: { day: il(5), recu: il(5), focus: [], pinned: [], pro: { message: 'help' } } }); await db.setSetting('proPlanAnswers', { psy: { [AUJ]: 'oui' } });
@@ -295,6 +295,14 @@ await partie('phrases', 'chaque phrase neuve existe en quatre écritures, sans r
     for (const e of ['dr-ar', 'ar']) { vrai(/[\u0600-\u06ff]/.test(m[e]), `${cle} : ${e} pas en arabe`); vrai(!/[a-zà-ÿ]{3,}/i.test(m[e].replace(/\{\w+\}|(?:kalimati|plan-KALI|voix-du-douar)-[\w-]*|\.ob[fz]|WhatsApp/g, '')), `${cle} : du français dans ${e} : ${m[e]}`); }
     vrai(!/[\u0600-\u06ff]/.test(m.dr.replace(/« مشاركة الشبكة »|› دخّلو شبكة/, '')), `${cle} : de l’arabe dans la darija latine`); vrai(!/الأرطوفونيست/.test(m['dr-ar'] + m.ar), `${cle} : jamais الأرطوفونيست (Aziz, 24/12)`);
   }
+});
+
+// Un nom de fichier, au milieu d'une phrase arabe, garde son sens de lecture.
+await partie('sens', 'un nom de fichier se lit de gauche à droite dans une phrase arabe', async () => {
+  const { MESSAGES_ADULTES, msg } = await mod('modules/messages-adultes.js').catch(() => ({})); if (!vrai(msg, 'la table existe')) return; const { hasFrench } = await mod('modules/texte-arabe.js');
+  let vus = 0;
+  for (const cle of Object.keys(MESSAGES_ADULTES)) for (const lang of ['ar', 'dr-ar']) { const m = msg(cle, {}, lang); const noms = m.match(/(?:kalimati|plan-KALI|voix-du-douar)-[\w\u2060-]*|\.ob[fz]/g) || []; vus += noms.length; for (const nom of noms) vrai(m.includes(`\u2066${nom}\u2069`), `${cle} (${lang}) : ${nom} est tenu à part`); vrai(!hasFrench(m.replace(/\{\w+\}/g, '')), `${cle} (${lang}) : rien n'est pris pour du français`); }
+  vrai(vus >= 14, `assez de noms relus (${vus})`); vrai(!/[\u2060\u2066]/.test(msg('geste_plan', {}, 'fr')), 'le français ne change pas');
 });
 
 // Une phrase qui dit « touchez ce bouton » doit donner le nom écrit sur le bouton, dans chaque langue. Le nom est relu dans le code de l'écran.
