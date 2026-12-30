@@ -53,7 +53,7 @@
   },
   {
    "do": "toucher",
-   "texte": "الدارجة"
+   "texte": "🇲🇦 Darija"
   },
   {
    "do": "attendre",
@@ -61,13 +61,15 @@
   },
   {
    "do": "toucher",
-   "x": 46,
-   "y": 315
+   "texte": "🥤"
   },
   {
    "do": "toucher",
-   "x": 46,
-   "y": 315
+   "texte": "🍽️"
+  },
+  {
+   "do": "toucher",
+   "texte": "⭐ "
   },
   {
    "do": "attendre",
