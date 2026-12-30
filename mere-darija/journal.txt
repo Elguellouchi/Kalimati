@@ -1,1 +1,0 @@
-sudo: unable to resolve host ip-10-0-132-217: Temporary failure in name resolution
