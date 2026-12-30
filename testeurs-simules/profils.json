@@ -301,6 +301,16 @@
    "reglages": {
     "clics": true
    }
+  },
+  {
+   "id": "controle-w",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
   }
  ]
 }

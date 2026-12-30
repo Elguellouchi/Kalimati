@@ -363,7 +363,9 @@ class Telephone(Browser):
             self.vie.append(f"le téléphone est maintenant au {g['date']}")
         elif quoi == "mesurer":
             self.vie.append("mesure : " + json.dumps(self.page.evaluate("""() => ({ langue_du_telephone: navigator.language, en_ligne: navigator.onLine,
-              page: document.documentElement.lang, sens: document.documentElement.dir, heure: new Date().toString().slice(0, 24) })"""), ensure_ascii=False))
+              page: document.documentElement.lang, sens: document.documentElement.dir, heure: new Date().toString().slice(0, 24),
+              descendu: [...document.querySelectorAll('*')].filter((e) => e.scrollTop > 0).map((e) => `${e.id || e.className} ${Math.round(e.scrollTop)}`).join(', '),
+              au_milieu: [300, 600].map((y) => { const e = document.elementFromPoint(innerWidth / 2, y); return e ? `${e.tagName} ${e.id || e.className} ${getComputedStyle(e).touchAction}` : ''; }) })"""), ensure_ascii=False))
         elif quoi == "attendre":
             self.pump(int(min(20, float(g.get("s", 2))) * 1000))
         else:
