@@ -43,7 +43,7 @@ Côté enfant, rien d'autre que 1.e, 1.i, 1.l et 1.m ne change. Aucun rouge, auc
 - **Mesuré avant** : la grille montait de 195 à 595 points au premier mot, et redescendait à l'effacement. Même la barre des mots rapides montait de 92 points.
 - **La cause est retirée, pas compensée.** Plus aucune règle de style ne dépend de la phrase. Un contrôle l'interdit.
 - **« Pour commencer » n'est plus au-dessus de la grille.** Ses six mots, et « Attends », sont dans la barre du bas. Elle ne montrait ses mots qu'après le premier mot, et en cachait la moitié sur tablette couchée. Elle les montre maintenant toujours, tous, dans chaque dossier. « Je veux » y est nouveau.
-- **Ce que cela coûte** : ces six cartes étaient grandes, phrase vide. En bas, elles sont deux à trois fois plus petites. Les mêmes mots restent en grand dans « Mes mots ». C'est à Aziz de dire si cela lui convient.
+- **Ce que cela coûte** : ces six cartes étaient grandes, phrase vide. En bas, elles sont deux à trois fois plus petites. Les mêmes mots restent en grand dans « Mes mots ». **Décidé par Aziz le 30 décembre : « Oui, garde-les en bas ».**
 - **Pourquoi pas seulement « Mes mots »** : les six mots y sont, dans les deux premières rangées. Mais depuis « Manger », il aurait fallu un geste de plus pour dire « Je veux ».
 - **La barre « Hier, Maintenant, Après »** a sa place gardée dès l'ouverture. Nour occupe cette place tant que la phrase est vide. Une phrase longue y tient sur deux lignes, puis « … » : la barre du haut la montre en entier.
 - **Avec « Simple » ou « Aide »**, il n'y a pas de barre des temps, donc pas de Nour dans Parler. Sur téléphone, Nour n'y était déjà pas.
