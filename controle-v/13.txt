@@ -1,7 +1,7 @@
 image 13 · 480x1040 · téléphone 1
-geste : {"do": "toucher", "texte": "Aperçu"}
-GESTE IMPOSSIBLE : « Aperçu » n'est pas visible sur cet écran. Le parcours s'arrête ici.
+geste : {"do": "toucher", "texte": "Annuler"}
 la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Annuler »
 bouton « Langue : Français. Changer de langue » centre=(433,44)
 bouton « Réglages parent » centre=(84,110)
 bouton « Toilettes, 0 sur 4 » centre=(390,110)
@@ -14,10 +14,8 @@ texte « Choisissez le fichier reçu (nom commençant par kalimati-fiche-), ou c
 bouton « 📂 Choisir un fichier » centre=(116,467)
 case « Contenu JSON de la fiche » centre=(240,557)
 bouton « Importer le contenu collé » centre=(123,647)
-texte « Cette fiche porte le code KALI-9TR2, pas KALI-7Q4M. Elle vient peut-être d’un autre enfant, ou la famille n’a  » centre=(240,708)
-bouton « Créer le dossier KALI-9TR2 » centre=(129,768)
-bouton « Annuler » centre=(285,768)
-bouton « 🔒 Ce que vérifie l’import » centre=(240,840)
+texte « La fiche n’a pas été ajoutée. » centre=(240,698)
+bouton « 🔒 Ce que vérifie l’import » centre=(240,758)
 bouton « Accueil » centre=(43,1004)
 bouton « Parler » centre=(122,1004)
 bouton « Jeux » centre=(201,1004)
