@@ -14,11 +14,11 @@
   },
   {
    "do": "chercher",
-   "texte": "Partage avec le thérapeute"
+   "texte": "Ouvrir le journal ABC"
   },
   {
    "do": "toucher",
-   "texte": "Partage avec le thérapeute"
+   "texte": "Ouvrir le journal ABC"
   },
   {
    "do": "attendre",
@@ -26,47 +26,23 @@
   },
   {
    "do": "chercher",
-   "texte": "🗣️ Orthophoniste"
+   "texte": "Enregistrer l’observation"
   },
   {
    "do": "toucher",
-   "texte": "🗣️ Orthophoniste"
-  },
-  {
-   "do": "chercher",
-   "texte": "Code du dossier"
-  },
-  {
-   "do": "toucher",
-   "texte": "Code du dossier"
-  },
-  {
-   "do": "ecrire",
-   "texte": "KALI-7Q4M"
-  },
-  {
-   "do": "chercher",
-   "texte": "📦 Préparer la fiche"
-  },
-  {
-   "do": "toucher",
-   "texte": "📦 Préparer la fiche"
-  },
-  {
-   "do": "attendre",
-   "s": 3
-  },
-  {
-   "do": "chercher",
-   "texte": "💾 Enregistrer le fichier"
-  },
-  {
-   "do": "toucher",
-   "texte": "💾 Enregistrer le fichier"
+   "texte": "Enregistrer l’observation"
   },
   {
    "do": "attendre",
    "s": 1
+  },
+  {
+   "do": "chercher",
+   "texte": "Historique"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   },
   {
    "do": "defiler",
