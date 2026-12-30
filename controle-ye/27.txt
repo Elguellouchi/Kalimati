@@ -1,0 +1,12 @@
+image 27 · 480x1040 · téléphone 2
+geste : {"do": "chercher", "texte": "Afficher ma grille"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : trouvé après 0 défilement(s)
+texte « La grille de mon enfant est prête » centre=(240,130)
+texte « Touchez une image pour entendre le mot. Les photos viendront après. » centre=(240,184)
+texte « Votre enfant est une fille ou un garçon ? » centre=(240,253)
+bouton « Une fille » centre=(58,302)
+bouton « Un garçon » centre=(142,302)
+texte « Pour dire « contente » ou « content ». » centre=(240,333)
+texte « 🥤 Boire نشرب » centre=(95,449)
+bouton « Afficher ma grille » centre=(240,570)

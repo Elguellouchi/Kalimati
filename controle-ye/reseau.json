@@ -2,12 +2,12 @@
  "testeur_simule": "controle-ye",
  "version": "v11.18",
  "navigateur": "chromium",
- "gestes_joues": 14,
- "arret": "« Épingler » n'est pas visible sur cet écran",
+ "gestes_joues": 35,
+ "arret": "« Appliquer » introuvable jusqu'en bas (4 défilements)",
  "essai_de_sortie": {
   "https://example.com/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://example.com/",
   "https://api.arasaac.org/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://api.arasaac.org/"
  },
  "adresses_exterieures_demandees": {},
- "secondes": 36
+ "secondes": 98
 }
