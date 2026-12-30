@@ -4,6 +4,13 @@
  "depuis": 0,
  "gestes": [
   {
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "mesurer"
+  },
+  {
    "do": "tenir",
    "texte": "Mode parent",
    "s": 3.5
@@ -13,75 +20,24 @@
    "texte": "Réglages parent"
   },
   {
-   "do": "defiler",
-   "sens": "bas"
+   "do": "chercher",
+   "texte": "Taille"
+  },
+  {
+   "do": "choisir",
+   "texte": "Taille des cartes dans la grille",
+   "option": "Grandes"
   },
   {
    "do": "toucher",
    "texte": "Mode parent ouvert"
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "tenir",
-   "texte": "Mode parent",
-   "s": 3.5
-  },
-  {
-   "do": "toucher",
-   "texte": "Émotions"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "toucher",
-   "texte": "Mode parent ouvert"
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "tenir",
-   "texte": "Mode parent",
-   "s": 3.5
-  },
-  {
-   "do": "toucher",
-   "texte": "Ma journée"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "toucher",
-   "texte": "Mode parent ouvert"
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "tenir",
-   "texte": "Mode parent",
-   "s": 3.5
   },
   {
    "do": "toucher",
    "texte": "Parler"
   },
   {
-   "do": "toucher",
-   "texte": "Mode parent ouvert"
-  },
-  {
-   "do": "attendre",
-   "s": 1
+   "do": "mesurer"
   },
   {
    "do": "tenir",
@@ -90,23 +46,27 @@
   },
   {
    "do": "toucher",
-   "texte": "Accueil"
+   "texte": "Réglages parent"
   },
   {
-   "do": "toucher",
-   "texte": "＋ Noter"
+   "do": "chercher",
+   "texte": "Taille"
   },
   {
-   "do": "attendre",
-   "s": 1
+   "do": "choisir",
+   "texte": "Taille des cartes dans la grille",
+   "option": "Très grandes"
   },
   {
    "do": "toucher",
    "texte": "Mode parent ouvert"
   },
   {
-   "do": "attendre",
-   "s": 1
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "mesurer"
   }
  ]
 }
