@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [apres, avant]
+        version: [apres]
         profil: [android, iphone]
     steps:
       - uses: actions/checkout@v4

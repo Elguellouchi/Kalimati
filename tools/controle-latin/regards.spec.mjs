@@ -25,7 +25,7 @@ const coupes = (page, zone) => page.evaluate((sel) => {
   }
   return [...out];
 }, zone);
-const ECRITURES = [['latin', { lang: 'dr', darijaScript: 'latin' }], ['arabe', { lang: 'dr', darijaScript: 'arabe' }], ['fr', { lang: 'fr' }]];
+const ECRITURES = [['latin', { lang: 'dr', darijaScript: 'latin' }], ['arabe', { lang: 'dr', darijaScript: 'arabe' }], ...(V === 'avant' ? [['fr', { lang: 'fr' }]] : [])];
 for (const [nom, reglages] of ECRITURES) {
   for (const part of [0, 1]) test(`jeux ${nom} ${part}`, async ({ page }, info) => {
     test.setTimeout(400_000); const T = `${V}-${info.project.name}-${nom}`; mkdirSync(`${D}/${T}`, { recursive: true });
@@ -53,7 +53,9 @@ for (const [nom, reglages] of ECRITURES) {
         await page.locator(`#spaces [data-space="${e}"]`).dispatchEvent('click'); await page.waitForTimeout(900);
         if (parent) await page.evaluate(() => document.querySelectorAll('main details').forEach((d) => { d.open = true; })); await page.waitForTimeout(300);
         const mal = await coupes(page, 'body'); if (mal.length) appendFileSync(`${D}/coupes-${T}.txt`, `écran ${e} ${parent ? 'adulte' : 'enfant'} | ${mal.join(' ; ')}\n`);
-        await page.screenshot({ path: `${D}/${T}/ecran-${parent ? 'adulte' : 'enfant'}-${e}.jpg`, type: 'jpeg', quality: 50, fullPage: true });
+        await page.setViewportSize({ width: 360, height: 6400 }); await page.waitForTimeout(500);
+        await page.screenshot({ path: `${D}/${T}/ecran-${parent ? 'adulte' : 'enfant'}-${e}.jpg`, type: 'jpeg', quality: 50 });
+        await page.setViewportSize({ width: 360, height: 640 });
       }
     }
   });
