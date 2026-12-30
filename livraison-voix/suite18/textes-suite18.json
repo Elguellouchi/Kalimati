@@ -1,0 +1,247 @@
+{
+ "note": "Dix-huitième passage : trois sons à refaire, et les phrases qui manquent.",
+ "textes": [
+  {
+   "cle": "k01",
+   "texte": "ماما كتسول: «نخرجو؟»",
+   "dire": "ماما كتسول نخرجو؟",
+   "guide": "\"mama katsewwel nkherjo?\", mum asks: shall we go out? the last word \"nkherjo\" (let us go out, kh = خ, j as in the French word \"je\") MUST be said and rises, like a question. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-32dedcce"
+   ],
+   "latin": "mama katsewwel nkherjo?",
+   "fr": "Maman demande : « On sort ? »"
+  },
+  {
+   "cle": "k02",
+   "texte": "ماما كتسول: «نخرجو؟»",
+   "dire": "ماما كتسول، نخرجو؟",
+   "guide": "\"mama katsewwel nkherjo?\", mum asks: shall we go out? the last word \"nkherjo\" (let us go out, kh = خ, j as in the French word \"je\") MUST be said and rises, like a question. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-32dedcce"
+   ],
+   "latin": "mama katsewwel nkherjo?",
+   "fr": "Maman demande : « On sort ? »"
+  },
+  {
+   "cle": "k03",
+   "texte": "ماما كتسول: «نخرجو؟»",
+   "dire": "ماما كتسوّل نْخرجو؟",
+   "guide": "\"mama katsewwel nkherjo?\", mum asks: shall we go out? the last word \"nkherjo\" (let us go out, kh = خ, j as in the French word \"je\") MUST be said and rises, like a question. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-32dedcce"
+   ],
+   "latin": "mama katsewwel nkherjo?",
+   "fr": "Maman demande : « On sort ? »"
+  },
+  {
+   "cle": "k04",
+   "texte": "تسنى، كنوجد جملتي",
+   "dire": "تسنى، كنوجد جملتي",
+   "guide": "\"tsenna, kanwejjed jemelti\", wait, I am preparing my sentence. the n of tsenna is doubled, the j of kanwejjed is doubled; j as in the French word \"je\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-f54d0030"
+   ],
+   "latin": "tsenna, kanwejjed jemelti",
+   "fr": "Attends, je prépare ma phrase"
+  },
+  {
+   "cle": "k05",
+   "texte": "غير كنضحك",
+   "dire": "غير كنضحك",
+   "guide": "\"ghir kand7ek\", I am just joking. 7 = a strong breathy ح; gh = غ; said in a normal calm voice. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-697e1a58"
+   ],
+   "latin": "ghir kand7ek",
+   "fr": "C’est une blague"
+  },
+  {
+   "cle": "k06",
+   "texte": "شنو الإحساس ديالك؟",
+   "dire": "شنو الإحساس ديالك؟",
+   "guide": "\"chnou l-i7sass dyalek?\", what is your feeling? 7 = a strong breathy ح; the end rises, like a question. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5aac3835"
+   ],
+   "latin": "chnou l-i7sass dyalek?",
+   "fr": "Comment tu te sens ?"
+  },
+  {
+   "cle": "k07",
+   "texte": "شنو بغيتي؟",
+   "dire": "شنو بغيتي؟",
+   "guide": "\"chnou bghiti?\", what do you want? gh = غ; the end rises, like a question. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-eab89462"
+   ],
+   "latin": "chnou bghiti?",
+   "fr": "Qu’est-ce que tu veux ?"
+  },
+  {
+   "cle": "k08",
+   "texte": "شنو كاين",
+   "dire": "شنو كاين",
+   "guide": "\"chnou kayn\", what is happening? calm, like a soft question. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-030c59f8"
+   ],
+   "latin": "chnou kayn",
+   "fr": "Qu’est-ce qui se passe ?"
+  },
+  {
+   "cle": "k09",
+   "texte": "كيمشط شعرو",
+   "dire": "كيمشط شعرو",
+   "guide": "\"kaymchet ch3ro\", he is combing his hair. Two separate words. The first word ends with a clear T (ط) that is heard by itself, before the \"ch\" starts. The second word is \"ch3-ro\": 3 = a clear ع, the r is tapped and heard, the final o is heard. The second word is as strong as the first, the voice does not drop. Calm and slow, about two seconds in all",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-d9d4229e"
+   ],
+   "latin": "kaymchet ch3ro",
+   "fr": "Il se coiffe",
+   "ancien_code": "J18"
+  },
+  {
+   "cle": "k10",
+   "texte": "كيمشط شعرو",
+   "dire": "كيمشط، شعرو",
+   "guide": "\"kaymchet ch3ro\", he is combing his hair. Two separate words. The first word ends with a clear T (ط) that is heard by itself, before the \"ch\" starts. The second word is \"ch3-ro\": 3 = a clear ع, the r is tapped and heard, the final o is heard. The second word is as strong as the first, the voice does not drop. Calm and slow, about two seconds in all",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-d9d4229e"
+   ],
+   "latin": "kaymchet ch3ro",
+   "fr": "Il se coiffe",
+   "ancien_code": "J18"
+  },
+  {
+   "cle": "k11",
+   "texte": "بابا كيسول: «ننعسو؟»",
+   "dire": "بابا كيسول ننعسو؟",
+   "guide": "\"baba kaysewwel nen3so?\", dad asks: shall we sleep? the last word \"nen3so\" (let us sleep) MUST be said and rises, like a question. It starts with \"nen\", a long n, then 3 = a clear ع, then \"so\". Never \"n3so\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-242e3c32"
+   ],
+   "latin": "baba kaysewwel nen3so?",
+   "fr": "Papa demande : « On dort ? »",
+   "ancien_code": "J49"
+  },
+  {
+   "cle": "k12",
+   "texte": "بابا كيسول: «ننعسو؟»",
+   "dire": "بابا كيسول، ننعسو؟",
+   "guide": "\"baba kaysewwel nen3so?\", dad asks: shall we sleep? the last word \"nen3so\" (let us sleep) MUST be said and rises, like a question. It starts with \"nen\", a long n, then 3 = a clear ع, then \"so\". Never \"n3so\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-242e3c32"
+   ],
+   "latin": "baba kaysewwel nen3so?",
+   "fr": "Papa demande : « On dort ? »",
+   "ancien_code": "J49"
+  },
+  {
+   "cle": "k13",
+   "texte": "بابا كيسول: «ننعسو؟»",
+   "dire": "بابا كيسوّل نَنعسو؟",
+   "guide": "\"baba kaysewwel nen3so?\", dad asks: shall we sleep? the last word \"nen3so\" (let us sleep) MUST be said and rises, like a question. It starts with \"nen\", a long n, then 3 = a clear ع, then \"so\". Never \"n3so\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-242e3c32"
+   ],
+   "latin": "baba kaysewwel nen3so?",
+   "fr": "Papa demande : « On dort ? »",
+   "ancien_code": "J49"
+  },
+  {
+   "cle": "k14",
+   "texte": "موتلّات",
+   "dire": "موتلات",
+   "guide": "\"motllat\", a triangle, the shape. two parts, \"mot-llat\", with no vowel between the t and the l. The l is long. The final t is short and soft, never \"tch\". One single word, one single breath, no gap inside it. Start softly: the first sound must be complete",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "jeu-triangle"
+   ],
+   "latin": "motllat",
+   "fr": "Triangle",
+   "ancien_code": "J65"
+  },
+  {
+   "cle": "k15",
+   "texte": "موتلّات",
+   "dire": "موتلّات",
+   "guide": "\"motllat\", a triangle, the shape. three parts, \"mo-tel-lat\". The l is long. The final t is short and soft, never \"tch\". One single word, one single breath, no gap inside it. Start softly: the first sound must be complete",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "jeu-triangle"
+   ],
+   "latin": "motllat",
+   "fr": "Triangle",
+   "ancien_code": "J65"
+  },
+  {
+   "cle": "k16",
+   "texte": "موتلّات",
+   "dire": "مثلث",
+   "guide": "\"motllat\", a triangle, the shape. three parts, \"mo-tal-lat\": both ث are said T here, in Moroccan Darija, never \"th\". The l is long. The final t is short and soft, never \"tch\". One single word, one single breath, no gap inside it. Start softly: the first sound must be complete",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "jeu-triangle"
+   ],
+   "latin": "motllat",
+   "fr": "Triangle",
+   "ancien_code": "J65"
+  },
+  {
+   "cle": "k17",
+   "texte": "نخرجو؟",
+   "dire": "نخرجو؟",
+   "guide": "\"nkherjo?\", shall we go out? kh = خ, j as in the French word \"je\"; it rises, like a question. One single word, one single breath, no gap inside it. Start softly: the first sound must be complete",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-5d897889"
+   ],
+   "latin": "nkherjo?",
+   "fr": "On sort ?"
+  },
+  {
+   "cle": "k18",
+   "texte": "ننعسو؟",
+   "dire": "ننعسو؟",
+   "guide": "\"nen3so?\", shall we sleep? starts with \"nen\", a long n, then 3 = a clear ع, then \"so\"; it rises, like a question. One single word, one single breath, no gap inside it. Start softly: the first sound must be complete",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-1403dfe9"
+   ],
+   "latin": "nen3so?",
+   "fr": "On dort ?"
+  }
+ ]
+}
