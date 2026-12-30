@@ -1,0 +1,22 @@
+image 18 · 393x727 · téléphone 1
+geste : {"do": "toucher", "texte": "Ma journée"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Ma journée »
+bouton « Langue : Français. Changer de langue » centre=(346,44)
+bouton « Toilettes, 0 sur 4 » centre=(61,116)
+bouton « Pause » centre=(166,116)
+bouton « Aide » centre=(270,116)
+bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(353,116)
+texte « Ma journée » centre=(196,178)
+texte « Matin — nous sommes à l’étape 1 » centre=(196,209)
+bouton « Aller aux toilettes » centre=(181,276)
+bouton « Cocher » centre=(336,293)
+bouton « Faire les ablutions et la prière Après » centre=(182,421)
+bouton « Cocher » centre=(338,421)
+bouton « Faire le lit Après » centre=(182,553)
+bouton « Cocher » centre=(338,553)
+bouton « Accueil » centre=(36,690)
+bouton « Parler » centre=(100,690)
+bouton « Jeux » centre=(164,690)
+bouton « Ma journée » centre=(229,690)
+bouton « Émotions » centre=(293,690)
