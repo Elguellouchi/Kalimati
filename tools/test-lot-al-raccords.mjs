@@ -336,7 +336,8 @@ await check('A15-23 : les voix de l’enfant s’écoutent ; en mode parent seul
 await check('A02-50, A07-51, A17-23 : règle des 14 jours, titre du journal, mots en retard', async () => {
   const tableau = source('modules/dashboard.js');
   assert.doesNotMatch(tableau, />= 14|86400000\) : null/);
-  assert.match(tableau, /backupReminderNeeded\(backupDays\)/);
+  assert.match(tableau, /phraseProgres\(etat/); assert.match(source('modules/etat-sauvegarde.js'), /from '\.\/backup-reminder\.js'/); // lot 1 (1.h) : la règle y est lue
+  assert.doesNotMatch(source('modules/etat-sauvegarde.js'), />= 14|86400000/);
   assert.match(tableau, /deliverBackup\(file, \{ title: arabicText\('Journal d’erreurs'\) \}\)/);
   const { backupNotes } = await load('modules/backup-ui.js');
   assert.match(backupNotes({ includeMedia: true, motsEnRetard: true }).join(' '), /derniers mots dits ne sont pas encore écrits/);

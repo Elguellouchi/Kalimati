@@ -466,6 +466,13 @@ const deleteAndMark = (store, name, id) => inOrder(store, () => inStores([store,
   });
 }));
 
+// Lot 1 (1.h) : y a-t-il au moins une fiche qui répond à `test` ? Lue telle qu'elle est rangée, sans rien déchiffrer, et on s'arrête à la première.
+export const auMoinsUne = (store, test) => inStores([store], 'readonly', (open, guard) => {
+  let trouvee = false;
+  const curseur = open(store).openCursor();
+  curseur.onsuccess = guard(() => { trouvee = Boolean(curseur.result && test(curseur.result.value)); if (curseur.result && !trouvee) curseur.result.continue(); });
+  return () => trouvee;
+});
 export const getAllCards = () => readDecrypted('cards', (s) => s.getAll());
 // Lot AL (A02-39) : pour l'écran seulement. Tout y est, sauf les vidéos (marque VIDEO_RANGEE) : getCard(id) rend la vraie. La sauvegarde, la
 // synchro, la restauration et le rangement de la mémoire lisent toujours getAllCards().

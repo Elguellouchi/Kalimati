@@ -293,7 +293,7 @@ await partie('phrases', 'chaque phrase neuve existe en quatre écritures, sans r
   for (const [cle, m] of Object.entries(MESSAGES_ADULTES)) {
     for (const e of ['fr', 'dr', 'dr-ar', 'ar']) { vrai(m[e]?.trim() && m[e] === m[e].trim(), `${cle} : ${e} manque`); egal(trous(m[e] || ''), trous(m.fr), `${cle} : les trous de ${e}`); vrai(!/diagnosti|thérapie|soigne|guéri|traitement|تشخيص|علاج/i.test(m[e]), `${cle} : mot médical en ${e}`); }
     for (const e of ['dr-ar', 'ar']) { vrai(/[\u0600-\u06ff]/.test(m[e]), `${cle} : ${e} pas en arabe`); vrai(!/[a-zà-ÿ]{3,}/i.test(m[e].replace(/\{\w+\}|(?:kalimati|plan-KALI|voix-du-douar)-[\w-]*|\.ob[fz]|WhatsApp/g, '')), `${cle} : du français dans ${e} : ${m[e]}`); }
-    vrai(!/[\u0600-\u06ff]/.test(m.dr.replace(/« مشاركة الشبكة »|› دخّلو شبكة/, '')), `${cle} : de l’arabe dans la darija latine`); vrai(!/الأرطوفونيست/.test(m['dr-ar'] + m.ar), `${cle} : jamais الأرطوفونيست (Aziz, 24/12)`);
+    vrai(!/[\u0600-\u06ff]/.test(m.dr.replace(/« مشاركة الشبكة »|› دخّلو شبكة|« عليا »/, '')), `${cle} : de l’arabe dans la darija latine`); vrai(!/الأرطوفونيست/.test(m['dr-ar'] + m.ar), `${cle} : jamais الأرطوفونيست (Aziz, 24/12)`);
   }
 });
 
@@ -314,7 +314,9 @@ await partie('noms', 'chaque bouton cité porte le nom que l’écran montre', a
   const ecran = (fr) => { vrai(code.includes(fr), `« ${fr} » est bien écrit dans un écran`); return { fr: net(fr), dr: net(fr), 'dr-ar': net(toArabic(fr, 'dr')), ar: net(toArabic(fr, 'ar')) }; };
   const { LOCALES } = await mod('modules/locales-data.js'); const onglet = (code, latin) => (latin ? LOCALES[code].uiLatin : LOCALES[code]?.ui) || {};
   const partage = [...lire('modules/share-ui.js').matchAll(/ share: '([^']+)'/g)].map((m) => net(m[1])); const table = (f) => ({ fr: f('fr'), dr: f('dr'), 'dr-ar': f('dr'), ar: f('ar') });
+  const { lotLText } = await mod('modules/lot-l-i18n.js');
   const NOMS = {
+    'Sur moi': table((l) => lotLText('aboutMe', l)),
     'Espace thérapeute': ecran('Espace thérapeute · cabinet de plusieurs enfants'), 'Partage avec le thérapeute': ecran('🩺 Partage avec le thérapeute (fiche pseudonymisée)'), 'Réglages parent': ecran('Réglages parent'),
     'Sauvegarde et restauration': ecran('Sauvegarde et restauration'), Sauvegarder: ecran('💾 Sauvegarder'), Restaurer: ecran('📂 Restaurer'), 'Choisir un fichier': ecran('📂 Choisir un fichier'), 'Enfant et profil': ecran('Enfant et profil'), Partage: ecran('Partage'),
     'Voix amazighes': ecran('ⵣ Voix amazighes & « Voix du Douar »'), 'J’ai reçu un plan': Object.fromEntries(['fr', 'dr', 'dr-ar', 'ar'].map((e) => [e, briefT('planReceive', e === 'dr-ar' ? 'dr' : e, e === 'dr' ? 'latin' : 'arabe')])),

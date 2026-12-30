@@ -6,8 +6,7 @@
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (date de la sauvegarde illisible).
 // Tests : tools/e2e/ (accueil, mot de la semaine) ; tools/test-lot4-qualite.mjs.
 import { h, svgNode } from './util.js';
-import * as db from '../db.js';
-import { backupAgeDays, backupReminderNeeded } from './backup-reminder.js';
+import { lireEtat, phraseAccueil } from './etat-sauvegarde.js'; // Lot 1 (1.h)
 import { lastAmazighPlay, speak } from '../speech.js';
 import { clinicT } from './clinic-i18n.js';
 import { isAmazighLang, langInfo, ui } from './languages.js';
@@ -83,19 +82,18 @@ export function createHomeViews(app, deps) {
   // La sauvegarde se lit dans le téléphone, sans réseau. Le texte se remplit dès que la base répond.
   function fillBackupNote(node) {
     if (!node) return;
-    db.getSetting('lastBackupAt').then((at) => {
+    lireEtat().then((etat) => {
       if (!node.isConnected) return;
-      const days = backupAgeDays(at);
-      const text = days === null ? 'Jamais sauvegardé · pensez à sauvegarder'
-        : days === 0 ? 'Sauvegardé aujourd’hui'
-          : `Sauvegarde il y a ${days} jour${days > 1 ? 's' : ''}`;
-      node.textContent = text;
-      node.classList.toggle('late', backupReminderNeeded(days));
+      node.textContent = phraseAccueil(etat);
+      node.classList.toggle('late', etat.late || etat.etat === 'sans');
     }).catch(() => {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'backup_age_read_failed', { module: 'modules/views-home.js', sev: 'warn' });
       if (node.isConnected) node.textContent = 'Sauvegarde : voir les réglages';
     });
   }
+
+  // Lot 1 (1.h) : une sauvegarde faite dans les réglages, l'accueil encore dessous, se lit tout de suite.
+  document.addEventListener('kalimati-sauvegarde-faite', () => fillBackupNote(document.querySelector('.adult-door-note')));
 
   // P01 : la ligne du bas dit la version, l’essai et le nombre d’enfants sur ce téléphone.
   function parentVersionLine() {

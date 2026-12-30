@@ -1,10 +1,11 @@
 // backup-reminder.js — Lot 1 / Tâche 2 (L1-03) : rappel de sauvegarde, uniquement en mode parent.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : util.js.
-// API exportée : backupAgeDays, backupReminderNeeded, backupReminderElement, BACKUP_REMIND_DAYS.
+// API exportée : backupAgeDays, backupReminderNeeded, backupReminderElement, BACKUP_REMIND_DAYS, etatSauvegarde, rappelNecessaire, PLUS_TARD_JOURS.
+// Lot 1 (1.h) : la seule règle qui dit si une sauvegarde rassure. etat-sauvegarde.js lit le téléphone et écrit les phrases.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-backup-remind.mjs, tools/test-lot-1-sauvegarde.mjs.
 // Lot 1 / Tâche 2 (L1-03) : rappel de sauvegarde, uniquement en mode parent.
 // Logique pure et sans dépendance lourde : testable sous Node avec un faux DOM.
 import { h, btn } from './util.js';
@@ -19,6 +20,33 @@ export function backupAgeDays(lastBackupAt, now = Date.now()) {
 // Le rappel est nécessaire si l'on n'a jamais sauvegardé ou si la dernière sauvegarde a 14 jours ou plus.
 export function backupReminderNeeded(days) {
   return days === null || days >= BACKUP_REMIND_DAYS;
+}
+
+// Lot 1 (1.h) : quatre états, et rien d'autre ne décide.
+//   jamais    aucune sauvegarde ;
+//   complete  les photos et les voix sont dans le dernier fichier, ou dans un autre de moins de 14 jours (`mediasDays`), ou la famille n'en a pas ;
+//   sans      le dernier fichier ne les a pas, et cette famille en a (`manque` : 'medias', ou 'fiche' pour la seule fiche « Sur moi ») ;
+//   inconnue  la date vient d'une version qui n'écrivait pas le contenu : on dit la date, et rien sur les photos.
+// `contenu` : { at, medias, mediasAt }, écrit en même temps que la date `at`. S'il ne va pas avec la date, il ne compte pas.
+export function etatSauvegarde({ at, contenu, manque = 'medias', now = Date.now() } = {}) {
+  const days = backupAgeDays(at, now);
+  const rendu = { etat: 'jamais', days, late: backupReminderNeeded(days), mediasDays: null, manque: null };
+  if (days === null) return rendu;
+  if (!contenu || contenu.at !== at || typeof contenu.medias !== 'boolean') return { ...rendu, etat: 'inconnue' };
+  const mediasDays = backupAgeDays(contenu.mediasAt, now);
+  if (contenu.medias || manque === 'rien') return { ...rendu, etat: 'complete' };
+  if (mediasDays !== null && !backupReminderNeeded(mediasDays)) return { ...rendu, etat: 'complete', mediasDays };
+  return { ...rendu, etat: 'sans', mediasDays, manque };
+}
+
+// « Plus tard » cache seulement le rappel des photos, une semaine. Le rappel des 14 jours passe toujours, et passe devant.
+export const PLUS_TARD_JOURS = 7;
+export function rappelNecessaire(etat, { parent, plusTardAt = 0, now = Date.now() } = {}) {
+  if (!parent) return null;
+  if (etat.late) return 'date';
+  if (etat.etat !== 'sans') return null;
+  const depuis = now - (Number(plusTardAt) || 0); // négatif si l'heure du téléphone a reculé : le rappel revient
+  return depuis >= 0 && depuis < PLUS_TARD_JOURS * 86400000 ? null : 'medias';
 }
 
 // Bandeau de rappel, mode parent seulement. Renvoie null quand rien ne doit s'afficher.

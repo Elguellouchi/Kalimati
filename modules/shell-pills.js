@@ -3,23 +3,18 @@
 //   - la pilule « Sauvegarde · il y a N j » (mode parent) ouvre directement la section sauvegarde ;
 //   - la pilule « Hors-ligne · tout fonctionne » et le bandeau X01 disent l'état du réseau, sans rouge ni son ;
 //   - le bandeau X07 propose « Plus tard » ou « Redémarrer maintenant » quand une version attend.
-// Dépendances : error-log.js, languages.js, lot-l-i18n.js. État partagé : aucun. Tests : e2e critical-flows, tools/test-lot-al-a08.mjs.
+// Dépendances : error-log.js, etat-sauvegarde.js, languages.js, lot-l-i18n.js. État partagé : aucun. Tests : e2e critical-flows, tools/test-lot-al-a08.mjs.
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { phrasePastille } from './etat-sauvegarde.js'; // Lot 1 (1.h)
 import { formatDarijaText } from './languages.js';
 import { lotLText } from './lot-l-i18n.js';
 
-// Texte court de la pilule, à partir du nombre de jours déjà calculé par showBackupAge().
-export function backupPillText(days) {
-  if (days === null || days === undefined) return 'Sauvegarde · jamais';
-  if (days === 0) return 'Sauvegarde · aujourd’hui';
-  return `Sauvegarde · il y a ${days} j`;
-}
-
-export function paintBackupPill(days, parent) {
+// Texte court de la pilule, à partir de l'état déjà lu par showBackupAge() (app.js).
+export function paintBackupPill(etat, parent) {
   const pill = document.getElementById('backup-pill');
   const label = document.getElementById('backup-pill-label');
   if (pill) pill.hidden = !parent;
-  if (label) label.textContent = backupPillText(days);
+  if (label) label.textContent = phrasePastille(etat);
 }
 
 // X09 : le bouton calme suit la langue choisie, comme le bouton toilettes. Lot AL (A08-53) : les onze langues.

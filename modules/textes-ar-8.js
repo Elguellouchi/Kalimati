@@ -350,7 +350,6 @@ export const TEXTES = [
   ["Espaces","الأقسام"],
   ["Hors-ligne · tout fonctionne","بدون إنترنت · كل شيء يعمل"],
   ["Importer une grille (format ouvert)","استيراد لوحة (صيغة مفتوحة)"],
-  ["Inclure exceptionnellement les photos et les voix","إضافة الصور والأصوات استثناء"],
   ["Inclure le journal des mots","إضافة سجل الكلمات"],
   ["Lien de la grille (mots, places et taille des cases seulement)","رابط اللوحة (الكلمات وأماكنها وحجم الخانات فقط)"],
   ["Nouvelle version prête","نسخة جديدة جاهزة"],

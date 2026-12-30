@@ -30,6 +30,7 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { isStoreApp } from './store-app.js';
 import { jeuxEnPartie, noteDesJeux } from './langues-des-jeux.js';
 import { arabicText } from './ecran-arabe.js';
+import { noterSauvegarde } from './etat-sauvegarde.js'; // Lot 1 (1.h)
 import { boutonsTrouve, lignesDonne } from './fichier-donne.js'; // Lot 1 (1.f)
 import { montrerLignes } from './fichier-recu.js';
 import { msg } from './messages-adultes.js'; // Lot 1 (1.a)
@@ -502,9 +503,10 @@ export async function exportEncryptedBackup({ zone = h('div', {}) } = {}) {
     const sealed = await encryptBackupFile(await buildBackupFile(content), pass);
     // 11.07 (réponse 71) : le contenu est chiffré, le nom du fichier ne l'est pas. Les anciens fichiers, avec le prénom, s'ouvrent toujours.
     const file = new File([sealed], `kalimati-dossier-${dateHeure()}${repereEnfant()}.kalimati.enc`, { type: 'application/json' });
-    const notes = [msg('medias_oui'), noteRepere(profile.name), ...backupNotes(content, db.unreadableCount())];
+    const illisibles = db.unreadableCount();
+    const notes = [msg('medias_oui'), noteRepere(profile.name), ...backupNotes(content, illisibles)];
     // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde.
-    const dater = () => db.setSetting('lastBackupAt', Date.now()).then(() => document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-faite')))
+    const dater = () => noterSauvegarde({ medias: true, illisibles })
       .catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'backup_date_failed', { module: 'modules/admin-files.js', sev: 'warn' }));
     const donner = async () => {
       const result = await deliverBackup(file);

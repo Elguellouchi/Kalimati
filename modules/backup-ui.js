@@ -13,7 +13,8 @@ import { flushUtteranceLogs } from './utterance-log.js';
 import { speak, unlockAudio } from '../speech.js';
 import { assignPositions, relayout } from './grid-layout.js';
 import { LANGS, getLocalNumbers, htmlDirFor, htmlLangFor, isAmazighLang, langInfo, setLocalNumbers, spokenUi } from './languages.js';
-import { backupAgeDays, backupReminderElement } from './backup-reminder.js';
+import { backupReminderElement } from './backup-reminder.js';
+import { lireEtat, noterSauvegarde, phraseManque, rappelDuMoment, remettreAPlusTard } from './etat-sauvegarde.js'; // Lot 1 (1.h)
 import { activeChildId } from './child-profiles.js';
 import { noteRepere, repereEnfant } from './nom-fichier.js'; // 11.07 (réponse 71)
 import { fallbackBannerElement, getFallbackCards, isFallbackMode, rememberDisplay, rememberedDisplay, watchReturn } from './db-fallback.js';
@@ -66,7 +67,7 @@ export function backupNotes({ includeMedia, followups = [], motsEnRetard = false
   const n = followups.length;
   return [
     n ? `Dossiers du cabinet dans ce fichier : ${n}. Gardez-le en lieu sûr.` : '',
-    includeMedia ? '' : 'Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez « Inclure exceptionnellement les photos et les voix ».',
+    msg(includeMedia ? 'sauv_note_avec' : 'sauv_note_sans'),
     'Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone.',
     motsEnRetard ? 'Les derniers mots dits ne sont pas encore écrits dans le téléphone.' : '',
     includeMedia && unreadable ? `⚠️ Photos ou voix illisibles sur ce téléphone, absentes du fichier : ${unreadable}.` : '',
@@ -100,6 +101,17 @@ export function createBackupUi(app) {
       button.className = 'hub-reminder-btn';
     }
   }
+  // Lot 1 (1.h) : les photos et les voix de la famille ne sont dans aucun fichier récent. Un geste les ajoute ; « Plus tard » laisse une semaine.
+  let sauver = null; // posé par setupExport
+  function rappelMedias(phrase) {
+    const geste = (texte, faire) => h('button', { type: 'button', class: 'hub-reminder-btn', onclick: faire }, texte);
+    const bandeau = h('div', { class: 'hub-reminder rappel-medias', id: 'backup-reminder', role: 'status' }, svgNode(uiIcon('alert-triangle', 18)),
+      h('span', { class: 'rappel-texte' }, `${phrase}.`),
+      h('span', { class: 'rappel-gestes' },
+        geste(msg('sauv_ajouter'), () => sauver?.(true)),
+        geste(msg('sauv_plus_tard'), () => { bandeau.remove(); remettreAPlusTard().catch(() => failed('backup_later_save_failed')); })));
+    return bandeau;
+  }
   // L1-03 : rappel de sauvegarde en mode parent (jamais en mode enfant).
   // Lot I (P02) : même règle d'affichage (14 jours), présentation en bandeau pêche avec une seule action.
   // Le bandeau est distinct de #backup-age et se place en tête du hub, au-dessus des six sections.
@@ -108,15 +120,16 @@ export function createBackupUi(app) {
     if (!exportBtn) return;
     document.getElementById('backup-reminder')?.remove();
     if (!state.parent) return;
-    const at = await db.getSetting('lastBackupAt').catch(() => null);
-    if (!state.parent) return;
-    const reminder = backupReminderElement({
-      days: backupAgeDays(at),
+    const etat = await lireEtat().catch(() => ({ etat: 'jamais', days: null, late: true }));
+    const quoi = rappelDuMoment(etat, state.parent);
+    document.getElementById('backup-reminder')?.remove(); // deux lectures à la fois : un seul bandeau
+    if (!quoi) return;
+    const reminder = quoi === 'medias' ? rappelMedias(phraseManque(etat)) : backupReminderElement({
+      days: etat.days,
       parent: true,
       onBackup: () => exportBtn.click(),
     });
-    if (!reminder) return;
-    dressReminder(reminder, backupAgeDays(at));
+    if (quoi === 'date') dressReminder(reminder, etat.days);
     const anchor = document.querySelector('#parent-bar .hub-section');
     if (anchor) anchor.before(reminder); else exportBtn.before(reminder);
   }
@@ -307,6 +320,7 @@ export function createBackupUi(app) {
     let backupFile = null;
     let backupEncrypted = false;
     let backupMedias = false;
+    let backupIllisibles = 0;
     const exportBtn = $('#export');
     const panel = $('#backup-panel');
     const showPanel = (lines, withSave = false, suite = null) => {
@@ -344,11 +358,17 @@ export function createBackupUi(app) {
       backupFile = null;
       showPanel([phrase, ...contenu()]);
       // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde.
-      try { await db.setSetting('lastBackupAt', Date.now()); } catch { failed('backup_date_failed'); }
-      showBackupAge();
-      refreshBackupReminder().catch(() => {});
+      try { await noterSauvegarde({ medias: backupMedias, illisibles: backupIllisibles }); } catch { failed('backup_date_failed'); }
     }
-    exportBtn.onclick = async () => {
+    exportBtn.onclick = () => preparer(Boolean($('#backup-media')?.checked));
+    // Depuis le rappel : les photos et les voix y sont, sans toucher à la case. Le panneau s'ouvre et vient sous les yeux.
+    sauver = async (avecMedias) => {
+      panel.closest('details')?.setAttribute('open', '');
+      mettreEnVue(exportBtn);
+      await preparer(avecMedias);
+      mettreEnVue(panel);
+    };
+    async function preparer(includeMedia) {
       if (exportBtn.disabled) return;
       if (isFallbackMode()) { showPanel('Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.'); return; }
       exportBtn.disabled = true;
@@ -359,7 +379,6 @@ export function createBackupUi(app) {
       panel.hidden = true;
       try {
         // v10.5 : par défaut, la sauvegarde ne contient ni photo ni voix (textes, cartes, journaux, bilans seulement).
-        const includeMedia = Boolean($('#backup-media')?.checked);
         backupMedias = includeMedia;
         let passphrase = null;
         if ($('#backup-encrypt')?.checked) {
@@ -378,7 +397,7 @@ export function createBackupUi(app) {
         }
         const size = backupFile.size >= 1048576 ? `${(backupFile.size / 1048576).toFixed(1).replace('.', ',')} Mo` : `${Math.max(1, Math.round(backupFile.size / 1024))} Ko`;
         showPanel([`✅ Sauvegarde prête (${size}, ${includeMedia ? 'AVEC photos et voix' : 'sans photo ni voix'}${backupEncrypted ? ', chiffrée par mot de passe' : ''}). Touchez « Enregistrer le fichier » pour la garder.`,
-          noteRepere(options.settings?.profile?.name), ...backupNotes(options, db.unreadableCount())], true);
+          noteRepere(options.settings?.profile?.name), ...backupNotes(options, backupIllisibles = db.unreadableCount())], true);
       } catch (error) {
         failed('backup_build_failed');
         showPanel(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${reason(error)})`);
@@ -387,7 +406,7 @@ export function createBackupUi(app) {
         exportBtn.removeAttribute('aria-busy');
         exportBtn.textContent = '💾 Sauvegarder';
       }
-    };
+    }
   }
 
   // Lot AL (A02-25, A02-26, A02-38) : en mode secours, la langue et la taille de la famille restent, puis on guette le retour de la base.
@@ -477,7 +496,7 @@ export function createBackupUi(app) {
       e.target.value = '';
       if (file) await proposerRestauration(file, { demander: (message) => askBackupPassword({ message }) });
     };
-    document.addEventListener('kalimati-sauvegarde-faite', () => { showBackupAge(); refreshBackupReminder().catch(() => {}); }); // sauvegarde chiffrée, faite dans Progrès
+    document.addEventListener('kalimati-sauvegarde-faite', () => { showBackupAge(); refreshBackupReminder().catch(() => {}); }); // simple, ou chiffrée dans Progrès
     // Au chargement du panneau adulte : vérifie la date de la dernière sauvegarde.
     refreshBackupReminder().catch(() => {});
     refreshFallbackBanner();

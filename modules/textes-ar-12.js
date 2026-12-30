@@ -186,4 +186,5 @@ export const TEXTES = [
   ['🖨️ Imprimer mes réglages', '🖨️ طباعة إعداداتي', '🖨️ طبعو الإعدادات ديالي'],
   ['Mes réglages Kalimati', 'إعدادات كلماتي'],
   ['Cette feuille ne contient pas de progrès.', 'لا تحتوي هذه الورقة على تقدم الطفل.', 'هاد الورقة ما فيهاش التقدم ديال الطفل.'],
+  ['Ajouter aussi les photos et les voix', 'إضافة الصور والأصوات أيضا', 'زيدو حتى التصاور والأصوات'],
 ];

@@ -128,6 +128,11 @@ function fakeStore(base, name, tx) {
     },
     delete: (key) => ask(() => { store.rows.delete(key); }),
     clear: () => ask(() => store.rows.clear()),
+    openCursor() { // une fiche après l'autre : `continue` redemande la suivante, dans la même transaction
+      const cles = [...store.rows.keys()]; let i = -1; const request = new FakeRequest();
+      const suite = () => { tx.queue.push(() => { i += 1; request.result = i < cles.length ? { value: clone(store.rows.get(cles[i])), key: cles[i], continue: suite } : null; request.onsuccess?.({ target: request }); }); };
+      if (tx.done) throw Object.assign(new Error('transaction finie'), { name: 'TransactionInactiveError' }); suite(); return request;
+    },
     index: (field) => ({ getAll: (value) => ask(() => [...store.rows.values()].filter((row) => row[field] === value).map(clone)) }),
   };
 }

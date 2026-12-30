@@ -41,7 +41,7 @@ import { playableCards, setPlayableCards } from './modules/widgets.js';
 import { startAppUpdateWatch } from './modules/app-update.js';
 import { createCardLoader } from './modules/app-boot.js';
 import { applySavedSettings, readSavedSettings, screenAtRest, textInProgress, watchScreen } from './modules/relecture.js'; // Lot AL (A01-05)
-import { backupAgeDays, backupReminderNeeded } from './modules/backup-reminder.js';
+import { lireEtat, phraseBarre } from './modules/etat-sauvegarde.js'; // Lot 1 (1.h)
 import { createTalkTools } from './modules/talk-tools.js';
 import { playCardVideo } from './modules/carte-video.js';
 import { createStripController } from './modules/strip-controller.js';
@@ -298,13 +298,10 @@ function paintView(view) {
 async function showBackupAge() {
   const span = document.getElementById('backup-age');
   if (!span) return;
-  const days = backupAgeDays(await db.getSetting('lastBackupAt').catch(() => null));
-  const late = backupReminderNeeded(days);
-  span.textContent = days === null ? '⚠️ Jamais sauvegardé sur ce téléphone.'
-    : days === 0 ? '✅ Sauvegardé aujourd’hui.'
-      : `${late ? '⚠️' : '✅'} Dernière sauvegarde : il y a ${days} jour${days > 1 ? 's' : ''}.`;
-  span.classList.toggle('late', late);
-  paintBackupPill(days, state.parent); // Lot I (v10.79) : même état, en trois mots, dans la rangée d'outils
+  const etat = await lireEtat().catch(() => ({ etat: 'jamais', days: null, late: true, mediasDays: null })); // base muette : jamais « c'est fait »
+  span.textContent = phraseBarre(etat);
+  span.classList.toggle('late', etat.late || etat.etat === 'sans');
+  paintBackupPill(etat, state.parent); // Lot I (v10.79) : même état, en trois mots, dans la rangée d'outils
 }
 
 // v10.42 (Lot 4.1) : Outils adulte de Parler : lieux, scènes, vidéos modèles, porte-clés, texte en images, modes → modules/talk-tools.js

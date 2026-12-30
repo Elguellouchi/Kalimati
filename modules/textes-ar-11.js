@@ -122,7 +122,6 @@ export const TEXTES = [
   ['Mode secours : les cartes ne peuvent pas être changées maintenant. Rouvrez Kalimati, puis réessayez.', 'وضع الطوارئ: لا يمكن تغيير البطاقات الآن. أعيدوا فتح كلماتي، ثم حاولوا مرة أخرى.'],
   ['Mode secours : les cartes ne peuvent pas être changées. Rouvrez Kalimati, puis réessayez.', 'وضع الطوارئ: لا يمكن تغيير البطاقات. أعيدوا فتح كلماتي، ثم حاولوا مرة أخرى.'],
   ['Dossiers du cabinet dans ce fichier : {0}. Gardez-le en lieu sûr.', 'ملفات العيادة في هذا الملف: {0}. احفظوه في مكان آمن.'],
-  ['Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez « Inclure exceptionnellement les photos et les voix ».', 'بدون الصور والأصوات والفيديوهات وورقة « عني ». للاحتفاظ بها، ضعوا علامة على خانة الصور والأصوات.'],
   ["Jamais dans le fichier : les enregistrements de la voix de l'enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone.", 'لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف.'],
   ['⚠️ Photos ou voix illisibles sur ce téléphone, absentes du fichier : {0}.', '⚠️ صور أو أصوات لا يمكن قراءتها في هذا الهاتف وغير موجودة في الملف: {0}.'],
   ["La taille n'a pas pu être enregistrée. Réessayez.", 'لم نتمكن من حفظ الحجم. حاولوا مرة أخرى.'],

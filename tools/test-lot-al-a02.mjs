@@ -321,7 +321,8 @@ await check('A02-02, A02-08 : la sauvegarde lit la base, jamais l’écran, et d
   assert.match(notes, /cahier de vie/);
   assert.match(notes, /Dossiers du cabinet dans ce fichier : 1/);
   const code = source('modules/backup-ui.js');
-  assert.ok(code.indexOf('isFallbackMode()', code.indexOf('exportBtn.onclick = async')) < code.indexOf('collectBackup({ includeMedia', code.indexOf('exportBtn.onclick = async')), 'le mode secours est refusé avant de lire');
+  const debut = code.indexOf('async function preparer('); assert.ok(debut > 0, 'la préparation est trouvée'); // lot 1 (1.h) : le bouton et le rappel passent par elle
+  assert.ok(code.indexOf('isFallbackMode()', debut) < code.indexOf('collectBackup({ includeMedia', debut), 'le mode secours est refusé avant de lire');
 });
 
 const emptyBackup = async (more) => B.parseBackup({ format: 'kalimati-backup-v5', cards: [], ...more });
