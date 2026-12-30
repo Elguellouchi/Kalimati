@@ -1,0 +1,3 @@
+- ❌ glissement, 11.18, cadenas fermé — doigt sur « Aide-moiعاوني » ; page 0 → 0 (peut monter de 0), grille 0 → 22, mots 0 → 0, fenêtres 0
+- ✅ glissement, 11.18, Je montre, cadenas fermé — doigt sur « Aide-moiعاوني » ; page 0 → 238 (peut monter de 477), grille 0 → 0, mots 0 → 0, fenêtres 0
+- ✅ glissement, 11.18, cadenas ouvert — doigt sur « Aide-moiعاوني » ; page 0 → 277 (peut monter de 1389), grille 0 → 0, mots 0 → 0, fenêtres 0
