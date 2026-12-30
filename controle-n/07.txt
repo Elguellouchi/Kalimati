@@ -1,0 +1,15 @@
+image 07 · 393x727 · téléphone 1
+geste : {"do": "attendre", "s": 1}
+la page elle-même ne défile pas (une partie peut défiler)
+texte « Votre voix » centre=(87,87)
+bouton « ▶ Voix par défaut » centre=(125,159)
+bouton « 🎙️ Remplacer par ma voix » centre=(154,229)
+bouton « ▶ Ma voix » centre=(99,299)
+bouton « ✕ » centre=(176,299)
+bouton « ▶ Voix par défaut » centre=(125,399)
+bouton « 🎙️ Remplacer par ma voix » centre=(154,469)
+bouton « ▶ Ma voix » centre=(99,539)
+bouton « ✕ » centre=(176,539)
+texte « Écrivez au moins le mot en français. » centre=(196,602)
+bouton « Annuler les modifications » centre=(192,654)
+bouton « Enregistrer la carte » centre=(298,654)
