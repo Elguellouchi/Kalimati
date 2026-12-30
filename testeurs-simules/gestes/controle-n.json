@@ -14,8 +14,8 @@
    "n": 2
   },
   {
-   "do": "chercher",
-   "texte": "Ajouter"
+   "do": "toucher",
+   "texte": "🥤 Boire"
   },
   {
    "do": "toucher",
@@ -23,33 +23,41 @@
   },
   {
    "do": "chercher",
-   "texte": "Mot en français"
+   "texte": "Enregistrer la carte"
+  },
+  {
+   "do": "toucher",
+   "texte": "Enregistrer la carte"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "chercher",
+   "texte": "Mot en français",
+   "sens": "haut"
   },
   {
    "do": "toucher",
    "texte": "Mot en français"
-  },
-  {
-   "do": "double",
-   "texte": "Enregistrer la carte",
-   "ms": 60
   },
   {
    "do": "ecrire",
    "texte": "Bulle"
   },
   {
+   "do": "chercher",
+   "texte": "Enregistrer la carte"
+  },
+  {
    "do": "double",
    "texte": "Enregistrer la carte",
    "ms": 60
   },
   {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
+   "do": "attendre",
+   "s": 2
   },
   {
    "do": "toucher",
@@ -68,28 +76,32 @@
    "texte": "Un très très long mot avec des accents éèà et شوكولاتة 🍫 pour voir si la carte tient"
   },
   {
-   "do": "toucher",
+   "do": "chercher",
    "texte": "Enregistrer la carte"
   },
   {
    "do": "toucher",
-   "texte": "Un très"
+   "texte": "Enregistrer la carte"
   },
   {
-   "do": "toucher",
-   "texte": "Annuler"
+   "do": "attendre",
+   "s": 2
   },
   {
    "do": "toucher",
    "texte": "Mode parent ouvert"
   },
   {
-   "do": "defiler",
-   "sens": "bas"
+   "do": "toucher",
+   "texte": "🥤 Boire"
   },
   {
    "do": "toucher",
    "texte": "Un très"
+  },
+  {
+   "do": "attendre",
+   "s": 1
   },
   {
    "do": "tenir",
@@ -102,7 +114,8 @@
   },
   {
    "do": "chercher",
-   "texte": "Noter"
+   "texte": "Noter",
+   "sens": "haut"
   },
   {
    "do": "double",
@@ -115,9 +128,28 @@
    "ms": 60
   },
   {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Non merci"
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "chercher",
+   "texte": "Carnet du jour"
+  },
+  {
+   "do": "toucher",
+   "texte": "Carnet du jour"
+  },
+  {
    "do": "defiler",
    "sens": "bas"
   }
- ],
- "passage": 1798618706
+ ]
 }
