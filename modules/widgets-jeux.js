@@ -31,7 +31,7 @@ export function seulOuAide(ecrire, suite) {
     fermer(true);
     try { await ecrire(aide); } catch { noter('caught_puzzle_essai_non_ecrit', 'error'); avis.replaceChildren(h('p', { class: 'note note-warn', role: 'status' }, 'L’essai n’a pas pu être noté. On réessaie.')); fermer(false); return; }
     if (boutons[0].isConnected) suite();
-  })); // aucun des deux n'est mis en avant
+  }, 'ghost')); // aucun des deux n'est mis en avant
   return h('div', { class: 'row center wrap' }, boutons, avis);
 }
 

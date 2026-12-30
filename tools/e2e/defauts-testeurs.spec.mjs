@@ -125,7 +125,7 @@ const mesurer = (page) => page.evaluate(() => {
   const coupes = cartes.filter((c) => [...c.querySelectorAll(':scope > :is(.label, .twin-label, .sub)')].some((l) => l.getClientRects().length && !lisible(l, c.getBoundingClientRect()))).map((c) => c.textContent);
   const places = () => cartes.map((c) => { const r = c.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 2) / 2).join(' '); });
   const apres = places(); const avantCss = document.createElement('style'); avantCss.textContent = '.talk > .board-scroll > .grid .card > .visual { flex: 0 0 42px !important; height: 42px !important; min-height: 0 !important; }'; document.head.append(avantCss); const avant = places(); avantCss.remove();
-  return { n: dessins.length, petit: Math.round(Math.min(...dessins) * 10) / 10, grand: Math.round(Math.max(...dessins) * 10) / 10, coupes, bougent: apres.filter((p, i) => p !== avant[i]).length };
+  return { cartes: cartes.length, n: dessins.length, petit: Math.round(Math.min(...dessins) * 10) / 10, grand: Math.round(Math.max(...dessins) * 10) / 10, coupes, bougent: apres.filter((p, i) => p !== avant[i]).length };
 });
 const TAILLES = [[5, 'Petites'], [4, 'Moyennes'], [3, 'Grandes'], [2, 'Très grandes']];
 for (const [nom, reglages] of [['français', { lang: 'fr' }], ['darija', { lang: 'dr' }], ['français et darija, texte plus grand', { lang: 'fr', twinLang: { a: 'fr', b: 'dr' }, grand: true }]]) {
@@ -145,6 +145,21 @@ for (const [nom, reglages] of [['français', { lang: 'fr' }], ['darija', { lang:
     for (const [ecran, v] of Object.entries(vues)) for (let i = 1; i < v.length; i += 1) {
       const couche = Number(ecran.split(' × ')[1]) <= 500; // téléphone tenu de côté : toutes les cartes ont la même hauteur
       if (couche) juste(v[i].repere, `${ecran}, ${TAILLES[i][1]}`).toBeGreaterThanOrEqual(v[i - 1].repere - 0.5); else juste(v[i].repere, `${ecran}, ${TAILLES[i][1]} plus grand que ${TAILLES[i - 1][1]}`).toBeGreaterThan(v[i - 1].repere);
+    }
+  });
+}
+
+// Le même regard, dans tous les dossiers : « C'est quoi ? » gardait seulement la moitié de « شنو هادا؟ », et « طوموبيل » débordait de sa carte.
+for (const lang of ['fr', 'dr']) {
+  test(`11.19 D bis — ${lang === 'fr' ? 'français, avec la darija dessous' : 'darija'} : sur petit téléphone, chaque mot de chaque dossier se lit en entier`, async ({ page }) => {
+    test.setTimeout(150_000); await openTalkGrid(page);
+    for (const [cols, taille] of TAILLES.slice(0, 2)) {
+      await regler(page, { onboardingDone: true, twinLang: null, lang, cols }); await parler(page); const dossiers = await page.locator('.talk-cat[data-cat]').evaluateAll((l) => l.map((x) => x.dataset.cat)); let vues = 0;
+      for (const [width, height] of [[320, 568], [360, 640], [390, 664]]) {
+        await page.setViewportSize({ width, height });
+        for (const d of dossiers) { await page.locator(`.talk-cat[data-cat="${d}"]`).first().dispatchEvent('click'); await page.waitForTimeout(60); const m = await mesurer(page); vues += m.cartes; juste(m.coupes, `${taille}, ${width} × ${height}, dossier « ${d} »`).toEqual([]); }
+      }
+      juste(vues, `${taille} : toutes les cartes sont regardées`).toBeGreaterThan(200);
     }
   });
 }

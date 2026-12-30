@@ -17,6 +17,8 @@ La demande, le 30 décembre 2026 : une orthophoniste veut enregistrer les sons a
 - **La sauvegarde** suit la même règle que les voix de « Parler » : la voix part seulement avec la case « Ajouter aussi les photos et les voix ». Rien n'entre dans la fiche du thérapeute.
 - **Les jeux parlent en vraie darija** : 45 verbes et 38 phrases, relus par Aziz. Chacun attend que son son soit enregistré et accepté. D'ici là, l'ancienne phrase reste, entière.
 - **La page partagée d'un professionnel** se lit de droite à gauche en arabe et en darija. Elle n'a plus qu'un seul arabe, et son titre est en arabe.
+- **La fenêtre de la voix est plus nette** : « Arrêter » a un fond et un bord, chaque fenêtre a un bord visible, et la darija garde un seul mot pour le même geste.
+- **Cinq défauts vus par les testeurs simulés sont réparés** (partie « Défauts des testeurs simulés », plus bas). Le plus important : le dessin d'une carte grandit enfin avec elle.
 
 ## Exigences faites
 | Demande | Fait |
@@ -47,10 +49,31 @@ Une deuxième lecture du code a rejoué chaque cas. Chacun a maintenant son essa
 - **« Qui fait quoi ? » en lettres latines** pouvait demander « Chkoun bab ? » (la porte, au lieu de « il porte »), ou une question en lettres arabes. Le jeu ne prend plus que les verbes qui ont leur son.
 - **« Répondre oui ou non » (L.6)** : une question dont le son manque n'est plus posée. Elle revenait dans une autre langue, au milieu des autres.
 
+## La fenêtre de la voix, plus nette
+- **« Arrêter » se voyait peu** : le bouton changeait la couleur d'un bord qu'il n'a pas. Il a maintenant un fond et un bord, dans la fenêtre des jeux, dans la carte de « Parler », dans la routine, les histoires, le cahier de vie et le jeu d'imitation.
+- **Le bord de la fenêtre ne se voyait pas** sur les vues d'un grand téléphone et d'une tablette : la page derrière devait être floue, et Safari avant la version 18 demande ce flou autrement. Le thème « Doux » enlève aussi les ombres. Chaque fenêtre a maintenant un vrai bord, et le flou est écrit des deux façons.
+- **Deux mots pour le même geste** dans une seule ligne en darija : « لمسو » et « ضغطو على ». Il ne reste que « ضغطو على », le plus utilisé (phrases n° 476 à 478).
+
+## Défauts des testeurs simulés
+Chaque défaut a son essai dans `tools/e2e/defauts-testeurs.spec.mjs` : rouge sur le code d'avant, vert après, sur un type iPhone et un type Android.
+- **A. Dans le cabinet, la page descendait seule après une fiche reçue** : le message était toujours amené au milieu, même déjà visible. `mettreEnVue` ne bouge plus rien quand tout est déjà à l'écran.
+- **B. À 320 points, « Oups, je me suis trompé ! » passait sous le bord** : les mots proposés prenaient une hauteur de deux lignes. Ils tiennent sur une seule. Si le troisième ne rentre pas, il n'est pas montré.
+- **C. Une bande vide restait sur l'accueil après un changement de langue** : la barre des temps gardait la hauteur de l'ancienne langue.
+- **D. Plus la carte était grande, plus le dessin était petit** : la hauteur était fixée à 42 points, et la marge grandissait avec la largeur. Téléphone tenu de côté, « Très grandes » n'avait plus de dessin du tout. Le dessin prend maintenant la place que la carte lui laisse. Aucune carte ne bouge.
+- **E. Le journal des moments difficiles avait des réponses déjà cochées.** Plus rien n'est coché : ni ce qui s'est passé, ni l'intensité, ni le message à la place, ni le lieu, ni l'adulte, ni la durée. Sans les deux premières réponses, l'écran dit ce qui manque, et n'efface rien. Les observations déjà notées ne changent pas.
+
+Cas semblables, trouvés en cherchant :
+- **Le deuxième mot d'une carte se coupait** sur un petit téléphone (« C'est quoi ? » : il restait « شنو » seul). MOTS_COUPES_A_REMPLIR
+- **Trois puzzles** (B.2, B.14 et le puzzle à deux) avaient « Réalisé sans aide » coché d'avance. L'adulte touche maintenant « Sans aide » ou « Avec aide ». Aucun des deux n'est mis en avant.
+- **Le résumé du psychologue** comptait un moment sans réponse comme « aucun message à la place ». Il compte seulement les moments où l'adulte a répondu. Une ancienne fiche garde ses nombres.
+- **D'autres messages** bougeaient la page sans besoin : l'éditeur de carte et les paquets d'images.
+
 ## Exigences non faites et pourquoi
 - **55 sons** sont fabriqués (17e passage), pas encore dans l'application. Un texte est à refaire : « ماما كتسول: نخرجو؟ ». Aucun n'entre sans l'écoute d'Aziz.
 - **13 sons déjà présents** n'ont jamais été écoutés par lui. Ils sont sur la même page d'écoute, avec « بيكالا » et « پازل ».
-- **36 textes de la fenêtre** (n° 405 à 440) et **31 écritures en lettres latines** (n° 441 à 471) attendent sa lecture.
+- **36 textes de la fenêtre** (n° 405 à 440), **31 écritures en lettres latines** (n° 441 à 471) et **7 phrases des réparations** (n° 472 à 478) attendent sa lecture.
+- **Deux écritures en lettres latines** diffèrent déjà dans l'application : « njma » et « nejma », « Murab3a » et « mrebba3 ». Une seule restera, après sa réponse.
+- **Les 8 autres défauts des testeurs simulés** sont proposés, pas décidés. Rien n'est fait.
 
 ## Défauts connus qui restent
 1. Dans les jeux, d'autres phrases restent en arabe de l'école : « ما اسمك؟ » (H.1), la météo (U.4), le repas (V.1 à V.3), et environ 150 textes en tout. Ils sont déjà dans le tableau « Arabe classique par écran », avec une proposition, et attendent la lecture d'Aziz.
@@ -59,9 +82,14 @@ Une deuxième lecture du code a rejoué chaque cas. Chacun a maintenant son essa
 4. L'objectif D.3 demande 3 chansons différentes. En arabe et en darija, il n'y en a que 2 : il ne peut pas être atteint. C'était déjà là en lettres arabes. En lettres latines, les 3 chansons étaient en français. Il faut écrire une troisième chanson, avec les mots d'Aziz.
 5. Un mot changé après « le » ou « la » en français, ou collé à un autre mot en darija, ne change pas dans la phrase. C'est voulu : la phrase serait fausse. L'adulte peut changer la phrase entière.
 6. En darija écrite en lettres latines, 87 jeux sur 134 gardent au moins une phrase en français, surtout les boutons de l'adulte (« Avec aide », « Non réussi »). C'était déjà là, au même nombre. L'écriture par défaut, en lettres arabes, n'est pas touchée.
+7. Téléphone de 320 points, taille « Moyennes » : quand un mot a deux lignes, le dessin de sa carte est un peu plus petit que les autres. Le mot entier passe avant.
+8. Téléphone tenu de côté : les quatre tailles ont la même hauteur de carte. Le dessin ne grandit donc presque pas de « Moyennes » à « Très grandes ».
+9. Dans le journal des moments difficiles, l'heure est toujours remplie avec l'heure du moment. La « fonction supposée » est encore proposée toute seule après les réponses de l'adulte.
+10. À 320 points, « Pause » s'écrit « Pau… » dans la barre du haut. C'était déjà là.
 
 ## Tests lancés et résultat
 - `npm test` : 165 contrôles, 165 bons.
+- `tools/e2e/defauts-testeurs.spec.mjs` : 10 essais. Sur le code d'avant, les 10 sont rouges.
 - `tools/test-voix-famille.mjs` : 24 essais. `tools/test-cabinet-un-arabe.mjs` : 12 écrans du professionnel, rouges avant. `tools/test-darija-des-jeux.mjs` : 23 essais, sans et avec les nouveaux sons, dans les deux écritures. `tools/test-page-partagee.mjs` : 6 essais, rouges sur la 11.18.
 - 1 794 suites de gestes tirées au hasard dans la fenêtre (écrire, enregistrer, écouter, refuser le micro, fermer le cadenas, quitter) : aucun défaut. Le même essai, sur le code d'avant la relecture, en trouvait 15 sur 199.
 - Avant et après comparés sur les 134 jeux, 3 réglages et 5 langues : sans enregistrement, seuls B.12, B.15 et C.9 changent, en darija.
