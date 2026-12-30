@@ -1,9 +1,10 @@
 image 03 · 412x839 · téléphone 1
-geste : {"do": "toucher", "texte": "Dire la phrase"}
+geste : {"do": "toucher", "texte": "Non"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : button#btn-play « Dire la phrase »
 À CÔTÉ : un son enregistré démarre : durée 1.9 s
-bouton « Encore » centre=(48,44)
+À CÔTÉ : toucher reçu par : button « Non · لا »
+bouton « Oui » centre=(48,44)
+bouton « Non » centre=(106,44)
 bouton « Dire la phrase » centre=(203,44)
 bouton « Effacer le dernier mot » centre=(259,44)
 bouton « Langue : Français. Changer de langue » centre=(313,44)
@@ -17,9 +18,9 @@ bouton « ⭐ Mes mots » centre=(78,210)
 bouton « 🍽️ Manger » centre=(206,210)
 bouton « 🥤 Boire » centre=(315,210)
 bouton « Je veux · بغيت » centre=(58,301)
-bouton « Oui · اه » centre=(156,301)
-bouton « Non · لا » centre=(256,301)
-bouton « Encore · زيد » centre=(354,302)
+bouton « Oui · اه » centre=(156,302)
+bouton « Non · لا » centre=(256,302)
+bouton « Encore · زيد » centre=(354,301)
 bouton « Fini · صافي » centre=(58,413)
 bouton « Aide-moi · عاوني » centre=(156,413)
 bouton « Attends · تسنى » centre=(256,413)
