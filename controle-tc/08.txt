@@ -1,32 +1,22 @@
 image 08 · 768x1024 · téléphone 1
-geste : {"do": "toucher", "texte": "Boire · "}
+geste : {"do": "toucher", "texte": "Parler"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : un son enregistré démarre : voix/fr/c-actions-boire.mp3
-À CÔTÉ : toucher reçu par : button « Boire · نشرب »
-bouton « Manger » centre=(46,44)
-bouton « Boire » centre=(100,44)
-bouton « Dire la phrase » centre=(512,44)
-bouton « Effacer le dernier mot » centre=(568,44)
+À CÔTÉ : toucher reçu par : button « Parler »
 bouton « Langue : Français. Changer de langue » centre=(622,44)
-bouton « Tout effacer » centre=(699,44)
 bouton « Toilettes, 0 sur 4 » centre=(124,115)
 bouton « Pause » centre=(353,115)
 bouton « Aide » centre=(582,115)
 bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(728,115)
-bouton « ⏪ Hier » centre=(76,177)
-bouton « ⏺ Maintenant » centre=(170,177)
-bouton « ⏩ Après » centre=(268,177)
-bouton « 🔊 Dire la phrase » centre=(537,178)
+bouton « Nour la petite loutre « Bonjour ! Montre-moi ce que tu veux. » » centre=(384,178)
 texte « Parler » centre=(384,228)
-texte « 2 mots dans ta phrase » centre=(384,257)
+texte « Touche une image, puis écoute ta phrase » centre=(384,257)
 bouton « 🧑‍🔧 Métiers » centre=(32,292)
 bouton « 🧼 Hygiène » centre=(153,292)
 bouton « 🔢 Nombres » centre=(278,292)
 bouton « 🔨 Outils » centre=(396,292)
 bouton « ⭐ Mes premiers mots » centre=(553,292)
 bouton « 📍 Lieux » centre=(708,292)
-bouton « Manger · ناكل » centre=(102,425)
-bouton « Boire · نشرب » centre=(290,425)
+bouton « Boire · نشرب » centre=(102,424)
 bouton « S'il te plaît » centre=(64,592)
 bouton « Encore » centre=(163,592)
 bouton « Fini » centre=(237,592)
