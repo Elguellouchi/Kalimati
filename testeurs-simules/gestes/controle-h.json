@@ -1,0 +1,57 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-h",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler",
+   "n": 2
+  },
+  {
+   "do": "toucher",
+   "texte": "Oui"
+  },
+  {
+   "do": "chercher",
+   "texte": "Remplacer par ma voix"
+  },
+  {
+   "do": "toucher",
+   "texte": "Remplacer par ma voix"
+  },
+  {
+   "do": "attendre",
+   "s": 3
+  },
+  {
+   "do": "toucher",
+   "texte": "Annuler"
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "chercher",
+   "texte": "Recevoir une grille (QR)"
+  },
+  {
+   "do": "toucher",
+   "texte": "Recevoir une grille (QR)"
+  },
+  {
+   "do": "attendre",
+   "s": 2
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  }
+ ]
+}
