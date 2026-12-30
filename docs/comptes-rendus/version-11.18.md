@@ -4,7 +4,7 @@
 
 Partie de la 11.15 (`site-cloudflare`, c0d46db). Les numéros 11.16 et 11.17 restent réservés au secours.
 
-Les demandes d'Aziz, le 30 décembre 2026 : « Lance lot 1 », points 1.a à 1.g du projet d'amélioration. Puis « Oui, ajoute-la », pour le point 1.h. Puis « Oui, les quatre », pour les points 1.i à 1.l.
+Les demandes d'Aziz, le 30 décembre 2026 : « Lance lot 1 », points 1.a à 1.g du projet d'amélioration. Puis « Oui, ajoute-la », pour le point 1.h. Puis « Oui, les quatre », pour les points 1.i à 1.l. Puis « Oui, ajoute-la » encore, pour le point 1.m, la tablette.
 
 ## Ce qui change pour la famille
 - **1.a** L'assistant ne demande plus de « code Bêta ». Le bouton « Inviter l'AVS / l'Orthophoniste » est parti. Un ancien lien s'ouvre toujours : il dit qu'il ne contient pas de progrès, et montre le bon chemin.
@@ -19,8 +19,9 @@ Les demandes d'Aziz, le 30 décembre 2026 : « Lance lot 1 », points 1.a à 1.g
 - **1.j** Sur Android, cadenas ouvert ou dans « Je montre », la page monte où que le doigt se pose, cartes comprises.
 - **1.k** Un double toucher sur « ＋ Noter » n'écrit plus de note. Rien ne se choisit dans une fenêtre qui vient de s'ouvrir sous le doigt.
 - **1.l** Une page s'ouvre en haut. Une note, une photo reçue ou une relecture des données ne la font pas bouger.
+- **1.m** Sur tablette et ordinateur, aucune carte ne change de place : ni au premier mot, ni pendant la phrase, ni à l'effacement. Les mots pour commencer sont en bas, toujours au même endroit, dans tous les dossiers.
 
-Côté enfant, rien d'autre que 1.e, 1.i et 1.l ne change. Aucun rouge, aucun mot médical, aucune nouvelle voix, aucune nouvelle demande à internet.
+Côté enfant, rien d'autre que 1.e, 1.i, 1.l et 1.m ne change. Aucun rouge, aucun mot médical, aucune nouvelle voix, aucune nouvelle demande à internet.
 
 ## Les causes, et les cas pareils trouvés
 | Point | Cause | Aussi corrigé, car même cause |
@@ -36,6 +37,17 @@ Côté enfant, rien d'autre que 1.e, 1.i et 1.l ne change. Aucun rouge, aucun mo
 | 1.j | La zone des cartes gardait le doigt pour elle, même quand c'est la page qui défile. Chrome bloque alors la page depuis sa version 144. | « Je montre », cadenas ouvert et cadenas fermé. |
 | 1.k | La liste s'ouvre sous le doigt, et le 2e toucher tombe sur un choix qui agit tout de suite. | Dix endroits : « ＋ Noter » et carnet du jour, objectifs et fiches conseils, choix de la langue, routine, photo d'une image, autocollants, « Je l'ai trouvé », « Retirer ce plan », les deux premiers démarrages, l'assistant. |
 | 1.l | Un autre écran était dessiné sans remonter la page. | Le cadenas : l'enfant voit le haut de son accueil. Un onglet touché depuis un jeu du même espace. |
+| 1.m | Cinq choses arrivaient ou partaient avec le premier mot : la rangée « Pour commencer », Nour, la barre « Hier, Maintenant, Après », les cartes de la barre des mots rapides, le sous-titre. | L'accueil : effacer la phrase faisait monter les tuiles. À 320 points, « Oups » descendait quand les mots proposés passaient sur deux lignes. « Hier » touché, ou oublié après quatre secondes. |
+
+## Le point 1.m en détail
+- **Mesuré avant** : la grille montait de 195 à 595 points au premier mot, et redescendait à l'effacement. Même la barre des mots rapides montait de 92 points.
+- **La cause est retirée, pas compensée.** Plus aucune règle de style ne dépend de la phrase. Un contrôle l'interdit.
+- **« Pour commencer » n'est plus au-dessus de la grille.** Ses six mots, et « Attends », sont dans la barre du bas. Elle ne montrait ses mots qu'après le premier mot, et en cachait la moitié sur tablette couchée. Elle les montre maintenant toujours, tous, dans chaque dossier. « Je veux » y est nouveau.
+- **Ce que cela coûte** : ces six cartes étaient grandes, phrase vide. En bas, elles sont deux à trois fois plus petites. Les mêmes mots restent en grand dans « Mes mots ». C'est à Aziz de dire si cela lui convient.
+- **Pourquoi pas seulement « Mes mots »** : les six mots y sont, dans les deux premières rangées. Mais depuis « Manger », il aurait fallu un geste de plus pour dire « Je veux ».
+- **La barre « Hier, Maintenant, Après »** a sa place gardée dès l'ouverture. Nour occupe cette place tant que la phrase est vide. Une phrase longue y tient sur deux lignes, puis « … » : la barre du haut la montre en entier.
+- **Avec « Simple » ou « Aide »**, il n'y a pas de barre des temps, donc pas de Nour dans Parler. Sur téléphone, Nour n'y était déjà pas.
+- **Sur l'accueil**, la place de la barre des temps reste vide après un effacement, jusqu'au prochain écran.
 
 ## Le point 1.i en détail
 - **La place choisie est celle que l'enfant connaît déjà**, quand sa phrase a des mots. La croix, invisible, garde la sienne. Elle ne peut ni se toucher, ni être lue, ni être choisie au contacteur.
@@ -53,6 +65,7 @@ Côté enfant, rien d'autre que 1.e, 1.i et 1.l ne change. Aucun rouge, aucun mo
 - **L'ordre des sauvegardes.** Une sauvegarde sans photos n'efface pas la date de la dernière avec photos. Réglages parent donne alors les deux dates. Après 14 jours, les photos sont à refaire.
 - **« À elle »** : photo, vidéo ou voix de carte, image remplacée, photo d'une histoire ou de la journée, scène. Si seule la fiche « Sur moi » manque, la phrase la nomme. Les images de Kalimati et d'ARASAAC ne comptent pas. La lecture s'arrête à la première trouvée. Si elle échoue, Kalimati ne rassure pas.
 - **« Plus tard »** cache le rappel des photos sept jours. Il ne cache jamais le rappel des 14 jours, qui passe devant.
+- **Le nombre de jours** prend le bon mot en arabe et en darija : un jour, deux jours, de 3 à 10, au-delà, et 100. Six endroits le disent, une seule règle.
 - **Le fichier avec photos sort du téléphone** : le panneau demande de le garder en lieu sûr, et de l'envoyer seulement à une personne de confiance.
 
 ## Les neuf défauts du point 1.g
@@ -67,11 +80,11 @@ Côté enfant, rien d'autre que 1.e, 1.i et 1.l ne change. Aucun rouge, aucun mo
 9. **N° 22** La ligne d'un enfant, au cabinet, gardait du français en arabe et en darija.
 
 ## Exigences faites
-- Les douze points, avec pour chacun un essai qui échoue sur la 11.15 et passe sur la 11.18.
+- Les treize points, avec pour chacun un essai qui échoue sur la 11.15 et passe sur la 11.18.
 - Une famille qui a déjà un code ou un ancien lien ne perd rien, et ne reste pas bloquée.
 - Une sauvegarde de 2025, inventée, se restaure toujours.
 - Chaque phrase nouvelle existe en français, darija (deux écritures) et arabe.
-- Aucune carte déplacée, aucune donnée du téléphone effacée, aucune nouvelle table.
+- Aucune carte déplacée dans la grille, aucune donnée du téléphone effacée, aucune nouvelle table.
 
 ## Exigences non faites et pourquoi
 - **Défaut n° 12** : il attend le choix C4 d'Aziz.
@@ -79,21 +92,23 @@ Côté enfant, rien d'autre que 1.e, 1.i et 1.l ne change. Aucun rouge, aucun mo
 - **« Options adultes » dans Parler** : prévu au lot 2.
 - **1.j** n'est pas prouvé sur un vrai téléphone Android. Seul un vrai doigt le dira.
 
-## Défauts qui restent, vus pendant ce lot (7)
+## Défauts qui restent, vus pendant ce lot (9)
 1. Le défaut n° 12, ci-dessus.
 2. Après un partage réussi depuis un iPhone, le cabinet dit encore « Plan préparé. Partagez-le avec la famille ».
 3. L'adresse de l'administrateur (`?admin=1`), cadenas fermé, montre encore une phrase pour adulte. Aucun bouton n'y mène.
 4. « Importer une grille » montre deux fois la même petite image devant son nom. Déjà ainsi en 11.15.
-5. Sur tablette, au premier mot, la rangée « Pour commencer » disparaît et la grille remonte d'un coup, de 543 points sur un écran de 768. Déjà ainsi en 11.15. ▶ ne bouge pas, les cartes si.
+5. Petite tablette couchée (environ 600 points de haut) : la grille ne montre qu'une demi-rangée d'images, le reste demande de faire défiler. Déjà ainsi en 11.15. Ce n'est pas la même cause que 1.m.
 6. Sur un téléphone de 320 points avec deux langues, la barre n'a que 17 à 33 points pour les mots : l'enfant ne voit pas sa carte en entier. Déjà ainsi en 11.15.
 7. En darija écrite en lettres latines, les réglages des parents restent surtout en français. Les phrases de ce lot y sont en darija, à côté de boutons français. Déjà ainsi en 11.15.
+8. Un nombre suivi d'un mot arabe garde souvent la mauvaise forme : jours depuis la dernière activité au cabinet (« 5 يوم »), mots de la phrase sous « Parler » (« 1 كلمة »). Déjà ainsi en 11.15.
+9. En arabe classique, la phrase de Nour est écrite en darija. Déjà ainsi en 11.15.
 
 ## Tests lancés et résultat
 - `npm test` : 161 contrôles, tous bons (157 avant ce lot, plus quatre nouveaux).
-- `tools/test-lot-1-reparations.mjs` : 17 parties, 2 309 vérifications. Sur la 11.15, les 17 échouent.
+- `tools/test-lot-1-reparations.mjs` : 17 parties, 2 512 vérifications. Sur la 11.15, les 17 échouent.
 - `tools/test-lot-1-cadenas.mjs` : 54 vérifications. Sur la 11.15, 23 échouent.
-- `tools/test-lot-1-sauvegarde.mjs` (1.h) : 11 parties, 338 vérifications. Sur la 11.15, les 11 échouent.
-- `tools/test-lot-1-gestes.mjs` (1.i à 1.l) : 57 vérifications. Sur la 11.15, 27 échouent.
+- `tools/test-lot-1-sauvegarde.mjs` (1.h) : 11 parties, 582 vérifications. Sur la 11.15, les 11 échouent.
+- `tools/test-lot-1-gestes.mjs` (1.i à 1.m) : 3 529 vérifications. La plupart relisent une par une les règles de style : aucune ne doit dépendre de la phrase. Sur la 11.15, il échoue.
 - `tools/e2e/lot-1-reparations.spec.mjs` : 8 essais dans de vrais navigateurs, sur les machines de GitHub. Sur la 11.15, les 8 échouent.
 - Premier passage complet des navigateurs : 1 173 essais bons, 31 rouges. Aucun n'était un défaut de Kalimati : 5 anciens essais attendaient les phrases d'avant, 3 essais neufs allaient trop vite. Ils sont mis à jour, sans être affaiblis.
 - Passage complet avec les points 1.a à 1.g (ecd2319) : 1 204 essais bons, aucun rouge, six machines.
@@ -102,12 +117,18 @@ Côté enfant, rien d'autre que 1.e, 1.i et 1.l ne change. Aucun rouge, aucun mo
 - Un second essai ancien a été rouge une fois, sur a1ed9ef : `version-legere`, première visite rechargée aussitôt, type iPhone. Il était vert avant, et vert aux deux passages suivants. Fragile aussi, à surveiller.
 - `tools/e2e/lot-1-gestes.spec.mjs` (1.i à 1.l) : 8 essais, avec de vrais gestes du doigt pour Android. Les 16 essais neufs du lot passent sur quatre types d'appareils (64 sur 64). Sur la 11.15, ils échouent tous (32 sur 32).
 - Premier passage avec les points 1.i à 1.l (99e91e1) : un seul ancien essai rouge, `lot-x-outils-pro`, sur deux appareils. Il montrait un vrai défaut de la garde du point 1.k, corrigé. Mes essais neufs étaient trop pressés, ils sont réécrits.
-- **Passage complet et final (99d1bee) : 1 240 essais bons, aucun rouge, six machines.** Les 120 essais sautés l'étaient déjà : ils sont faits pour un seul type d'appareil.
-- Constructions iPhone et Android : bonnes, sur la même version (99d1bee). Rien n'est envoyé aux magasins.
+- Passage complet avec les points 1.a à 1.l (99d1bee) : 1 240 essais bons, aucun rouge, six machines.
+- `tools/e2e/lot-1-tablette.spec.mjs` (1.m) : 6 essais, sur deux types de navigateurs. Quatorze tailles d'écran (neuf de tablette ou d'ordinateur, cinq de téléphone), six langues ou écritures, « Simple », « Aide » et « Coach », grand texte, « Hier ». Tous les essais neufs du lot passent (76 sur 76). Sur la 11.15, ils échouent tous (44 sur 44).
+- Passage complet avec le point 1.m (0c52356b) : 1 247 essais bons, 1 rouge, 4 pas lancés à cause de lui. Le rouge est l'essai fragile « famille installée depuis Vercel ». Il s'arrête en ouvrant l'ancienne 11.12, serveur arrêté : la page de la 11.12 n'arrive pas en 60 secondes. Rouge deux fois sur huit passages ce jour-là, toujours au même endroit. La cause n'est pas trouvée. Cette partie de Kalimati (la copie gardée pour marcher sans internet) a été réécrite depuis la 11.12.
+- Passage complet final, avec la phrase 294 (0a1eb4a3) : 1 243 essais bons, 1 rouge, 8 pas lancés à cause de lui. Ces 8 essais étaient bons sur 0c52356b, et seul un mot a changé depuis. Le rouge est le second essai fragile, `version-legere` : toute première visite, rechargée aussitôt, type iPhone, plus de 5 secondes. Rouge deux fois sur neuf passages ce jour-là.
+- **Mesuré à part, pour savoir si le lot 1 en est la cause : non.** 144 premières ouvertures de la 11.15 et 144 du lot 1, tour à tour, sur trois machines : 1,9 seconde au milieu pour les deux. La plus lente : 4,9 secondes pour la 11.15, 3,9 pour le lot 1. L'attente suit la lenteur de la machine. L'essai refuse au-delà de 5 secondes. À surveiller.
+- Constructions iPhone et Android : bonnes, avec le point 1.m (0c52356b). Rien n'est envoyé aux magasins.
 
 ## Images avant et après
 - 62 vues, avant et après, sur un petit (360 × 640) et un grand téléphone (402 × 874). Branche `images-lot-1`, faite par la branche de contrôle `controle-images-lot-1`, jamais fusionnée.
-- Les 62 vues ont été regardées. Le lot les réunit dans un seul fichier, « Lot 1 avant et après ».
+- 11 vues de plus pour le point 1.m, n° 63 à 73, sur une tablette Android (768 × 1024) et un iPad (820 × 1180), debout et couchés, et une petite tablette couchée (962 × 601). Un cadre orange montre où était la carte touchée.
+- Les 73 vues ont été regardées. Le lot les réunit dans un seul fichier, « Lot 1 avant et après ».
+- Après le point 1.m, les 62 premières ont été refaites et comparées point par point. Deux changent à cause d'une réparation : la 44 (« يوم واحد » au lieu de « 1 يوم ») et la 7 (phrase 294). Les 3, 4 et 23 changent par un code tiré au hasard et par l'heure. Les 50 et 55 changent par le contour vert, qui dure un instant après le toucher.
 - Les images et les petits écrans ont montré quatorze détails, corrigés : noms des onglets en darija, guillemets coupés en bout de ligne, « Une fille » entourée comme déjà choisie, nom du fichier à chercher, nom de fichier à l'envers en arabe, conseils oubliés dans « Retirer ce plan », mot trop long dans la pastille du haut, gestes du rappel qui ne ressemblaient pas à des boutons, haut du message « Sauvegarde prête » caché à 320 points, « j » français dans Progrès en darija et en arabe, message trop long de la sauvegarde chiffrée, qui poussait « Je l'ai trouvé » sous l'écran, texte d'accueil de la phrase trop serré avec deux langues, ▶ qui descendait d'un point sur tablette, « ↩ » plus étroit que la croix.
 
 ## Vérifié sur quels appareils
@@ -115,4 +136,5 @@ Côté enfant, rien d'autre que 1.e, 1.i et 1.l ne change. Aucun rouge, aucun mo
 - Aucun vrai téléphone. Aucun parent, aucun professionnel n'a essayé.
 
 ## Questions pour Aziz
-- Les phrases en darija et en arabe sont à relire par lui, dans un tableau à part.
+- Les 112 phrases nouvelles (n° 293 à 404) sont relues par lui le 30 décembre. Une seule change : la 294, « غير ظبط » à la place de « غير حط ». Ne plus les lui redemander.
+- Les vues : ses changements, par numéro.
