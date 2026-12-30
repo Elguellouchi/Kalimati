@@ -33,10 +33,6 @@
    "texte": "🏫 Journée d’école"
   },
   {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
    "do": "chercher",
    "texte": "Modifier toute la routine"
   },
@@ -45,12 +41,33 @@
    "texte": "Modifier toute la routine"
   },
   {
-   "do": "defiler",
-   "sens": "bas"
+   "do": "attendre",
+   "s": 1
   },
   {
-   "do": "chercher",
-   "texte": "Aller à l"
+   "do": "toucher",
+   "x": 470.4,
+   "y": 424.44000000000005
+  },
+  {
+   "do": "ecrire",
+   "texte": "Récréation"
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "toucher",
+   "texte": "Ma journée"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   }
  ]
 }
