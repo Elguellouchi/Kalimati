@@ -1,0 +1,11 @@
+image 09 · 393x727 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+texte « Configurons ensemble l’espace sur mesure de votre enfant en moins d’une minute. » centre=(196,81)
+texte « 📱 Le prénom, les photos, les vidéos et la voix de votre enfant restent dans votre téléphone. Kalimati ne les e » centre=(206,217)
+texte « ☁️ Sur iPhone, vos données, photos et voix comprises, suivent la sauvegarde iCloud du téléphone, si elle est a » centre=(206,289)
+texte « 🔐 La sauvegarde simple peut être lue par toute personne qui reçoit le fichier. Pour la protéger, choisissez la » centre=(206,361)
+texte « Aucune donnée de votre enfant ne part sans vous. Une seule exception : un compteur anonyme d’installations, qu » centre=(206,452)
+bouton « J’accepte en tant que parent / représentant légal l’utilisation locale de Kalimati pour mon enfant. » (valeur : on) centre=(196,558)
+bouton « Plus tard » centre=(84,646)
+bouton « Continuer ➔ » centre=(292,646)
