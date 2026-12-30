@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "mere-darija",
- "depuis": 27,
+ "depuis": 30,
  "gestes": [
   {
    "do": "toucher",
@@ -155,6 +155,10 @@
    "y1": 211,
    "x2": 60,
    "y2": 211
+  },
+  {
+   "do": "toucher",
+   "texte": "🍽️ الماكلة"
   }
  ]
 }
