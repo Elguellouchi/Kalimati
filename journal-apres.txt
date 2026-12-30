@@ -1,0 +1,75 @@
+
+Running 51 tests using 2 workers
+
+ouverture : navigation 716 ms, accueil 186 ms, toucher 113 ms, grille 22 ms
+ouverture : navigation 751 ms, accueil 141 ms, toucher 159 ms, grille 33 ms
+  ✓   2 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 35 arreter-carte (7.0s)
+  -   3 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 36 bord-grand-telephone
+  -   4 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 37 bord-tablette
+  ✓   1 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 34 arreter-fenetre (7.5s)
+ouverture : navigation 350 ms, accueil 171 ms, toucher 102 ms, grille 53 ms
+ouverture : navigation 539 ms, accueil 203 ms, toucher 95 ms, grille 21 ms
+  ✓   6 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 39 cabinet-fiche-recue (5.3s)
+ouverture : navigation 310 ms, accueil 159 ms, toucher 68 ms, grille 31 ms
+  ✓   5 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 38 un-seul-mot (6.5s)
+ouverture : navigation 441 ms, accueil 163 ms, toucher 90 ms, grille 21 ms
+ouverture : navigation 469 ms, accueil 246 ms, toucher 112 ms, grille 17 ms
+  ✓   7 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 40 oups (3.2s)
+ouverture : navigation 318 ms, accueil 130 ms, toucher 65 ms, grille 13 ms
+  ✓   8 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 41 bande-vide (3.1s)
+  -  10 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 42 taille-4
+  -  11 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 43 taille-3
+  -  12 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 44 taille-2
+  -  13 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 45 couche-tres-grandes
+ouverture : navigation 462 ms, accueil 141 ms, toucher 61 ms, grille 13 ms
+  ✓   9 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 50 petites (2.3s)
+ouverture : navigation 311 ms, accueil 127 ms, toucher 59 ms, grille 12 ms
+  ✓  14 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 46 journal-ouverture (5.5s)
+ouverture : navigation 398 ms, accueil 129 ms, toucher 62 ms, grille 12 ms
+  ✓  15 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 47 journal-enregistrer-sans-rien (5.9s)
+ouverture : navigation 271 ms, accueil 160 ms, toucher 62 ms, grille 15 ms
+  ✓  17 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 49 puzzle-fini (3.1s)
+  ✓  16 [petit] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 48 journal-ligne (5.5s)
+  -  18 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 34 arreter-fenetre
+  -  19 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 35 arreter-carte
+ouverture : navigation 796 ms, accueil 367 ms, toucher 237 ms, grille 101 ms
+ouverture : navigation 1030 ms, accueil 494 ms, toucher 214 ms, grille 81 ms
+  ✓  20 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 36 bord-grand-telephone (9.2s)
+  ✓  21 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 37 bord-tablette (9.5s)
+  -  22 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 38 un-seul-mot
+  -  23 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 39 cabinet-fiche-recue
+  -  24 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 40 oups
+  -  25 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 41 bande-vide
+  -  26 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 50 petites
+ouverture : navigation 841 ms, accueil 275 ms, toucher 160 ms, grille 42 ms
+ouverture : navigation 835 ms, accueil 286 ms, toucher 170 ms, grille 66 ms
+  ✓  27 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 42 taille-4 (3.9s)
+  ✓  28 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 43 taille-3 (4.1s)
+ouverture : navigation 885 ms, accueil 277 ms, toucher 153 ms, grille 62 ms
+ouverture : navigation 780 ms, accueil 320 ms, toucher 244 ms, grille 58 ms
+  ✓  29 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 44 taille-2 (4.4s)
+  ✓  30 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 45 couche-tres-grandes (4.2s)
+  -  31 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 46 journal-ouverture
+  -  32 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 47 journal-enregistrer-sans-rien
+  -  33 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 48 journal-ligne
+  -  34 [grand] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 49 puzzle-fini
+  -  36 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 35 arreter-carte
+  -  35 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 34 arreter-fenetre
+  -  37 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 36 bord-grand-telephone
+  -  38 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 37 bord-tablette
+  -  39 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 38 un-seul-mot
+  -  40 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 39 cabinet-fiche-recue
+  -  41 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 40 oups
+  -  42 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 41 bande-vide
+  -  43 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 50 petites
+  -  44 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 42 taille-4
+  -  46 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 44 taille-2
+  -  45 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 43 taille-3
+  -  47 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 45 couche-tres-grandes
+  -  48 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 46 journal-ouverture
+  -  49 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 47 journal-enregistrer-sans-rien
+  -  50 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 48 journal-ligne
+  -  51 [tablette] › tools/controle-voix-jeux/photos2.spec.mjs:58:3 › 49 puzzle-fini
+
+  34 skipped
+  17 passed (1.0m)
