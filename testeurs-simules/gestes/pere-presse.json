@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "pere-presse",
- "depuis": 14,
+ "depuis": 17,
  "gestes": [
   {
    "do": "toucher",
@@ -77,6 +77,17 @@
    "do": "glisser",
    "x1": 180,
    "y1": 650,
+   "x2": 180,
+   "y2": 250
+  },
+  {
+   "do": "toucher",
+   "texte": "＋ Ajouter"
+  },
+  {
+   "do": "glisser",
+   "x1": 180,
+   "y1": 600,
    "x2": 180,
    "y2": 250
   }
