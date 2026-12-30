@@ -1,0 +1,14 @@
+image 03 · 480x1040 · téléphone 1
+geste : {"do": "toucher", "texte": "Suivant"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button#profile-next « Suivant »
+bouton « Retour » centre=(438,54)
+texte « Orthophoniste » centre=(240,149)
+texte « Votre espace est prêt » centre=(240,187)
+texte « Sur l’accueil, quand le cadenas est ouvert, vous trouverez : » centre=(240,231)
+texte « Mon cabinet · plusieurs enfants » centre=(240,279)
+texte « Ateliers guidés » centre=(240,309)
+texte « La grille de l’enfant » centre=(240,338)
+texte « Restez appuyé 3 secondes sur le cadenas pour ouvrir les espaces adultes. » centre=(240,395)
+bouton « Ouvrir mon espace » centre=(240,465)
+texte « Restez appuyé 3 secondes » centre=(240,511)

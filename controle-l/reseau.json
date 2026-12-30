@@ -1,0 +1,13 @@
+{
+ "testeur_simule": "controle-l",
+ "version": "v11.18",
+ "navigateur": "chromium",
+ "gestes_joues": 19,
+ "arret": "« Nouvelle fiche reçue » introuvable jusqu'en bas (5 défilements)",
+ "essai_de_sortie": {
+  "https://example.com/": "refusée : Page.goto: Timeout 8000ms exceeded.",
+  "https://api.arasaac.org/": "refusée : Page.goto: Timeout 8000ms exceeded."
+ },
+ "adresses_exterieures_demandees": {},
+ "secondes": 62
+}
