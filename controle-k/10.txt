@@ -1,7 +1,6 @@
 image 10 · 640x1024 · téléphone 1
-geste : {"do": "toucher", "texte": "Modifier toute la routine"}
+geste : {"do": "attendre", "s": 1}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : button « ✏️ Modifier toute la routine »
 bouton « Langue : Français. Changer de langue » centre=(593,43)
 bouton « Réglages parent » centre=(86,108)
 bouton « Toilettes, 0 sur 4 » centre=(415,108)
