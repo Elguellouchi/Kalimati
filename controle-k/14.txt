@@ -1,0 +1,22 @@
+image 14 · 640x1024 · téléphone 1
+geste : {"do": "toucher", "texte": "Mode parent ouvert"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button#lock « Mode parent ouvert : toucher pour verrouiller »
+bouton « Langue : Français. Changer de langue » centre=(493,43)
+bouton « Toilettes, 0 sur 4 » centre=(102,114)
+bouton « Pause » centre=(289,114)
+bouton « Aide » centre=(476,114)
+bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(600,114)
+texte « Mode étude — jeux guidés seulement » centre=(320,254)
+bouton « Bonjour Mon enfant ! Qu’est-ce qu’on fait aujourd’hui ? » centre=(320,321)
+bouton « Parler Mes cartes et ma voix » centre=(162,429)
+bouton « Ma journée Ma routine du matin et du soir » centre=(478,429)
+bouton « Émotions Content, triste, fâché… » centre=(162,565)
+bouton « Maintenant : Se lever 10 étapes · puis aller aux toilettes › » centre=(320,672)
+bouton « Espace adulte · progrès et réglages » centre=(320,737)
+texte « Kalimati v11.18 · tout reste dans ce téléphone » centre=(320,785)
+bouton « Mes ateliers Avec un adulte » centre=(320,872)
+bouton « Accueil » centre=(57,988)
+bouton « Parler » centre=(162,988)
+bouton « Ma journée » centre=(267,988)
+bouton « Émotions » centre=(373,988)

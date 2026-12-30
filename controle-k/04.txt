@@ -1,0 +1,13 @@
+image 04 · 640x1024 · téléphone 1
+geste : {"do": "toucher", "texte": "Suivant"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button#profile-next « Suivant »
+bouton « Retour » centre=(598,54)
+texte « AVS, enseignant ou éducateur » centre=(320,149)
+texte « Votre espace est prêt » centre=(320,187)
+texte « Sur l’accueil, quand le cadenas est ouvert, vous trouverez : » centre=(320,231)
+texte « La grille de l’enfant » centre=(320,279)
+texte « La journée en images » centre=(320,309)
+texte « Noter une séance à l’école » centre=(320,338)
+texte « Restez appuyé 3 secondes sur le cadenas pour ouvrir les espaces adultes. » centre=(320,385)
+bouton « Ouvrir mon espace » centre=(320,446)
