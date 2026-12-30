@@ -1,0 +1,23 @@
+image 12 · 412x839 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : la page n'a pas bougé : rien de plus dans ce sens
+bouton « Langue : Français. Changer de langue » centre=(313,44)
+bouton « Réglages parent » centre=(84,110)
+bouton « Toilettes, 0 sur 4 » centre=(70,160)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(157,160)
+bouton « Sauvegarde · jamais » centre=(244,110)
+texte « Moment difficile : 6 » centre=(215,199)
+texte « Fiche du 24/12. » centre=(206,230)
+texte « Autonomie » centre=(72,293)
+texte « DERNIÈRES FICHES » centre=(206,391)
+bouton « Exporter la fiche pseudonymisée » centre=(206,529)
+bouton « 📤 Préparer le plan pour la famille » centre=(206,608)
+bouton « Envoyer un plan à la famille » centre=(206,670)
+texte « 🔒 Fiche pseudonymisée : aucun prénom, photo, voix ni date de naissance. » centre=(206,739)
+bouton « Accueil » centre=(38,802)
+bouton « Parler » centre=(105,802)
+bouton « Jeux » centre=(172,802)
+bouton « Ma journée » centre=(240,802)
+bouton « Émotions » centre=(307,802)
+bouton « Progrès » centre=(374,802)

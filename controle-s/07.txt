@@ -1,0 +1,25 @@
+image 07 · 412x839 · téléphone 1
+geste : {"do": "toucher", "texte": "📂 Choisir un fichier"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « 📂 Choisir un fichier »
+À CÔTÉ : toucher reçu par : input «  »
+À CÔTÉ : le téléphone demande une photo ou un fichier : le donner avec le geste « fichier »
+bouton « Langue : Français. Changer de langue » centre=(313,44)
+bouton « Réglages parent » centre=(84,110)
+bouton « Toilettes, 0 sur 4 » centre=(70,160)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(157,160)
+bouton « Sauvegarde · jamais » centre=(244,110)
+bouton « ← Cabinet » centre=(206,226)
+texte « 📥 Importer une fiche » centre=(206,268)
+texte « La fiche arrive du téléphone de la famille. » centre=(206,296)
+texte « Choisissez le fichier reçu : son nom commence par kalimati-fiche-. Ou collez le texte, si vous l’avez reçu par » centre=(206,376)
+bouton « 📂 Choisir un fichier » centre=(116,467)
+case « Texte de la fiche reçue » centre=(206,557)
+bouton « Importer le texte collé » centre=(113,647)
+bouton « 🔒 Ce que vérifie l’import » centre=(206,739)
+bouton « Accueil » centre=(38,802)
+bouton « Parler » centre=(105,802)
+bouton « Jeux » centre=(172,802)
+bouton « Ma journée » centre=(240,802)
+bouton « Émotions » centre=(307,802)
+bouton « Progrès » centre=(374,802)
