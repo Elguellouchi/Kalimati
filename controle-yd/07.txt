@@ -1,16 +1,18 @@
 image 07 · 390x664 · téléphone 1
-geste : {"do": "tenir", "texte": "Mode parent", "s": 3.5}
+geste : {"do": "toucher", "texte": "Émotions"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : button#lock « Mode parent ouvert : toucher pour verrouiller »
-bouton « Réglages parent » centre=(85,30)
-bouton « Toilettes, 0 sur 4 » centre=(69,80)
-bouton « Mode parent ouvert : toucher pour verrouiller » centre=(153,80)
-bouton « Sauvegarde · jamais » centre=(246,30)
-texte « Mode parent ouvert · l’enfant peut voir cet écran » centre=(195,136)
-bouton « Noter un moment du jour » centre=(67,295)
-bouton « Bonjour Mon enfant ! Qu’est-ce qu’on fait aujourd’hui ? » centre=(195,381)
-bouton « Parler Mes cartes et ma voix » centre=(100,488)
-bouton « Jeux Les jeux pour apprendre » centre=(290,488)
+À CÔTÉ : toucher reçu par : button « Émotions »
+À CÔTÉ : toucher reçu par : button#pb-toggle « Réglages parentVersion d’essai »
+bouton « Langue : Français. Changer de langue » centre=(291,44)
+bouton « Réglages parent » centre=(85,111)
+bouton « Toilettes, 0 sur 4 » centre=(69,161)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(153,161)
+bouton « Sauvegarde · jamais » centre=(246,111)
+texte « Je me sens » centre=(183,224)
+texte « Touche le visage qui ressemble à ton cœur. » centre=(183,251)
+bouton « 📝 Sur moi » centre=(69,298)
+bouton « Contente » centre=(102,426)
+bouton « Triste » centre=(288,426)
 bouton « Accueil » centre=(36,628)
 bouton « Parler » centre=(99,628)
 bouton « Jeux » centre=(163,628)

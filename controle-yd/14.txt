@@ -1,0 +1,22 @@
+image 14 · 390x664 · téléphone 1
+geste : {"do": "toucher", "texte": "Mode parent ouvert"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button#lock « Mode parent ouvert : toucher pour verrouiller »
+bouton « Langue : Français. Changer de langue » centre=(291,44)
+bouton « Toilettes, 0 sur 4 » centre=(61,117)
+bouton « Pause » centre=(164,117)
+bouton « Aide » centre=(267,117)
+bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(350,117)
+bouton « Jouer / Ranger sa chambre Après » centre=(180,153)
+bouton « Cocher » centre=(335,153)
+bouton « Prendre sa douche Après » centre=(180,285)
+bouton « Cocher » centre=(335,285)
+bouton « Dîner Après » centre=(180,416)
+bouton « Cocher » centre=(335,416)
+bouton « Se brosser les dents / Aller aux toilettes Après » centre=(180,557)
+bouton « Cocher » centre=(335,557)
+bouton « Accueil » centre=(36,628)
+bouton « Parler » centre=(99,628)
+bouton « Jeux » centre=(163,628)
+bouton « Ma journée » centre=(227,628)
+bouton « Émotions » centre=(290,628)

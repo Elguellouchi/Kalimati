@@ -1,7 +1,6 @@
 image 05 · 390x664 · téléphone 1
-geste : {"do": "toucher", "texte": "Mode parent ouvert"}
+geste : {"do": "attendre", "s": 1}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : button#lock « Mode parent ouvert : toucher pour verrouiller »
 bouton « Langue : Français. Changer de langue » centre=(291,44)
 bouton « Toilettes, 0 sur 4 » centre=(61,117)
 bouton « Pause » centre=(164,117)
