@@ -85,16 +85,17 @@ Cas semblables, trouvés en cherchant :
 7. Téléphone de 320 points, taille « Moyennes » : quand un mot a deux lignes, le dessin de sa carte est un peu plus petit que les autres. Le mot entier passe avant.
 8. Téléphone tenu de côté : les quatre tailles ont la même hauteur de carte. Le dessin ne grandit donc presque pas de « Moyennes » à « Très grandes ».
 9. Dans le journal des moments difficiles, l'heure est toujours remplie avec l'heure du moment. La « fonction supposée » est encore proposée toute seule après les réponses de l'adulte.
-10. En amazigh, de 1 à 17 mots sur 93 restent coupés sur les petites cartes. C'était déjà là, un peu plus souvent. Le travail sur l'amazigh est en pause.
-11. À 320 points, « Pause » s'écrit « Pau… » dans la barre du haut. C'était déjà là.
+10. En arabe, une seule carte (« الأخصائي / الأخصائية ») reste un peu coupée, sur un téléphone de 360 points de type iPhone.
+11. En amazigh, de 1 à 17 mots sur 93 restent coupés sur les petites cartes. C'était déjà là, un peu plus souvent. Le travail sur l'amazigh est en pause.
+12. À 320 points, « Pause » s'écrit « Pau… » dans la barre du haut. C'était déjà là.
 
 ## Tests lancés et résultat
 - `npm test` : 165 contrôles, 165 bons.
-- `tools/e2e/defauts-testeurs.spec.mjs` : 12 essais. ESSAIS_NEUFS_A_REMPLIR
+- `tools/e2e/defauts-testeurs.spec.mjs` : 12 essais. Sur le code d'avant (ef8ee64), les 12 sont rouges, sur un type iPhone et sur un type Android. Après, les 12 sont verts sur les deux.
 - `tools/test-voix-famille.mjs` : 24 essais. `tools/test-cabinet-un-arabe.mjs` : 12 écrans du professionnel, rouges avant. `tools/test-darija-des-jeux.mjs` : 23 essais, sans et avec les nouveaux sons, dans les deux écritures. `tools/test-page-partagee.mjs` : 6 essais, rouges sur la 11.18.
 - 1 794 suites de gestes tirées au hasard dans la fenêtre (écrire, enregistrer, écouter, refuser le micro, fermer le cadenas, quitter) : aucun défaut. Le même essai, sur le code d'avant la relecture, en trouvait 15 sur 199.
 - Avant et après comparés sur les 134 jeux, 3 réglages et 5 langues : sans enregistrement, seuls B.12, B.15 et C.9 changent, en darija.
-- Navigateurs, sur les machines de GitHub : NAVIGATEURS_A_REMPLIR
+- Navigateurs, sur les machines de GitHub : 1 332 essais bons, aucun raté, dans les 6 groupes, sur des types iPhone et Android (cb96a98). Avant les réparations : 1 284 bons, aucun raté (ef8ee64).
 
 ## Vérifié sur quels appareils
 Des navigateurs de type iPhone et Android, sur les machines de GitHub. **Aucun vrai téléphone, aucune vraie tablette, aucun vrai micro.** Le bouton « retour » d'Android, fenêtre ouverte, n'a pas été essayé. Aucun parent ni professionnel ne l'a essayé.
