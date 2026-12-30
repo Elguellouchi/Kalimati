@@ -1,0 +1,36 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "mere-darija",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Commencer maintenant"
+  },
+  {
+   "do": "toucher",
+   "texte": "Darija"
+  },
+  {
+   "do": "toucher",
+   "texte": "ناكل"
+  },
+  {
+   "do": "toucher",
+   "texte": "التالي"
+  },
+  {
+   "do": "tenir",
+   "x": 350,
+   "y": 80,
+   "s": 3.5
+  },
+  {
+   "do": "internet",
+   "etat": "coupe"
+  },
+  {
+   "do": "quitter_revenir"
+  }
+ ]
+}
