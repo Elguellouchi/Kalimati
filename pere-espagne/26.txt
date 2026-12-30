@@ -1,0 +1,8 @@
+image 26 · 428x746 · téléphone 1
+geste : {"do": "toucher", "texte": "Ayuda"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : la voix du téléphone parle (es-ES : Ayuda)
+texte « Ayuda » centre=(214,466)
+texte « عاوني » centre=(214,524)
+bouton « 🔊 Repetir » centre=(114,579)
+bouton « Cerrar » centre=(314,579)
