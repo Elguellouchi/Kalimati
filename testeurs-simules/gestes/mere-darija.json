@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "mere-darija",
- "depuis": 31,
+ "depuis": 34,
  "gestes": [
   {
    "do": "toucher",
@@ -170,6 +170,27 @@
   },
   {
    "do": "quitter_revenir"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "haut"
+  },
+  {
+   "do": "toucher",
+   "texte": "نهضر"
+  },
+  {
+   "do": "toucher",
+   "texte": "طواليط"
+  },
+  {
+   "do": "tenir",
+   "texte": "وضع الوالدين مقفل",
+   "s": 3.5
   }
  ]
 }
