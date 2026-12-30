@@ -1,0 +1,9 @@
+image 19 · 390x664 · téléphone 2
+geste : {"do": "toucher", "texte": "Un garçon"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Un garçon »
+texte « Votre enfant est une fille ou un garçon ? » centre=(195,264)
+bouton « Une fille » centre=(83,312)
+bouton « Un garçon » centre=(168,312)
+texte « Accords mis à jour ✅ » centre=(195,344)
+bouton « Fermer » centre=(195,406)

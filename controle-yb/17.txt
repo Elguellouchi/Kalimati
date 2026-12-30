@@ -1,0 +1,5 @@
+image 17 · 390x664 · téléphone 2
+geste : {"do": "fichier", "nom": "kalimati-sauvegarde-*.json"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : fichier donné : kalimati-sauvegarde-2026-12-30.json
+À CÔTÉ : le téléphone affiche une fenêtre : « Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 30/12/2026. Ajouter 94 cartes de la sauvegarde ? Les photos et les voix ne sont pas dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés. ». Réponse donnée : OK.
