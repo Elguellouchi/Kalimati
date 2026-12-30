@@ -1,0 +1,295 @@
+
+Running 146 tests using 2 workers
+
+ouverture : navigation 623 ms, accueil 179 ms, toucher 115 ms, grille 17 ms
+ouverture : navigation 676 ms, accueil 239 ms, toucher 208 ms, grille 56 ms
+  ✓    1 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 02 1a-assistant-site (1.4s)
+ouverture : navigation 411 ms, accueil 88 ms, toucher 56 ms, grille 11 ms
+  ✓    2 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 01 1a-assistant (5.6s)
+ouverture : navigation 295 ms, accueil 174 ms, toucher 64 ms, grille 18 ms
+  ✓    3 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 03 1a-progres-bouton-inviter (5.5s)
+  ✓    5 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 05 1a-ancien-lien-orthophoniste (657ms)
+  ✓    6 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 06 1a-ancien-lien-ecole (564ms)
+ouverture : navigation 260 ms, accueil 145 ms, toucher 55 ms, grille 13 ms
+  ✓    7 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 07 1a-ancien-lien-darija (2.0s)
+ouverture : navigation 375 ms, accueil 145 ms, toucher 49 ms, grille 12 ms
+  ✓    4 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 04 1a-partage-therapeute (6.0s)
+ouverture : navigation 283 ms, accueil 126 ms, toucher 58 ms, grille 13 ms
+  ✓    8 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 08 1b-cabinet-mauvais-fichier (5.7s)
+ouverture : navigation 457 ms, accueil 171 ms, toucher 72 ms, grille 14 ms
+  ✓    9 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 09 1b-cabinet-ancien-lien-colle (5.9s)
+ouverture : navigation 254 ms, accueil 145 ms, toucher 55 ms, grille 9 ms
+  ✓   10 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 10 1b-plan-mauvais-fichier (5.4s)
+ouverture : navigation 238 ms, accueil 199 ms, toucher 88 ms, grille 16 ms
+  ✓   11 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 11 1b-grille-mauvais-fichier (5.1s)
+ouverture : navigation 257 ms, accueil 118 ms, toucher 56 ms, grille 12 ms
+  ✓   12 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 12 1b-restauration-alerte-recopiee (5.5s)
+  ✓   13 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 13 1c-grille-et-cartes (4.5s)
+ouverture : navigation 429 ms, accueil 182 ms, toucher 82 ms, grille 14 ms
+ouverture : navigation 419 ms, accueil 147 ms, toucher 79 ms, grille 20 ms
+  ✓   14 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 14 1c-partage (5.0s)
+ouverture : navigation 370 ms, accueil 124 ms, toucher 55 ms, grille 12 ms
+  ✓   15 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 15 1d-nos-vraies-photos (5.9s)
+ouverture : navigation 247 ms, accueil 118 ms, toucher 53 ms, grille 9 ms
+  ✓   16 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 16 1d-plan-applique (5.8s)
+ouverture : navigation 236 ms, accueil 141 ms, toucher 47 ms, grille 12 ms
+  ✓   17 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 17 1e-cadenas-depuis-progres (7.3s)
+ouverture : navigation 236 ms, accueil 139 ms, toucher 47 ms, grille 8 ms
+  ✓   18 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 18 1e-cadenas-depuis-cabinet (6.9s)
+ouverture : navigation 313 ms, accueil 148 ms, toucher 51 ms, grille 10 ms
+  ✓   19 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 19 1e-cadenas-fenetre-ouverte (6.6s)
+ouverture : navigation 238 ms, accueil 90 ms, toucher 63 ms, grille 8 ms
+  ✓   20 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 20 1f-sauvegarde-enregistree (6.0s)
+ouverture : navigation 248 ms, accueil 191 ms, toucher 89 ms, grille 11 ms
+  ✓   21 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 21 1f-je-l-ai-trouve (6.2s)
+ouverture : navigation 263 ms, accueil 118 ms, toucher 58 ms, grille 10 ms
+  ✓   22 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 22 1f-apres-une-restauration (6.2s)
+ouverture : navigation 270 ms, accueil 197 ms, toucher 83 ms, grille 15 ms
+  ✓   23 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 23 1f-sauvegarde-chiffree (6.8s)
+ouverture : navigation 257 ms, accueil 120 ms, toucher 55 ms, grille 10 ms
+  ✓   24 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 24 1g-n10-choix-commence (6.4s)
+ouverture : navigation 268 ms, accueil 153 ms, toucher 53 ms, grille 11 ms
+  ✓   25 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 25 1g-n10-objectif-garde (6.2s)
+ouverture : navigation 253 ms, accueil 120 ms, toucher 59 ms, grille 10 ms
+  ✓   26 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 26 1g-n11-chercher-en-arabe (6.3s)
+ouverture : navigation 328 ms, accueil 142 ms, toucher 57 ms, grille 13 ms
+  ✓   27 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 27 1g-n15-retirer-ce-plan (4.6s)
+ouverture : navigation 249 ms, accueil 120 ms, toucher 57 ms, grille 11 ms
+  ✓   28 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 28 1g-n16-reponse-du-matin (4.7s)
+ouverture : navigation 269 ms, accueil 145 ms, toucher 65 ms, grille 16 ms
+  ✓   29 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 29 1g-n18-nouveau-dossier (5.6s)
+ouverture : navigation 260 ms, accueil 92 ms, toucher 56 ms, grille 12 ms
+  ✓   30 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 30 1g-n19-plan-prepare (6.7s)
+ouverture : navigation 309 ms, accueil 148 ms, toucher 53 ms, grille 11 ms
+  ✓   31 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 31 1g-n20-marche-touchee (5.6s)
+ouverture : navigation 316 ms, accueil 151 ms, toucher 53 ms, grille 9 ms
+  ✓   32 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 32 1g-n21-code-interdit (5.5s)
+ouverture : navigation 287 ms, accueil 149 ms, toucher 57 ms, grille 10 ms
+  ✓   33 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 33 1g-n22-ligne-en-arabe (5.8s)
+ouverture : navigation 260 ms, accueil 120 ms, toucher 57 ms, grille 11 ms
+  ✓   34 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 34 1f-sauvegarde-en-darija (6.2s)
+ouverture : navigation 250 ms, accueil 145 ms, toucher 56 ms, grille 11 ms
+  ✓   35 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 35 1b-cabinet-en-arabe (5.8s)
+ouverture : navigation 331 ms, accueil 147 ms, toucher 53 ms, grille 11 ms
+  ✓   36 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 36 1h-accueil (5.4s)
+ouverture : navigation 275 ms, accueil 150 ms, toucher 54 ms, grille 10 ms
+  ✓   37 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 37 1h-accueil-darija (5.7s)
+ouverture : navigation 286 ms, accueil 144 ms, toucher 52 ms, grille 11 ms
+  ✓   38 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 38 1h-accueil-arabe (5.5s)
+ouverture : navigation 251 ms, accueil 145 ms, toucher 61 ms, grille 14 ms
+  ✓   39 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 39 1h-rappel (5.6s)
+ouverture : navigation 282 ms, accueil 150 ms, toucher 51 ms, grille 11 ms
+  ✓   40 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 40 1h-rappel-darija (5.9s)
+ouverture : navigation 280 ms, accueil 128 ms, toucher 58 ms, grille 23 ms
+  ✓   41 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 41 1h-section-sauvegarde (6.0s)
+ouverture : navigation 279 ms, accueil 148 ms, toucher 51 ms, grille 21 ms
+  ✓   42 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 42 1h-section-sauvegarde-darija (6.1s)
+ouverture : navigation 336 ms, accueil 126 ms, toucher 57 ms, grille 13 ms
+  ✓   43 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 43 1h-progres (6.3s)
+ouverture : navigation 259 ms, accueil 152 ms, toucher 55 ms, grille 12 ms
+  ✓   44 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 44 1h-progres-darija (6.5s)
+ouverture : navigation 244 ms, accueil 149 ms, toucher 62 ms, grille 15 ms
+  ✓   45 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 45 1h-ajouter-en-un-geste (7.0s)
+ouverture : navigation 265 ms, accueil 153 ms, toucher 53 ms, grille 11 ms
+  ✓   46 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 46 1h-famille-sans-photo-ni-voix (5.6s)
+ouverture : navigation 253 ms, accueil 155 ms, toucher 50 ms, grille 11 ms
+ouverture : navigation 256 ms, accueil 72 ms, toucher 43 ms, grille 17 ms
+  ✓   47 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 47 1h-photos-anciennes (6.0s)
+ouverture : navigation 264 ms, accueil 148 ms, toucher 52 ms, grille 11 ms
+  ✓   49 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 49 1i-phrase-vide (1.3s)
+ouverture : navigation 247 ms, accueil 152 ms, toucher 58 ms, grille 9 ms
+  ✓   50 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 50 1i-premier-mot (1.7s)
+ouverture : navigation 264 ms, accueil 146 ms, toucher 54 ms, grille 11 ms
+  ✓   48 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 48 1h-rappel-darija-lettres-latines (6.1s)
+ouverture : navigation 404 ms, accueil 159 ms, toucher 55 ms, grille 12 ms
+  ✓   51 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 51 1i-doigt-au-meme-endroit (2.2s)
+  ✓   52 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 52 1i-phrase-vide-deux-langues (1.6s)
+ouverture : navigation 380 ms, accueil 211 ms, toucher 73 ms, grille 29 ms
+ouverture : navigation 365 ms, accueil 152 ms, toucher 130 ms, grille 32 ms
+  ✓   53 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 53 1i-premier-mot-deux-langues (2.1s)
+  ✓   54 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 54 1i-phrase-vide-darija (2.1s)
+ouverture : navigation 386 ms, accueil 211 ms, toucher 82 ms, grille 14 ms
+ouverture : navigation 370 ms, accueil 167 ms, toucher 101 ms, grille 36 ms
+  ✓   56 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 56 1i-phrase-vide-darija-deux-langues (2.0s)
+  ✓   55 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 55 1i-premier-mot-darija (2.5s)
+ouverture : navigation 347 ms, accueil 177 ms, toucher 100 ms, grille 18 ms
+ouverture : navigation 336 ms, accueil 168 ms, toucher 111 ms, grille 38 ms
+  ✓   58 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 58 1j-je-montre-trois-glissements (4.5s)
+ouverture : navigation 347 ms, accueil 150 ms, toucher 57 ms, grille 10 ms
+  ✓   57 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 57 1j-cadenas-ouvert-trois-glissements (8.0s)
+ouverture : navigation 241 ms, accueil 145 ms, toucher 52 ms, grille 21 ms
+  ✓   59 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 59 1k-double-toucher-sur-noter (7.1s)
+ouverture : navigation 282 ms, accueil 159 ms, toucher 77 ms, grille 9 ms
+  ✓   60 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 60 1k-carnet-apres-le-double-toucher (8.8s)
+ouverture : navigation 302 ms, accueil 148 ms, toucher 52 ms, grille 12 ms
+  ✓   61 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 61 1l-de-progres-a-accueil (6.7s)
+ouverture : navigation 255 ms, accueil 145 ms, toucher 57 ms, grille 11 ms
+  ✓   63 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 63 1m-tablette-phrase-vide (1.4s)
+ouverture : navigation 262 ms, accueil 125 ms, toucher 61 ms, grille 11 ms
+  ✓   64 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 64 1m-tablette-premier-mot (1.9s)
+ouverture : navigation 259 ms, accueil 89 ms, toucher 64 ms, grille 12 ms
+  ✓   62 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 62 1l-de-accueil-a-parler (6.6s)
+ouverture : navigation 266 ms, accueil 150 ms, toucher 60 ms, grille 17 ms
+  ✓   65 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 65 1m-tablette-phrase-effacee (2.4s)
+ouverture : navigation 421 ms, accueil 160 ms, toucher 96 ms, grille 12 ms
+  ✓   66 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 66 1m-tablette-autre-dossier (2.0s)
+ouverture : navigation 399 ms, accueil 143 ms, toucher 73 ms, grille 13 ms
+  ✓   68 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 68 1m-tablette-couchee-phrase-vide (1.6s)
+ouverture : navigation 257 ms, accueil 158 ms, toucher 57 ms, grille 12 ms
+  ✓   67 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 67 1m-tablette-phrase-longue (4.2s)
+  ✓   69 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 69 1m-tablette-couchee-premier-mot (1.9s)
+ouverture : navigation 255 ms, accueil 142 ms, toucher 90 ms, grille 20 ms
+ouverture : navigation 427 ms, accueil 155 ms, toucher 73 ms, grille 38 ms
+  ✓   71 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 71 1m-tablette-arabe-phrase-vide (2.1s)
+  ✓   70 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 70 1m-tablette-darija-premier-mot (2.6s)
+ouverture : navigation 407 ms, accueil 171 ms, toucher 77 ms, grille 40 ms
+ouverture : navigation 436 ms, accueil 140 ms, toucher 96 ms, grille 28 ms
+  ✓   72 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 72 1m-petite-tablette-couchee (2.4s)
+  ✓   73 [petit] › tools/controle-lot-1/photos.spec.mjs:141:3 › 73 1m-accueil-phrase-effacee (3.2s)
+ouverture : navigation 636 ms, accueil 373 ms, toucher 214 ms, grille 43 ms
+  ✓   75 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 02 1a-assistant-site (3.5s)
+ouverture : navigation 440 ms, accueil 171 ms, toucher 119 ms, grille 34 ms
+ouverture : navigation 638 ms, accueil 337 ms, toucher 3046 ms, grille 40 ms
+  ✓   74 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 01 1a-assistant (11.1s)
+  ✓   76 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 03 1a-progres-bouton-inviter (7.8s)
+ouverture : navigation 954 ms, accueil 358 ms, toucher 176 ms, grille 34 ms
+  ✓   78 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 05 1a-ancien-lien-orthophoniste (2.3s)
+  ✓   79 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 06 1a-ancien-lien-ecole (1.4s)
+ouverture : navigation 472 ms, accueil 263 ms, toucher 111 ms, grille 33 ms
+  ✓   80 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 07 1a-ancien-lien-darija (3.1s)
+ouverture : navigation 563 ms, accueil 283 ms, toucher 104 ms, grille 29 ms
+  ✓   77 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 04 1a-partage-therapeute (9.1s)
+ouverture : navigation 528 ms, accueil 317 ms, toucher 116 ms, grille 37 ms
+  ✓   81 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 08 1b-cabinet-mauvais-fichier (8.7s)
+  ✓   82 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 09 1b-cabinet-ancien-lien-colle (7.4s)
+ouverture : navigation 539 ms, accueil 356 ms, toucher 232 ms, grille 35 ms
+ouverture : navigation 653 ms, accueil 305 ms, toucher 158 ms, grille 47 ms
+  ✓   83 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 10 1b-plan-mauvais-fichier (7.2s)
+  ✓   84 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 11 1b-grille-mauvais-fichier (7.2s)
+ouverture : navigation 598 ms, accueil 338 ms, toucher 173 ms, grille 40 ms
+ouverture : navigation 670 ms, accueil 291 ms, toucher 131 ms, grille 34 ms
+  ✓   86 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 13 1c-grille-et-cartes (6.5s)
+  ✓   85 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 12 1b-restauration-alerte-recopiee (7.4s)
+ouverture : navigation 701 ms, accueil 283 ms, toucher 147 ms, grille 37 ms
+ouverture : navigation 644 ms, accueil 288 ms, toucher 178 ms, grille 48 ms
+  ✓   87 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 14 1c-partage (6.5s)
+ouverture : navigation 656 ms, accueil 265 ms, toucher 122 ms, grille 48 ms
+  ✓   88 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 15 1d-nos-vraies-photos (8.7s)
+ouverture : navigation 520 ms, accueil 306 ms, toucher 113 ms, grille 34 ms
+  ✓   89 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 16 1d-plan-applique (7.8s)
+ouverture : navigation 736 ms, accueil 276 ms, toucher 161 ms, grille 52 ms
+  ✓   90 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 17 1e-cadenas-depuis-progres (9.5s)
+ouverture : navigation 533 ms, accueil 266 ms, toucher 176 ms, grille 43 ms
+  ✓   91 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 18 1e-cadenas-depuis-cabinet (9.5s)
+ouverture : navigation 472 ms, accueil 302 ms, toucher 237 ms, grille 46 ms
+  ✓   92 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 19 1e-cadenas-fenetre-ouverte (9.3s)
+ouverture : navigation 558 ms, accueil 318 ms, toucher 123 ms, grille 52 ms
+  ✓   93 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 20 1f-sauvegarde-enregistree (8.8s)
+ouverture : navigation 506 ms, accueil 294 ms, toucher 223 ms, grille 53 ms
+  ✓   94 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 21 1f-je-l-ai-trouve (8.7s)
+ouverture : navigation 493 ms, accueil 306 ms, toucher 111 ms, grille 38 ms
+  ✓   95 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 22 1f-apres-une-restauration (8.5s)
+ouverture : navigation 613 ms, accueil 344 ms, toucher 228 ms, grille 68 ms
+  ✓   96 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 23 1f-sauvegarde-chiffree (9.1s)
+ouverture : navigation 517 ms, accueil 294 ms, toucher 112 ms, grille 43 ms
+  ✓   97 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 24 1g-n10-choix-commence (8.8s)
+ouverture : navigation 514 ms, accueil 266 ms, toucher 120 ms, grille 38 ms
+  ✓   98 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 25 1g-n10-objectif-garde (8.5s)
+ouverture : navigation 512 ms, accueil 309 ms, toucher 130 ms, grille 47 ms
+  ✓   99 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 26 1g-n11-chercher-en-arabe (7.9s)
+ouverture : navigation 483 ms, accueil 315 ms, toucher 198 ms, grille 49 ms
+  ✓  100 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 27 1g-n15-retirer-ce-plan (5.8s)
+ouverture : navigation 466 ms, accueil 308 ms, toucher 112 ms, grille 41 ms
+  ✓  101 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 28 1g-n16-reponse-du-matin (5.8s)
+ouverture : navigation 497 ms, accueil 259 ms, toucher 120 ms, grille 40 ms
+  ✓  102 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 29 1g-n18-nouveau-dossier (7.2s)
+ouverture : navigation 499 ms, accueil 269 ms, toucher 159 ms, grille 34 ms
+  ✓  103 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 30 1g-n19-plan-prepare (8.5s)
+ouverture : navigation 542 ms, accueil 344 ms, toucher 190 ms, grille 74 ms
+  ✓  104 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 31 1g-n20-marche-touchee (7.9s)
+ouverture : navigation 508 ms, accueil 326 ms, toucher 119 ms, grille 40 ms
+  ✓  105 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 32 1g-n21-code-interdit (7.7s)
+ouverture : navigation 518 ms, accueil 281 ms, toucher 113 ms, grille 36 ms
+  ✓  106 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 33 1g-n22-ligne-en-arabe (7.3s)
+ouverture : navigation 477 ms, accueil 262 ms, toucher 123 ms, grille 38 ms
+  ✓  107 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 34 1f-sauvegarde-en-darija (7.8s)
+ouverture : navigation 585 ms, accueil 303 ms, toucher 124 ms, grille 32 ms
+  ✓  108 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 35 1b-cabinet-en-arabe (7.4s)
+ouverture : navigation 492 ms, accueil 275 ms, toucher 135 ms, grille 38 ms
+  ✓  109 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 36 1h-accueil (6.5s)
+ouverture : navigation 478 ms, accueil 308 ms, toucher 133 ms, grille 41 ms
+  ✓  110 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 37 1h-accueil-darija (6.9s)
+ouverture : navigation 466 ms, accueil 304 ms, toucher 122 ms, grille 36 ms
+  ✓  111 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 38 1h-accueil-arabe (6.7s)
+ouverture : navigation 466 ms, accueil 275 ms, toucher 125 ms, grille 39 ms
+  ✓  112 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 39 1h-rappel (6.7s)
+ouverture : navigation 469 ms, accueil 259 ms, toucher 122 ms, grille 35 ms
+  ✓  113 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 40 1h-rappel-darija (7.1s)
+ouverture : navigation 523 ms, accueil 278 ms, toucher 106 ms, grille 30 ms
+  ✓  114 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 41 1h-section-sauvegarde (7.1s)
+ouverture : navigation 476 ms, accueil 302 ms, toucher 121 ms, grille 32 ms
+  ✓  115 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 42 1h-section-sauvegarde-darija (7.3s)
+ouverture : navigation 515 ms, accueil 238 ms, toucher 116 ms, grille 31 ms
+  ✓  116 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 43 1h-progres (8.2s)
+ouverture : navigation 451 ms, accueil 261 ms, toucher 117 ms, grille 35 ms
+  ✓  117 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 44 1h-progres-darija (8.1s)
+ouverture : navigation 534 ms, accueil 307 ms, toucher 101 ms, grille 32 ms
+  ✓  118 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 45 1h-ajouter-en-un-geste (8.2s)
+ouverture : navigation 470 ms, accueil 296 ms, toucher 109 ms, grille 37 ms
+  ✓  119 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 46 1h-famille-sans-photo-ni-voix (6.6s)
+ouverture : navigation 483 ms, accueil 327 ms, toucher 116 ms, grille 35 ms
+ouverture : navigation 412 ms, accueil 196 ms, toucher 108 ms, grille 31 ms
+  ✓  120 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 47 1h-photos-anciennes (7.0s)
+ouverture : navigation 458 ms, accueil 183 ms, toucher 128 ms, grille 33 ms
+  ✓  122 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 49 1i-phrase-vide (2.2s)
+ouverture : navigation 409 ms, accueil 266 ms, toucher 100 ms, grille 30 ms
+  ✓  121 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 48 1h-rappel-darija-lettres-latines (7.5s)
+  ✓  123 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 50 1i-premier-mot (2.8s)
+ouverture : navigation 780 ms, accueil 338 ms, toucher 215 ms, grille 58 ms
+ouverture : navigation 655 ms, accueil 313 ms, toucher 228 ms, grille 55 ms
+  ✓  124 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 51 1i-doigt-au-meme-endroit (4.0s)
+  ✓  125 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 52 1i-phrase-vide-deux-langues (3.3s)
+ouverture : navigation 737 ms, accueil 290 ms, toucher 144 ms, grille 36 ms
+ouverture : navigation 644 ms, accueil 333 ms, toucher 135 ms, grille 37 ms
+  ✓  126 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 53 1i-premier-mot-deux-langues (3.5s)
+  ✓  127 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 54 1i-phrase-vide-darija (3.6s)
+ouverture : navigation 819 ms, accueil 289 ms, toucher 142 ms, grille 41 ms
+ouverture : navigation 539 ms, accueil 328 ms, toucher 145 ms, grille 42 ms
+  ✓  128 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 55 1i-premier-mot-darija (4.1s)
+  ✓  129 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 56 1i-phrase-vide-darija-deux-langues (3.4s)
+ouverture : navigation 529 ms, accueil 214 ms, toucher 122 ms, grille 48 ms
+ouverture : navigation 560 ms, accueil 170 ms, toucher 154 ms, grille 21 ms
+  ✓  131 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 58 1j-je-montre-trois-glissements (5.4s)
+ouverture : navigation 569 ms, accueil 176 ms, toucher 139 ms, grille 36 ms
+  ✓  130 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 57 1j-cadenas-ouvert-trois-glissements (8.9s)
+ouverture : navigation 468 ms, accueil 313 ms, toucher 109 ms, grille 34 ms
+  ✓  132 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 59 1k-double-toucher-sur-noter (8.5s)
+ouverture : navigation 693 ms, accueil 345 ms, toucher 181 ms, grille 35 ms
+  ✓  133 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 60 1k-carnet-apres-le-double-toucher (10.5s)
+ouverture : navigation 769 ms, accueil 288 ms, toucher 145 ms, grille 37 ms
+  ✓  134 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 61 1l-de-progres-a-accueil (8.4s)
+ouverture : navigation 512 ms, accueil 273 ms, toucher 141 ms, grille 33 ms
+  ✓  136 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 63 1m-tablette-phrase-vide (2.7s)
+ouverture : navigation 819 ms, accueil 317 ms, toucher 134 ms, grille 37 ms
+  ✓  135 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 62 1l-de-accueil-a-parler (8.6s)
+  ✓  137 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 64 1m-tablette-premier-mot (3.7s)
+ouverture : navigation 836 ms, accueil 389 ms, toucher 233 ms, grille 50 ms
+ouverture : navigation 862 ms, accueil 342 ms, toucher 193 ms, grille 68 ms
+  ✓  139 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 66 1m-tablette-autre-dossier (4.4s)
+  ✓  138 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 65 1m-tablette-phrase-effacee (5.7s)
+ouverture : navigation 851 ms, accueil 309 ms, toucher 190 ms, grille 54 ms
+ouverture : navigation 627 ms, accueil 385 ms, toucher 198 ms, grille 65 ms
+  ✓  141 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 68 1m-tablette-couchee-phrase-vide (3.9s)
+ouverture : navigation 636 ms, accueil 301 ms, toucher 151 ms, grille 42 ms
+  ✓  140 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 67 1m-tablette-phrase-longue (7.0s)
+  ✓  142 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 69 1m-tablette-couchee-premier-mot (3.9s)
+ouverture : navigation 898 ms, accueil 279 ms, toucher 196 ms, grille 90 ms
+ouverture : navigation 695 ms, accueil 356 ms, toucher 145 ms, grille 38 ms
+  ✓  143 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 70 1m-tablette-darija-premier-mot (5.1s)
+  ✓  144 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 71 1m-tablette-arabe-phrase-vide (4.3s)
+ouverture : navigation 824 ms, accueil 308 ms, toucher 199 ms, grille 67 ms
+ouverture : navigation 683 ms, accueil 422 ms, toucher 194 ms, grille 42 ms
+  ✓  145 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 72 1m-petite-tablette-couchee (4.0s)
+  ✓  146 [grand] › tools/controle-lot-1/photos.spec.mjs:141:3 › 73 1m-accueil-phrase-effacee (5.0s)
+
+  146 passed (7.0m)
