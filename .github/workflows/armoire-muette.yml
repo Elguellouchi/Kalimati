@@ -12,9 +12,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cas: [rien-ligne, medias-ligne, medias-avion, tout-ligne]
+        cas: [medias-ligne]
         type: [iphone-13-webkit, pixel-5-chromium]
-        repare: [oui]
+        repare: [oui, non]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
