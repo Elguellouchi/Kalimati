@@ -355,7 +355,7 @@ class Telephone(Browser):
                     self.viser(g)
                     break
                 except Echec:
-                    if not self.bouger(False):
+                    if not self.bouger(g.get("sens") == "haut"):
                         raise Echec(f"« {g.get('texte')} » introuvable jusqu'en bas ({n} défilements)")
             self.vie.append(f"trouvé après {n} défilement(s)")
         elif quoi == "horloge":  # le téléphone change de jour ou d'heure
