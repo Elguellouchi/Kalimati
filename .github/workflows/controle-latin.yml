@@ -1,0 +1,45 @@
+name: Contrôle à l'œil de la darija en lettres latines
+# Branche de contrôle, à ne jamais fusionner. Ne publie rien.
+on:
+  push:
+    branches: [controle-images-latin]
+permissions:
+  contents: write
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [apres, avant]
+        profil: [android, iphone]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit chromium
+      - name: Le code de la 11.19, avec le même contrôle
+        if: matrix.version == 'avant'
+        run: |
+          cp -r tools/controle-latin /tmp/controle-latin
+          git checkout -q a32ea90
+          cp -r /tmp/controle-latin tools/
+      - name: Photos et mesures
+        continue-on-error: true
+        env: { VERSION_PHOTO: "${{ matrix.version }}", DOSSIER_PHOTOS: /tmp/out }
+        run: mkdir -p /tmp/out; npx playwright test -c tools/controle-latin/playwright.config.mjs --project=${{ matrix.profil }} 2>&1 | tail -60 | tee /tmp/out/journal-${{ matrix.version }}-${{ matrix.profil }}.txt
+      - name: Ranger
+        run: |
+          set -e
+          cd /tmp/out
+          git init -q -b images-latin-${{ matrix.version }}-${{ matrix.profil }}
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Images de contrôle, darija en lettres latines"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" images-latin-${{ matrix.version }}-${{ matrix.profil }}
