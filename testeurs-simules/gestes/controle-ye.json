@@ -50,11 +50,28 @@
   },
   {
    "do": "chercher",
-   "texte": "Ajouter cet objectif"
+   "texte": "👀 Regarder"
   },
   {
    "do": "toucher",
-   "texte": "Ajouter cet objectif"
+   "texte": "👀 Regarder"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "chercher",
+   "texte": "Ajouter un mot à la phrase"
+  },
+  {
+   "do": "toucher",
+   "texte": "Épingler",
+   "n": 2
+  },
+  {
+   "do": "attendre",
+   "s": 1
   },
   {
    "do": "chercher",
@@ -70,8 +87,7 @@
   },
   {
    "do": "chercher",
-   "texte": "Envoyer un plan à la famille",
-   "sens": "haut"
+   "texte": "Envoyer un plan à la famille"
   },
   {
    "do": "toucher",
