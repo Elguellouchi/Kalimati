@@ -79,13 +79,14 @@ Côté enfant, rien d'autre que 1.e, 1.i et 1.l ne change. Aucun rouge, aucun mo
 - **« Options adultes » dans Parler** : prévu au lot 2.
 - **1.j** n'est pas prouvé sur un vrai téléphone Android. Seul un vrai doigt le dira.
 
-## Défauts qui restent, vus pendant ce lot (6)
+## Défauts qui restent, vus pendant ce lot (7)
 1. Le défaut n° 12, ci-dessus.
 2. Après un partage réussi depuis un iPhone, le cabinet dit encore « Plan préparé. Partagez-le avec la famille ».
 3. L'adresse de l'administrateur (`?admin=1`), cadenas fermé, montre encore une phrase pour adulte. Aucun bouton n'y mène.
 4. « Importer une grille » montre deux fois la même petite image devant son nom. Déjà ainsi en 11.15.
 5. Sur tablette, au premier mot, la rangée « Pour commencer » disparaît et la grille remonte d'un coup, de 543 points sur un écran de 768. Déjà ainsi en 11.15. ▶ ne bouge pas, les cartes si.
 6. Sur un téléphone de 320 points avec deux langues, la barre n'a que 17 à 33 points pour les mots : l'enfant ne voit pas sa carte en entier. Déjà ainsi en 11.15.
+7. En darija écrite en lettres latines, les réglages des parents restent surtout en français. Les phrases de ce lot y sont en darija, à côté de boutons français. Déjà ainsi en 11.15.
 
 ## Tests lancés et résultat
 - `npm test` : 161 contrôles, tous bons (157 avant ce lot, plus quatre nouveaux).
@@ -98,11 +99,16 @@ Côté enfant, rien d'autre que 1.e, 1.i et 1.l ne change. Aucun rouge, aucun mo
 - Passage complet avec les points 1.a à 1.g (ecd2319) : 1 204 essais bons, aucun rouge, six machines.
 - Premier passage avec le point 1.h (19f0333) : l'essai du point 1.h rouge sur chaque appareil. Il montrait un vrai défaut sur un téléphone de 320 points, corrigé.
 - Dans ce passage, un essai ancien a aussi été rouge une fois : la famille installée depuis Vercel. L'ancienne 11.12, servie sans réseau, n'a pas affiché son accueil en 60 secondes. Il était vert avant, et vert au passage suivant. C'est un essai fragile, pas une preuve de défaut. À surveiller.
-- Constructions iPhone et Android : bonnes. Rien n'est envoyé aux magasins.
+- Un second essai ancien a été rouge une fois, sur a1ed9ef : `version-legere`, première visite rechargée aussitôt, type iPhone. Il était vert avant, et vert aux deux passages suivants. Fragile aussi, à surveiller.
+- `tools/e2e/lot-1-gestes.spec.mjs` (1.i à 1.l) : 8 essais, avec de vrais gestes du doigt pour Android. Les 16 essais neufs du lot passent sur quatre types d'appareils (64 sur 64). Sur la 11.15, ils échouent tous (32 sur 32).
+- Premier passage avec les points 1.i à 1.l (99e91e1) : un seul ancien essai rouge, `lot-x-outils-pro`, sur deux appareils. Il montrait un vrai défaut de la garde du point 1.k, corrigé. Mes essais neufs étaient trop pressés, ils sont réécrits.
+- **Passage complet et final (99d1bee) : 1 240 essais bons, aucun rouge, six machines.** Les 120 essais sautés l'étaient déjà : ils sont faits pour un seul type d'appareil.
+- Constructions iPhone et Android : bonnes, sur la même version (99d1bee). Rien n'est envoyé aux magasins.
 
 ## Images avant et après
-- 48 vues, avant et après, sur un petit (360 × 640) et un grand téléphone (402 × 874). Branche `images-lot-1`, faite par la branche de contrôle `controle-images-lot-1`, jamais fusionnée.
-- Les images et les petits écrans ont montré onze détails, corrigés : noms des onglets en darija, guillemets coupés en bout de ligne, « Une fille » entourée comme déjà choisie, nom du fichier à chercher, nom de fichier à l'envers en arabe, conseils oubliés dans « Retirer ce plan », mot trop long dans la pastille du haut, gestes du rappel qui ne ressemblaient pas à des boutons, haut du message « Sauvegarde prête » caché à 320 points, « j » français dans Progrès en darija et en arabe, message trop long de la sauvegarde chiffrée, qui poussait « Je l'ai trouvé » sous l'écran.
+- 62 vues, avant et après, sur un petit (360 × 640) et un grand téléphone (402 × 874). Branche `images-lot-1`, faite par la branche de contrôle `controle-images-lot-1`, jamais fusionnée.
+- Les 62 vues ont été regardées. Le lot les réunit dans un seul fichier, « Lot 1 avant et après ».
+- Les images et les petits écrans ont montré quatorze détails, corrigés : noms des onglets en darija, guillemets coupés en bout de ligne, « Une fille » entourée comme déjà choisie, nom du fichier à chercher, nom de fichier à l'envers en arabe, conseils oubliés dans « Retirer ce plan », mot trop long dans la pastille du haut, gestes du rappel qui ne ressemblaient pas à des boutons, haut du message « Sauvegarde prête » caché à 320 points, « j » français dans Progrès en darija et en arabe, message trop long de la sauvegarde chiffrée, qui poussait « Je l'ai trouvé » sous l'écran, texte d'accueil de la phrase trop serré avec deux langues, ▶ qui descendait d'un point sur tablette, « ↩ » plus étroit que la croix.
 
 ## Vérifié sur quels appareils
 - Aucun navigateur n'a tourné sur la machine de travail. Les essais de navigateur tournent sur GitHub.
