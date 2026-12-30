@@ -1,0 +1,11 @@
+image 21 · 393x727 · téléphone 1
+geste : {"do": "toucher", "texte": "📥 Télécharger ma clé"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : la fenêtre Partager du téléphone s'ouvre (imitée) : Clé Kalimati · fichier kalimati-cle-secours-2026-12-30-14h30.txt
+bouton « ✕ » centre=(55,29)
+texte « 🔐 Votre Clé de Chiffrement Familiale (AES-256) » centre=(196,110)
+texte « Voici la clé secrète de votre téléphone. Elle ferme et ouvre vos sauvegardes chiffrées (.kalimati.enc). La sau » centre=(196,206)
+bouton « 📋 Copier la clé » centre=(112,395)
+bouton « 📥 Télécharger ma clé de secours (.txt) » centre=(182,447)
+bouton « ⬅ Retour » centre=(85,564)
+bouton « 🚀 Activer Kalimati maintenant ✅ » centre=(185,636)
