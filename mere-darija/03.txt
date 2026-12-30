@@ -1,14 +1,9 @@
 image 03 · 390x664 · téléphone 1
-geste : {"do": "toucher", "texte": "ناكل"}
+geste : {"do": "toucher", "texte": "نبداو دابا"}
 la page elle-même ne défile pas (une partie peut défiler)
-bouton « رجوع » centre=(38,54)
-texte « اختارو من 1 حتى 3 كلمات باش تبداو » centre=(195,165)
-bouton « 👩 ماما ماما » centre=(322,268)
-bouton « 🍽️ ناكل ناكل » centre=(195,268)
-bouton « 🥤 نشرب نشرب » centre=(68,268)
-bouton « 🚽 طواليط طواليط » centre=(322,377)
-bouton « 🧸 نلعب نلعب » centre=(195,377)
-bouton « ✋ صافي صافي » centre=(68,377)
-texte « 1 كلمة من 3 » centre=(325,472)
-bouton « التالي » centre=(195,532)
-texte « اختارو كلمة وحدة على الأقل، وثلاثة فالأقصى. » centre=(195,583)
+bouton « من بعد » centre=(43,54)
+texte « أشمن لغة كتهضرو بها ف الدار؟ » centre=(195,165)
+texte « تقدرو تبدلوها من بعد. » centre=(195,224)
+bouton « 🇫🇷 الفرنسية الشبكة بالفرنسية » centre=(195,287)
+bouton « 🇲🇦 الدارجة بالعربية · خط عربي » centre=(195,359)
+bouton « 🌙 العربية العربية الفصحى » centre=(195,431)
