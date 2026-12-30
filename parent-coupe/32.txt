@@ -1,0 +1,20 @@
+image 32 · 393x727 · téléphone 1
+geste : {"do": "internet", "etat": "coupe"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : internet est coupé
+bouton « Réglages parent » centre=(84,30)
+bouton « Toilettes, 0 sur 4 » centre=(70,80)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(157,80)
+bouton « Sauvegarde · jamais » centre=(244,30)
+bouton « J'ai mal » centre=(78,285)
+bouton « ⭐ ⭐ Fier » centre=(196,285)
+texte « 🌟 Le compagnon de l’app » centre=(196,390)
+texte « L’image qui accompagne Pomme sur l’accueil et dans les jeux. Choisissez une image de votre téléphone (par exem » centre=(196,445)
+bouton « Le compagnon » centre=(78,537)
+texte « 👨‍👩‍👧‍👧 La famille et les proches » centre=(196,642)
+bouton « Accueil » centre=(36,690)
+bouton « Parler » centre=(100,690)
+bouton « Jeux » centre=(164,690)
+bouton « Ma journée » centre=(229,690)
+bouton « Émotions » centre=(293,690)
+bouton « Progrès » centre=(357,690)
