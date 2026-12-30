@@ -54,12 +54,12 @@
   },
   {
    "do": "chercher",
-   "texte": "Épingler"
+   "texte": "Garder ce plan"
   },
   {
    "do": "toucher",
    "texte": "Épingler",
-   "n": 2
+   "n": 3
   },
   {
    "do": "attendre",
