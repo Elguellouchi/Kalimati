@@ -53,9 +53,7 @@
   /* 11.19 : le dessin prend la place que la carte lui laisse : tout, moins 58 points gardés pour deux lignes de mot et la deuxième langue.
      Avant, 42 points dans toutes les tailles, et une marge en % de la largeur : plus la carte était large, plus le dessin rapetissait
      (19, 17 puis 11 points). La hauteur de la carte vient de sa largeur : aucune carte ne bouge, et tous les dessins d'une grille ont la même taille. */
-  .talk > .board-scroll > .grid .card > .visual { flex: 0 1 max(42px, 100% - 58px); height: auto; min-height: 42px; }
-  /* « Texte plus grand » et deux langues, dans les cartes étroites : deux lignes de mot et deux lignes de deuxième langue demandent 74 points. */
-  html.large-text .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card > .visual { flex-basis: max(42px, 100% - 74px); }
+  .talk > .board-scroll > .grid .card > .visual { flex: 0 1 max(42px, 100% - 58px); height: auto; min-height: 24px; }
   .talk > .board-scroll > .grid .card .label.long { font-size: 13.5px; letter-spacing: 0; }
   .talk > .board-scroll > .grid .card .label.tres-long { font-size: 12.5px; }
   .talk > .board-scroll > .grid .card .label.deux { font-size: 13px; letter-spacing: 0; }
@@ -81,6 +79,29 @@
 @media (max-width: 600px) {
   .talk > .board-scroll > .grid:is([style*="--cols: 2"], [style*="--cols:2"]) .card > .visual .emoji { font-size: 26vw; }
   .talk > .board-scroll > .grid:is([style*="--cols: 3"], [style*="--cols:3"]) .card > .visual .emoji { font-size: 13vw; }
+}
+
+/* Cartes étroites (« Petites » sur téléphone, « Moyennes » sur les plus petits) : le deuxième mot, sous le premier, sortait de la carte et se coupait
+   (« C'est quoi ? » : « شنو » restait seul). La carte ne grandit pas, elle ferait bouger les autres : c'est le petit texte qui se serre, sur une ligne.
+   Un mot encore trop long prend un peu de place au dessin de sa carte : le mot entier passe avant. « Texte plus grand » suit les mêmes tailles ici. */
+@media (max-width: 430px) {
+  html #view .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card .twin-label { font-size: 10.5px; }
+}
+@media (max-width: 380px) {
+  .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card > .visual { flex-basis: max(38px, 100% - 58px); }
+  .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card > .visual > img:is(.visual-picto, .visual-moji) { padding: 2px; }
+}
+@media (max-width: 365px) {
+  html #view .talk > .board-scroll > .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .label:not(.long, .tres-long, .deux) { font-size: 14.5px; }
+  html.large-text #view .talk > .board-scroll > .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .label:not(.long, .tres-long, .deux) { font-size: 14px; }
+  html.large-text #view .talk > .board-scroll > .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .twin-label { font-size: 13px; }
+}
+@media (max-width: 345px) {
+  html:is(.large-text, :not(.large-text)) #view .talk > .board-scroll > .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .label:not(.long, .tres-long, .deux) { font-size: 13px; }
+  html #view .talk > .board-scroll > .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .label.deux { font-size: 12px; }
+  html #view .talk > .board-scroll > .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .label.long { font-size: 11.5px; }
+  html #view .talk > .board-scroll > .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .label.tres-long { font-size: 10px; }
+  html:is(.large-text, :not(.large-text)) #view .talk > .board-scroll > .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .twin-label { font-size: 10.5px; }
 }
 
 @media (max-width: 380px) {

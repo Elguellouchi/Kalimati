@@ -26,12 +26,12 @@ const noter = (code, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, 
 export function seulOuAide(ecrire, suite) {
   const avis = h('span');
   const fermer = (oui) => boutons.forEach((b) => { b.disabled = oui; });
-  const boutons = [['✅ Sans aide', false, 'primary'], ['👉 Avec aide', true, 'ghost']].map(([texte, aide, cls]) => btn(texte, async () => {
+  const boutons = [['✅ Sans aide', false], ['👉 Avec aide', true]].map(([texte, aide]) => btn(texte, async () => {
     if (boutons[0].disabled) return;
     fermer(true);
     try { await ecrire(aide); } catch { noter('caught_puzzle_essai_non_ecrit', 'error'); avis.replaceChildren(h('p', { class: 'note note-warn', role: 'status' }, 'L’essai n’a pas pu être noté. On réessaie.')); fermer(false); return; }
     if (boutons[0].isConnected) suite();
-  }, cls));
+  })); // aucun des deux n'est mis en avant
   return h('div', { class: 'row center wrap' }, boutons, avis);
 }
 
