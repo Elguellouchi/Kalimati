@@ -49,20 +49,12 @@
    "s": 1
   },
   {
-   "do": "chercher",
-   "texte": "👀 Regarder"
-  },
-  {
-   "do": "toucher",
-   "texte": "👀 Regarder"
-  },
-  {
    "do": "attendre",
    "s": 1
   },
   {
    "do": "chercher",
-   "texte": "Ajouter un mot à la phrase"
+   "texte": "Épingler"
   },
   {
    "do": "toucher",
