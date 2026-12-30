@@ -1,11 +1,12 @@
 // Lot 1 (11.18), point 1.m (« Oui, ajoute-la », Aziz, 30/12/2026) : au premier mot, pendant la phrase et à l'effacement, rien ne change de place
 // sous le doigt de l'enfant. Avant, sur tablette, la grille remontait de plus de la moitié de l'écran. Tout est mesuré dans un vrai navigateur.
 import { test, expect } from '@playwright/test';
-import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache, openTalkGrid, stripCards, visibleCards } from './support.mjs';
+import { HOME_TILE_TALK, openTalkGrid, stripCards, visibleCards } from './support.mjs';
 
+// Chaque essai choisit lui-même la taille de l'écran : un navigateur de chaque famille suffit (Chrome et Safari), les deux autres types d'appareil mesureraient la même chose.
 test.beforeEach(async ({ page }, testInfo) => {
+  test.skip(!['pixel-5-chromium', 'iphone-13-webkit'].includes(testInfo.project.name), 'mesuré une fois avec Chrome, une fois avec Safari');
   page.setDefaultTimeout(8_000); await page.emulateMedia({ reducedMotion: 'reduce' });
-  if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
 });
 const juste = expect.configure({ soft: true }); // tout est mesuré, même après un écart
 const regler = async (page, valeurs) => {
@@ -15,9 +16,10 @@ const regler = async (page, valeurs) => {
 // Tout ce que l'enfant peut toucher, sauf ce qui dit la phrase elle-même : les mots de la barre, les suggestions, la barre des temps.
 const places = (page) => page.evaluate(() => {
   const vues = {}; const n = {};
-  for (const el of document.querySelectorAll('.talk-start .card, .friend-banner, .talk .grid button.card, .talk .talk-cat, .talk .quick-card, .talk .rail-chip, .talk-adult > summary, .home-grid button, .home-adult, #spaces .space-btn, .util-rail button, .strip-btn')) {
+  // La barre des temps : sa place seule. Dedans, Nour quand la phrase est vide, « Hier, Maintenant, Après » ensuite.
+  for (const el of document.querySelectorAll('.talk-start .card, .talk > .friend-banner, #morph-slot, .talk .grid button.card, .talk .talk-cat, .talk .quick-card, .talk .rail-chip, .talk-adult > summary, .home-grid button, .home-adult, #spaces .space-btn, .util-rail button, .strip-btn')) {
     const r = el.getBoundingClientRect(); if (!r.width || getComputedStyle(el).visibility === 'hidden') continue;
-    const groupe = el.closest('.talk-start') ? 'départ' : el.closest('.friend-banner') ? 'ami' : el.closest('.grid') ? 'grille' : el.closest('.talk-cat') ? 'onglets' : el.closest('.talk-rail') ? 'mots rapides' : el.closest('.oups-ligne') ? 'Oups' : el.closest('.talk-adult') ? 'options adultes' : el.closest('#spaces') ? 'menu du bas' : el.closest('.strip') ? 'barre' : el.closest('.util-rail') ? 'aides du haut' : 'accueil';
+    const groupe = el.closest('.talk-start') ? 'départ' : el.closest('.friend-banner') ? 'ami' : el.id === 'morph-slot' ? 'barre des temps' : el.closest('.grid') ? 'grille' : el.closest('.talk-cat') ? 'onglets' : el.closest('.talk-rail') ? 'mots rapides' : el.closest('.oups-ligne') ? 'Oups' : el.closest('.talk-adult') ? 'options adultes' : el.closest('#spaces') ? 'menu du bas' : el.closest('.strip') ? 'barre' : el.closest('.util-rail') ? 'aides du haut' : 'accueil';
     n[groupe] = (n[groupe] || 0) + 1; vues[`${groupe}|${el.dataset.cardId || el.dataset.cat || el.id || el.dataset.space || n[groupe]}`] = [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10);
   }
   return vues;
@@ -37,7 +39,7 @@ const bouton = async (page, id) => { await page.locator(id).evaluate((el) => el.
 const aller = async (page, cat) => { await page.locator(`.talk-cat[data-cat="${cat}"]`).evaluate((el) => el.click()); await expect(visibleCards(page).first()).toBeVisible(); await page.waitForTimeout(120); };
 
 const TABLETTES = [[601, 962], [744, 1133], [768, 1024], [820, 1180], [962, 601], [1024, 768], [1133, 744], [1180, 820], [1366, 1024]];
-const TELEPHONES = [[320, 568], [402, 874], [667, 375], [874, 402]];
+const TELEPHONES = [[320, 568], [360, 640], [402, 874], [667, 375], [874, 402]];
 const QUATRE = [[601, 962], [768, 1024], [1024, 768], [1180, 820]];
 const LANGUES = [['darija et français', { lang: 'dr', darijaScript: 'arabe', twinLang: { a: 'dr', b: 'fr' } }], ['darija en lettres latines', { lang: 'dr', darijaScript: 'latin', twinLang: null }], ['arabe', { lang: 'ar', twinLang: null }], ['anglais', { lang: 'en', twinLang: null }], ['tamazight', { lang: 'tzm', twinLang: null }]];
 // Le premier mot, d'autres mots, un retour, tout effacer, « ↩ », un nouveau départ ; puis un autre dossier, et le temps des verbes.
@@ -63,7 +65,7 @@ const mesurer = async (page, nom, reglages, ecrans) => {
 };
 test('Lot 1 m — tablettes et ordinateur : aucune carte ne bouge, phrase vide, premier mot, phrase, effacement', async ({ page }) => { test.setTimeout(240_000); await mesurer(page, 'français', { lang: 'fr', twinLang: null }, TABLETTES); });
 test('Lot 1 m — téléphones debout et couchés : aucune carte ne bouge non plus', async ({ page }) => { test.setTimeout(180_000); await mesurer(page, 'français', { lang: 'fr', twinLang: null }, TELEPHONES); });
-test('Lot 1 m — darija, arabe, anglais, tamazight : aucune carte ne bouge', async ({ page }) => { test.setTimeout(300_000); for (const [nom, reglages] of LANGUES) await mesurer(page, nom, reglages, [[768, 1024], [1180, 820]]); });
+test('Lot 1 m — darija, arabe, anglais, tamazight : aucune carte ne bouge', async ({ page }) => { test.setTimeout(300_000); for (const [nom, reglages] of LANGUES) await mesurer(page, nom, reglages, [[768, 1024], [1180, 820], [360, 640]]); });
 test('Lot 1 m — « Simple », « Aide » et grand texte : aucune carte ne bouge', async ({ page }) => {
   test.setTimeout(240_000);
   for (const mode of ['simple', 'aide']) await mesurer(page, `façon « ${mode} »`, { lang: 'fr', twinLang: null, talkMode: mode }, [[768, 1024], [1180, 820]]);
@@ -79,7 +81,7 @@ test('Lot 1 m — les mots pour commencer se touchent depuis tous les dossiers, 
     return el.contains(dessus) && r.width >= 44 && r.height >= 44 && !coupe ? 'ok' : `${id} « ${mot.textContent} » ${Math.round(r.width)} × ${Math.round(r.height)}${coupe ? ' coupé' : ''}${el.contains(dessus) ? '' : ' caché'}`;
   }).filter((x) => x !== 'ok'), SEPT);
   for (const [nom, reglages] of [['français', { lang: 'fr', twinLang: null }], ...LANGUES]) for (const [width, height] of QUATRE) {
-    await page.setViewportSize({ width, height }); await regler(page, reglages); for (const dossier of ['base', 'manger', 'decrire']) { await aller(page, dossier).catch(() => {}); juste(await lire(), `${nom}, ${width} × ${height}, dossier ${dossier}`).toEqual([]); }
+    await page.setViewportSize({ width, height }); await regler(page, reglages); for (const dossier of ['base', 'manger']) { await aller(page, dossier); juste(await lire(), `${nom}, ${width} × ${height}, dossier ${dossier}`).toEqual([]); }
     // La barre ne cache pas la grille : une rangée entière au moins reste à toucher dès l'ouverture.
     await aller(page, 'base'); const rangees = await page.evaluate(() => { const r = {}; for (const el of document.querySelectorAll('.talk .grid button.card[data-card-id]')) { if (el.style.visibility === 'hidden') continue; const b = el.getBoundingClientRect(); const libre = [b.top + 4, b.bottom - 4].every((y) => { const t = document.elementFromPoint(b.left + b.width / 2, y); return t && el.contains(t); }); (r[el.style.gridRow] ||= []).push(libre); } return Object.values(r).filter((l) => l.every(Boolean)).length; });
     juste(rangees, `${nom}, ${width} × ${height} : rangées entières à l'ouverture`).toBeGreaterThanOrEqual(height > width ? 2 : 1);

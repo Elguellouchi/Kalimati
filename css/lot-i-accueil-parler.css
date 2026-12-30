@@ -676,6 +676,10 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
   /* style.css masquait la rangée sur téléphone : la maquette E03 la montre. */
   .talk > .board-scroll > .suggest-row:not([hidden]) { display: flex !important; }
 }
+/* Lot 1 (1.m) : à 320 points, trois mots proposés passent parfois sur deux lignes, et « Oups » descendait. La place des deux lignes est gardée. */
+@media (max-width: 345px) {
+  .talk > .board-scroll > .suggest-row:not([hidden]) { min-height: 164px; align-content: flex-start; }
+}
 
 /* ---------- Rangée d'outils du haut sur téléphone : trois pilules sur une ligne (E01, E02) ---------- */
 @media (max-width: 600px) {
