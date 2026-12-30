@@ -1,0 +1,11 @@
+image 12 · 412x839 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : la page n'a pas bougé : rien de plus dans ce sens
+texte « Recevoir une grille » centre=(206,197)
+texte « Sur l’autre téléphone, touchez « Partager le texte » ou « Partager la grille », puis collez ici le texte ou le » centre=(206,249)
+case « Texte ou lien reçu (une ou plusieurs parties) » centre=(206,358)
+bouton « Importer le texte collé » centre=(135,445)
+bouton « Annuler » centre=(285,445)
+texte « Le QR contient seulement les mots, l’ordre, la taille de la grille et le nom des pictogrammes de la base. Aucu » centre=(206,561)
+texte « Les pictogrammes viennent de la base de ce téléphone (ARASAAC : CC BY-NC-SA, Sergio Palao). » centre=(206,637)
