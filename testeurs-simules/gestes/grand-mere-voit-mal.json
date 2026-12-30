@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "grand-mere-voit-mal",
- "depuis": 17,
+ "depuis": 19,
  "gestes": [
   {
    "do": "defiler",
@@ -77,6 +77,18 @@
   {
    "do": "toucher",
    "texte": "Parler"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "haut"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
   }
  ]
 }
