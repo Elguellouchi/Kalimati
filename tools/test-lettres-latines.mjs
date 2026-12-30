@@ -153,6 +153,12 @@ ok('La même page passe du latin à l’arabe et au français, sans rien perdre'
   assert.equal(await lire('p', '« التفاح » ومن بعد'), '«\u00a0T-\u2060teffa7\u00a0» w mn be3d', 'les guillemets restent avec leur mot');
   assert.equal(await lire('h2', 'كنشوف'), 'Kanchouf', 'un titre a sa majuscule');
   assert.equal(await lire('p', 'baba kaysewwel : « nle3bo ? »'), 'Baba kaysewwel\u00a0: «\u00a0nle3bo\u00a0?\u00a0»', 'une phrase écrite à la main aussi');
+  { // Un morceau en gras au milieu d'une phrase, et l'invite de la barre vide de Parler, montrée par la feuille de style.
+    const x = document.createElement('p'); const gras = document.createElement('b'); gras.append('هاد الليلة'); x.append('ولدك يقدر يقول', gras); x.setAttribute('data-invite', 'لمسو تصويرة باش نبداو');
+    x.childNodes.forEach((c, i) => Object.defineProperty(c, 'previousSibling', { value: x.childNodes[i - 1] || null, configurable: true }));
+    document.body.replaceChildren(x); await ecran.syncArabicScreen('fr'); await ecran.syncArabicScreen('dr');
+    assert.equal(gras.childNodes[0].texte, 'had l-\u2060layla'); assert.ok(!ARABE.test(x.getAttribute('data-invite')), x.getAttribute('data-invite'));
+  }
   assert.equal((await M('modules/texte-dit.js')).noteEcran('n9iyed l-\u2060ghlet')?.lang, 'dr');
   ok('Aucun petit mot ni signe seul en fin de ligne ; phrases et titres ont leur majuscule');
 }
