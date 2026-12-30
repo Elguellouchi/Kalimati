@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "grand-mere-voit-mal",
- "depuis": 3,
+ "depuis": 5,
  "gestes": [
   {
    "do": "toucher",
@@ -18,6 +18,18 @@
   {
    "do": "toucher",
    "texte": "Suivant"
+  },
+  {
+   "do": "toucher",
+   "texte": "Une fille"
+  },
+  {
+   "do": "toucher",
+   "texte": "🥤 Boire"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   }
  ]
 }
