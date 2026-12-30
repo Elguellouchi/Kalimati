@@ -2,12 +2,12 @@
  "testeur_simule": "psychologue",
  "version": "v11.15",
  "navigateur": "webkit",
- "gestes_joues": 13,
- "arret": "« Comportements » n'est pas visible sur cet écran",
+ "gestes_joues": 21,
+ "arret": null,
  "essai_de_sortie": {
-  "https://example.com/": "refusée : Page.goto: Timeout 8000ms exceeded.",
-  "https://api.arasaac.org/": "refusée : Page.goto: Timeout 8000ms exceeded."
+  "https://example.com/": "refusée : Page.goto: Error resolving “example.com”: Temporary failure in name resolution",
+  "https://api.arasaac.org/": "refusée : Page.goto: Error resolving “api.arasaac.org”: Temporary failure in name resolution"
  },
  "adresses_exterieures_demandees": {},
- "secondes": 46
+ "secondes": 44
 }
