@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "enseignante",
- "depuis": 42,
+ "depuis": 47,
  "gestes": [
   {
    "do": "toucher",
@@ -192,6 +192,29 @@
   {
    "do": "toucher",
    "texte": "Terminer la séance"
+  },
+  {
+   "do": "toucher",
+   "texte": "Notes locales"
+  },
+  {
+   "do": "ecrire",
+   "texte": "Pomme a montré oui pendant le livre."
+  },
+  {
+   "do": "toucher",
+   "texte": "Confirmer la fin"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "toucher",
+   "texte": "Ma journée"
   }
  ]
 }
