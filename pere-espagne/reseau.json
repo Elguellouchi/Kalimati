@@ -2,7 +2,7 @@
  "testeur_simule": "pere-espagne",
  "version": "v11.15",
  "navigateur": "webkit",
- "gestes_joues": 1,
+ "gestes_joues": 3,
  "arret": null,
  "essai_de_sortie": {
   "https://example.com/": "refusée : Page.goto: Error resolving “example.com”: Temporary failure in name resolution",
