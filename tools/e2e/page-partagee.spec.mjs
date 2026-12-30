@@ -61,6 +61,8 @@ for (const langue of ['dr', 'fr']) test(`11.19 — la page partagée, ${langue =
     expect(table.nom).toBeGreaterThan(table.nombre);
     const titre = await seule.locator('h1').evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); const [a, b] = [r.getBoundingClientRect(), el.getBoundingClientRect()]; return { aDroite: b.right - a.right, aGauche: a.left - b.left }; });
     expect(titre.aDroite).toBeLessThan(titre.aGauche);
+    // Aucun mot arabe coupé en deux dans une case étroite (« المكا / ن »), aucune date coupée après la barre.
+    expect(await seule.locator('th, td').evaluateAll((cases) => cases.flatMap((el) => { const coupes = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; for (const m of n.data.matchAll(/[^\s]+/g)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if (new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size > 1) coupes.push(m[0]); } } return coupes; }))).toEqual([]);
   }
   expect(await seule.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   await seule.close();

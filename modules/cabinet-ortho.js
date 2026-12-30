@@ -44,7 +44,7 @@ const journalCoupe = () => h('p', { class: 'note' }, 'La famille a arrêté le j
 
 const tableau = (tetes, lignes) => h('div', { class: 'cab-table-scroll' }, h('table', { class: 'esp-table' },
   h('thead', {}, h('tr', {}, tetes.map((texte) => h('th', { scope: 'col' }, texte)))),
-  h('tbody', {}, lignes.map(([nom, ...cases]) => h('tr', {}, h('th', { scope: 'row' }, nom), cases.map((texte) => h('td', { class: texte === PAS_VU ? 'esp-pasvu' : '' }, String(texte))))))));
+  h('tbody', {}, lignes.map(([nom, ...cases]) => h('tr', {}, h('th', { scope: 'row', class: /^\d/.test(nom) ? 'esp-date' : '' }, nom), cases.map((texte) => h('td', { class: texte === PAS_VU ? 'esp-pasvu' : '' }, String(texte))))))));
 const PAS_VU = 'pas encore observé';
 
 function motsBox(detail) {

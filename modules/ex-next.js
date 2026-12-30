@@ -316,7 +316,7 @@ const c8 = () => trialLoop((next) => {
 
 const c9 = choiceGame('C.9', (rand, p, pick) => {
   // L S-06 : le moteur choisit le verbe-cible, parmi ceux qui ont leur enregistrement en darija (Lot AK).
-  const { target: verb, set } = pickSet(pick, rand, VERBS.filter((v) => aSaVoix(exTx(`Qui ${AR.verbLabel(v)} ?`, getActiveLang()))), (v) => v.id, choicesWant('C.9'));
+  const { target: verb, set } = pickSet(pick, rand, DR.verbesPrets(VERBS).filter((v) => aSaVoix(exTx(`Qui ${AR.verbLabel(v)} ?`, getActiveLang()))), (v) => v.id, choicesWant('C.9'));
   return { ask: `Qui ${AR.verbLabel(verb)} ?`, item: verb.id, word: aSaVoix(AR.verbLabel(verb)) ? AR.verbLabel(verb) : null, // un verbe sans son n'est pas répété après le bravo
     choices: set.map((v) => ({ correct: v === verb, render: () => emojiTile(v.emoji) })) };
 });
