@@ -1,11 +1,15 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "enseignante",
- "depuis": 1,
+ "depuis": 2,
  "gestes": [
   {
    "do": "toucher",
    "texte": "AVS, enseignant"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
   }
  ]
 }
