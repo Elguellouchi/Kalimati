@@ -676,25 +676,27 @@ function duSite(cle, adresse, chemin, attendue) {
       const reponse = await fetch(new Request(adresse, { cache: 'no-cache' }));
       if (!reponse.ok) return null;
       const octets = await reponse.arrayBuffer();
-      if (await conforme(octets, attendue)) await (await caches.open(MEDIAS)).put(cle, reponseDe(chemin, octets)).catch(() => {});
+      if (await conforme(octets, attendue)) await Promise.race([caches.open(MEDIAS).then((medias) => medias.put(cle, reponseDe(chemin, octets))).catch(() => {}), delai(4000)]);
       else if (/\.mp3$/.test(chemin)) return null; // le site a déjà une autre version de ce mot, ou une borne wifi répond à sa place : le bon son, ou rien
       return octets;
     })().finally(() => enRoute.delete(cle)));
   }
   return enRoute.get(cle);
 }
+const rendreMedia = (request, chemin, octets) => (request.headers.has('range') && morceau(request, octets, reponseDe(chemin, octets).headers)) || reponseDe(chemin, octets);
 async function media(request, url, chemin, liste) {
   const marque = /[?&]h=([0-9a-f]{8})/.exec(url.search)?.[1];
   const attendue = marque || liste.fichiers[chemin];
   if (!attendue) return null;
   const cle = `${adresseDe(chemin)}?h=${attendue.slice(0, 8)}`;
-  const rendre = (octets) => (request.headers.has('range') && morceau(request, octets, reponseDe(chemin, octets).headers)) || reponseDe(chemin, octets);
+  const rendre = (octets) => rendreMedia(request, chemin, octets);
   const medias = await caches.open(MEDIAS);
   // L'armoire commune, puis les copies d'avant pas encore rangées (jusqu'à la 11.06, un son français y est sans son empreinte).
   for (const [armoire, adresse] of [[medias, cle], [caches, cle], [caches, adresseDe(chemin)]]) {
     const octets = await octetsDe(armoire, adresse);
     if (await conforme(octets, attendue)) return rendre(octets);
   }
+  partiesAuSite.add(request);
   const octets = await duSite(cle, marque ? cle : adresseDe(chemin), chemin, attendue).catch(() => null);
   if (octets) return rendre(octets);
   // Hors ligne : une image d'avant vaut mieux que rien. Un son daté est le bon, ou rien (otherCopy).
@@ -741,15 +743,34 @@ async function repondreLeger(event, request, url) {
 // ouverture. Toujours aucun signe : tout vient du site. Une réponse, même tardive, rend la main à la copie.
 let muette = false;
 let reveillee = false;
+const TARD = 'trop tard';
+const bientot = (copie) => Promise.race([copie, delai(muette ? 0 : 4000, TARD)]);
+// La première vraie réponse. Rien (null) seulement quand toutes ont dit non.
+const premierBon = (promesses) => new Promise((resolve) => { let reste = promesses.length; for (const p of promesses) p.catch(() => null).then((x) => { reste -= 1; if (x || !reste) resolve(x || null); }); });
+// Les images et les sons aussi : sans limite, une carte restait sans image tant que le rangement se taisait. La copie garde la main si elle répond,
+// même tard ; le site n'est demandé qu'après l'attente, une seule fois, et un son daté qui n'est pas le bon n'est jamais joué.
+const partiesAuSite = new WeakSet();
+async function mediaSansAttendre(request, url, chemin, reponse) {
+  const premier = await bientot(reponse);
+  if (premier !== TARD || partiesAuSite.has(request)) return reponse;
+  const marque = /[?&]h=([0-9a-f]{8})/.exec(url.search)?.[1];
+  return premierBon([reponse, fetch(new Request(url.href, { cache: 'no-cache' })).then(async (r) => {
+    if (!r.ok || /html/.test(r.headers.get('content-type') || '')) return null;
+    const octets = await r.arrayBuffer();
+    return !marque || await conforme(octets, marque) ? rendreMedia(request, chemin, octets) : null;
+  })]);
+}
 async function repondreSansAttendre(event, request, url) {
-  if (muette) return null;
   const chemin = cheminDe(url.href);
+  const estMedia = chemin !== null && !CODE.has(chemin) && !isAmazighVoice(request.url);
+  if (muette && !estMedia) return null;
   const reponse = repondreLeger(event, request, url).catch(() => null);
+  if (estMedia) return mediaSansAttendre(request, url, chemin, reponse);
   if (chemin === null || !CODE.has(chemin)) return reponse;
   reponse.then(() => { reveillee = true; muette = false; });
   const page = request.mode === 'navigate';
-  const premier = await Promise.race([reponse, delai(page ? 4000 : reveillee ? 15000 : 8000, 'trop tard')]);
-  if (premier === 'trop tard') { if (!page) muette = true; return null; }
+  const premier = await Promise.race([reponse, delai(page ? 4000 : reveillee ? 15000 : 8000, TARD)]);
+  if (premier === TARD) { if (!page) muette = true; return null; }
   if (page && premier) pageVersion = CACHE_VERSION; // ici seulement : une copie arrivée trop tard n'est pas la page donnée
   return premier;
 }
@@ -774,19 +795,19 @@ async function repondre(event, request, url) {
   }
   if (isStatic(url)) {
     if (!EMPREINTE && /\/voix\/index\.json$/.test(url.pathname)) event.waitUntil(fillVoices());
-    const hit = await caches.match(request);
+    const garde = caches.match(request); const vu = await bientot(garde); const hit = vu === TARD ? undefined : vu;
     if (hit && /[?&]h=/.test(url.search)) return hit; // l'empreinte garantit que c'est le bon son
     const fresh = fetch(request, { cache: 'no-cache' }).then((r) => saveCopy(request, r));
     if (hit) { event.waitUntil(fresh.catch(() => {})); return hit; }
     // v10.5 : un son ou une image manquante hors ligne renvoie une vraie erreur (plus la page d'accueil à la place).
-    return fresh.catch(async () => (await otherCopy(request.url)) || new Response('', { status: 503, statusText: 'Offline' }));
+    return fresh.catch(async () => (await garde) || (await otherCopy(request.url)) || new Response('', { status: 503, statusText: 'Offline' }));
   }
   const page = request.mode === 'navigate';
   const version = page ? CACHE_VERSION : pageVersion;
   const give = (response, from = version) => { if (page) pageVersion = from; return response; };
   if (Date.now() < slowUntil) {
-    const copy = await rightCopy(request, url, version);
-    if (copy) return give(copy);
+    const copy = await bientot(rightCopy(request, url, version));
+    if (copy && copy !== TARD) return give(copy);
   }
   let found = version;
   const begun = fetch(request, { cache: 'no-cache' });
@@ -805,7 +826,10 @@ async function repondre(event, request, url) {
   if (first === 'slow') slowUntil = Date.now() + SLOW_MS;
   else if (first && first.ok) return give(first, found);
   // Trop lent, hors ligne, ou site en panne (erreur) : la copie gardée d'abord.
-  const copy = await rightCopy(request, url, version);
+  // Le rangement peut se taire : si le fichier du site arrive en entier pendant ce temps, c'est lui qui répond.
+  const garde = rightCopy(request, url, version);
+  const copy = await Promise.race([garde, network.catch(() => null).then((r) => (r?.ok ? { site: r } : garde))]);
+  if (copy?.site) return give(copy.site, found);
   if (copy) { event.waitUntil(network.catch(() => {})); return give(copy); }
   if (first && first !== 'slow') return first;
   // v10.17 : sans copie gardée, le réseau ne peut plus bloquer indéfiniment l'ouverture
