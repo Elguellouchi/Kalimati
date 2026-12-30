@@ -4,7 +4,7 @@
 
 Partie de la 11.15 (`site-cloudflare`, c0d46db). Les numéros 11.16 et 11.17 restent réservés au secours.
 
-Les demandes d'Aziz, le 30 décembre 2026 : « Lance lot 1 », points 1.a à 1.g du projet d'amélioration. Puis « Oui, ajoute-la », pour le point 1.h.
+Les demandes d'Aziz, le 30 décembre 2026 : « Lance lot 1 », points 1.a à 1.g du projet d'amélioration. Puis « Oui, ajoute-la », pour le point 1.h. Puis « Oui, les quatre », pour les points 1.i à 1.l.
 
 ## Ce qui change pour la famille
 - **1.a** L'assistant ne demande plus de « code Bêta ». Le bouton « Inviter l'AVS / l'Orthophoniste » est parti. Un ancien lien s'ouvre toujours : il dit qu'il ne contient pas de progrès, et montre le bon chemin.
@@ -15,8 +15,12 @@ Les demandes d'Aziz, le 30 décembre 2026 : « Lance lot 1 », points 1.a à 1.g
 - **1.f** La sauvegarde donne le nom du fichier et où le chercher. Elle dit si les photos et les voix sont dedans. Elle est datée seulement quand l'adulte touche « Je l'ai trouvé ». Au retour, Kalimati demande « fille ou garçon ».
 - **1.g** Neuf petits défauts sont corrigés (liste plus bas).
 - **1.h** Une sauvegarde sans les photos ni les voix le dit partout, même le lendemain : « Sauvegardé, sans les photos ni les voix ». Le rappel les ajoute en un geste. « Plus tard » laisse sept jours. Une famille sans photo ni voix à elle ne voit aucune alerte.
+- **1.i** ▶ reste toujours à la même place, phrase vide ou non. La croix ne pousse plus rien en arrivant.
+- **1.j** Sur Android, cadenas ouvert ou dans « Je montre », la page monte où que le doigt se pose, cartes comprises.
+- **1.k** Un double toucher sur « ＋ Noter » n'écrit plus de note. Rien ne se choisit dans une fenêtre qui vient de s'ouvrir sous le doigt.
+- **1.l** Une page s'ouvre en haut. Une note, une photo reçue ou une relecture des données ne la font pas bouger.
 
-Côté enfant, rien d'autre que 1.e ne change. Aucun rouge, aucun mot médical, aucune nouvelle voix, aucune nouvelle demande à internet.
+Côté enfant, rien d'autre que 1.e, 1.i et 1.l ne change. Aucun rouge, aucun mot médical, aucune nouvelle voix, aucune nouvelle demande à internet.
 
 ## Les causes, et les cas pareils trouvés
 | Point | Cause | Aussi corrigé, car même cause |
@@ -28,6 +32,18 @@ Côté enfant, rien d'autre que 1.e ne change. Aucun rouge, aucun mot médical, 
 | 1.e | Progrès et le cabinet se redessinaient sur place, avec une phrase pour adulte. | Sept fenêtres d'adulte : « Sur moi » (côté adulte), carnet du jour, « ＋ Noter », résumé, objectifs de la période, fiches conseils, une fiche conseil. Et une fenêtre encore en train d'arriver quand le cadenas se ferme. |
 | 1.h | La date de sauvegarde était écrite seule. Six endroits la lisaient, chacun avec sa phrase. | La case « Inclure exceptionnellement… » décourageait : elle dit « Ajouter aussi les photos et les voix », toujours vide au départ. L'accueil et Progrès, déjà ouverts, ne changeaient pas après une sauvegarde. |
 | 1.f | Le navigateur ne dit jamais où le fichier est rangé. L'écran l'affirmait, et datait la sauvegarde. La restauration marquait l'accueil guidé comme fait, seul endroit qui posait la question. | Huit phrases du même genre : fiche, plan, grille, voix, clé de secours, sauvegarde chiffrée, réglages. |
+| 1.i | La croix sortait de la ligne quand la phrase était vide. Elle revenait avec le premier mot, et poussait ▶ vers la gauche. | Sur tablette, « ↩ » et « ✕ ? » étaient plus étroits que « Effacer » : ▶ glissait aussi. |
+| 1.j | La zone des cartes gardait le doigt pour elle, même quand c'est la page qui défile. Chrome bloque alors la page depuis sa version 144. | « Je montre », cadenas ouvert et cadenas fermé. |
+| 1.k | La liste s'ouvre sous le doigt, et le 2e toucher tombe sur un choix qui agit tout de suite. | Dix endroits : « ＋ Noter » et carnet du jour, objectifs et fiches conseils, choix de la langue, routine, photo d'une image, autocollants, « Je l'ai trouvé », « Retirer ce plan », les deux premiers démarrages, l'assistant. |
+| 1.l | Un autre écran était dessiné sans remonter la page. | Le cadenas : l'enfant voit le haut de son accueil. Un onglet touché depuis un jeu du même espace. |
+
+## Le point 1.i en détail
+- **La place choisie est celle que l'enfant connaît déjà**, quand sa phrase a des mots. La croix, invisible, garde la sienne. Elle ne peut ni se toucher, ni être lue, ni être choisie au contacteur.
+- **Le texte « Touchez une image pour commencer » a moins de place.** Il passe sur quatre lignes au plus sur un très petit téléphone. Avec le bouton de la deuxième langue, il devient 👆 sous 400 points de large.
+
+## Le point 1.k en détail
+- Un toucher ne compte pas s'il arrive moins de 0,6 seconde après le précédent, au même endroit, sur un autre bouton venu prendre sa place.
+- Un choix fait ailleurs, un instant plus tard, au clavier ou au contacteur marche du premier coup.
 
 ## Le point 1.h en détail
 - **Une seule règle** (`modules/backup-reminder.js`), quatre réponses : jamais, complète, sans, inconnue. Une seule lecture et une seule écriture (`modules/etat-sauvegarde.js`). Les six endroits et les deux façons de sauvegarder passent par là. Aucun septième endroit ne lit la date.
@@ -49,7 +65,7 @@ Côté enfant, rien d'autre que 1.e ne change. Aucun rouge, aucun mot médical, 
 9. **N° 22** La ligne d'un enfant, au cabinet, gardait du français en arabe et en darija.
 
 ## Exigences faites
-- Les huit points, avec pour chacun un essai qui échoue sur la 11.15 et passe sur la 11.18.
+- Les douze points, avec pour chacun un essai qui échoue sur la 11.15 et passe sur la 11.18.
 - Une famille qui a déjà un code ou un ancien lien ne perd rien, et ne reste pas bloquée.
 - Une sauvegarde de 2025, inventée, se restaure toujours.
 - Chaque phrase nouvelle existe en français, darija (deux écritures) et arabe.
@@ -59,6 +75,7 @@ Côté enfant, rien d'autre que 1.e ne change. Aucun rouge, aucun mot médical, 
 - **Défaut n° 12** : il attend le choix C4 d'Aziz.
 - **« Envoyer mon retour Bêta »** et les deux phrases du premier démarrage : prévus au lot 5.
 - **« Options adultes » dans Parler** : prévu au lot 2.
+- **1.j** n'est pas prouvé sur un vrai téléphone Android. Seul un vrai doigt le dira.
 
 ## Défauts qui restent, vus pendant ce lot (4)
 1. Le défaut n° 12, ci-dessus.
@@ -67,10 +84,11 @@ Côté enfant, rien d'autre que 1.e ne change. Aucun rouge, aucun mot médical, 
 4. « Importer une grille » montre deux fois la même petite image devant son nom. Déjà ainsi en 11.15.
 
 ## Tests lancés et résultat
-- `npm test` : 160 contrôles, tous bons (157 avant ce lot, plus trois nouveaux).
+- `npm test` : 161 contrôles, tous bons (157 avant ce lot, plus quatre nouveaux).
 - `tools/test-lot-1-reparations.mjs` : 17 parties, 2 309 vérifications. Sur la 11.15, les 17 échouent.
 - `tools/test-lot-1-cadenas.mjs` : 54 vérifications. Sur la 11.15, 23 échouent.
 - `tools/test-lot-1-sauvegarde.mjs` (1.h) : 11 parties, 338 vérifications. Sur la 11.15, les 11 échouent.
+- `tools/test-lot-1-gestes.mjs` (1.i à 1.l) : 56 vérifications. Sur la 11.15, 27 échouent.
 - `tools/e2e/lot-1-reparations.spec.mjs` : 8 essais dans de vrais navigateurs, sur les machines de GitHub. Sur la 11.15, les 8 échouent.
 - Premier passage complet des navigateurs : 1 173 essais bons, 31 rouges. Aucun n'était un défaut de Kalimati : 5 anciens essais attendaient les phrases d'avant, 3 essais neufs allaient trop vite. Ils sont mis à jour, sans être affaiblis.
 - Passage complet avec les points 1.a à 1.g (ecd2319) : 1 204 essais bons, aucun rouge, six machines.
