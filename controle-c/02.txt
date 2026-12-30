@@ -1,10 +1,14 @@
 image 02 · 320x568 · téléphone 1
-geste : {"do": "toucher", "texte": "Commencer maintenant"}
+geste : {"do": "toucher", "texte": "🇫🇷 Français"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : button « Commencer maintenant »
-bouton « Plus tard » centre=(270,54)
-texte « Quelle langue parlez-vous à la maison ? » centre=(160,165)
-texte « Vous pourrez changer plus tard. » centre=(160,224)
-bouton « 🇫🇷 Français La grille en français » centre=(160,287)
-bouton « 🇲🇦 Darija بالعربية · écriture arabe » centre=(160,359)
-bouton « 🌙 العربية Arabe littéraire » centre=(160,431)
+À CÔTÉ : toucher reçu par : button « 🇫🇷FrançaisLa grille en français »
+bouton « Retour » centre=(278,54)
+texte « Choisissez 1 à 3 mots pour commencer » centre=(160,165)
+bouton « 👩 Maman ماما » centre=(57,268)
+bouton « 🍽️ Manger ناكل » centre=(160,268)
+bouton « 🥤 Boire نشرب » centre=(263,268)
+bouton « 🚽 Toilettes طواليط » centre=(57,378)
+bouton « 🧸 Jouer نلعب » centre=(160,378)
+bouton « ✋ Fini صافي » centre=(263,378)
+texte « 0 mot sur 3 » centre=(63,473)
+bouton « Suivant » centre=(160,533)

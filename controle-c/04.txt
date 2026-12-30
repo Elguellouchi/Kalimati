@@ -1,14 +1,11 @@
 image 04 · 320x568 · téléphone 1
-geste : {"do": "toucher", "texte": "🥤 Boire"}
+geste : {"do": "toucher", "texte": "Suivant"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : button « 🥤Boireنشرب »
-bouton « Retour » centre=(278,54)
-texte « Choisissez 1 à 3 mots pour commencer » centre=(160,165)
-bouton « 👩 Maman ماما » centre=(57,268)
-bouton « 🍽️ Manger ناكل » centre=(160,268)
-bouton « 🥤 Boire نشرب » centre=(263,268)
-bouton « 🚽 Toilettes طواليط » centre=(57,378)
-bouton « 🧸 Jouer نلعب » centre=(160,378)
-bouton « ✋ Fini صافي » centre=(263,378)
-texte « 1 mot sur 3 » centre=(62,473)
-bouton « Suivant » centre=(160,533)
+À CÔTÉ : toucher reçu par : button#onb-next « Suivant »
+texte « La grille de mon enfant est prête » centre=(160,145)
+texte « Touchez une image pour entendre le mot. Les photos viendront après. » centre=(160,214)
+texte « Votre enfant est une fille ou un garçon ? » centre=(160,293)
+bouton « Une fille » centre=(58,352)
+bouton « Un garçon » centre=(143,352)
+texte « Pour dire « contente » ou « content ». » centre=(160,383)
+texte « 🥤 Boire نشرب » centre=(68,498)
