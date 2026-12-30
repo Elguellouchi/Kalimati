@@ -1,15 +1,15 @@
 image 13 · 393x727 · téléphone 1
-geste : {"do": "toucher", "texte": "Enregistrer"}
-GESTE IMPOSSIBLE : « Enregistrer » n'est pas visible sur cet écran. Le parcours s'arrête ici.
+geste : {"do": "defiler", "sens": "bas"}
 la page elle-même ne défile pas (une partie peut défiler)
-case « Ligne » (valeur : 1) centre=(121,75)
-case « Colonne » (valeur : 1) centre=(272,75)
-bouton « Masquer (la place reste vide) » (valeur : off) centre=(196,127)
-texte « Vidéo courte (3 à 5 s, pour un verbe ou un geste) » centre=(196,187)
-bouton « Retirer la vidéo de la carte » centre=(88,313)
-texte « Votre voix » centre=(87,375)
-bouton « ▶ Voix par défaut » centre=(125,447)
-bouton « 🎙️ Remplacer par ma voix » centre=(154,517)
-bouton « ▶ Ma voix » centre=(99,587)
-bouton « ✕ » centre=(176,587)
-bouton « ▶ Voix par défaut » centre=(125,687)
+texte « Votre voix » centre=(87,87)
+bouton « ▶ Voix par défaut » centre=(125,159)
+bouton « 🎙️ Remplacer par ma voix » centre=(154,229)
+bouton « ▶ Ma voix » centre=(99,299)
+bouton « ✕ » centre=(176,299)
+bouton « ▶ Voix par défaut » centre=(125,399)
+bouton « 🎙️ Remplacer par ma voix » centre=(154,469)
+bouton « ▶ Ma voix » centre=(99,539)
+bouton « ✕ » centre=(176,539)
+bouton « Supprimer cette carte » centre=(93,649)
+bouton « Annuler les modifications » centre=(192,649)
+bouton « Enregistrer la carte » centre=(298,649)
