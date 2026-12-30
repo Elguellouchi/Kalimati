@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-rouge-vert",
- "depuis": 24,
+ "depuis": 27,
  "gestes": [
   {
    "do": "toucher",
@@ -107,6 +107,10 @@
   {
    "do": "toucher",
    "texte": "Enregistrer le mot"
+  },
+  {
+   "do": "attendre",
+   "s": 2
   }
  ]
 }
