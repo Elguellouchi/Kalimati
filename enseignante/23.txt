@@ -1,0 +1,10 @@
+image 23 · 1024x640 · téléphone 1
+geste : {"do": "toucher", "texte": "🔄 Remplacer par…"}
+la page elle-même ne défile pas (une partie peut défiler)
+texte « 🔄 Remplacer « Se lever » » centre=(512,58)
+texte « Si une activité n’est pas possible (ex. météo, imprévu), remplacez-la à l’avance pour éviter toute frustration » centre=(512,104)
+texte « 1. Choisir une activité prête en 1 clic : » centre=(512,165)
+bouton « 🌳 Sortie au parc / jardin » centre=(378,286)
+bouton « 🧩 Jeu calme / Puzzle à la maison » centre=(646,286)
+bouton « 🎨 Dessin, peinture et coloriage » centre=(378,455)
+bouton « 👩‍🍳 Faire un gâteau / pâtisserie en famille » centre=(646,455)
