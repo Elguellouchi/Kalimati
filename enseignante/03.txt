@@ -1,0 +1,11 @@
+image 03 · 1024x640 · téléphone 1
+geste : {"do": "toucher", "texte": "La journée en images"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « Retour » centre=(920,54)
+texte « AVS, enseignant ou éducateur » centre=(512,149)
+texte « Par où voulez-vous commencer ? » centre=(512,187)
+bouton « La grille de l’enfant Les images pour parler. » centre=(512,244)
+bouton « La journée en images Routine et étapes de la classe. » centre=(512,316)
+bouton « Noter une séance à l’école Compter les demandes, lieu « école » déjà choisi. » centre=(512,388)
+bouton « Cacher les jeux pendant la classe Seules la grille, la journée et les émotions restent visibles. » (valeur : on) centre=(512,461)
+bouton « Suivant » centre=(512,540)
