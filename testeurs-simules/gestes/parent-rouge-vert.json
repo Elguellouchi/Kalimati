@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-rouge-vert",
- "depuis": 13,
+ "depuis": 16,
  "gestes": [
   {
    "do": "toucher",
@@ -59,6 +59,18 @@
   {
    "do": "toucher",
    "texte": "Réglages parent"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "haut"
+  },
+  {
+   "do": "toucher",
+   "texte": "Carnet du jour"
   },
   {
    "do": "defiler",
