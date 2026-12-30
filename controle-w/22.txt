@@ -1,0 +1,23 @@
+image 22 · 393x727 · téléphone 1
+geste : {"do": "toucher", "texte": "Jeux"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Jeux »
+bouton « Langue : Français. Changer de langue » centre=(346,44)
+bouton « Toilettes, 0 sur 4 » centre=(61,116)
+bouton « Pause » centre=(166,116)
+bouton « Aide » centre=(270,116)
+bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(353,116)
+texte « Jeux » centre=(196,178)
+texte « Choisis une activité avec mon enfant » centre=(196,209)
+bouton « Mon jardin de récompenses » centre=(341,257)
+bouton « 👀 Je regarde Reconnaître les objets de la maison » centre=(103,341)
+bouton « 🙌 J’imite Faire pareil » centre=(290,341)
+bouton « 🗣️ Je parle Demander » centre=(103,448)
+bouton « 🍽️ Je fais seule Routines » centre=(290,448)
+bouton « 🤝 Avec les autres Social » centre=(103,552)
+bouton « 🔤 Lettres et nombres École » centre=(290,552)
+bouton « Accueil » centre=(36,690)
+bouton « Parler » centre=(100,690)
+bouton « Jeux » centre=(164,690)
+bouton « Ma journée » centre=(229,690)
+bouton « Émotions » centre=(293,690)
