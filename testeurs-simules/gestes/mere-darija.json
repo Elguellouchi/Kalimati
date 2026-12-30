@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "mere-darija",
- "depuis": 0,
+ "depuis": 5,
  "gestes": [
   {
    "do": "toucher",
@@ -20,17 +20,26 @@
    "texte": "التالي"
   },
   {
+   "do": "toucher",
+   "texte": "ولد"
+  },
+  {
+   "do": "toucher",
+   "texte": "وريني الشبكة"
+  },
+  {
+   "do": "toucher",
+   "texte": "ناكل"
+  },
+  {
    "do": "tenir",
-   "x": 350,
-   "y": 80,
+   "x": 40,
+   "y": 116,
    "s": 3.5
   },
   {
-   "do": "internet",
-   "etat": "coupe"
-  },
-  {
-   "do": "quitter_revenir"
+   "do": "defiler",
+   "sens": "bas"
   }
  ]
 }
