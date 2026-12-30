@@ -1,0 +1,17 @@
+image 52 · 320x658 · téléphone 1
+geste : {"do": "toucher", "texte": "دفتر اليوم"}
+la page elle-même ne défile pas (une partie peut défiler)
+texte « دفتر النهار » centre=(223,42)
+texte « آخر 14 نهار، فهاد الجهاز. » centre=(223,64)
+bouton « سد » centre=(50,50)
+case « فلتر حسب العنصر » (valeur : الكل) (choix : الكل | التغييرات | نعس مزيان | ليلة صعيبة | لحظة صعيبة | كلمة جديدة | تواصل مزيان | المدرسة | الماكلة | الصحة | تغيير فالصحة (دوا، روتين) | تغيير فالمدرسة (دخول، مرافق جديد) | تغيير فالدار (نقلة، مولود، سفر) | العطلة | تغيير آخر) centre=(160,114)
+case « الفترة » (valeur : 14 نهار) (choix : 14 نهار | 120 نهار | الدفتر كامل) centre=(160,168)
+bouton « صدّرو CSV » centre=(244,222)
+bouton « زيدو الملاحظات » (valeur : off) centre=(116,222)
+texte « 2026-12-30 » centre=(160,275)
+bouton « بدلو الكلمة » centre=(222,372)
+bouton « حيّدو » centre=(139,372)
+texte « note de la famille à ne jamais envoyer » centre=(160,484)
+bouton « بدلو الكلمة » centre=(222,536)
+bouton « حيّدو » centre=(139,536)
+texte « 2026-12-25 » centre=(160,610)

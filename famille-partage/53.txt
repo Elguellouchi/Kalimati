@@ -1,0 +1,14 @@
+image 53 · 320x658 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+texte « note de la famille à ne jamais envoyer » centre=(160,48)
+bouton « بدلو الكلمة » centre=(222,100)
+bouton « حيّدو » centre=(139,100)
+texte « 2026-12-25 » centre=(160,174)
+bouton « بدلو الكلمة » centre=(222,271)
+bouton « حيّدو » centre=(139,271)
+texte « 2026-12-21 » centre=(160,345)
+texte « note de la famille à ne jamais envoyer » centre=(160,437)
+bouton « بدلو الكلمة » centre=(222,489)
+bouton « حيّدو » centre=(139,489)
+texte « 2026-12-20 » centre=(160,562)
