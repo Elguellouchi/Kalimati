@@ -1,0 +1,19 @@
+image 01 · 320x658 · téléphone 1
+geste : {"do": "tenir", "texte": "وضع الوالدين مقفل", "s": 3.5}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : div « الأدوات »
+bouton « إعدادات الوالدين » centre=(233,30)
+bouton « طواليط، 0 من 4 » centre=(253,130)
+bouton « وضع الوالدين مفتوح: المسوا للقفل » centre=(171,130)
+bouton « النسخة الاحتياطية · لا توجد بعد » centre=(191,80)
+texte « وضع الوالدين مفتوح · يمكن للطفل رؤية هذه الشاشة » centre=(160,194)
+bouton « سجلو لحظة من النهار » centre=(252,362)
+bouton « السلام بنتي ! شنو غادي نديرو اليوم؟ » centre=(160,448)
+bouton « نهضر بالبطاقات و الصوت » centre=(238,555)
+bouton « لعب لعب باش نتعلم » centre=(82,555)
+bouton « الدار » centre=(30,622)
+bouton « نهضر » centre=(82,622)
+bouton « لعب » centre=(134,622)
+bouton « نهاري » centre=(186,622)
+bouton « إحساس » centre=(238,622)
+bouton « تقدم » centre=(290,622)

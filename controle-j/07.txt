@@ -1,0 +1,18 @@
+image 07 · 320x658 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « اللغة: الدارجة. تغيير اللغة » centre=(97,44)
+bouton « إعدادات الوالدين » centre=(233,110)
+bouton « طواليط، 0 من 4 » centre=(253,210)
+bouton « وضع الوالدين مفتوح: المسوا للقفل » centre=(171,210)
+bouton « النسخة الاحتياطية · لا توجد بعد » centre=(191,160)
+bouton « الكل 134 » centre=(259,398)
+bouton « جار العمل عليه 0 » centre=(118,398)
+bouton « المحققة 0 » centre=(252,450)
+texte « 📈 التطور خلال 7 أيام (المحاولات والاستقلالية) » centre=(160,527)
+bouton « الدار » centre=(30,622)
+bouton « نهضر » centre=(82,622)
+bouton « لعب » centre=(134,622)
+bouton « نهاري » centre=(186,622)
+bouton « إحساس » centre=(238,622)
+bouton « تقدم » centre=(290,622)
