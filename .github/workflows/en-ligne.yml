@@ -1,0 +1,90 @@
+name: La 11.18 en ligne
+# Branche de contrôle, jamais à fusionner. [repetition] : tout sur la machine d'essai. [passage] et [enligne] : app.kalimati.ma, sur le « Oui, vérifie le site » d'Aziz (30/12, 18 h 29).
+# Appareils vides et dossiers inventés seulement. Aucune écriture vers le site ; toute demande vers un autre site est refusée.
+on:
+  push:
+    branches: [essai-en-ligne-11.18]
+permissions:
+  contents: write
+env:
+  ZZ_ANCIENNE: v11.15
+  ZZ_NEUVE: v11.18
+jobs:
+  repetition:
+    if: ${{ contains(github.event.head_commit.message, '[repetition]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { ZZ_REPETITION: '1', ZZ_DE: c0d46db764b511de0723d625a95f7b97e72973b4, ZZ_VERS: 51bfe80210a13ddae7a1755e7aa7aa480df6600a }
+    strategy: { fail-fast: false, matrix: { projet: [pixel-5-chromium, iphone-13-webkit] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: (node tools/e2e/zz-serveur.mjs > /tmp/serveur.txt 2>&1 &) ; for i in $(seq 1 90); do grep -q PRÊT /tmp/serveur.txt && break; sleep 2; done; grep -q PRÊT /tmp/serveur.txt
+      - run: PHASE=avant npx playwright test --config tools/e2e/zz.config.mjs zz-passage --project=${{ matrix.projet }} --retries=0
+      - run: touch /tmp/zz-bascule && node tools/e2e/zz-attendre.mjs
+      - run: PHASE=apres npx playwright test --config tools/e2e/zz.config.mjs zz-passage --project=${{ matrix.projet }} --retries=0
+      - if: ${{ !cancelled() }}
+        run: PHASE=son npx playwright test --config tools/e2e/zz.config.mjs zz-passage --project=${{ matrix.projet }} --retries=0
+      - if: ${{ !cancelled() }}
+        run: npx playwright test --config tools/e2e/zz.config.mjs zz-parler --project=${{ matrix.projet }} --retries=0
+      - if: ${{ always() }}
+        run: |
+          [ -d /tmp/images ] || exit 0
+          cd /tmp/images && git init -q -b "sortie-en-ligne-11.18-${GITHUB_RUN_NUMBER}-${{ matrix.essai || 'repetition' }}-${{ matrix.projet }}"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Images du contrôle ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})"
+          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "sortie-en-ligne-11.18-${GITHUB_RUN_NUMBER}-${{ matrix.essai || 'repetition' }}-${{ matrix.projet }}"
+  passage:
+    if: ${{ contains(github.event.head_commit.message, '[passage]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy: { fail-fast: false, matrix: { projet: [pixel-5-chromium, iphone-13-webkit], pause: [0, 60, 180], include: [{ projet: iphone-13-webkit, pause: 20 }, { projet: iphone-13-webkit, pause: 90 }] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: node tools/e2e/zz-qui-repond.mjs
+      - run: PHASE=avant npx playwright test --config tools/e2e/zz.config.mjs zz-passage --project=${{ matrix.projet }} --retries=0
+      - run: node tools/e2e/zz-attendre.mjs && sleep ${{ matrix.pause }}
+      - run: PHASE=apres npx playwright test --config tools/e2e/zz.config.mjs zz-passage --project=${{ matrix.projet }} --retries=0
+      - if: ${{ !cancelled() }}
+        run: PHASE=son npx playwright test --config tools/e2e/zz.config.mjs zz-passage --project=${{ matrix.projet }} --retries=0
+  fichiers:
+    if: ${{ contains(github.event.head_commit.message, '[enligne]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/e2e/zz-qui-repond.mjs
+      - run: node tools/e2e/zz-en-ligne.mjs
+  navigateurs:
+    if: ${{ contains(github.event.head_commit.message, '[enligne]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { projet: [pixel-5-chromium, iphone-13-webkit], essai: [zz-en-ligne, zz-parler, zz-lot-1] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: node tools/e2e/zz-qui-repond.mjs
+      - run: npx playwright test --config tools/e2e/zz.config.mjs ${{ matrix.essai }} --project=${{ matrix.projet }} --retries=0
+      - if: ${{ always() }}
+        run: |
+          [ -d /tmp/images ] || exit 0
+          cd /tmp/images && git init -q -b "sortie-en-ligne-11.18-${GITHUB_RUN_NUMBER}-${{ matrix.essai || 'repetition' }}-${{ matrix.projet }}"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Images du contrôle ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})"
+          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "sortie-en-ligne-11.18-${GITHUB_RUN_NUMBER}-${{ matrix.essai || 'repetition' }}-${{ matrix.projet }}"
