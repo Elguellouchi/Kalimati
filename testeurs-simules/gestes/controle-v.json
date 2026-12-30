@@ -1,0 +1,126 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-v",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Orthophoniste"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "tenir",
+   "texte": "Ouvrir mon espace",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Importer une fiche"
+  },
+  {
+   "do": "toucher",
+   "texte": "📂 Choisir un fichier"
+  },
+  {
+   "do": "fichier",
+   "nom": "Fiche-exemple-KALI-7Q4M-complete.json"
+  },
+  {
+   "do": "toucher",
+   "texte": "Séances"
+  },
+  {
+   "do": "toucher",
+   "texte": "Nouvelle fiche reçue"
+  },
+  {
+   "do": "toucher",
+   "texte": "📂 Choisir un fichier"
+  },
+  {
+   "do": "fichier",
+   "nom": "Fiche-exemple-KALI-9TR2.json"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Annuler"
+  },
+  {
+   "do": "toucher",
+   "texte": "← Cabinet"
+  },
+  {
+   "do": "chercher",
+   "texte": "KALI-7Q4M"
+  },
+  {
+   "do": "toucher",
+   "texte": "KALI-7Q4M"
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages du dossier"
+  },
+  {
+   "do": "chercher",
+   "texte": "Retirer du cabinet"
+  },
+  {
+   "do": "double",
+   "texte": "Retirer du cabinet",
+   "ms": 80
+  },
+  {
+   "do": "attendre",
+   "s": 2
+  },
+  {
+   "do": "toucher",
+   "texte": "Confirmer le retrait"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "+ Créer un dossier"
+  },
+  {
+   "do": "toucher",
+   "texte": "Code déjà utilisé par la famille"
+  },
+  {
+   "do": "ecrire",
+   "texte": "KALI-7Q4M"
+  },
+  {
+   "do": "double",
+   "texte": "Créer le dossier",
+   "ms": 60
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "← Cabinet"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  }
+ ]
+}
