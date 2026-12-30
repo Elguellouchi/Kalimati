@@ -2,12 +2,12 @@
  "testeur_simule": "orthophoniste",
  "version": "v11.15",
  "navigateur": "chromium",
- "gestes_joues": 14,
- "arret": null,
+ "gestes_joues": 16,
+ "arret": "« Communication » n'est pas visible sur cet écran",
  "essai_de_sortie": {
   "https://example.com/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://example.com/",
   "https://api.arasaac.org/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://api.arasaac.org/"
  },
  "adresses_exterieures_demandees": {},
- "secondes": 26
+ "secondes": 30
 }
