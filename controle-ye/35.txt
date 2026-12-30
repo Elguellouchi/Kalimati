@@ -1,6 +1,6 @@
 image 35 · 480x1040 · téléphone 2
 geste : {"do": "chercher", "texte": "Appliquer"}
-GESTE IMPOSSIBLE : « Appliquer » introuvable jusqu'en bas (5 défilements). Le parcours s'arrête ici.
+GESTE IMPOSSIBLE : « Appliquer » introuvable jusqu'en bas (4 défilements). Le parcours s'arrête ici.
 la page elle-même ne défile pas (une partie peut défiler)
 bouton « Langue : Français. Changer de langue » centre=(433,44)
 bouton « Réglages parent » centre=(84,110)
