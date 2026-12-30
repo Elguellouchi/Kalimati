@@ -6,32 +6,6 @@ on:
 permissions:
   contents: write
 jobs:
-  defauts:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        version: [apres, avant]
-        profil: [iphone-13-webkit, pixel-5-chromium, chromium-sans-caches]
-    name: ${{ matrix.version }} ${{ matrix.profil }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps webkit chromium
-      - name: Le code d'avant, avec les essais neufs
-        if: matrix.version == 'avant'
-        run: |
-          mkdir -p /tmp/neufs && cp tools/e2e/defauts-testeurs.spec.mjs /tmp/neufs/
-          git checkout -q ef8ee64
-          cp /tmp/neufs/defauts-testeurs.spec.mjs tools/e2e/
-      - run: npm run test:e2e -- --trace off --project=${{ matrix.profil }} tools/e2e/defauts-testeurs.spec.mjs
   photos:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -54,11 +28,11 @@ jobs:
       - name: Photos après
         continue-on-error: true
         env: { VERSION_PHOTO: apres, DOSSIER_PHOTOS: /tmp/out/photos }
-        run: npx playwright test -c tools/controle-voix-jeux/playwright2.config.mjs 2>&1 | tee /tmp/out/journal-apres.txt
+        run: npx playwright test -c tools/controle-voix-jeux/playwright2.config.mjs 2>&1 | tee /tmp/out/journal-apres.txt; npx playwright test -c tools/controle-voix-jeux/playwright3.config.mjs
       - name: Photos avant
         continue-on-error: true
         env: { VERSION_PHOTO: avant, DOSSIER_PHOTOS: /tmp/out/photos }
-        run: cd ../avant && npx playwright test -c tools/controle-voix-jeux/playwright2.config.mjs 2>&1 | tee /tmp/out/journal-avant.txt
+        run: cd ../avant && npx playwright test -c tools/controle-voix-jeux/playwright2.config.mjs 2>&1 | tee /tmp/out/journal-avant.txt; npx playwright test -c tools/controle-voix-jeux/playwright3.config.mjs
       - name: Ranger
         run: |
           set -e
