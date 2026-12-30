@@ -1,0 +1,22 @@
+image 16 · 390x664 · téléphone 1
+geste : {"do": "mesurer"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : mesure : {"langue_du_telephone": "fr-FR", "en_ligne": true, "page": "fr-FR", "sens": "ltr", "heure": "Wed Dec 30 2026 17:39:47", "descendu": "", "au_milieu": ["DIV grid auto", "NAV spaces auto"]}
+bouton « Langue : Français. Changer de langue » centre=(343,44)
+bouton « Toilettes, 0 sur 4 » centre=(61,117)
+bouton « Pause » centre=(164,117)
+bouton « Aide » centre=(267,117)
+bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(350,117)
+texte « Parler » centre=(195,165)
+bouton « ⭐ Mes mots » centre=(79,211)
+bouton « 🍽️ Manger » centre=(208,211)
+bouton « 🥤 Boire » centre=(318,211)
+bouton « Je veux · بغيت » centre=(102,352)
+bouton « Oui · اه » centre=(288,352)
+bouton « Non · لا » centre=(102,565)
+bouton « Encore · زيد » centre=(288,565)
+bouton « Accueil » centre=(36,628)
+bouton « Parler » centre=(99,628)
+bouton « Jeux » centre=(163,628)
+bouton « Ma journée » centre=(227,628)
+bouton « Émotions » centre=(290,628)
