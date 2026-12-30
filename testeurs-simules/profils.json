@@ -311,6 +311,16 @@
    "reglages": {
     "clics": true
    }
+  },
+  {
+   "id": "controle-x",
+   "telephone": "iPhone 13",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
   }
  ]
 }
