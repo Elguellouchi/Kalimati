@@ -93,6 +93,7 @@ export function telephone(depart, { place = Infinity } = {}) {
     if (typeof effet === 'number') return new Response('panne', { status: effet });
     const corps = effet instanceof Buffer ? effet : t.site.fichiers.get(chemin);
     if (!corps) return new Response('absent', { status: 404 });
+    if (effet === 'traine') return new Response(new ReadableStream({ start(c) { c.enqueue(new Uint8Array(corps.subarray(0, corps.length >> 1))); } })); // il commence, puis plus rien
     if (effet === 'moitie') return new Response(new ReadableStream({ start(c) { c.enqueue(new Uint8Array(corps.subarray(0, corps.length >> 1))); c.error(new TypeError('coupé au milieu')); } }));
     return new Response(corps, { headers: { 'Content-Type': effet instanceof Buffer && corps.toString('utf8', 0, 5) === '<html' ? 'text/html' : 'application/x-site', 'X-Du-Site': '1' } }); // une borne wifi rend une page
   }

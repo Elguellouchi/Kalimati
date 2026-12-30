@@ -34,6 +34,12 @@ await check('Rangement muet et réseau lent : l’application s’ouvre dès que
   const t = await prete(); t.muet = true; t.arreter(); t.panne = async () => { await attendre(120); };
   assert.equal(await texte(t, '', { mode: 'navigate' }), bon(A, 'index.html')); assert.equal(await texte(t, 'app.js', {}, 2500), bon(A, 'app.js')); assert.equal(await texte(t, 'modules/m3.js'), bon(A, 'modules/m3.js'));
 });
+await check('Le site commence à répondre, puis traîne ou se coupe : la copie entière, jamais une moitié de fichier', async () => {
+  for (const effet of ['traine', 'moitie']) {
+    const t = await prete(); for (const [nom, a] of t.armoires) if (/^kalimati-v/.test(nom)) for (const cle of [...a.keys()]) if (cle.includes('paquets/confiance')) a.delete(cle);
+    t.arreter(); t.panne = () => effet; assert.equal(await texte(t, 'modules/m3.js'), bon(A, 'modules/m3.js'), effet);
+  }
+});
 await check('Téléphone très lent, sans internet : l’image et le son de la copie arrivent, même tard', async () => {
   const t = await prete(); t.reseau = false; t.reveil = 1100; t.arreter();
   const [image, son] = await Promise.all([texte(t, IMAGE, {}, 3000), texte(t, SON, {}, 3000)]);
