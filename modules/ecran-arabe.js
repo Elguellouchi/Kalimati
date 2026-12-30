@@ -1,6 +1,6 @@
 // ecran-arabe.js — Lot AE (v10.99) : applique texte-arabe.js à tout ce qui s'affiche, en darija et en arabe.
 // Dépendances : texte-arabe.js, word-lang.js, languages.js (écriture de la darija).
-// API exportée : wantsArabic, syncArabicScreen, arabicScreenReady, arabicText, arabicTextDans, sansHomonymes.
+// API exportée : wantsArabic, syncArabicScreen, arabicScreenReady, arabicText, arabicTextDans, langueDans, sansHomonymes.
 // État partagé : un seul observateur de la page ; le texte d'origine de chaque morceau est gardé pour revenir en arrière.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-ae.mjs (moteur), tools/test-lot-al-a19.mjs, e2e « pas de français en darija ».
@@ -30,6 +30,7 @@ export const arabicText = (text, lang = current) => (wantsArabic(lang) ? toArabi
 brancherTableArabe((fr) => arabicTextsReady() && hasFrench(toArabic(fr, 'ar')));
 // La langue écrite à cet endroit de la page, et un texte pour cet endroit.
 const langueIci = (el) => (current === 'dr' && el?.closest?.('[data-arabe]')?.getAttribute('data-arabe') === 'ecole' ? 'ar' : current);
+export const langueDans = (el) => (wantsArabic(current) ? langueIci(el) : current); // pour un texte déjà écrit dans chaque langue (messages-adultes.js)
 export const arabicTextDans = (el, text) => (wantsArabic(current) ? toArabic(text, langueIci(el)) : text);
 // Deux mots français peuvent n'en faire qu'un (balle et ballon : كورة). Dans un même jeu, l'enfant aurait
 // deux bonnes réponses : on n'en garde qu'un.

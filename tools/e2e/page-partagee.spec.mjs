@@ -18,12 +18,13 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 const DARIJA = /درّي|ديال|كايناش|مازال|بلا مساعدة|فالأول|هاد |اللي /;
 
-test('11.19 — la page partagée en darija se lit de droite à gauche, avec un seul arabe, et tient sur un petit téléphone', async ({ page }) => {
+for (const langue of ['dr', 'fr']) test(`11.19 — la page partagée, ${langue === 'dr' ? 'en darija, se lit de droite à gauche, avec un seul arabe, et' : 'en français,'} tient sur un petit téléphone`, async ({ page }) => {
+  const arabe = langue === 'dr';
   await openTalkGrid(page);
   await page.evaluate(semerEspaces, { motDeLaFamille: 'دبدوب' });
-  await page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); await db.setSetting('lang', 'dr'); });
+  await page.evaluate(async (l) => { const db = await import(new URL('db.js', location.href).href); await db.setSetting('lang', l); }, langue);
   await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('html')).toHaveAttribute('dir', arabe ? 'rtl' : 'ltr');
   await unlockParent(page);
   await page.evaluate(async () => {
     const charger = (p) => import(new URL(p, location.href).href);
@@ -35,26 +36,32 @@ test('11.19 — la page partagée en darija se lit de droite à gauche, avec un 
   await expect(page.locator('.period-home-card')).toBeVisible();
   await page.locator('.home-therapist').click();
   await page.locator('.cab-patient').click();
-  await page.locator('.esp-bascule-btn[data-espace="ortho"]').click();
-  await expect.poll(() => page.locator('.screen.cabinet').evaluate((box) => box.textContent)).not.toMatch(DARIJA);
+  // Les deux espaces, onglet par onglet : un seul arabe à l'écran du professionnel.
+  for (const espace of ['psy', 'ortho']) {
+    await page.locator(`.esp-bascule-btn[data-espace="${espace}"]`).click();
+    for (const onglet of await page.locator('.screen.cabinet [role="tab"]').all()) { await onglet.click(); await expect.poll(() => page.locator('.screen.cabinet').evaluate((box) => { const copie = box.cloneNode(true); copie.querySelectorAll('[data-arabe="enfant"]').forEach((el) => el.remove()); return copie.textContent; })).not.toMatch(DARIJA); }
+  }
+  await page.locator('.screen.cabinet [role="tab"]').first().click(); // « Aperçu », où se trouve la page à imprimer
   await page.evaluate(() => window.appels.splice(0));
   await page.locator('.esp-imprimer').click();
   await expect.poll(() => page.evaluate(() => window.appels.at(-1)?.action)).toBe('share');
   const [fichier, envoi] = await page.evaluate(() => window.appels.slice(-2));
-  expect(envoi.title).toBe('فضاء أخصائي النطق · KALI-7Q4M');
+  expect(envoi.title).toBe(arabe ? 'فضاء أخصائي النطق · KALI-7Q4M' : 'Espace orthophoniste · KALI-7Q4M');
   const feuille = Buffer.from(fichier.data, 'base64').toString('utf8');
-  expect(feuille).toMatch(/<html lang="ar-MA" dir="rtl">/);
+  expect(feuille).toMatch(arabe ? /<html lang="ar-MA" dir="rtl">/ : /<html lang="fr[^"]*" dir="ltr">/);
 
   const seule = await page.context().newPage();
   await seule.setViewportSize({ width: 360, height: 740 });
   await seule.setContent(feuille);
-  expect(await seule.evaluate(() => getComputedStyle(document.body).direction)).toBe('rtl');
+  expect(await seule.evaluate(() => getComputedStyle(document.body).direction)).toBe(arabe ? 'rtl' : 'ltr');
   expect(await seule.locator('body').innerText()).not.toMatch(DARIJA);
-  // Le nom de la ligne est à droite, les nombres à sa gauche ; le titre commence à droite ; rien ne dépasse de l'écran.
-  const table = await seule.locator('table').first().evaluate((t) => { const [nom, nombre] = [...t.rows[1].cells].map((c) => c.getBoundingClientRect()); return { nom: nom.left, nombre: nombre.left, large: t.getBoundingClientRect() }; });
-  expect(table.nom).toBeGreaterThan(table.nombre);
-  const titre = await seule.locator('h1').evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); const [a, b] = [r.getBoundingClientRect(), el.getBoundingClientRect()]; return { aDroite: b.right - a.right, aGauche: a.left - b.left }; });
-  expect(titre.aDroite).toBeLessThan(titre.aGauche);
+  if (arabe) {
+    // Le nom de la ligne est à droite, les nombres à sa gauche ; le titre commence à droite ; rien ne dépasse de l'écran.
+    const table = await seule.locator('table').first().evaluate((t) => { const [nom, nombre] = [...t.rows[1].cells].map((c) => c.getBoundingClientRect()); return { nom: nom.left, nombre: nombre.left, large: t.getBoundingClientRect() }; });
+    expect(table.nom).toBeGreaterThan(table.nombre);
+    const titre = await seule.locator('h1').evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); const [a, b] = [r.getBoundingClientRect(), el.getBoundingClientRect()]; return { aDroite: b.right - a.right, aGauche: a.left - b.left }; });
+    expect(titre.aDroite).toBeLessThan(titre.aGauche);
+  }
   expect(await seule.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   await seule.close();
 });

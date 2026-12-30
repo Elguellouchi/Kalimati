@@ -35,12 +35,12 @@ export function snapRow(snap, isLatest) {
     h('span', { class: 'pro-row-side' }, h('span', { class: `pro-chip pro-chip--${tone === 'done' ? 'done' : tone === 'progress' ? 'progress' : 'ghost'}` }, label)));
 }
 
-export function apercuTab({ record, summary, weather, onExport }) {
+export function apercuTab({ record, summary, weather, lang = 'fr', onExport }) {
   const recent = [...record.snapshots].slice(-3).reverse();
   const latest = latestCard(record);
   // Lot X (L X-08, L X-14) : le résumé 60 secondes s'affiche en tête de l'Aperçu quand la fiche en contient un.
   const briefCard = latest && latest.brief
-    ? briefSummaryCard({ brief: latest.brief, code: record.code, receivedDay: latest.day, lang: 'fr' })
+    ? briefSummaryCard({ brief: latest.brief, code: record.code, receivedDay: latest.day, lang })
     : null;
   return [
     ...(briefCard ? [briefCard] : []),

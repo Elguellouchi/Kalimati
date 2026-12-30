@@ -6,25 +6,27 @@
 //   2) dans un jeu, l'ordre est : la voix de la famille, puis ses mots, puis Kalimati. Un son vide ou illisible laisse parler la suite :
 //      un jeu ne devient jamais muet ;
 //   3) un mot changé (le mot dit après la bonne réponse) change aussi dans les phrases qui le contiennent en entier, en français, en darija et
-//      en arabe. Un mot collé à un autre (« بال… ») et un nom français après « le » ou « la » ne sont pas touchés : la phrase serait fausse ;
+//      en arabe, même s'il y en a plusieurs. Le reste de la phrase garde la voix de Kalimati. Un mot collé à un autre (« بال… ») et un nom
+//      français après « le » ou « la » ne sont pas touchés : la phrase serait fausse ;
 //   4) les jeux où le son EST l'exercice (lettres, syllabes, mots à épeler) gardent la voix de Kalimati ;
 //   5) rien ne change dans Parler ni en dehors des jeux. Chaque enfant a les siennes (une base par enfant).
-// Rangement : le réglage « phrasesJeux » = { 'dr|شكون كيصفق': { lang, dit, affiche, texte, ecriture, audio, mot, at } }. Pas de nouvelle table :
-//   une version d'avant ignore ce réglage et ne l'efface pas. Sauvegarde : donnees-famille.js (voix seulement avec « photos et voix »).
+// Rangement : le réglage « phrasesJeux » = { 'dr|شكون كيصفق': { lang, dit, affiche, texte, ecriture, audio, mot, at } }. Pas de nouvelle table ;
+//   la voix (audio) est rangée en octets, voir donnees-famille.js. Une version d'avant ignore ce réglage et ne l'efface pas.
+//   Sauvegarde : donnees-famille.js (voix seulement avec « photos et voix »).
 //   Jamais dans la synchronisation, ni dans la fiche du thérapeute.
 // Dépendances : ../db.js, section-i18n.js, languages.js, ecran-arabe.js, langue-dite.js, texte-dit.js, donnees-famille.js, error-log.js.
-// API exportée : REGLAGE, JEUX_DU_SON, simplifier, cleDe, chargerPhrases, ouvrirJeu, fermerJeu, jeuOuvert, voixFermee, phraseGardee, versionDe,
-//   texteAffiche, aVersion, direFamille, noterDite, noterMot, motDuJeu, motsCites, phrasesDites, garderPhrase, oublierPhrase, surPhrases.
+// API exportée : REGLAGE, JEUX_DU_SON, simplifier, cleDe, chargerPhrases, ouvrirJeu, fermerJeu, jeuOuvert, voixFermee, phraseGardee, sonDesMots,
+//   voixDe, texteAffiche, aVersion, direFamille, noterDite, noterMot, motDuJeu, motsCites, phrasesDites, garderPhrase, oublierPhrase, surPhrases.
 // État partagé : les phrases changées de l'enfant ouvert (relues à chaque jeu ouvert) et le jeu à l'écran.
 // Journal erreurs : LOG_TYPES.AUDIO_SILENT (family_voice_unreadable), LOG_TYPES.JS_RUNTIME (family_phrases_read_failed). Jamais le texte.
 // Tests : tools/test-voix-famille.mjs, tools/e2e/voix-dans-les-jeux.spec.mjs.
 import * as db from '../db.js';
 import { getActiveLang } from './section-i18n.js';
 import { getDarijaScript, isExtraLang } from './languages.js';
-import { arabicText } from './ecran-arabe.js';
-import { langueDite } from './langue-dite.js';
+import { arabicText, wantsArabic } from './ecran-arabe.js';
+import { arabeDuLatin, langueDite } from './langue-dite.js';
 import { sansDessins } from './texte-dit.js';
-import { estFichier, phrasesPropres } from './donnees-famille.js';
+import { fichierDuSon, phrasesPropres, rangerSon } from './donnees-famille.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 export const REGLAGE = 'phrasesJeux';
@@ -100,6 +102,9 @@ export function phraseGardee(texte) {
 }
 // Des mots écrits en lettres latines ne remplacent pas un écran en lettres arabes, et l'inverse. La voix, elle, sert dans les deux écritures.
 const motsVisibles = (p) => (p?.texte && (p.lang !== 'dr' || !p.ecriture || p.ecriture === getDarijaScript()) ? p.texte : '');
+// Le son des mots de la famille : « Zarafa », écrit en lettres latines, a le son de « زرافة ». Un mot que Kalimati ne connaît pas reste tel quel.
+export const sonDesMots = (p) => { const mots = motsVisibles(p); return (p?.lang === 'dr' && mots && arabeDuLatin(mots)) || mots; };
+export const voixDe = (p) => fichierDuSon(p?.audio);
 
 // Un mot entier, entre deux espaces ou deux signes. Après un article ou une petite préposition, le français ne change pas.
 const ARTICLE = /(?:^|[\s(«"“])(?:le|la|les|un|une|des|du|de|au|aux|à|ce|cette|mon|ma|ton|ta|son|sa)\s+$/i;
@@ -110,51 +115,65 @@ function chercherMot(texte, p) {
     const trouve = new RegExp(`(^|[\\s«»"“(:])(${echapper(mot.trim())})(?=$|[\\s»"”)?!.,;:…؟،؛])`, 'iu').exec(texte);
     if (!trouve || (p.lang === 'fr' && ARTICLE.test(texte.slice(0, trouve.index + trouve[1].length)))) continue;
     const debut = trouve.index + trouve[1].length;
-    return { avant: texte.slice(0, debut), apres: texte.slice(debut + trouve[2].length) };
+    return { avant: texte.slice(0, debut), mot: trouve[2], apres: texte.slice(debut + trouve[2].length) };
   }
   return null;
 }
-function avecMotChange(texte) {
+function couper(texte, p) {
+  const ici = chercherMot(texte, p);
+  return ici ? [{ texte: ici.avant }, { texte: ici.mot, p }, ...couper(ici.apres, p)] : [{ texte }];
+}
+// La phrase coupée autour de TOUS les mots changés : [{ texte, p? }], ou null. Les mots les plus longs d'abord (« petit chat » avant « chat »).
+// Pour l'écran, seuls les mots écrits comptent. Pour la voix, un mot seulement enregistré compte aussi : l'écran garde alors le mot de Kalimati.
+function avecMotsChanges(texte, pourEcran) {
   const lang = getActiveLang();
   if (!['dr', 'ar', 'fr'].includes(lang)) return null;
-  for (const p of Object.values(phrases)) {
-    if (p.lang !== lang || !p.mot || !motsVisibles(p)) continue;
-    const ici = chercherMot(texte, p);
-    if (ici) return { texte: `${ici.avant}${p.texte}${ici.apres}`, morceaux: [{ texte: ici.avant }, { texte: p.texte, audio: p.audio }, { texte: ici.apres }] };
-  }
-  return null;
+  const changes = Object.values(phrases).filter((p) => p.lang === lang && p.mot && (motsVisibles(p) || (!pourEcran && p.audio)));
+  const morceaux = changes.sort((a, b) => b.dit.length - a.dit.length).reduce((faits, p) => faits.flatMap((m) => (m.p ? [m] : couper(m.texte, p))), [{ texte }]);
+  return morceaux.length > 1 ? morceaux : null;
 }
-// { texte, morceaux } ou null. texte vide : seule la voix change, l'écran garde les mots de Kalimati.
-export function versionDe(texte) {
-  if (!actif() || !Object.keys(phrases).length) return null;
+const rienDeChange = () => !actif() || !Object.keys(phrases).length;
+// La phrase entière a été changée (sa voix ou ses mots).
+export const aVersion = (texte) => !rienDeChange() && Boolean(phraseGardee(texte));
+
+// Le petit dessin d'un bouton (« 👍 Oui ») reste quand ses mots changent.
+const auBord = (texte, bord) => { const signes = bord.exec(texte)?.[0] || ''; return sansDessins(signes) === signes ? '' : signes; };
+const avecSesDessins = (texte, mots) => (sansDessins(mots) === mots ? `${auBord(texte, /^[^\p{L}\p{N}]+/u)}${mots}${auBord(texte, /[^\p{L}\p{N}]+$/u)}` : mots);
+// Les mots à écrire à la place de ce texte, ou '' : l'écran garde ceux de Kalimati. entiere : ne pas chercher un mot dans la phrase.
+export function texteAffiche(texte, { entiere = false } = {}) {
+  if (rienDeChange()) return '';
   const p = phraseGardee(texte);
-  if (p) return { texte: motsVisibles(p), morceaux: [{ texte: motsVisibles(p), audio: p.audio }], entiere: true };
-  return avecMotChange(String(texte ?? '')) || avecMotChange(enDit(texte));
+  if (p) return motsVisibles(p) && avecSesDessins(String(texte), motsVisibles(p));
+  if (entiere) return '';
+  const morceaux = avecMotsChanges(String(texte ?? ''), true) || (wantsArabic(getActiveLang()) ? avecMotsChanges(enDit(texte), true) : null);
+  return morceaux ? morceaux.map((m) => (m.p ? motsVisibles(m.p) : m.texte)).join('') : '';
 }
-export const aVersion = (texte) => Boolean(versionDe(texte)?.entiere);
-export const texteAffiche = (texte, { entiere = false } = {}) => {
-  const version = versionDe(texte);
-  return version && (version.entiere || !entiere) ? version.texte : '';
-};
 
 // ---------- Dire ----------
 // Appelée par speak(). lire(son) rend false si le son ne part pas ; dire(mots, options) = la voix de Kalimati ; coupe() vrai : l'enfant est passé à autre chose.
 export async function direFamille(mots, options, { lire, dire, coupe }) {
   if (options.enFrancais) return dire(mots, options);
   noterDite(mots);
-  const version = versionDe(mots);
-  if (!version) return dire(mots, options);
+  if (rienDeChange()) return dire(mots, options);
+  // La voix coupe ce qu'elle dirait (les lettres arabes), pas ce qui est écrit : en darija en lettres latines, le reste de la phrase
+  // garde ainsi la voix de Kalimati, au lieu de passer à la voix française du téléphone.
+  const entiere = phraseGardee(mots);
+  const morceaux = entiere ? [{ texte: mots, p: entiere }] : avecMotsChanges(enDit(mots), false);
+  if (!morceaux) return dire(mots, options);
   const child = getActiveLang();
+  const reste = entiere || child === 'fr' ? options : { ...options, lang: undefined };
   const leurs = { ...options, lang: isExtraLang(child) && child !== 'ar' ? child : undefined, duParent: true };
-  for (const { texte, audio } of version.morceaux) {
-    if (audio) {
-      const parti = audio.size > 0 ? await lire(audio) : false;
+  for (const { texte, p } of morceaux) {
+    const son = voixDe(p);
+    if (son) {
+      const parti = await lire(son);
       if (coupe()) return undefined;
       if (parti !== false) continue;
       logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'family_voice_unreadable', { module: 'modules/voix-famille.js', ctx: { lang: child } });
     }
-    if (texte && /[\p{L}\p{N}]/u.test(texte)) await dire(texte, leurs);
-    else if (version.entiere) return dire(mots, options);
+    const siens = p ? sonDesMots(p) : '';
+    if (/[\p{L}\p{N}]/u.test(siens)) await dire(siens, leurs);
+    else if (/[\p{L}\p{N}]/u.test(texte)) await dire(texte, reste);
     if (coupe()) return undefined;
   }
   return undefined;
@@ -168,6 +187,7 @@ export async function garderPhrase({ dit, affiche = '', mot = false }, change) {
   if (!cle) return false;
   const lang = getActiveLang();
   const original = [simplifier(dit), simplifier(enDit(dit)), simplifier(affiche)];
+  const son = 'audio' in change ? await rangerSon(change.audio) : null; // avant d'ouvrir la mémoire : elle n'attend pas
   const suivantes = await db.updateSetting(REGLAGE, (avant) => {
     const toutes = phrasesPropres(avant);
     const p = { ...(toutes[cle] || { lang, dit: String(dit), affiche: String(affiche || ''), texte: '', audio: null, mot: false }), at: Date.now() };
@@ -176,7 +196,7 @@ export async function garderPhrase({ dit, affiche = '', mot = false }, change) {
       p.texte = original.includes(simplifier(texte)) ? '' : texte;
       if (lang === 'dr') p.ecriture = getDarijaScript();
     }
-    if ('audio' in change) p.audio = estFichier(change.audio) && change.audio.size > 0 ? change.audio : null;
+    if ('audio' in change) p.audio = son;
     if (mot) p.mot = true;
     if (p.texte || p.audio) toutes[cle] = p; else delete toutes[cle];
     return toutes;

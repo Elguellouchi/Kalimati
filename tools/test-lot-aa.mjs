@@ -122,8 +122,8 @@ for (const token of ['hubActionsRow', "'hub-import'", "'hub-avs'", "'hub-bilan'"
   assert.ok(hubActions.includes(token), `cabinet-hub-actions : ${token}`);
 }
 const cabinet = read('modules/cabinet.js');
-assert.match(cabinet, /hubActionsRow\(\{ onImport: \(\) => go\(\{ name: 'import' \}\), onAvs: \(\) => go\(\{ name: 'avs' \}\), onBilan: \(\) => printReport\(patients\) \}\)/);
-assert.match(cabinet, /planPanel\(\{ code: record\.code, latest, langue \}\)/); // 11.11 : la langue de la famille décide des sons proposés
+assert.match(cabinet, /hubActionsRow\(\{ lang: langueDeLaPage\(\), onImport: \(\) => go\(\{ name: 'import' \}\), onAvs: \(\) => go\(\{ name: 'avs' \}\), onBilan: \(\) => printReport\(patients\) \}\)/);
+assert.match(cabinet, /planPanel\(\{ code: record\.code, latest, langue, lang: langueDeLaPage\(\) \}\)/); // 11.11 : la langue de la famille décide des sons proposés
 assert.match(cabinet, /'data-lotaa': 'fiche-import'/);
 assert.match(cabinet, /go\(\{ name: 'import', code: record\.code \}\)/);
 assert.match(cabinet, /await forgetPlanDraft\(record\.code\)/);

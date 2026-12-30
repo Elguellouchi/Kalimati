@@ -2,7 +2,7 @@
 // Le micro est simulé (une petite note de 0,37 s) ; tout le reste est vrai : la fenêtre, la mémoire du téléphone, le lecteur de sons.
 // Tout est inventé : aucun enfant réel, aucun prénom. Les règles, phrase par phrase, sont dans tools/test-voix-famille.mjs.
 import { test, expect } from '@playwright/test';
-import { SANS_CACHES, disableOfflineCache, estRouge, openGoal, openTalkGrid, unlockParent } from './support.mjs';
+import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache, estRouge, openGoal, openTalkGrid, unlockParent } from './support.mjs';
 
 const NOTE_S = 0.37;
 function fauxMicro(duree) {
@@ -38,8 +38,15 @@ const largeur = async (page, quoi) => expect(await page.evaluate(() => document.
 const enLangue = async (page, lang, ecriture = 'arabe') => {
   await openTalkGrid(page);
   await page.evaluate(async ([l, e]) => { const db = await import(new URL('db.js', location.href).href); await db.setSetting('lang', l); await db.setSetting('darijaScript', e); }, [lang, ecriture]);
-  await page.reload(); await expect(page.locator('#lock')).toBeVisible();
+  await redemarrer(page);
 };
+// L'accueil est prêt : avant, le cadenas ne répond pas encore au doigt.
+const redemarrer = async (page) => { await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); };
+// Le vrai écran d'un jeu, ouvert directement : cadenas fermé, « Progrès » est caché ; en darija, il porte un autre nom.
+const ouvrirDirect = (page, id, { lang = 'fr', parent = false } = {}) => page.evaluate(async ([goal, l, adulte]) => {
+  const at = (p) => import(new URL(p, location.href).href); const [s, db] = await Promise.all([at('modules/spaces.js'), at('db.js')]);
+  s.createNavigator({ container: document.getElementById('view'), state: { lang: l, parent: adulte, cards: await db.getAllCards(), onlyReviewed: false, space: 'session' }, goHome() {}, renderAll() {}, renderAllTalk() {} }).openGoal(goal);
+}, [id, lang, parent]);
 const jeu = async (page, id) => { await unlockParent(page); await openGoal(page, id); };
 const dit = async (page) => { await page.evaluate(() => { window.__dit.length = 0; }); await question(page).locator('button', { hasText: '🔊' }).click(); await expect.poll(() => page.evaluate(() => window.__dit.length)).toBeGreaterThan(0); await page.waitForTimeout(500); return page.evaluate(() => [...window.__dit]); };
 
@@ -48,6 +55,8 @@ test('Voix des jeux 1 — une phrase enregistrée : l’enfant l’entend, sans 
   await openTalkGrid(page); await jeu(page, 'B.1');
   await expect(micro(page)).toBeVisible(); await expect(micro(page)).toHaveCount(1); await largeur(page, 'le jeu');
   await micro(page).click(); await expect(fenetre(page)).toBeVisible(); await expect(fenetre(page)).toContainText('L’enfant entend la voix de Kalimati.');
+  // Sur le plus petit téléphone, « Terminé » se voit sans faire glisser, et le clavier ne s'ouvre pas tout seul.
+  await expect(fenetre(page).getByRole('button', { name: 'Terminé' })).toBeInViewport({ ratio: 0.99 }); expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BUTTON');
   const boite = await fenetre(page).boundingBox(); expect(boite.x).toBeGreaterThanOrEqual(0); expect(boite.x + boite.width).toBeLessThanOrEqual(PETIT.width);
   for (const b of await fenetre(page).locator('button:visible').all()) { const r = await b.boundingBox(); expect(r.height, await b.textContent()).toBeGreaterThanOrEqual(43.5); }
   await fenetre(page).getByRole('button', { name: /Enregistrer ma voix/ }).click(); await expect(fenetre(page)).toContainText('Parlez, puis touchez');
@@ -57,8 +66,9 @@ test('Voix des jeux 1 — une phrase enregistrée : l’enfant l’entend, sans 
   await fenetre(page).getByRole('button', { name: 'Terminé' }).click(); await expect(fenetre(page)).toHaveCount(0);
   expect(await dit(page)).toEqual(['famille']); await expect(micro(page)).toHaveClass(/a-voix/);
   await page.waitForTimeout(1600); await page.locator('#lock').click(); await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
-  await expect(page.locator('.voix-btn')).toHaveCount(0); expect(await dit(page), 'cadenas fermé').toEqual(['famille']);
-  await page.reload(); await expect(page.locator('#lock')).toBeVisible(); await jeu(page, 'B.1'); expect(await dit(page), 'après un redémarrage').toEqual(['famille']);
+  // Cadenas refermé dans un jeu ouvert depuis « Progrès » : l'application revient à l'accueil. L'enfant ouvre son jeu, sans bouton de plus.
+  await ouvrirDirect(page, 'B.1'); await expect(question(page)).toBeVisible(); await expect(page.locator('.voix-btn')).toHaveCount(0); expect(await dit(page), 'cadenas fermé').toEqual(['famille']);
+  await redemarrer(page); await jeu(page, 'B.1'); expect(await dit(page), 'après un redémarrage').toEqual(['famille']);
 });
 
 test('Voix des jeux 2 — ses mots remplacent ceux de Kalimati à l’écran, puis Kalimati revient', async ({ page }) => {
@@ -84,10 +94,7 @@ test('Voix des jeux 4 — un jeu de sons garde la voix de Kalimati, et le dit à
 
 test('Voix des jeux 5 — en darija, la fenêtre se lit de droite à gauche, et la phrase changée reste sur un petit téléphone', async ({ page }) => {
   await page.setViewportSize(PETIT); await enLangue(page, 'dr'); await unlockParent(page);
-  await page.evaluate(async () => { // le même écran que dans l'application, ouvert directement : « Progrès » porte un autre nom en darija
-    const at = (p) => import(new URL(p, location.href).href); const [s, db] = await Promise.all([at('modules/spaces.js'), at('db.js')]);
-    const vue = document.getElementById('view'); s.createNavigator({ container: vue, state: { lang: 'dr', parent: true, cards: await db.getAllCards(), onlyReviewed: false, space: 'session' }, goHome() {}, renderAll() {}, renderAllTalk() {} }).openGoal('B.1');
-  });
+  await ouvrirDirect(page, 'B.1', { lang: 'dr', parent: true });
   await expect(micro(page)).toBeVisible(); await micro(page).click(); await expect(fenetre(page)).toContainText('الطفل كيسمع صوت كلماتي'); expect(await fenetre(page).evaluate((f) => getComputedStyle(f).direction)).toBe('rtl');
   expect(await fenetre(page).textContent(), 'aucun mot français').not.toMatch(/[A-Za-zÀ-ÿ]{3,}/);
   await fenetre(page).locator('textarea').fill('قلب على خوه'); await fenetre(page).getByRole('button', { name: 'ساليت' }).click(); await expect(question(page)).toContainText('قلب على خوه'); await largeur(page, 'le jeu en darija');
@@ -96,9 +103,9 @@ test('Voix des jeux 5 — en darija, la fenêtre se lit de droite à gauche, et 
 test('Voix des jeux 6 — la voix part dans le fichier seulement avec « photos et voix », et revient entière', async ({ page }) => {
   await openTalkGrid(page); await jeu(page, 'B.1'); await micro(page).click(); await fenetre(page).getByRole('button', { name: /Enregistrer ma voix/ }).click(); await fenetre(page).getByRole('button', { name: /Arrêter/ }).click(); await expect(fenetre(page)).toContainText('L’enfant entend votre voix.');
   const r = await page.evaluate(async () => {
-    const at = (p) => import(new URL(p, location.href).href); const [b, db] = await Promise.all([at('backup.js'), at('db.js')]); const phrasesJeux = await db.getSetting('phrasesJeux'); const taille = Object.values(phrasesJeux)[0].audio.size;
+    const at = (p) => import(new URL(p, location.href).href); const [b, db] = await Promise.all([at('backup.js'), at('db.js')]); const phrasesJeux = await db.getSetting('phrasesJeux'); const taille = Object.values(phrasesJeux)[0].audio.octets.byteLength;
     const relire = async (includeMedia) => { const f = await b.buildBackupFile({ cards: [], settings: { phrasesJeux }, includeMedia }); return b.parseBackup(JSON.parse(typeof f === 'string' ? f : await (f.blob || f).text())); };
-    const [avec, sans] = [await relire(true), await relire(false)]; return { taille, avec: Object.values(avec.settings.phrasesJeux).map((p) => p.audio?.size), sans: Object.keys(sans.settings.phrasesJeux || {}).length };
+    const [avec, sans] = [await relire(true), await relire(false)]; return { taille, avec: Object.values(avec.settings.phrasesJeux).map((p) => p.audio?.octets.byteLength), sans: Object.keys(sans.settings.phrasesJeux || {}).length };
   });
   expect(r.taille).toBeGreaterThan(1000); expect(r.avec).toEqual([r.taille]); expect(r.sans).toBe(0);
 });

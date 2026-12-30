@@ -102,11 +102,15 @@
 .voix-zone { gap: 10px; }
 .voix-champ { display: grid; gap: 6px; }
 .voix-nom { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
-.voix-champ textarea { width: 100%; font-size: 19px; line-height: 1.4; resize: vertical; }
+.voix-champ textarea { width: 100%; padding: 10px 14px; font: inherit; font-size: 19px; line-height: 1.4; color: var(--text); background: var(--surface-low); border: 1px solid var(--line); border-radius: 14px; resize: vertical; }
+#voix-picker .hint { padding: 10px 14px; border-radius: 12px; }
+#voix-picker .hint:empty { display: none; } /* vide, ce message laissait une bande de couleur au milieu de la fenêtre */
+.voix-fin { position: sticky; bottom: 0; margin-block-end: -18px; padding-block: 4px 18px; background: var(--surface); } /* « Terminé » reste sous les yeux sur un petit téléphone */
+.voix-fin .btn { width: 100%; }
 .voix-etat { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
 .voix-gestes { flex-wrap: wrap; gap: 8px; }
 .voix-gestes .btn { flex: 1 1 auto; }
-.voix-gestes [hidden], .voix-gardee:empty { display: none; }
+.voix-gestes [hidden], .voix-autres[hidden], .voix-gardee:empty { display: none; }
 .voix-autres { display: grid; gap: 8px; }
 .voix-liste { display: flex; flex-wrap: wrap; gap: 8px; }
 .voix-choix { max-width: 100%; text-align: start; overflow-wrap: anywhere; white-space: normal; background: var(--surface-low); border: 1px solid var(--line); }

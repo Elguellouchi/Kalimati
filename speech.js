@@ -336,6 +336,7 @@ const darijaFile = (text) => {
 export const aUnSonDarija = (text) => voicesLoaded && getActiveLang() === 'dr' && morceauxDarija(arabicText(noteDe(text)?.jumeau || text, 'dr'), darijaFile).every((x) => x.file);
 export const aSaVoix = (text) => !voicesLoaded || getActiveLang() !== 'dr' || aUnSonDarija(text);
 const aUnSon = (texte, lang) => (lang === 'dr' ? getActiveLang() === 'dr' && morceauxDarija(texte, darijaFile).every((x) => x.file) : !wantsArabic(getActiveLang()) && Boolean(francaisFile(texte)));
+export const aVoixKalimati = (texte) => ['dr', 'fr'].includes(getActiveLang()) && aUnSon(texte, getActiveLang()); // 11.19 : ces mots ont un son enregistré
 // Lot AL (A03-12) : en français aussi, un mot enregistré garde sa voix partout (jeu, carte du lexique), pas seulement sur sa carte.
 let francaisByText = new Map();
 const cleFrancaise = (text) => bareText(String(text || '').replace(/[’‘]/g, "'")).toLowerCase();

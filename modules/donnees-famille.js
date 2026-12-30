@@ -22,6 +22,8 @@
 //   fusionnerReglage(cle, local, recu, { neuf = false, origine })   règle de fusion d'un réglage. neuf = téléphone sans vraies données.
 //   fusionnerAtteints(local, recu)   dates « Atteint le… » (objectifs-atteints.js) : aucune ne se perd, la plus ancienne gagne.
 //   phrasesPropres(valeur), fusionnerPhrases(local, recu, { neuf })   11.19 : les phrases des jeux changées par la famille (voix-famille.js).
+//   estSon(valeur), rangerSon(fichier), fichierDuSon(son), rangerSons(valeur)   11.19 : une voix rangée en octets { octets, type }. En navigation
+//                              privée, Safari refuse de ranger un fichier entier, et la voix n'était pas gardée ; les octets passent partout.
 //   reglagesValides(reglages)  copie sans les valeurs impossibles (fichier abîmé).
 // Règle commune : un son ou une photo du téléphone n'est JAMAIS remplacé par rien ni par {} ; il ne peut l'être que par un vrai fichier.
 // Aucune fonction ne modifie ce qu'elle reçoit.
@@ -52,8 +54,20 @@ export const estFichier = (value) => Boolean(value) && typeof value === 'object'
 const asList = (value) => (Array.isArray(value) ? value : []);
 const isPlain = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value) && !estFichier(value);
 
+// 11.19 : une voix rangée en octets. Ici, elle compte comme un fichier.
+export const estSon = (value) => isPlain(value) && Number(value.octets?.byteLength) > 0 && typeof value.octets.slice === 'function';
+export const rangerSon = async (fichier) => (estFichier(fichier) && fichier.size > 0 ? { octets: await fichier.arrayBuffer(), type: String(fichier.type || '') } : null);
+export const fichierDuSon = (son) => (estSon(son) ? new Blob([son.octets], { type: son.type }) : null);
+export async function rangerSons(valeur) {
+  if (estFichier(valeur)) return rangerSon(valeur);
+  if (!isPlain(valeur) || estSon(valeur)) return valeur;
+  const out = {};
+  for (const [key, value] of Object.entries(valeur)) out[key] = await rangerSons(value);
+  return out;
+}
+
 export function sansFichiers(valeur) {
-  if (estFichier(valeur)) return null;
+  if (estFichier(valeur) || estSon(valeur)) return null;
   if (Array.isArray(valeur)) return valeur.map(sansFichiers);
   if (!isPlain(valeur)) return valeur;
   return Object.fromEntries(Object.entries(valeur).map(([key, value]) => [key, sansFichiers(value)]));
@@ -65,10 +79,11 @@ export function pareil(a, b) {
   if (a === b || (rien(a) && rien(b))) return true;
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
   if (estFichier(a) || estFichier(b)) return estFichier(a) && estFichier(b) && a.size === b.size && a.type === b.type;
+  if (estSon(a) || estSon(b)) return estSon(a) && estSon(b) && a.octets.byteLength === b.octets.byteLength && a.type === b.type;
   if (Array.isArray(a) !== Array.isArray(b) || (Array.isArray(a) && a.length !== b.length)) return false;
   return Object.keys({ ...a, ...b }).every((key) => pareil(a[key], b[key]));
 }
-export const contientFichier = (value) => estFichier(value) || (value && typeof value === 'object' ? Object.values(value).some(contientFichier) : false);
+export const contientFichier = (value) => estFichier(value) || estSon(value) || (value && typeof value === 'object' ? Object.values(value).some(contientFichier) : false);
 
 const firstFile = (...values) => values.find(estFichier) || null;
 const filled = (value) => value !== undefined && value !== null && value !== '';
@@ -328,17 +343,20 @@ export function phrasesPropres(valeur) {
   for (const [cle, p] of Object.entries(isPlain(valeur) ? valeur : {})) {
     if (!isPlain(p) || typeof p.dit !== 'string' || typeof p.lang !== 'string' || !cle.startsWith(`${p.lang}|`)) continue;
     const texte = typeof p.texte === 'string' ? p.texte : '';
-    const audio = estFichier(p.audio) ? p.audio : null;
+    const audio = estSon(p.audio) ? p.audio : null;
     if (texte.trim() || audio) out[cle] = { ...p, affiche: typeof p.affiche === 'string' ? p.affiche : '', texte, audio };
   }
   return out;
 }
-// Phrase par phrase. Le téléphone gagne (un téléphone neuf : le fichier). Une voix n'est jamais remplacée par rien, et ne passe jamais
-// sur d'autres mots : la voix reçue ne sert que si les mots sont les mêmes.
+// Phrase par phrase. Le téléphone gagne (un téléphone neuf : le fichier). Une voix ne passe jamais sur d'autres mots : elle ne sert que si
+// les mots sont les mêmes. Et la voix du téléphone n'est jamais remplacée par rien : face à une phrase reçue sans voix, celle du téléphone reste.
 export function fusionnerPhrases(local, recu, { neuf = false } = {}) {
   const [a, b] = neuf ? [phrasesPropres(recu), phrasesPropres(local)] : [phrasesPropres(local), phrasesPropres(recu)];
   const out = { ...b, ...a };
-  for (const cle of Object.keys(a)) if (b[cle] && !a[cle].audio && b[cle].audio && a[cle].texte === b[cle].texte) out[cle] = { ...a[cle], audio: b[cle].audio };
+  for (const cle of Object.keys(a)) {
+    if (!b[cle]?.audio || a[cle].audio) continue;
+    if (a[cle].texte === b[cle].texte) out[cle] = { ...a[cle], audio: b[cle].audio }; else if (neuf) out[cle] = b[cle];
+  }
   return out;
 }
 

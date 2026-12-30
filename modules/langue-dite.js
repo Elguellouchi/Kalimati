@@ -1,13 +1,14 @@
 // langue-dite.js — Lot AL (A03-30, A03-31), sorti de speech.js avec la version 11.19 (plafond de 800 lignes) : ce que la voix lit vraiment.
 // Rôle : le texte affiché est aussi le texte dit. Donne les mots à dire et la langue de la voix. Sert à la voix (speech.js) et aux
 //   phrases changées par la famille (voix-famille.js), pour que les deux reconnaissent la même phrase dans les deux écritures de la darija.
-// Dépendances : languages.js, texte-dit.js, word-lang.js, ecran-arabe.js.
-// API exportée : LETTRE_LATINE, langueDite.
+// Dépendances : languages.js, texte-dit.js, word-lang.js, game-words-dr.js, ecran-arabe.js.
+// API exportée : LETTRE_LATINE, langueDite, arabeDuLatin.
 // État partagé : aucun. Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a03.mjs, tools/test-voix-famille.mjs.
 import { isExtraLang } from './languages.js';
 import { noteDe } from './texte-dit.js';
 import { darijaOf } from './word-lang.js';
+import { GAME_WORDS_DR } from './game-words-dr.js';
 import { wantsArabic } from './ecran-arabe.js';
 
 // Lot AL (A03-30, A03-31) : le texte affiché est aussi le texte dit. Les traductions notent la langue de ce qu'elles rendent.
@@ -33,4 +34,18 @@ export function langueDite(words, demande, child) {
     if (!demande && !/\p{L}/u.test(words)) return { words, demande: child }; // un nombre seul se dit dans la langue de l'enfant
   }
   return { words, demande };
+}
+
+// 11.19 : le mot en lettres arabes d'un mot de darija écrit en lettres latines (« Zarafa » → « زرافة »), ou ''. Il a alors le son de Kalimati.
+// Une même écriture pour deux mots différents ne dit pas lequel : ''.
+let parLatin = null;
+export function arabeDuLatin(texte) {
+  const cle = (t) => String(t ?? '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+  const jumeau = noteDe(texte)?.jumeau;
+  if (jumeau) return jumeau;
+  if (!parLatin) {
+    parLatin = new Map();
+    for (const [ar, lat] of Object.values(GAME_WORDS_DR)) if (ar && lat) parLatin.set(cle(lat), parLatin.has(cle(lat)) && parLatin.get(cle(lat)) !== ar ? '' : ar);
+  }
+  return parLatin.get(cle(texte)) || '';
 }

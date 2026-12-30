@@ -27,7 +27,7 @@ import { appIcon } from './ui-icons.js';
 import { apercuTab, monthOf } from './cabinet-patient.js';
 import { sparkline } from './cabinet-charts.js';
 import { heatmap, languageCabinetBox, languageBox, avsPatientBox, evolutionBox, roleName } from './cabinet-boites.js';
-import { imprimerFeuille } from './impression.js'; import { arabicText } from './ecran-arabe.js'; import { normalizeSearch } from './lexique-search.js';
+import { imprimerFeuille } from './impression.js'; import { arabicText, arabicTextDans, langueDans } from './ecran-arabe.js'; import { normalizeSearch } from './lexique-search.js';
 import { deuxTouchers } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { planPanel, forgetPlanDraft } from './cabinet-plan-picker.js'; // Lot AA : préparer le plan pour la famille.
@@ -94,6 +94,8 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     return root;
   }
 
+  // 11.19 : ces textes ont leur propre table de langues. Sans la langue de la page, ils suivaient la famille : de la darija au milieu de l'arabe.
+  const langueDeLaPage = () => (langueDans(root) === 'ar' ? 'ar' : 'fr');
   let patients = [];
   let view = { name: 'hub' };
   let loaded = false;
@@ -155,8 +157,8 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   const plans = new Map(); // code du dossier → { cle, panneau }
   const planOf = (record, latest) => {
     const langue = cardDeLEspace(record, 'ortho')?.ortho.detail.langue || null; // 11.11 : la toute dernière fiche peut être pour le psychologue
-    const cle = JSON.stringify([latest, langue]);
-    if (plans.get(record.code)?.cle !== cle) plans.set(record.code, { cle, panneau: planPanel({ code: record.code, latest, langue }) });
+    const cle = JSON.stringify([latest, langue, langueDeLaPage()]);
+    if (plans.get(record.code)?.cle !== cle) plans.set(record.code, { cle, panneau: planPanel({ code: record.code, latest, langue, lang: langueDeLaPage() }) });
     return plans.get(record.code).panneau;
   };
 
@@ -229,7 +231,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     const allRows = decorated();
     const reviewCount = allRows.filter((row) => isToReview(row.weather)).length;
     const okCount = allRows.length - reviewCount;
-    const goalTitles = new Map(GOALS.map((goal) => [goal.id, plat(`${goal.title} ${arabicText(goal.title)}`)])); // lot 1 (n° 11) : aussi le titre montré en arabe
+    const goalTitles = new Map(GOALS.map((goal) => [goal.id, plat(`${goal.title} ${arabicText(goal.title)} ${arabicTextDans(root, goal.title)}`)])); // lot 1 (n° 11) : aussi le titre montré en arabe ; 11.19 : l'arabe de cette page
     // v10.75 (lot design E) : recherche et tri sur les dossiers déjà en mémoire, sans nouvelle requête.
     const hubRows = () => {
       const query = plat(hubQuery.trim());
@@ -299,7 +301,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       newFormOpen ? newPatientForm() : null,
       h('div', { class: 'pro-search cab-search-box' }, svgNode(ICON_SEARCH), search),
       h('div', { class: 'cab-tools-row cab-filters-row' }, chips, h('label', { class: 'cab-sort' }, h('span', {}, 'Trier'), sort)),
-      hubActionsRow({ onImport: () => go({ name: 'import' }), onAvs: () => go({ name: 'avs' }), onBilan: () => printReport(patients) }),
+      hubActionsRow({ lang: langueDeLaPage(), onImport: () => go({ name: 'import' }), onAvs: () => go({ name: 'avs' }), onBilan: () => printReport(patients) }),
       listBox,
       countNote,
       messageLine(),
@@ -493,7 +495,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       messageLine(),
       detaillee.day !== latest.day ? h('p', { class: 'note' }, `Le détail de cet espace vient de la fiche du ${shortDay(detaillee.day)}. La dernière fiche, du ${shortDay(latest.day)}, ne le porte pas.`) : null,
       record.codeRecu ? h('p', { class: 'note' }, `Dossier séparé de ${record.codeRecu}. Donnez le code ${record.code} à la famille : ses prochaines fiches arriveront ici.`) : null,
-      ...(patientTab === 'apercu' ? [bilanBox(espace, record, detaillee), ...apercuTab({ record, summary, weather, onExport: () => exportCsv(record) }), planOf(record, latest)] : []),
+      ...(patientTab === 'apercu' ? [bilanBox(espace, record, detaillee), ...apercuTab({ record, summary, weather, lang: langueDeLaPage(), onExport: () => exportCsv(record) }), planOf(record, latest)] : []),
       ...(patientTab === 'comportements' ? comportementsTab({ record: () => record, card: detaillee, garderPro: garderPro(record) }) : []),
       ...(patientTab === 'communication' ? communicationTab({ card: detaillee }) : []),
       ...(patientTab === 'sons' ? sonsTab({ card: detaillee }) : []),
@@ -727,7 +729,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     return [
       head('📥 Importer une fiche', 'La fiche arrive du téléphone de la famille.'),
       h('section', { class: 'card-box stack' },
-        h('p', {}, msg('importer_aide')),
+        h('p', {}, msg('importer_aide', {}, langueDans(root))),
         h('div', { class: 'row wrap' }, btn('📂 Choisir un fichier', () => input.click(), 'primary'), input),
         textarea,
         h('div', { class: 'row' }, btn('Importer le texte collé', () => attempt(async () => receive(await lire({ texte: textarea.value }))), 'ghost')),
