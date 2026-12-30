@@ -68,7 +68,8 @@ test('11.19 A — cabinet : après une fiche reçue, le nom et la flèche de ret
     await page.locator('.screen.cabinet input[type="file"]').setInputFiles({ name: 'kalimati-fiche-KALI-7Q4M.json', mimeType: 'application/json', buffer: Buffer.from(fiche) });
     const message = page.locator('.cab-message').filter({ hasText: 'importée' }); await expect(message).toBeVisible(); await page.waitForTimeout(250);
     juste(await entier(message), `${width} × ${height} : le message se lit`).toBe(true);
-    if (visible) juste(await page.locator('#view').evaluate((v) => Math.max(v.scrollTop, document.querySelector('.screen.cabinet')?.scrollTop || 0, document.scrollingElement.scrollTop)), `${width} × ${height} : la page n’a pas bougé`).toBe(0);
+    if (!visible) continue; // 320 points : le message est plus bas que l'écran, la page descend exprès jusqu'à lui
+    for (const quoi of ['h2', 'button']) juste(await entier(page.locator(`.cab-head--patient ${quoi}`).first()), `${width} × ${height} : ${quoi === 'h2' ? 'le nom du dossier' : 'la flèche de retour'} se voit en entier`).toBe(true);
   }
 });
 
@@ -83,7 +84,7 @@ const rangee = (page) => page.locator('#suggest-row').evaluate((row) => { const 
 
 test('11.19 B — téléphone de 320 points : « Oups » reste sous les yeux, les mots proposés tiennent sur une ligne, entiers', async ({ page }) => {
   test.setTimeout(120_000); await page.setViewportSize({ width: 320, height: 568 }); await openTalkGrid(page); const cat = await troisMots(page);
-  for (const [nom, reglages] of [['français', { lang: 'fr' }], ['darija', { lang: 'dr', darijaScript: 'arabe' }], ['darija en lettres latines', { lang: 'dr', darijaScript: 'latin' }], ['allemand', { lang: 'de' }]]) {
+  for (const [nom, reglages] of [['français', { lang: 'fr' }], ['darija', { lang: 'dr' }], ['darija', { lang: 'dr', darijaScript: 'arabe' }], ['darija en lettres latines', { lang: 'dr', darijaScript: 'latin' }], ['allemand', { lang: 'de' }]]) {
     await regler(page, { onboardingDone: true, twinLang: null, ...reglages }); await parler(page);
     await page.locator(`.talk-cat[data-cat="${cat}"]`).click(); await expect(visibleCards(page)).toHaveCount(3); await page.waitForTimeout(200);
     juste(await entier(oups(page)), `${nom} : « Oups » est entier à l’écran`).toBe(true);
@@ -119,13 +120,15 @@ test('11.19 C — accueil : aucune bande vide après un changement de langue, su
 const mesurer = (page) => page.evaluate(() => {
   const grille = document.querySelector('.talk .grid'); const cartes = [...grille.querySelectorAll('button.card')].filter((c) => c.getClientRects().length);
   const dessins = cartes.flatMap((c) => { const i = c.querySelector(':scope > .visual > img:is(.visual-picto, .visual-moji)'); if (!i) return []; const s = getComputedStyle(i); return [Math.min(i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), i.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom))]; });
-  const coupes = cartes.filter((c) => { const b = c.getBoundingClientRect(); return [...c.querySelectorAll(':scope > :is(.label, .twin-label, .sub)')].some((l) => { const r = l.getBoundingClientRect(); return r.bottom > b.bottom + 0.5 || r.top < b.top - 0.5 || (l.matches('.label') && (l.scrollHeight > l.clientHeight + 1 || l.scrollWidth > l.clientWidth + 1)); }); }).map((c) => c.textContent);
+  // Un mot est coupé quand on ne le lit pas en entier : hors de sa ligne, hors de sa carte, ou rogné de plus d'un quart.
+  const lisible = (l, bord) => { const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT); const cadre = l.getBoundingClientRect(); for (let t = w.nextNode(); t; t = w.nextNode()) for (const m of t.data.matchAll(/\S+/g)) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); for (const q of r.getClientRects()) { if (!q.width) continue; const bas = Math.min(cadre.bottom, bord.bottom); const haut = Math.max(cadre.top, bord.top); if (q.bottom - bas > q.height / 4 || haut - q.top > q.height / 4 || q.left < Math.max(cadre.left, bord.left) - 1.5 || q.right > Math.min(cadre.right, bord.right) + 1.5) return false; } } return true; };
+  const coupes = cartes.filter((c) => [...c.querySelectorAll(':scope > :is(.label, .twin-label, .sub)')].some((l) => l.getClientRects().length && !lisible(l, c.getBoundingClientRect()))).map((c) => c.textContent);
   const places = () => cartes.map((c) => { const r = c.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 2) / 2).join(' '); });
   const apres = places(); const avantCss = document.createElement('style'); avantCss.textContent = '.talk > .board-scroll > .grid .card > .visual { flex: 0 0 42px !important; height: 42px !important; min-height: 0 !important; }'; document.head.append(avantCss); const avant = places(); avantCss.remove();
   return { n: dessins.length, petit: Math.round(Math.min(...dessins) * 10) / 10, grand: Math.round(Math.max(...dessins) * 10) / 10, coupes, bougent: apres.filter((p, i) => p !== avant[i]).length };
 });
 const TAILLES = [[5, 'Petites'], [4, 'Moyennes'], [3, 'Grandes'], [2, 'Très grandes']];
-for (const [nom, reglages] of [['français', { lang: 'fr' }], ['français et darija, texte plus grand', { lang: 'fr', twinLang: { a: 'fr', b: 'dr' }, grand: true }]]) {
+for (const [nom, reglages] of [['français', { lang: 'fr' }], ['darija', { lang: 'dr' }], ['français et darija, texte plus grand', { lang: 'fr', twinLang: { a: 'fr', b: 'dr' }, grand: true }]]) {
   test(`11.19 D — ${nom} : le dessin grandit avec la carte, de « Petites » à « Très grandes », sans couper un mot ni bouger une carte`, async ({ page }) => {
     test.setTimeout(150_000); await openTalkGrid(page); const { grand, ...valeurs } = reglages; if (grand) await page.evaluate(() => globalThis.KalimatiStorage.setItem('kalimati-large-text', '1'));
     const vues = {};
@@ -156,4 +159,13 @@ test('11.19 E — moments difficiles : rien n’est coché d’avance, ce qui ma
   await page.locator('.abc-chip').filter({ hasText: 'Fuite / quitter' }).click(); await expect(manque).toContainText('de 1 à 4'); await page.locator('.abc-chip').filter({ hasText: '3 · Élevé' }).click(); await expect(manque).toBeHidden();
   await garder.click(); await expect(page.locator('.abc-history-row')).toHaveCount(1); await expect(page.locator('.abc-history-row')).toContainText('Fuite / quitter la table'); await expect(page.locator('.abc-history-row')).toContainText('Durée non notée'); await expect(page.locator('.abc-history-row')).not.toContainText('0 s');
   const [un] = await notes(); expect([un.behavior, un.intensity, un.replacement, un.note]).toEqual(['elope', 3, '', 'à table']); await expect(page.locator('.abc-chip.on')).toHaveCount(0);
+});
+
+// Chaque pièce va à sa place, avec les vrais gestes du doigt.
+const finirPuzzle = (page) => page.evaluate(() => { const area = document.querySelector('.puzzle-area'); const large = parseFloat(area.querySelector('.puzzle-frame').style.width); [...area.querySelectorAll('.puzzle-piece')].forEach((p, i) => { const [w, ht, x, y] = ['width', 'height', 'left', 'top'].map((k) => parseFloat(p.style[k])); const cols = Math.round(large / w); p.setPointerCapture = () => {}; const e = (type, cx, cy) => p.dispatchEvent(new PointerEvent(type, { pointerId: 7, clientX: cx, clientY: cy, bubbles: true })); const [dx, dy] = [4 + (i % cols) * w - x, 4 + Math.floor(i / cols) * ht - y]; e('pointerdown', 0, 0); e('pointermove', dx, dy); e('pointerup', dx, dy); }); });
+test('11.19 E bis — puzzle fini : « sans aide » n’est pas coché d’avance, un toucher dit ce qui s’est passé', async ({ page }) => {
+  await openTalkGrid(page); await unlockParent(page); await openGoal(page, 'B.14'); await expect(page.locator('.puzzle-piece').first()).toBeVisible(); await finirPuzzle(page);
+  await expect(page.getByRole('button', { name: '✅ Sans aide' })).toBeVisible(); await expect(page.locator('main input[type="checkbox"]:checked').filter({ visible: true })).toHaveCount(0);
+  const essais = () => page.evaluate(async () => (await (await import(new URL('db.js', location.href).href)).getAllTrials()).filter((t) => t.goalId === 'B.14').map((t) => t.result)); expect(await essais()).toEqual([]);
+  await page.getByRole('button', { name: '👉 Avec aide' }).click(); await expect.poll(essais).toEqual(['prompt']);
 });

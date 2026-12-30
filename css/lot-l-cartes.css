@@ -54,6 +54,8 @@
      Avant, 42 points dans toutes les tailles, et une marge en % de la largeur : plus la carte était large, plus le dessin rapetissait
      (19, 17 puis 11 points). La hauteur de la carte vient de sa largeur : aucune carte ne bouge, et tous les dessins d'une grille ont la même taille. */
   .talk > .board-scroll > .grid .card > .visual { flex: 0 1 max(42px, 100% - 58px); height: auto; min-height: 42px; }
+  /* « Texte plus grand » et deux langues, dans les cartes étroites : deux lignes de mot et deux lignes de deuxième langue demandent 74 points. */
+  html.large-text .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card > .visual { flex-basis: max(42px, 100% - 74px); }
   .talk > .board-scroll > .grid .card .label.long { font-size: 13.5px; letter-spacing: 0; }
   .talk > .board-scroll > .grid .card .label.tres-long { font-size: 12.5px; }
   .talk > .board-scroll > .grid .card .label.deux { font-size: 13px; letter-spacing: 0; }
@@ -68,6 +70,13 @@
 @media (max-width: 600px), (max-width: 1000px) and (max-height: 500px) {
   .talk > .board-scroll > .grid .card > .visual > img:is(.visual-picto, .visual-moji) { padding: 2px; }
   .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card > .visual > img:is(.visual-picto, .visual-moji) { padding: 3.5px; }
+}
+/* Là où les cartes « Petites » sont aussi hautes que les « Moyennes » (grand téléphone, ou tenu de côté), leur dessin garde un peu plus de blanc : il reste le plus petit des quatre. */
+@media (min-width: 431px) and (max-width: 600px) {
+  .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card > .visual > img:is(.visual-picto, .visual-moji) { padding: 5.5px; }
+}
+@media (max-width: 1000px) and (max-height: 500px) {
+  .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card > .visual > img:is(.visual-picto, .visual-moji) { padding: 4.5px; }
 }
 @media (max-width: 600px) {
   .talk > .board-scroll > .grid:is([style*="--cols: 2"], [style*="--cols:2"]) .card > .visual .emoji { font-size: 26vw; }
