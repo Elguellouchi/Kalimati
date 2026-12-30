@@ -1,10 +1,15 @@
 image 03 · 390x664 · téléphone 1
-geste : {"do": "toucher", "texte": "🇲🇦 الدارجة"}
-GESTE IMPOSSIBLE : « 🇲🇦 الدارجة » n'est pas visible sur cet écran. Le parcours s'arrête ici.
+geste : {"do": "toucher", "texte": "🇲🇦 Darija"}
 la page elle-même ne défile pas (une partie peut défiler)
-bouton « Plus tard » centre=(340,54)
-texte « Quelle langue parlez-vous à la maison ? » centre=(195,165)
-texte « Vous pourrez changer plus tard. » centre=(195,224)
-bouton « 🇫🇷 Français La grille en français » centre=(195,287)
-bouton « 🇲🇦 Darija بالعربية · écriture arabe » centre=(195,359)
-bouton « 🌙 العربية Arabe littéraire » centre=(195,431)
+À CÔTÉ : toucher reçu par : button « 🇲🇦Darijaبالعربية · écriture arabe »
+bouton « رجوع » centre=(38,54)
+texte « اختارو من 1 حتى 3 كلمات باش تبداو » centre=(195,165)
+bouton « 👩 ماما ماما » centre=(322,268)
+bouton « 🍽️ ناكل ناكل » centre=(195,268)
+bouton « 🥤 نشرب نشرب » centre=(68,268)
+bouton « 🚽 طواليط طواليط » centre=(322,377)
+bouton « 🧸 نلعب نلعب » centre=(195,377)
+bouton « ✋ صافي صافي » centre=(68,377)
+texte « 0 كلمة من 3 » centre=(324,472)
+bouton « التالي » centre=(195,532)
+texte « اختارو كلمة وحدة على الأقل، وثلاثة فالأقصى. » centre=(195,583)
