@@ -1,0 +1,22 @@
+image 21 · 393x727 · téléphone 1
+geste : {"do": "toucher", "texte": "💾 Sauvegarder"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button#export « 💾 Sauvegarder »
+bouton « Réglages parent » centre=(84,30)
+bouton « Toilettes, 0 sur 4 » centre=(70,80)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(157,80)
+bouton « Sauvegarde · jamais » centre=(244,30)
+bouton « Remettre en ordre automatique » centre=(196,124)
+bouton « ⏸ Pause » centre=(196,176)
+bouton « ♿ Contacteurs : défilement automatique » centre=(195,240)
+bouton « Sauvegarde et restauration Jamais sauvegardé sur ce téléphone. » centre=(196,322)
+bouton « 💾 Sauvegarder » centre=(196,379)
+bouton « Inclure exceptionnellement les photos et les voix » (valeur : off) centre=(196,486)
+bouton « Chiffrer la sauvegarde par mot de passe » (valeur : off) centre=(196,526)
+bouton « Inclure le journal des mots » (valeur : off) centre=(196,565)
+bouton « Accueil » centre=(36,690)
+bouton « Parler » centre=(100,690)
+bouton « Jeux » centre=(164,690)
+bouton « Ma journée » centre=(229,690)
+bouton « Émotions » centre=(293,690)
+bouton « Progrès » centre=(357,690)

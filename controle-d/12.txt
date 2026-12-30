@@ -1,0 +1,15 @@
+image 12 · 393x727 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+case « Catégorie Essentiel Manger Boire Jouer Actions Personnes Besoins Émotions Décrire Lieux Animaux Corps Vêtement » (valeur : Essentiel) (choix : Essentiel | Manger | Boire | Jouer | Actions | Personnes | Besoins | Émotions | Décrire | Lieux | Animaux | Corps | Vêtements | Maison | École | Temps et dates | Nature | Transport | Métiers | Hygiène | Nombres | Outils | Mes premiers mots) centre=(121,38)
+case « Couleur (rôle dans la phrase) Personnes / pronoms Verbes d’action Noms / objets / aliments Adjectifs / couleur » (valeur : Personnes / pronoms) (choix : Personnes / pronoms | Verbes d’action | Noms / objets / aliments | Adjectifs / couleurs / émotions | Mots sociaux / urgences) centre=(272,38)
+case « Ligne » (valeur : 1) centre=(121,113)
+case « Colonne » (valeur : 1) centre=(272,113)
+bouton « Masquer (la place reste vide) » (valeur : off) centre=(196,165)
+texte « Vidéo courte (3 à 5 s, pour un verbe ou un geste) » centre=(196,225)
+bouton « Retirer la vidéo de la carte » centre=(88,351)
+texte « Votre voix » centre=(87,413)
+bouton « ▶ Voix par défaut » centre=(125,485)
+bouton « 🎙️ Remplacer par ma voix » centre=(154,555)
+bouton « ▶ Ma voix » centre=(99,625)
+bouton « ✕ » centre=(176,625)
