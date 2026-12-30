@@ -1,0 +1,21 @@
+name: Retour en arrière depuis une 11.19 (essai)
+# Branche d'essai, à ne jamais fusionner. Ne publie rien, n'écrit rien. N'ouvre jamais le vrai site.
+on:
+  push:
+    branches: [controle-retour-11.19]
+permissions:
+  contents: read
+jobs:
+  essai:
+    name: ${{ matrix.type }}
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { type: [iphone-13-webkit, pixel-5-chromium] } }
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit chromium
+      - run: npx playwright test tools/e2e/retour-1119.spec.mjs --project=${{ matrix.type }} --repeat-each=3 --workers=1 --retries=0 --trace off --reporter=line
