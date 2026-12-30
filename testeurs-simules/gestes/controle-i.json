@@ -4,51 +4,7 @@
  "depuis": 0,
  "gestes": [
   {
-   "do": "attendre",
-   "s": 3
-  },
-  {
-   "do": "attendre",
-   "s": 5
-  },
-  {
-   "do": "attendre",
-   "s": 10
-  },
-  {
-   "do": "attendre",
-   "s": 20
-  },
-  {
-   "do": "attendre",
-   "s": 20
-  },
-  {
    "do": "mesurer"
-  },
-  {
-   "do": "toucher",
-   "texte": "Commencer maintenant"
-  },
-  {
-   "do": "toucher",
-   "texte": "🇫🇷 Français"
-  },
-  {
-   "do": "toucher",
-   "texte": "🥤 Boire"
-  },
-  {
-   "do": "toucher",
-   "texte": "Suivant"
-  },
-  {
-   "do": "toucher",
-   "texte": "Afficher ma grille"
-  },
-  {
-   "do": "toucher",
-   "texte": "Boire"
   }
  ]
 }
