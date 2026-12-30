@@ -1,0 +1,20 @@
+image 02 · 390x664 · téléphone 1
+geste : {"do": "toucher", "texte": "🇲🇦 Darija"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : un son enregistré démarre : voix/dr/dit-8fcb1ff4.mp3
+bouton « اللغة: الدارجة. تغيير اللغة » centre=(111,44)
+bouton « طواليط، 0 من 4 » centre=(329,117)
+bouton « نرتاح » centre=(226,117)
+bouton « عاوني » centre=(123,117)
+bouton « وضع الوالدين مقفل: اضغطوا 3 ثوان لفتحه » centre=(40,117)
+texte « مرحبا ف كلماتي » centre=(195,318)
+texte « ولدك يقدر يقول أول كلمة ديالو هاد الليلة. تلاتة د الدقايق، بلا حساب. المعطيات ديالكم كيبقاو ف هاد التليفون. » centre=(195,399)
+bouton « نبداو دابا » centre=(195,471)
+texte « التصاور والصوت ديال ولدك كيبقاو فهاد التليفون. بلا حساب. » centre=(195,511)
+texte « واش نتوما من المهنيين؟ » centre=(195,537)
+bouton « أخصائي النطق » centre=(195,575)
+bouton « الدار » centre=(36,628)
+bouton « نهضر » centre=(99,628)
+bouton « لعب » centre=(163,628)
+bouton « نهاري » centre=(227,628)
+bouton « إحساس » centre=(290,628)
