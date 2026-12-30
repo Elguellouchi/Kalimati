@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-coupe",
- "depuis": 4,
+ "depuis": 8,
  "gestes": [
   {
    "do": "tenir",
@@ -31,6 +31,14 @@
   {
    "do": "toucher",
    "texte": "🪄 Assistant profil"
+  },
+  {
+   "do": "toucher",
+   "texte": "J’accepte en tant que parent"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   }
  ]
 }
