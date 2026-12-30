@@ -1,0 +1,23 @@
+name: Mesure de la toute première ouverture (11.15 et lot 1)
+# Branche de mesure, à ne jamais fusionner. Ne publie rien, n'écrit rien : le journal suffit.
+on:
+  push:
+    branches: [controle-ouverture-lot-1]
+permissions:
+  contents: read
+jobs:
+  mesure:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { machine: [1, 2, 3] } }
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test tools/e2e/mesure-ouverture.spec.mjs --project=iphone-13-webkit --reporter=line --trace off
