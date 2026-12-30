@@ -63,7 +63,7 @@ Chaque défaut a son essai dans `tools/e2e/defauts-testeurs.spec.mjs` : rouge su
 - **E. Le journal des moments difficiles avait des réponses déjà cochées.** Plus rien n'est coché : ni ce qui s'est passé, ni l'intensité, ni le message à la place, ni le lieu, ni l'adulte, ni la durée. Sans les deux premières réponses, l'écran dit ce qui manque, et n'efface rien. Les observations déjà notées ne changent pas.
 
 Cas semblables, trouvés en cherchant :
-- **Le deuxième mot d'une carte se coupait** sur un petit téléphone (« C'est quoi ? » : il restait « شنو » seul). MOTS_COUPES_A_REMPLIR
+- **Le deuxième mot d'une carte se coupait** sur un petit téléphone (« C'est quoi ? » : il restait « شنو » seul). Mesuré dans tous les dossiers, 93 cartes, de 320 à 412 points de large : jusqu'à 26 cartes avec un mot coupé avant, aucune après, en français, en darija et avec deux langues. Le petit texte se serre un peu, et le dessin de quelques cartes cède la place.
 - **Trois puzzles** (B.2, B.14 et le puzzle à deux) avaient « Réalisé sans aide » coché d'avance. L'adulte touche maintenant « Sans aide » ou « Avec aide ». Aucun des deux n'est mis en avant.
 - **Le résumé du psychologue** comptait un moment sans réponse comme « aucun message à la place ». Il compte seulement les moments où l'adulte a répondu. Une ancienne fiche garde ses nombres.
 - **D'autres messages** bougeaient la page sans besoin : l'éditeur de carte et les paquets d'images.
@@ -85,11 +85,12 @@ Cas semblables, trouvés en cherchant :
 7. Téléphone de 320 points, taille « Moyennes » : quand un mot a deux lignes, le dessin de sa carte est un peu plus petit que les autres. Le mot entier passe avant.
 8. Téléphone tenu de côté : les quatre tailles ont la même hauteur de carte. Le dessin ne grandit donc presque pas de « Moyennes » à « Très grandes ».
 9. Dans le journal des moments difficiles, l'heure est toujours remplie avec l'heure du moment. La « fonction supposée » est encore proposée toute seule après les réponses de l'adulte.
-10. À 320 points, « Pause » s'écrit « Pau… » dans la barre du haut. C'était déjà là.
+10. En amazigh, de 1 à 17 mots sur 93 restent coupés sur les petites cartes. C'était déjà là, un peu plus souvent. Le travail sur l'amazigh est en pause.
+11. À 320 points, « Pause » s'écrit « Pau… » dans la barre du haut. C'était déjà là.
 
 ## Tests lancés et résultat
 - `npm test` : 165 contrôles, 165 bons.
-- `tools/e2e/defauts-testeurs.spec.mjs` : 10 essais. Sur le code d'avant, les 10 sont rouges.
+- `tools/e2e/defauts-testeurs.spec.mjs` : 12 essais. ESSAIS_NEUFS_A_REMPLIR
 - `tools/test-voix-famille.mjs` : 24 essais. `tools/test-cabinet-un-arabe.mjs` : 12 écrans du professionnel, rouges avant. `tools/test-darija-des-jeux.mjs` : 23 essais, sans et avec les nouveaux sons, dans les deux écritures. `tools/test-page-partagee.mjs` : 6 essais, rouges sur la 11.18.
 - 1 794 suites de gestes tirées au hasard dans la fenêtre (écrire, enregistrer, écouter, refuser le micro, fermer le cadenas, quitter) : aucun défaut. Le même essai, sur le code d'avant la relecture, en trouvait 15 sur 199.
 - Avant et après comparés sur les 134 jeux, 3 réglages et 5 langues : sans enregistrement, seuls B.12, B.15 et C.9 changent, en darija.

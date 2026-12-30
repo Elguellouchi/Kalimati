@@ -92,6 +92,7 @@
   .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card > .visual > img:is(.visual-picto, .visual-moji) { padding: 2px; }
 }
 @media (max-width: 365px) {
+  .talk > .board-scroll > .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card > .visual { flex-basis: 41px; } /* la place qui reste sous un mot de deux lignes, sur iPhone aussi : le même dessin partout */
   html #view .talk > .board-scroll > .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .label:not(.long, .tres-long, .deux) { font-size: 14.5px; }
   html.large-text #view .talk > .board-scroll > .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .label:not(.long, .tres-long, .deux) { font-size: 14px; }
   html.large-text #view .talk > .board-scroll > .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .twin-label { font-size: 13px; }
