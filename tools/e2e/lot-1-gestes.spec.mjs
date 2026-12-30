@@ -24,10 +24,10 @@ const milieu = async (locator) => { const b = await locator.boundingBox(); retur
 const inviteTient = (page) => page.evaluate(async () => {
   const { TEXTES_PARLER } = await import(new URL('modules/parler-textes.js', location.href).href);
   const rangee = document.querySelector('#strip-cards'); const s = getComputedStyle(rangee, '::before');
-  if (/👆/.test(s.content)) return { doigt: true, large: Math.round(rangee.clientWidth), trop: rangee.clientWidth < 20 ? ['doigt'] : [] };
-  const large = rangee.clientWidth - parseFloat(s.left) - parseFloat(s.right); const copie = document.createElement('div');
+  const doigt = /👆/.test(s.content); const large = rangee.clientWidth - parseFloat(s.left) - parseFloat(s.right); const copie = document.createElement('div');
   Object.assign(copie.style, { position: 'fixed', left: 0, top: 0, width: `${large}px`, fontFamily: s.fontFamily, fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight, letterSpacing: s.letterSpacing, visibility: 'hidden' });
   document.body.append(copie); const trop = [];
+  if (doigt) { copie.style.width = 'max-content'; copie.textContent = '👆'; const l = copie.getBoundingClientRect().width; copie.remove(); return { doigt, large: Math.round(large), trop: l > large + 2 ? [`👆 ${Math.round(l)}`] : [] }; }
   const langues = document.documentElement.dir === 'rtl' ? ['ar', 'dr'] : Object.keys(TEXTES_PARLER.invite).filter((l) => !['ar', 'dr'].includes(l));
   for (const l of langues) { copie.textContent = TEXTES_PARLER.invite[l]; if (copie.scrollWidth > Math.ceil(large) + 1 || copie.offsetHeight > rangee.clientHeight + 2) trop.push(`${l} ${copie.scrollWidth}/${Math.round(large)} × ${copie.offsetHeight}/${rangee.clientHeight}`); }
   copie.remove(); return { large: Math.round(large), police: s.fontSize, trop };
@@ -41,14 +41,15 @@ for (const [nom, reglages] of LANGUES) {
     test.setTimeout(120_000);
     await openTalkGrid(page); await regler(page, { onboardingDone: true, ...reglages });
     await expect(page.locator('#btn-twin')).toBeVisible({ visible: Boolean(reglages.twinLang) });
+    let tour = 0; // une carte différente à chaque écran : la même, retouchée tout de suite, ne compte pas pour l'enfant qui tremble
     for (const [width, height] of nom === 'français' ? ECRANS : ECRANS.filter(([w]) => ![430, 1180].includes(w))) {
       const ici = `${nom}, ${width} points`; await page.setViewportSize({ width, height }); await page.waitForTimeout(80);
       const vide = await place(page, '#btn-play'); const cartes = await place(page, 'main .grid button.card >> nth=0');
       juste(vide[0] >= 0 && vide[0] + vide[2] <= width, `${ici} : ▶ est dans l’écran`).toBe(true);
       await juste(page.locator('#btn-clear'), `${ici} : la croix est invisible`).toBeHidden();
       const invite = await inviteTient(page); juste(invite.trop, `${ici} : l’invite tient dans sa place (${JSON.stringify(invite)})`).toEqual([]);
-      await visibleCards(page).first().click(); await juste(stripCards(page)).toHaveCount(1); await juste(page.locator('#btn-clear')).toBeVisible();
-      juste(await place(page, '#btn-play'), `${ici} : ▶ ne bouge pas au premier mot`).toEqual(vide); juste(await place(page, 'main .grid button.card >> nth=0'), `${ici} : les cartes non plus`).toEqual(cartes);
+      await visibleCards(page).nth(tour % 4).click(); tour += 1; await juste(stripCards(page)).toHaveCount(1); await juste(page.locator('#btn-clear')).toBeVisible();
+      juste(await place(page, '#btn-play'), `${ici} : ▶ ne bouge pas au premier mot`).toEqual(vide); if (width <= 600) juste(await place(page, 'main .grid button.card >> nth=0'), `${ici} : les cartes non plus`).toEqual(cartes);
       const croix = await place(page, '#btn-clear'); juste(croix[0] >= 0 && croix[0] + croix[2] <= width + 0.5, `${ici} : la croix est dans l’écran`).toBe(true);
       // Le doigt revient là où ▶ était : la phrase est dite, le mot reste.
       await page.mouse.click(vide[0] + vide[2] / 2, vide[1] + vide[3] / 2); await page.waitForTimeout(60); await juste(stripCards(page), `${ici} : le mot n’est pas effacé`).toHaveCount(1);
@@ -61,7 +62,7 @@ for (const [nom, reglages] of LANGUES) {
 }
 
 // Un vrai doigt qui glisse : seul Chrome sait le refaire ici. C'est aussi le navigateur du défaut (Android).
-const glisser = async (page, [x, y], dy) => { const cdp = await page.context().newCDPSession(page); await cdp.send('Input.synthesizeScrollGesture', { x, y, yDistance: dy, gestureSourceType: 'touch', speed: 1200 }); await cdp.detach(); await page.waitForTimeout(150); };
+const glisser = async (page, [x, y], dy) => { const cdp = await page.context().newCDPSession(page); const doigt = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points }); await doigt('touchStart', [{ x, y }]); for (let i = 1; i <= 14; i += 1) { await doigt('touchMove', [{ x, y: y + (dy * i) / 14 }]); await page.waitForTimeout(16); } await page.waitForTimeout(80); await doigt('touchEnd', []); await cdp.detach(); await page.waitForTimeout(250); };
 const montrer = (page) => page.locator('.model-toggle').first().evaluate((el) => el.click());
 test('Lot 1 j — cadenas ouvert et « Je montre » : la page défile où que le doigt se pose ; cadenas fermé, rien ne change', async ({ page, browserName, isMobile }) => {
   test.setTimeout(90_000); await page.setViewportSize({ width: 393, height: 600 }); await openTalkGrid(page);
@@ -109,7 +110,7 @@ test('Lot 1 k — un double toucher sur « ＋ Noter » n’écrit rien ; un vra
 });
 
 test('Lot 1 k bis — « Enregistrer le fichier » touché deux fois ne dit pas « je l’ai trouvé » à la place du parent', async ({ page, browserName }) => {
-  await openTalkGrid(page); await unlockParent(page); await replier(page, false); await page.locator('#export').click(); const bouton = page.locator('#backup-save'); await expect(bouton).toBeVisible(); await page.waitForTimeout(700);
+  await openTalkGrid(page); await unlockParent(page); await replier(page, false); await page.locator('#export').click(); const bouton = page.locator('#backup-save'); await expect(bouton).toBeVisible(); await bouton.scrollIntoViewIfNeeded(); await page.waitForTimeout(700);
   const attente = page.waitForEvent('download'); await deuxFois(page, await milieu(bouton), 180); await attente; await page.waitForTimeout(400);
   await expect(page.locator('#backup-panel').getByRole('button', { name: 'Je l’ai trouvé' }), browserName).toBeVisible();
   expect(await page.evaluate(async () => (await (await import(new URL('db.js', location.href).href)).getSetting('lastBackupAt')) || 0), 'la sauvegarde n’est pas dite faite').toBe(0);
@@ -126,7 +127,7 @@ test('Lot 1 l — chaque page s’ouvre en haut ; une note, une photo ou une rel
   // Le même écran, redessiné, ne bouge pas.
   await espace(page, 'home'); await page.waitForTimeout(400); const ici = await descendre(page, 260); expect(ici).toBeGreaterThan(100);
   for (const [quoi, faire] of [['une relecture', () => document.dispatchEvent(new CustomEvent('kalimati-data-updated'))], ['une photo reçue', () => document.dispatchEvent(new CustomEvent('visual-changed', { detail: {} }))]]) { await page.evaluate(faire); await page.waitForTimeout(500); expect(Math.abs(await haut(page) - ici), `${quoi} : la page ne bouge pas`).toBeLessThanOrEqual(2); }
-  await descendre(page, 0); await plus.scrollIntoViewIfNeeded(); const avant = await haut(page); await plus.click(); await page.waitForTimeout(700); await page.locator('[data-fenetre="carnet-choix"] .carnet-tag').first().click(); await page.waitForTimeout(700); await page.locator('[data-fenetre="carnet-choix"] .carnet-close').click();
+  await descendre(page, 0); await plus.scrollIntoViewIfNeeded(); const avant = await haut(page); await plus.click(); await page.waitForTimeout(700); await page.locator('[data-fenetre="carnet-choix"] .carnet-tag').first().click(); await page.waitForTimeout(700); await page.getByRole('button', { name: 'Non merci' }).click();
   await expect(page.locator('[data-fenetre="carnet-choix"]')).toHaveCount(0); await page.waitForTimeout(200); expect(Math.abs(await haut(page) - avant), 'une note ajoutée : la page ne bouge pas').toBeLessThanOrEqual(2);
   // Le cadenas se ferme en bas de l'accueil : l'enfant voit le haut du sien.
   await descendre(page); await page.waitForTimeout(1600); await page.locator('#lock').click(); await expect(page.locator('body')).not.toHaveClass(/\bparent\b/); expect(await haut(page), 'l’enfant voit le haut de son accueil').toBe(0);

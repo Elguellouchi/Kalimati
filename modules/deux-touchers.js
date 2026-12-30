@@ -28,6 +28,9 @@ if (typeof document !== 'undefined') {
     precedent = dernier;
     dernier = { x: event.clientX, y: event.clientY, a: event.timeStamp, nom: nom(bouton(event.target)) };
   }, true);
+  // Une liste ou une case changée ailleurs, une lettre tapée : le premier toucher est fini, le suivant est voulu.
+  const autreGeste = (event) => { if (dernier && nom(bouton(event.target)) !== dernier.nom) dernier = null; };
+  for (const type of ['change', 'input']) document.addEventListener?.(type, autreGeste, true);
 }
 // À poser une fois sur la fenêtre, ou sur la zone dont les boutons changent. Rend la zone.
 export function sansDoubleToucher(zone) {
