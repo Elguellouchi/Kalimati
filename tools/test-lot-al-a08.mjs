@@ -47,6 +47,9 @@ globalThis.document = {
 const dits = [];
 let duree = 30;
 globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+// Lot 1 (1.m) : phrase vide, Nour est dessiné à la place de la barre des temps. Un dessin vide suffit ici.
+globalThis.DOMParser ||= class { parseFromString() { return { querySelector: () => null, documentElement: Object.assign(new Noeud('svg'), { nodeName: 'svg', attributes: [], querySelectorAll: () => [] }) }; } };
+document.importNode ||= (n) => n;
 const synth = {
   speaking: false, pending: false, cours: null, addEventListener() {}, resume() {},
   getVoices: () => [['fr', 'fr-FR'], ['Majed', 'ar-SA'], ['en', 'en-GB']].map(([name, lang]) => ({ name, lang, localService: true })),

@@ -40,7 +40,12 @@ has('modules/views-home.js', /parent-mode-banner/, 'le mode parent doit avoir so
 has('modules/views-home.js', /adult-door/, 'une seule porte adulte doit exister');
 has('modules/views-home.js', /'aria-pressed': String\(state\.parent\)/, 'la porte doit dire si le cadenas est ouvert');
 has('modules/views-home.js', /state\.parent \? h\('button', \{ type: 'button', class: 'home-adult home-therapist'/, 'l’espace thérapeute reste accessible en mode parent');
-for (const texte of ['Sauvegarde il y a', 'Sauvegardé aujourd', 'Jamais sauvegardé']) assert.ok(read('modules/etat-sauvegarde.js').includes(texte) && /phraseAccueil\(etat\)/.test(home), `la porte doit rappeler l’âge de la sauvegarde : ${texte}`);
+// Lot 1 (1.h) : la phrase est faite par modules/etat-sauvegarde.js ; on lit ce que la porte dit vraiment, pas le texte du code.
+const { phraseAccueil } = await import('../modules/etat-sauvegarde.js');
+for (const [etat, texte] of [[{ etat: 'complete', days: 3, late: false }, /^Sauvegarde il y a 3 jours$/], [{ etat: 'complete', days: 1, late: false }, /^Sauvegarde il y a 1 jour$/], [{ etat: 'complete', days: 0, late: false }, /^Sauvegardé aujourd/], [{ etat: 'jamais', days: null, late: true }, /^Jamais sauvegardé/]]) {
+  assert.match(phraseAccueil(etat), texte, 'la porte doit rappeler l’âge de la sauvegarde');
+}
+assert.match(home, /phraseAccueil\(etat\)/, 'la porte doit écrire cette phrase');
 
 // --- 3. Onboarding : CTA lisible, wordId, reprise ----------------------------------
 const onboarding = read('modules/onboarding.js');

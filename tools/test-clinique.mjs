@@ -67,7 +67,7 @@ assert.match(fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8'), /re
 has('modules/aac-plus.js', /echoPracticeEnabled/, 'le mode écho doit être exposé');
 
 // --- 6. Cœur CAA : pépites 11, 16, 17, 23, 29 --------------------------------------
-has('app.js', /quick-pills/, 'les pastilles d’interruption doivent exister');
+has('app.js', /class: 'rail-help'/, 'les pastilles d’interruption (« Attends », « C’est une blague », « Oups ») doivent exister');
 has('app.js', /ask-pills/, 'les questions de l’adulte doivent exister');
 has('app.js', /clinic-search-input/, 'la recherche parent doit exister');
 has('app.js', /flashSearch/, 'le chemin lumineux onglet → carte doit exister');
@@ -78,13 +78,14 @@ has('style.css', /\.echo-cue/, 'le style du mode écho doit exister');
 has('style.css', /\.search-flash/, 'le style du chemin lumineux doit exister');
 
 // --- 6 bis. Page Parler v10.19 : départs, catégories illustrées et conjugaison visible ----
-has('app.js', /talk-start/, 'les grands mots de départ doivent exister');
+lacks('app.js', /talk-start|has-phrase/, 'lot 1 (1.m) : les grands départs, qui partaient au premier mot, sont dans la barre des mots rapides');
+has('app.js', /QUICK_IDS = \['c-base-je-veux', 'c-base-oui', 'c-base-non', 'c-base-aide-moi', 'c-base-attends', 'c-base-encore', 'c-base-fini'\]/, 'les mots de départ sont dans la barre des mots rapides');
 has('app.js', /talk-cats/, 'les grandes tuiles de catégories doivent exister');
 has('app.js', /coach-tense/, 'le coach de conjugaison (Hier / Maintenant / Après) doit exister');
 has('app.js', /card-tense/, 'la forme conjuguée doit apparaître sur les verbes');
 has('app.js', /talk-adult/, 'les outils adulte doivent être repliés dans un seul panneau');
 has('app.js', /J'\$1/, "la forme conjuguée doit lier « Je ai » en « J'ai »");
-has('style.css', /\.talk-start/, 'le style des grands départs doit exister');
+has('style.css', /\.talk-rail/, 'le style de la barre des mots rapides doit exister');
 has('style.css', /\.talk-cats/, 'le style des tuiles de catégories doit exister');
 has('style.css', /\.coach-tense/, 'le style du coach de conjugaison doit exister');
 has('style.css', /\.card-tense/, 'le style de la forme conjuguée doit exister');

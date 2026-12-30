@@ -3,7 +3,7 @@
 // Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
 // strip-controller.js — bande de phrase : rendu des cartes, conjugaison affichée, suggestions et lecture.
 // v10.62 : en-tête de documentation ajouté.
-// Dépendances : ../speech.js, ./aac-plus.js, ./db-fallback.js, ./deux-touchers.js, ./ecran-arabe.js, ./error-log.js, ./ex-ortho.js, ./languages.js, ./morphology.js, ./lexique-rules.js, ./parler-textes.js, ./phrase-enfant.js, ./talk-modes.js, ./tap-engine.js, ./twin-language.js, ./utterance-log.js, ./util.js.
+// Dépendances : ../speech.js, ./aac-plus.js, ./db-fallback.js, ./deux-touchers.js, ./ecran-arabe.js, ./error-log.js, ./ex-ortho.js, ./friends.js, ./languages.js, ./morphology.js, ./lexique-rules.js, ./parler-textes.js, ./phrase-enfant.js, ./talk-modes.js, ./tap-engine.js, ./twin-language.js, ./utterance-log.js, ./util.js.
 // API exportée : createStripController (renderStrip, tenseHintFor, refreshTenseHints, renderMorphSlot, renderSuggestions, renderModel, renderTalkSub, setupStrip).
 // État partagé : state.strip, state.playing, state.lang, state.parent, state.cards, state.space, state.modeling, state.model, state.talkMode, state.onlyReviewed, state.amazighScript, state.twin.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (phrase non calculée, mesure non gardée).
@@ -17,6 +17,7 @@ import { wantsArabic } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { logOrtho } from './ex-ortho.js';
 import { getDarijaScript, isAmazighLang, isExtraLang, langInfo, ui, zhClassifierAt } from './languages.js';
+import { friendCompanionBanner } from './friends.js';
 import { formatNumber } from './intl-format.js';
 import { getTense, inflectStrip, setTense } from './morphology.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
@@ -170,8 +171,6 @@ export function createStripController(app) {
       twinBtn.textContent = other ? langInfo(other).short : '';
       twinBtn.setAttribute('aria-label', other ? `Passer à la langue jumelle : ${langInfo(other).name}. Les cartes ne bougent pas.` : 'Langue jumelle');
     }
-    const talk = document.querySelector('.talk');
-    if (talk) talk.classList.toggle('has-phrase', state.strip.length > 0);
     renderSuggestions();
     renderTalkSub();
     refreshTenseHints();
@@ -316,6 +315,10 @@ export function createStripController(app) {
 
   // v9.13 : barre « ⏪ Hier / ⏺ Maintenant / ⏩ Après » + aperçu de la phrase complète,
   // sous la bande. v10.19 : elle devient le coach de conjugaison de la page Parler.
+  // Lot 1 (1.m) : elle arrivait avec le premier mot et partait à l'effacement ; tout l'écran descendait puis remontait sous le doigt.
+  // Dans Parler, sur grand écran, sa place est gardée dès l'ouverture : Nour l'occupe tant que la phrase est vide. Ailleurs (l'accueil),
+  // la place qu'elle a prise reste jusqu'au prochain écran.
+  let ecranDeLaBarre = '';
   function renderMorphSlot() {
     const slot = document.getElementById('morph-slot');
     if (!slot) return;
@@ -325,14 +328,20 @@ export function createStripController(app) {
     const phoneTalk = state.space === 'talk' && !state.parent && Boolean(ecranTelephone()?.matches);
     const bar = show ? coachBar({ compact: phoneTalk }) : null;
     const cats = phoneTalk && bar ? document.querySelector('.talk-cats') : null;
+    const tient = state.space === 'talk' && !state.parent && !phoneTalk && !state.modeling && showsCoach(state.talkMode);
+    const ecran = `${state.space} ${state.parent} ${tient} ${Boolean(ecranTelephone()?.matches)}`;
+    if (ecran !== ecranDeLaBarre || phoneTalk) { ecranDeLaBarre = ecran; slot.style.minHeight = ''; }
+    slot.classList.toggle('tient', tient);
     if (cats) {
       cats.append(bar);
       slot.replaceChildren();
       slot.hidden = true;
       return;
     }
-    slot.replaceChildren(...(bar ? [bar] : []));
-    slot.hidden = !bar;
+    const ami = tient && !state.strip.length ? friendCompanionBanner('talk', { lang: state.lang }) : null;
+    slot.replaceChildren(...[bar || ami].filter(Boolean));
+    slot.hidden = !bar && !tient && !slot.style.minHeight;
+    if (bar && !tient) slot.style.minHeight = `${slot.offsetHeight}px`;
   }
 
   // Mots proposés après le dernier mot de la phrase (appris sur les phrases de l'enfant).

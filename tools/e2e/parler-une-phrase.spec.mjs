@@ -2,7 +2,7 @@
 // et la zone de choix devient trop retricis ». Le vrai écran Parler est mesuré, écran par écran, avant et après le premier mot :
 //   1. la phrase est écrite une seule fois, dans la barre du haut ;
 //   2. il reste assez de rangées de mots entières, qu'un doigt peut toucher ;
-//   3. sur téléphone, aucune carte ne bouge quand la phrase commence. Tout cadre ajouté au-dessus de la grille ferait échouer cet essai.
+//   3. sur téléphone, et sur grand écran depuis le lot 1 (1.m), aucune carte ne bouge quand la phrase commence. Tout cadre ajouté au-dessus de la grille ferait échouer cet essai.
 import { test, expect } from '@playwright/test';
 import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache } from './support.mjs';
 
@@ -57,7 +57,7 @@ async function ouvrir(page, [, width, height, , bords]) {
 const poserLeMot = async (page, id, n) => { await page.locator(`main .grid button.card[data-card-id="${id}"]`).first().click(); await expect(page.locator('#strip-cards button.card')).toHaveCount(n); };
 
 // La phrase « Je veux », puis « Je veux jouer au trampoline », touchée pour de vrai.
-async function verifier(page, ecran, nom, { bouge = false } = {}) {
+async function verifier(page, ecran, nom) {
   const [, , , exigees] = ecran;
   const vide = await page.evaluate(lireParler);
   await poserLeMot(page, 'c-base-je-veux', 1);
@@ -70,7 +70,7 @@ async function verifier(page, ecran, nom, { bouge = false } = {}) {
   expect.soft(deux.repetee, `${nom} : « ${deux.bande.join(' ')} » est écrit une seule fois`).toEqual([]);
   expect.soft(deux.entieres, `${nom} : rangées après deux mots`).toBeGreaterThanOrEqual(Math.min(exigees, 2));
   for (const lu of [vide, un, deux]) expect.soft(lu.deborde, `${nom} : rien ne dépasse de l’écran`).toBeLessThanOrEqual(1);
-  if (!bouge) expect.soft([un.haut, deux.haut + deux.defile], `${nom} : la première rangée reste à la même place quand la phrase commence`).toEqual([vide.haut, vide.haut]);
+  expect.soft([un.haut, deux.haut + deux.defile], `${nom} : la première rangée reste à la même place quand la phrase commence`).toEqual([vide.haut, vide.haut]);
   return { vide, un, deux };
 }
 
@@ -86,7 +86,7 @@ test('une phrase a — téléphones tenus droit : phrase écrite une fois, trois
 test('une phrase b — tablettes, ordinateur et téléphones tenus de côté : phrase écrite une fois, des mots à toucher', async ({ page }) => {
   test.setTimeout(180_000);
   for (const ecran of COUCHES) { await ouvrir(page, ecran); await verifier(page, ecran, ecran[0]); }
-  for (const ecran of LARGES) { await ouvrir(page, ecran); await verifier(page, ecran, ecran[0], { bouge: true }); }
+  for (const ecran of LARGES) { await ouvrir(page, ecran); await verifier(page, ecran, ecran[0]); }
 });
 
 test('une phrase c — dans la langue de l’enfant, sens de lecture compris', async ({ page }) => {
@@ -95,7 +95,7 @@ test('une phrase c — dans la langue de l’enfant, sens de lecture compris', a
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   for (const [nom, lang, reglages = {}] of LANGUES) {
     await page.evaluate(async (valeurs) => { const db = await import(new URL('db.js', location.href).href); for (const [cle, valeur] of Object.entries(valeurs)) await db.setSetting(cle, valeur); }, { lang, ...reglages });
-    for (const ecran of [AZIZ, COUCHES[0], LARGES[1]]) { await ouvrir(page, ecran); await verifier(page, ecran, `${nom}, ${ecran[0]}`, { bouge: ecran === LARGES[1] }); }
+    for (const ecran of [AZIZ, COUCHES[0], LARGES[1]]) { await ouvrir(page, ecran); await verifier(page, ecran, `${nom}, ${ecran[0]}`); }
   }
 });
 
