@@ -1,21 +1,24 @@
 image 07 · 390x664 · téléphone 1
-geste : {"do": "toucher", "texte": "Émotions"}
+geste : {"do": "toucher", "texte": "Mode parent ouvert"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : button « Émotions »
-À CÔTÉ : toucher reçu par : button#pb-toggle « Réglages parentVersion d’essai »
+À CÔTÉ : toucher reçu par : button#lock « Mode parent ouvert : toucher pour verrouiller »
 bouton « Langue : Français. Changer de langue » centre=(291,44)
-bouton « Réglages parent » centre=(85,111)
-bouton « Toilettes, 0 sur 4 » centre=(69,161)
-bouton « Mode parent ouvert : toucher pour verrouiller » centre=(153,161)
-bouton « Sauvegarde · jamais » centre=(246,111)
-texte « Je me sens » centre=(183,224)
-texte « Touche le visage qui ressemble à ton cœur. » centre=(183,251)
-bouton « 📝 Sur moi » centre=(69,298)
-bouton « Contente » centre=(102,426)
-bouton « Triste » centre=(288,426)
+bouton « Toilettes, 0 sur 4 » centre=(61,117)
+bouton « Pause » centre=(164,117)
+bouton « Aide » centre=(267,117)
+bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(350,117)
+texte « Parler » centre=(195,165)
+bouton « ⭐ Mes mots » centre=(79,211)
+bouton « 🍽️ Manger » centre=(208,211)
+bouton « 🥤 Boire » centre=(318,211)
+bouton « Je veux · بغيت » centre=(70,316)
+bouton « Oui · اه » centre=(195,316)
+bouton « Non · لا » centre=(320,316)
+bouton « Encore · زيد » centre=(70,458)
+bouton « Fini · صافي » centre=(195,458)
+bouton « Aide-moi · عاوني » centre=(320,458)
 bouton « Accueil » centre=(36,628)
 bouton « Parler » centre=(99,628)
 bouton « Jeux » centre=(163,628)
 bouton « Ma journée » centre=(227,628)
 bouton « Émotions » centre=(290,628)
-bouton « Progrès » centre=(354,628)

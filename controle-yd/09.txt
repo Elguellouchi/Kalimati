@@ -1,19 +1,22 @@
 image 09 · 390x664 · téléphone 1
-geste : {"do": "toucher", "texte": "Mode parent ouvert"}
+geste : {"do": "mesurer"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : button#lock « Mode parent ouvert : toucher pour verrouiller »
+À CÔTÉ : mesure : {"langue_du_telephone": "fr-FR", "en_ligne": true, "page": "fr-FR", "sens": "ltr", "heure": "Wed Dec 30 2026 17:40:39", "descendu": "", "au_milieu": ["BUTTON card manipulation", "NAV spaces auto"]}
 bouton « Langue : Français. Changer de langue » centre=(291,44)
 bouton « Toilettes, 0 sur 4 » centre=(61,117)
 bouton « Pause » centre=(164,117)
 bouton « Aide » centre=(267,117)
 bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(350,117)
-texte « Je me sens » centre=(183,178)
-texte « Touche le visage qui ressemble à ton cœur. » centre=(183,205)
-bouton « 📝 Sur moi » centre=(69,252)
-bouton « Contente » centre=(102,380)
-bouton « Triste » centre=(288,380)
-bouton « En colère » centre=(102,565)
-bouton « Peur » centre=(288,565)
+texte « Parler » centre=(195,165)
+bouton « ⭐ Mes mots » centre=(79,211)
+bouton « 🍽️ Manger » centre=(208,211)
+bouton « 🥤 Boire » centre=(318,211)
+bouton « Je veux · بغيت » centre=(70,316)
+bouton « Oui · اه » centre=(195,316)
+bouton « Non · لا » centre=(320,316)
+bouton « Encore · زيد » centre=(70,458)
+bouton « Fini · صافي » centre=(195,458)
+bouton « Aide-moi · عاوني » centre=(320,458)
 bouton « Accueil » centre=(36,628)
 bouton « Parler » centre=(99,628)
 bouton « Jeux » centre=(163,628)
