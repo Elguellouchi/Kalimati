@@ -1,0 +1,21 @@
+image 17 · 393x727 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : la page n'a pas bougé : rien de plus dans ce sens
+bouton « Réglages parent » centre=(84,30)
+bouton « Toilettes, 0 sur 4 » centre=(70,80)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(157,80)
+bouton « Sauvegarde · partielle » centre=(250,30)
+bouton « Ma journée Ma routine du matin et du soir » centre=(101,236)
+bouton « Émotions Content, triste, fâché… » centre=(292,236)
+bouton « Réglages et suivi · Sauvegardé, sans les photos ni les voix » centre=(196,346)
+bouton « Espace thérapeute · cabinet de plusieurs enfants » centre=(196,415)
+bouton « Profil de cet appareil : Parent ou famille · Changer » centre=(196,485)
+texte « Kalimati v11.18 · 1 enfant sur ce téléphone » centre=(196,541)
+bouton « Mes ateliers Ma séance de 15 minutes et des jeux calmes » centre=(196,601)
+bouton « Accueil » centre=(36,690)
+bouton « Parler » centre=(100,690)
+bouton « Jeux » centre=(164,690)
+bouton « Ma journée » centre=(229,690)
+bouton « Émotions » centre=(293,690)
+bouton « Progrès » centre=(357,690)

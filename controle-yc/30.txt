@@ -1,0 +1,22 @@
+image 30 · 393x727 · téléphone 1
+geste : {"do": "toucher", "texte": "Je l’ai trouvé"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Je l’ai trouvé »
+bouton « Réglages parent » centre=(84,30)
+bouton « Toilettes, 0 sur 4 » centre=(70,80)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(157,80)
+bouton « Sauvegarde · aujourd’hui » centre=(258,30)
+bouton « Ajouter aussi les photos et les voix » (valeur : off) centre=(196,118)
+bouton « Chiffrer la sauvegarde par mot de passe » (valeur : off) centre=(196,158)
+bouton « Inclure le journal des mots » (valeur : off) centre=(196,197)
+texte « Les photos et les voix des cartes sont dedans. » centre=(196,292)
+texte « Restaurer AJOUTE la sauvegarde : les cartes déjà sur le téléphone ne sont pas effacées. » centre=(196,398)
+bouton « Partage Grille de mots : lien, QR, fichier » centre=(196,468)
+bouton « 🌍 Exporter la grille (.obf) » centre=(196,525)
+bouton « 🗂️ Exporter avec les images (.obz) » centre=(196,577)
+bouton « Accueil » centre=(36,690)
+bouton « Parler » centre=(100,690)
+bouton « Jeux » centre=(164,690)
+bouton « Ma journée » centre=(229,690)
+bouton « Émotions » centre=(293,690)
+bouton « Progrès » centre=(357,690)

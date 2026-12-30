@@ -1,0 +1,24 @@
+image 12 · 393x727 · téléphone 1
+geste : {"do": "toucher", "texte": "Enregistrer le fichier"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button#backup-save « 📤 Enregistrer le fichier »
+À CÔTÉ : toucher reçu par : a «  »
+À CÔTÉ : fichier rangé dans Téléchargements : kalimati-sauvegarde-2026-12-30.json
+bouton « Réglages parent » centre=(84,30)
+bouton « Toilettes, 0 sur 4 » centre=(70,80)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(157,80)
+bouton « Sauvegarde · jamais » centre=(244,30)
+bouton « Ajouter aussi les photos et les voix » (valeur : off) centre=(196,135)
+bouton « Chiffrer la sauvegarde par mot de passe » (valeur : off) centre=(196,175)
+bouton « Inclure le journal des mots » (valeur : off) centre=(196,214)
+texte « Vérifiez qu’il est bien là : cherchez-le dans « Téléchargements » ou « Fichiers ». » centre=(196,318)
+texte « Les photos et les voix ne sont pas dedans. » centre=(196,355)
+bouton « Je l’ai trouvé » centre=(103,404)
+bouton « Je ne le trouve pas, recommencer » centre=(168,476)
+texte « Restaurer AJOUTE la sauvegarde : les cartes déjà sur le téléphone ne sont pas effacées. » centre=(196,605)
+bouton « Accueil » centre=(36,690)
+bouton « Parler » centre=(100,690)
+bouton « Jeux » centre=(164,690)
+bouton « Ma journée » centre=(229,690)
+bouton « Émotions » centre=(293,690)
+bouton « Progrès » centre=(357,690)
