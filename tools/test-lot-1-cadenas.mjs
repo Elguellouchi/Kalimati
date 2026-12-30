@@ -29,7 +29,7 @@ vrai(/Imprimer mes réglages/.test(texte(reglages)), '1.c : le bouton dit « Imp
 
 // ---------- 1.e : chaque page, puis chaque fenêtre ----------
 for (const espace of ['progress', 'cabinet']) {
-  await ouvrir(espace); vrai(state.space === espace && ADULTE.test(texte(vue)) || texte(vue).length > 40, `1.e : la page « ${espace} » s’ouvre pour l’adulte`);
+  await ouvrir(espace); const ouverte = () => state.space === espace && ADULTE.test(texte(vue)) || texte(vue).length > 40; vrai(await jusque(ouverte, 4000), `1.e : la page « ${espace} » s’ouvre pour l’adulte`);
   await fermer(); vrai(state.parent === false, `1.e, ${espace} : le cadenas est fermé`); vrai(state.space === 'home', `1.e, ${espace} : l’enfant revient à l’accueil (il est sur « ${state.space} »)`); vrai(!ADULTE.test(texte(vue)), `1.e, ${espace} : aucun texte pour adulte devant lui (${texte(vue).slice(0, 80)})`);
   // Le cadenas se ferme pendant que la page arrive encore.
   state.parent = true; app.openSpace(espace); app.renderAll(); cadenas.click(); await dodo(500); vrai(state.space === 'home' && !ADULTE.test(texte(vue)), `1.e, ${espace} : fermé pendant l’ouverture, l’enfant est aussi à l’accueil (${texte(vue).slice(0, 80)})`);
