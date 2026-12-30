@@ -1,0 +1,15 @@
+image 12 · 393x727 · téléphone 1
+geste : {"do": "chercher", "texte": "Enregistrer la carte"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : trouvé après 3 défilement(s)
+texte « Votre voix » centre=(87,89)
+bouton « ▶ Voix par défaut » centre=(125,161)
+bouton « 🎙️ Remplacer par ma voix » centre=(154,231)
+bouton « ▶ Ma voix » centre=(99,301)
+bouton « ✕ » centre=(176,301)
+bouton « ▶ Voix par défaut » centre=(125,401)
+bouton « 🎙️ Remplacer par ma voix » centre=(154,471)
+bouton « ▶ Ma voix » centre=(99,541)
+bouton « ✕ » centre=(176,541)
+bouton « Annuler les modifications » centre=(192,651)
+bouton « Enregistrer la carte » centre=(298,651)

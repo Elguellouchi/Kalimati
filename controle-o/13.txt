@@ -1,0 +1,15 @@
+image 13 · 393x727 · téléphone 1
+geste : {"do": "toucher", "texte": "Enregistrer la carte"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button#ed-save « Enregistrer la carte »
+case « Mot en français » (valeur : Deux) centre=(196,64)
+case « Petit texte sous le mot (ex. « Ma sœur ») » centre=(196,139)
+case « Mot en darija (lettres latines) » (valeur : Jouj) centre=(196,214)
+case « Mot en darija (lettres arabes, pour la voix arabe) » (valeur : جوج) centre=(196,308)
+texte « Darija proposée (lettres latines et lettres arabes) par un lexique ouvert : vérifiez et corrigez si besoin. » centre=(196,364)
+case « Emoji (si pas d'image) » centre=(196,443)
+texte « Place et couleur » centre=(106,495)
+case « Catégorie Essentiel Manger Boire Jouer Actions Personnes Besoins Émotions Décrire Lieux Animaux Corps Vêtement » (valeur : Boire) (choix : Essentiel | Manger | Boire | Jouer | Actions | Personnes | Besoins | Émotions | Décrire | Lieux | Animaux | Corps | Vêtements | Maison | École | Temps et dates | Nature | Transport | Métiers | Hygiène | Nombres | Outils | Mes premiers mots) centre=(121,571)
+case « Couleur (rôle dans la phrase) Personnes / pronoms Verbes d’action Noms / objets / aliments Adjectifs / couleur » (valeur : Noms / objets / aliments) (choix : Personnes / pronoms | Verbes d’action | Noms / objets / aliments | Adjectifs / couleurs / émotions | Mots sociaux / urgences) centre=(272,571)
+case « Ligne » centre=(121,646)
+case « Colonne » centre=(272,646)

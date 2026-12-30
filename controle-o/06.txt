@@ -1,7 +1,7 @@
 image 06 · 393x727 · téléphone 1
-geste : {"do": "chercher", "texte": "Ajouter"}
-GESTE IMPOSSIBLE : « Ajouter » introuvable jusqu'en bas (0 défilements). Le parcours s'arrête ici.
+geste : {"do": "toucher", "texte": "Parler", "n": 2}
 la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Parler »
 bouton « Langue : Français. Changer de langue » centre=(346,44)
 bouton « Réglages parent » centre=(84,110)
 bouton « Toilettes, 0 sur 4 » centre=(70,160)
