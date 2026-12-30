@@ -258,9 +258,10 @@ const peutRepeindre = () => {
 };
 const repeindre = () => { if (peutRepeindre()) renderView(); };
 
+let ecranMontre = ''; // Lot 1 (T11) : un autre écran s'ouvre en haut ; le même, repeint après une photo ou une note, ne bouge pas
 function renderView() {
-  paintView($('#view'));
-  ecranDeBase = $('#view').firstElementChild;
+  const view = $('#view'); paintView(view); ecranDeBase = view.firstElementChild;
+  const ecran = `${state.space} ${state.parent}`; if (ecran !== ecranMontre) { ecranMontre = ecran; view.scrollTop = 0; }
 }
 function paintView(view) {
   nav.leave();

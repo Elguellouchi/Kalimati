@@ -1,6 +1,6 @@
 // ex-schedule.js — Planning visuel de l'enfant, « Ma routine quotidienne » (fidèle à son tableau plastifié MATIN / SOIR).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, speech.js, media.js, aba.js, visuals.js, widgets.js, timer.js, coping-choices.js, schedule-day.js, schedule-editor.js, schedule-changements.js, schedule-langues.js…
+// Dépendances : db.js, deux-touchers.js, util.js, speech.js, media.js, aba.js, visuals.js, widgets.js, timer.js, coping-choices.js, schedule-day.js, schedule-editor.js, schedule-changements.js, schedule-langues.js…
 // API exportée : scheduleView, loadToday, DEFAULT_ROUTINES, COPING_CHOICES, motAJour.
 // État partagé : state.routines, state.prefs, state.overrides, state.imprevus, state.logs, state.jour.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
@@ -11,6 +11,7 @@
 // estompage des images (« Je sais déjà lire »), fiche à imprimer. Chaque coche alimente les essais ABA liés.
 // Tout reste dans le téléphone (IndexedDB : schedule_logs, schedule_config, visual_overrides).
 import * as db from '../db.js';
+import { sansDoubleToucher } from './deux-touchers.js';
 import { h, btn, uid, dayKey, skeleton } from './util.js';
 import { speak, sayCard, playBlob, stopSpeaking, arabicVoiceLikely, noterEtapesDuParent, aSaVoix } from '../speech.js';
 import { playClap } from '../media.js';
@@ -222,7 +223,7 @@ export async function loadToday() {
 }
 
 function openDialog(title, ...content) {
-  const dialog = h('dialog', { class: 'sched-dialog' });
+  const dialog = sansDoubleToucher(h('dialog', { class: 'sched-dialog' })); // Lot 1 (T2)
   const close = () => { if (dialog.open) dialog.close(); dialog.remove(); };
   dialog.append(h('div', { class: 'stack pad' }, h('h3', {}, title), ...content, btn(tx('close', getActiveLang()), close, 'ghost'))); // Lot AD : « سدي » en darija
   document.body.append(dialog);

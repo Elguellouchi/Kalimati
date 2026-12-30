@@ -1,6 +1,6 @@
 // Fichier : modules/backup-ui.js
 // Rôle : panneau adulte — sauvegarde, restauration, mot de passe, langue, taille des cartes, mode secours.
-// Dépendances : backup.js, restauration.js, donnees-famille.js, db.js, languages.js, rewards-kids.js, child-profiles.js, nom-fichier.js, db-fallback.js,
+// Dépendances : backup.js, deux-touchers.js, restauration.js, donnees-famille.js, db.js, languages.js, rewards-kids.js, child-profiles.js, nom-fichier.js, db-fallback.js,
 //   grid-layout.js, error-log.js ; admin-files.js, dashboard.js et local-encryption.js à la demande.
 // API exportée : createBackupUi, collectBackup, backupNotes.
 // État partagé : state.parent, state.cards, state.strip (via l'objet app).
@@ -29,6 +29,7 @@ import { syncArabicScreen } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { twinOf } from './twin-language.js';
 import { jeuxEnPartie, noteDesJeux } from './langues-des-jeux.js';
+import { sansDoubleToucher } from './deux-touchers.js';
 import { h, mettreEnVue, svgNode } from './util.js';
 import { uiIcon } from './ui-icons.js';
 import { autoInstallAmazighVoicePack, loadAmazighVoices } from './voice-packs.js';
@@ -229,7 +230,7 @@ export function createBackupUi(app) {
 
   function openLangPicker() {
     const opener = document.activeElement;
-    const dialog = h('dialog', { class: 'lang-dialog', 'aria-label': 'Choisir la langue' });
+    const dialog = sansDoubleToucher(h('dialog', { class: 'lang-dialog', 'aria-label': 'Choisir la langue' })); // Lot 1 (T2)
     const close = () => { if (dialog.open) dialog.close(); dialog.remove(); try { opener?.focus?.(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'modules/backup-ui.js', sev: 'warn' }); } };
     // v10.7 : bouton 🔊 pour les parents qui ne lisent pas : il dit l'aide, et le nom de chaque langue.
     const sayHello = (code, prefix = '') => { const said = spokenUi('hello', code); return speak(`${prefix}${said.text}`, { lang: said.lang, enFrancais: said.lang === 'fr' }); };

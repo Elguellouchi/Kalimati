@@ -1,6 +1,6 @@
 // rewards-kids.js — étoiles, autocollants, jardin et habits de Nour. Tout reste dans le téléphone (stockage local).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, speech.js, media.js, section-i18n.js, textes-enfant-monde.js, child-profiles.js, wardrobe-data.js, study-mode.js, error-log.js.
+// Dépendances : util.js, deux-touchers.js, speech.js, media.js, section-i18n.js, textes-enfant-monde.js, child-profiles.js, wardrobe-data.js, study-mode.js, error-log.js.
 // API exportée : addStar, rewardsForBackup, mergeRewards, growGardenOncePerDay, gardenIcon, starBar, openStickerPicker, openGarden, dressedNour, openWardrobe, FRIENDS, THEMES, rewardState.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME, LOG_TYPES.STORAGE_QUOTA.
@@ -11,6 +11,7 @@
 // - Le Jardin de récompenses garde tous ses autocollants, avec Nour, Mchicha et Bouma.
 // Tout reste dans le téléphone (stockage local). Aucune erreur n'enlève d'étoile.
 import './storage.js';
+import { sansDoubleToucher } from './deux-touchers.js';
 import { h, btn } from './util.js';
 import { speak, COUPE } from '../speech.js';
 import { playClap } from '../media.js';
@@ -176,8 +177,8 @@ const friendImg = (f, cls = 'friend') => h('img', { class: cls, src: f.src, alt:
 
 function overlay(content, onClose) {
   const close = () => { layer.remove(); if (onClose) onClose(); };
-  const layer = h('div', { class: 'kid-overlay', onclick: (e) => { if (e.target === layer) close(); } },
-    h('div', { class: 'kid-modal', role: 'dialog', 'aria-modal': 'true' }, content(close)));
+  const layer = sansDoubleToucher(h('div', { class: 'kid-overlay', onclick: (e) => { if (e.target === layer) close(); } },
+    h('div', { class: 'kid-modal', role: 'dialog', 'aria-modal': 'true' }, content(close)))); // Lot 1 (T2)
   document.body.append(layer);
   const first = layer.querySelector('button');
   if (first) first.focus({ preventScroll: true });

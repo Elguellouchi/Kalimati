@@ -2833,12 +2833,14 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
      Elle prend la hauteur restante : la grille garde ainsi trois rangées complètes, même
      après « Je veux ». Aucune hauteur fixe : tout suit la taille réelle de l'écran. */
   .view > .talk > .board-scroll {
-    flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    flex: 1 1 auto; min-height: 0; display: block; padding: 0; margin: 0;
     /* Lot K bis (KB3) : aucun défilement de côté. Sans cela, un titre ou un cadre trop
        large décalait toute la colonne et rognait le bord gauche. */
-    overflow-x: hidden;
-    overscroll-behavior: contain; display: block; padding: 0; margin: 0;
+    overflow-x: hidden; overflow-x: clip;
   }
+  /* Lot 1 (11.18, T1) : cette zone ne défile seule que pour l'enfant. Cadenas ouvert ou « Je montre », c'est la page qui défile : la zone
+     gardait pourtant le doigt pour elle, et sur Android (Chrome 144) la page restait bloquée dès que le doigt se posait sur les cartes. */
+  body:not(.parent) .view > .talk:not(.modeling) > .board-scroll { overflow: hidden auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   .talk > .board-scroll > .grid {
     flex: none; overflow: visible;
     gap: 8px;

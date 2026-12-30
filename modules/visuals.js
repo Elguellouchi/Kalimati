@@ -1,6 +1,6 @@
 // visuals.js — Système visuel unifié.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js.
+// Dépendances : db.js, deux-touchers.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js.
 // API exportée : loadVisuals, setVisualStyle, keyFor, renderVisual, setVisual, clearVisual, openPhotoPickerModal, fillWithArasaac, VISUAL_STYLES, getVisualStyle…
 // État partagé : photos de la famille (adresses en mémoire), style d'images choisi, listes d'images libres.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
@@ -9,6 +9,7 @@
 // Ordre d'affichage : 1) vraie photo mise par le parent (store visual_overrides) ;
 // 2) grande illustration (émotions, personnes, objets de B.1) ; 3) emoji en grand, remplaçable en 1 clic.
 import * as db from '../db.js';
+import { sansDoubleToucher } from './deux-touchers.js';
 import { h, btn, svgNode } from './util.js';
 import { resizePhoto } from '../media.js';
 import { searchPictograms, downloadPictogram, ARASAAC_CREDIT } from './arasaac.js';
@@ -451,7 +452,7 @@ function photoPickerSources({ error, results, query, save }) {
 
 export function openPhotoPickerModal(visualKey, label, onSaved) {
   let dialog = document.getElementById('photo-picker');
-  if (!dialog) { dialog = h('dialog', { id: 'photo-picker' }); document.body.append(dialog); }
+  if (!dialog) { dialog = sansDoubleToucher(h('dialog', { id: 'photo-picker' })); document.body.append(dialog); } // Lot 1 (T2) : « Revenir à l'image par défaut » retire la photo tout de suite
   const error = h('p', { class: 'hint', role: 'alert' });
   const results = h('div', { class: 'ed-picto-grid' });
   const source = [...document.querySelectorAll('.visual')].find((box) => box.dataset.vkey === visualKey);

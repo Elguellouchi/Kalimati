@@ -551,6 +551,20 @@ body .screen.home .app-version {
   font-size: 13px;
   line-height: 1.2;
 }
+/* Lot 1 (11.18, T3) : la croix garde sa place, l'invite a donc 52 points de moins. Elle passe sur quatre lignes au plus, sans être coupée.
+   Avec le bouton de la deuxième langue, il ne reste pas assez de place pour des mots sur un petit téléphone : un doigt qui montre. */
+@media (max-width: 359px) {
+  :root .top .strip.empty #strip-cards::before { font-size: 11.5px; line-height: 1.15; }
+}
+@media (max-width: 430px) {
+  :root .top .strip.empty:has(#btn-twin:not([hidden])) #strip-cards::before { font-size: 11.5px; line-height: 1.15; }
+}
+@media (max-width: 400px) {
+  :root:not([dir="rtl"]) .top .strip.empty:has(#btn-twin:not([hidden])) #strip-cards::before { content: "👆"; font-size: 24px; justify-content: center; inset-inline: 0; }
+}
+@media (max-width: 345px) {
+  :root[dir="rtl"] .top .strip.empty:has(#btn-twin:not([hidden])) #strip-cards::before { content: "👆"; font-size: 20px; justify-content: center; inset-inline: 0; }
+}
 
 .talk > .board-scroll > .grid .card .twin-label {
   background: transparent;
