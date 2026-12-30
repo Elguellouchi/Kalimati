@@ -32,6 +32,7 @@ import { getDarijaScript } from './languages.js';
 import { deliverBackup } from '../backup.js';
 import { lireEtat, phraseProgres } from './etat-sauvegarde.js'; // Lot 1 (1.h)
 import { getActiveLang } from './section-i18n.js';
+import { msg } from './messages-adultes.js'; // Lot 1 (1.h)
 import { getStoragePersistedStatus, requestPersistentStorage } from './storage-persist.js';
 import { networkModeBox } from './team-mode.js';
 import { studyModeBox } from './study-mode.js';
@@ -442,7 +443,7 @@ function pgKpi(label, value, sub, tone = '') {
 // Lot 1 (1.h) : même règle que l'accueil et le rappel (backup-reminder.js). La case suit une sauvegarde faite plus bas, sur la même page.
 function kpiSauvegarde(etat) {
   const jours = etat?.days ?? null;
-  return pgKpi('Sauvegarde', jours === null ? 'Jamais' : jours === 0 ? 'Aujourd’hui' : `${formatNumber(jours, getActiveLang())} j`,
+  return pgKpi('Sauvegarde', jours === null ? 'Jamais' : jours === 0 ? 'Aujourd’hui' : msg('sauv_nombre', { n: formatNumber(jours, getActiveLang()) }),
     phraseProgres(etat || { etat: 'jamais' }), `sauvegarde${!etat || etat.late || etat.etat === 'sans' ? ' due' : ''}`);
 }
 document.addEventListener('kalimati-sauvegarde-faite', () => {
