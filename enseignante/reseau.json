@@ -2,12 +2,12 @@
  "testeur_simule": "enseignante",
  "version": "v11.15",
  "navigateur": "chromium",
- "gestes_joues": 27,
- "arret": "« Noter une séance » n'est pas visible sur cet écran",
+ "gestes_joues": 30,
+ "arret": null,
  "essai_de_sortie": {
   "https://example.com/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://example.com/",
   "https://api.arasaac.org/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://api.arasaac.org/"
  },
  "adresses_exterieures_demandees": {},
- "secondes": 72
+ "secondes": 82
 }
