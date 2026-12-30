@@ -6,7 +6,7 @@
 //   2) un mot absent de la table rend null : l'écran garde alors ce qu'il avait (texte d'adulte), ou l'écrit lettre par lettre (texte de l'enfant) ;
 //   3) une lettre seule ou une syllabe à lire (« ب », « كُـ ») reste en lettres arabes : elle EST l'exercice.
 // Dépendances : section-i18n-dr-latin.js (chargé seulement dans cette écriture), error-log.js.
-// API exportée : chargerEcritureLatine, ecritureLatinePrete, enLettresLatines.
+// API exportée : chargerEcritureLatine, ecritureLatinePrete, enLettresLatines, syllabeLatine.
 // État partagé : la table lue une fois ; un cache des textes déjà écrits.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (latin_table_failed : la table n'est pas arrivée).
 // Tests : tools/test-lettres-latines.mjs.
@@ -52,6 +52,19 @@ function ecrireMot(mot, reste = 2) {
 
 const LETTRES = { ا: 'a', أ: 'a', إ: 'i', آ: 'a', ى: 'a', ة: 'a', ء: '2', ؤ: '2', ئ: '2', ب: 'b', ت: 't', ث: 't', ج: 'j', ح: '7', خ: 'kh', د: 'd', ذ: 'd', ر: 'r', ز: 'z',
   س: 's', ش: 'ch', ص: 's', ض: 'd', ط: 't', ظ: 'd', ع: '3', غ: 'gh', ف: 'f', ق: '9', ك: 'k', ل: 'l', م: 'm', ن: 'n', ه: 'h', و: 'ou', ي: 'i', ڭ: 'g', گ: 'g', پ: 'p', ڤ: 'v' };
+// Une syllabe à DIRE (« fa · ra · cha »), avec ses voyelles : elle n'est pas dans la table, et sans ses voyelles « شَـ » restait en lettres arabes à côté de « ra ».
+const VOYELLES = { '\u064E': 'a', '\u064F': 'o', '\u0650': 'i', '\u0651': '', '\u0652': '' };
+export const syllabeLatine = (syllabe) => [...String(syllabe).replace(/\u0640/g, '').normalize('NFC')].map((c, i, tout) => {
+  if (c in VOYELLES) return VOYELLES[c];
+  if (c === 'و' || c === 'ي') { // une voyelle longue après une lettre nue (« قي »), sinon une consonne (« يا », « سَيْ »)
+    const avant = tout[i - 1];
+    if (i && !(avant in VOYELLES) && tout[i + 1] !== '\u0652') return LETTRES[c];
+    return c === 'و' ? 'w' : 'y';
+  }
+  if (c === 'ة') return tout[i - 1] === 'ا' ? 't' : ''; // « فاة » : fat ; « شَة » : cha
+  if (c === 'أ' || c === 'إ') return ''; // la voyelle suit
+  return LETTRES[c] ?? c;
+}).join('');
 const MOT_ARABE = /[\u0621-\u065F\u0670-\u06D3\u06D5-\u06FF]+/g;
 const signes = (texte) => texte.replace(/ ?؟/g, ' ?').replace(/،/g, ',').replace(/ ?؛/g, ' ;').replace(/ ?!/g, ' !').replace(/ ?:(?=\s|$)/g, ' :').replace(/«\s*/g, '« ').replace(/\s*»/g, ' »')
   .replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x660).replace(/^ (?=[?!;:])/, '');

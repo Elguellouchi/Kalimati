@@ -86,7 +86,7 @@ export function syllablesWorkshop(ctx = {}) {
       softReturn(magnet);
       return false;
     }
-    slotEl.textContent = magnet.dataset.syllable;
+    slotEl.replaceChildren(h('span', { translate: 'no' }, magnet.dataset.syllable)); // 11.21 : la syllabe posée garde les lettres de l'aimant
     slotEl.classList.add('on');
     magnet.classList.add('used');
     magnet.disabled = true;
@@ -97,7 +97,7 @@ export function syllablesWorkshop(ctx = {}) {
   };
 
   const magnetFor = (syllable) => {
-    const magnet = h('button', { type: 'button', class: 'syllable-magnet', dataset: { syllable } }, syllable);
+    const magnet = h('button', { type: 'button', class: 'syllable-magnet', translate: 'no', dataset: { syllable } }, syllable);
     let moved = false;
     draggable(magnet, {
       onStart: () => { moved = false; },
@@ -126,7 +126,7 @@ export function syllablesWorkshop(ctx = {}) {
     message.textContent = '';
     picture.replaceChildren(
       h('span', { class: 'syllable-visual' }, renderVisual({ emoji: word.emoji, label: word.fr }, { button: false })),
-      h('b', { class: 'syllable-word' }, word.fr));
+      h('b', { class: 'syllable-word', translate: 'no' }, word.fr));
     slots.replaceChildren(...word.syllables.map((_, i) => h('div', { class: 'syllable-slot', dataset: { index: String(i) }, 'aria-label': `Syllabe ${i + 1}` })));
     tray.replaceChildren(...shuffle(word.syllables).map((syllable) => magnetFor(syllable)));
   };

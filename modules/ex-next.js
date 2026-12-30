@@ -30,7 +30,7 @@ import { VERBS, SITUATIONS, SEQUENCES, GESTURE_SEQUENCE } from './content.js';
 import { ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, WH_WHERE, WH_WHEN, OPPOSITES, PLAYS, WEATHER, pronounVerb, LONG_PHRASES } from './contenu-niveaux.js';
 import { exTx, exPraise } from './ex-i18n.js';
 import { tx, getActiveLang } from './section-i18n.js';
-import { arabicText } from './ecran-arabe.js';
+import { arabicText, syllabeEcran } from './ecran-arabe.js';
 import * as AR from './contenu-arabe.js'; import * as DR from './darija-des-jeux.js'; // Lot AE ; 11.19 : la vraie darija
 import { leMot, unMot, leGrand, horsGroupe, personne, dePersonne, enTete } from './articles-fr.js';
 import { viserDansGroupe } from './choice-trial.js';
@@ -366,7 +366,7 @@ const e4 = coachGame('E.4', (rand, p, tour) => {
   const mots = longWords();
   const vise = viserDansGroupe('E.4', mots.map((x) => x.id), rand, { apprise: motAcquis });
   const w = mots.find((x) => x.id === vise) || rPick(rand, mots);
-  const pills = h('div', { class: 'syllables' }, emojiTile(w), w.syllables.map((s) => h('span', { class: 'pill' }, s))); // Lot AL (A12-18) : l'image du mot, pas celle d'un autre mot au même emoji
+  const pills = h('div', { class: 'syllables' }, emojiTile(w), w.syllables.map((s) => h('span', { class: 'pill', translate: 'no' }, syllabeEcran(s)))); // Lot AL (A12-18) : l'image du mot, pas celle d'un autre mot au même emoji
   const model = btn('🔊 Écouter', async () => { for (let i = 0; i < w.syllables.length; i += 1) if (await speak(syllabeDite(w.syllables, i), { rate: 0.7 }) === COUPE) return; speak(w.fr); }, 'primary');
   const status = h('span', { class: 'note' });
   const autoMic = canRecognizeSpeech() ? btn('🎙️ Parler (auto)', async () => {

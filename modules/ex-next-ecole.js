@@ -33,20 +33,20 @@ const q5 = choiceGame('Q.5', (rand, p, pick) => {
   const list = p.level <= 300 ? syllables.slice(0, 7) : syllables;
   // L S-06 : le moteur choisit la syllabe-cible.
   const { target: syl, set } = pickSet(pick, rand, list, (x) => x, Math.min(list.length, choicesWant('Q.5')));
-  return { ask: `Montre « ${syl.toLowerCase()} »`, item: syl, word: syl, wrap: 'words', choices: set.map((s) => ({ correct: s === syl, emoji: s })) };
+  return { ask: `Montre « ${syl.toLowerCase()} »`, lu: syl, item: syl, word: syl, wrap: 'words', choices: set.map((s) => ({ correct: s === syl, emoji: s })) };
 });
 const q6 = choiceGame('Q.6', (rand, p, pick) => {
   const maxLen = p.level <= 150 ? 4 : 7;
   // L S-06 : le moteur choisit le mot-cible (image attendue).
   const poolQ6 = AR.inArabic() ? motsArabes('Q.6', 2, maxLen) : pool('Q.6', (c) => /^[a-zà-ÿœ]+$/i.test(c.fr) && c.fr.length <= maxLen);
   const { target, set } = pickSet(pick, rand, poolQ6, (c) => c.id, choicesWant('Q.6'));
-  return { item: target.id, word: target.fr, top: h('div', { class: 'model-word' }, AR.inArabic() ? arabicText(target.fr) : target.fr.toUpperCase()), ask: 'Quelle image va avec ce mot ?', choices: set.map((c) => ({ correct: c === target, render: () => pic(c) })) };
+  return { item: target.id, word: target.fr, top: h('div', { class: 'model-word', translate: 'no' }, AR.inArabic() ? arabicText(target.fr) : target.fr.toUpperCase()), ask: 'Quelle image va avec ce mot ?', choices: set.map((c) => ({ correct: c === target, render: () => pic(c) })) };
 });
 const q7 = choiceGame('Q.7', (rand, p, pick) => {
   // L S-06 : le moteur choisit la phrase-cible (item enregistré = texte de la phrase).
   const phrases = AR.pickContent(SENTENCES, AR.SENTENCES_AR);
   const { target: first, set } = pickSet(pick, rand, phrases, (x) => x[0], Math.min(phrases.length, choicesWant('Q.7')));
-  return { item: first[0], word: first[0], top: h('div', { class: 'model-word small' }, first[0].toUpperCase()), ask: 'Lis la phrase et montre l’image', choices: set.map(([text, a, b]) => ({ correct: text === first[0], render: () => h('span', { class: 'pronoun-tile' }, a, h('small', {}, b)) })) };
+  return { item: first[0], word: first[0], top: h('div', { class: 'model-word small', translate: 'no' }, first[0].toUpperCase()), ask: 'Lis la phrase et montre l’image', choices: set.map(([text, a, b]) => ({ correct: text === first[0], render: () => h('span', { class: 'pronoun-tile' }, a, h('small', {}, b)) })) };
 });
 const items = (n, emoji) => h('div', { class: 'object-group' }, Array.from({ length: n }, () => h('span', {}, emoji)));
 const thingFor = (goalId, rand) => rPick(rand, pool(goalId, (c) => ['fruits', 'jouets', 'ferme', 'legumes'].includes(c.cat))).emoji;
@@ -151,7 +151,7 @@ const t4 = coachGame('T.4', (rand, p, tour) => {
     };
     return t;
   });
-  return { item: c.id, ask: `Écris le mot : ${c.fr}`, body: [h('div', { class: 'big-card' }, pic(c, 'best')), h('div', { class: 'slots' }, slots), h('div', { class: 'magnet-row' }, tiles)], labels: { plus: 'Mot reconstitué sans aide ✅' } };
+  return { item: c.id, ask: `Écris le mot : ${c.fr}`, montre: ar ? `Écris le mot : ${word}` : null, lu: word, body: [h('div', { class: 'big-card' }, pic(c, 'best')), h('div', { class: 'slots' }, slots), h('div', { class: 'magnet-row' }, tiles)], labels: { plus: 'Mot reconstitué sans aide ✅' } };
 });
 
 export const ECOLE_EXERCISES = {

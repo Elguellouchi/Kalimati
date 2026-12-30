@@ -1,6 +1,6 @@
 // ecran-arabe.js — Lot AE (v10.99) : applique texte-arabe.js à tout ce qui s'affiche, en darija et en arabe.
 // Dépendances : texte-arabe.js, word-lang.js, languages.js (écriture de la darija), ecriture-latine.js, texte-dit.js.
-// API exportée : wantsArabic, ditEnArabe, syncArabicScreen, arabicScreenReady, arabicText, texteEcran, arabicTextDans, langueDans, sansHomonymes.
+// API exportée : wantsArabic, ditEnArabe, syncArabicScreen, arabicScreenReady, arabicText, texteEcran, syllabeEcran, consigneALire, arabicTextDans, langueDans, sansHomonymes.
 // État partagé : un seul observateur de la page ; le texte d'origine de chaque morceau est gardé pour revenir en arrière.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-ae.mjs (moteur), tools/test-lot-al-a19.mjs, tools/test-lettres-latines.mjs, e2e « pas de français en darija ».
@@ -13,7 +13,7 @@ import { loadArabicTexts, toArabic, arabicTextsIncomplete, arabicTextsReady, has
 import { brancherTableArabe } from './locales.js';
 import { getDarijaScript } from './languages.js';
 import { LETTRES_LATINES, motDitDarija } from './word-lang.js';
-import { chargerEcritureLatine, ecritureLatinePrete, enLettresLatines } from './ecriture-latine.js';
+import { chargerEcritureLatine, ecritureLatinePrete, enLettresLatines, syllabeLatine } from './ecriture-latine.js';
 import { noteEcran } from './texte-dit.js';
 
 const MOT_LATIN = new RegExp(`[${LETTRES_LATINES}]{2}`);
@@ -41,6 +41,7 @@ export const arabicText = (text, lang = current) => (ditEnArabe(lang) ? toArabic
 const MAJUSCULE = /^[^\p{L}]*\p{Lu}/u;
 const COEUR = /[\p{L}\p{N}](?:[\s\S]*[\p{L}\p{N}])?/u;
 const DEBUT = /^([^\p{L}\p{N}]*)(\p{Ll})|([.!?] [^\p{L}\p{N}]*)(\p{Ll})/gu; // le début du texte, et celui de chaque phrase
+const capitale = (_, avant, lettre, point, suite) => (lettre ? avant + lettre.toUpperCase() : point + suite.toUpperCase());
 function ecrireLatin(value) {
   const arabe = LETTRE_ARABE.test(value);
   const note = noteEcran(value);
@@ -55,10 +56,21 @@ function ecrireLatin(value) {
   if (latin === null) return value;
   // Une phrase commence par une majuscule, comme les textes déjà écrits ; un mot seul garde l'écriture de la table.
   const grande = arabe ? /[ \u00a0]/.test(value.trim()) || /[?!.…؟]\s*$/.test(value) : MAJUSCULE.test(value);
-  return grande ? latin.replace(DEBUT, (_, avant, lettre, point, suite) => (lettre ? avant + lettre.toUpperCase() : point + suite.toUpperCase())) : latin;
+  return grande ? latin.replace(DEBUT, capitale) : latin;
 }
 // Le même texte, comme l'écran l'écrit : titre d'une feuille, fenêtre du téléphone.
 export const texteEcran = (text, lang = current) => (wantsArabic(lang) ? toArabic(text, lang) : lang === 'dr' ? ecrireLatin(String(text ?? '')) : text);
+// Une syllabe que l'enfant DIT s'écrit comme le reste de l'écran. Une lettre, une syllabe ou un mot qu'il LIT ou qu'il ÉCRIT garde les lettres de
+// l'exercice : les lettres à toucher sont arabes, leur modèle aussi (translate="no").
+export const syllabeEcran = (syllabe) => (enLatin() ? syllabeLatine(syllabe) : syllabe);
+export function consigneALire(phrase, lu) {
+  const place = enLatin() && lu ? phrase.lastIndexOf(lu) : -1;
+  if (place < 0) return phrase;
+  const exercice = document.createElement('span');
+  exercice.setAttribute('translate', 'no');
+  exercice.textContent = lu;
+  return [phrase.slice(0, place), exercice, phrase.slice(place + lu.length)];
+}
 // Lot AL (A18-23) : cardWord (languages.js) sait ainsi si un mot de carte a sa traduction ici ; sinon l'écran montre le mot arabe de la carte.
 brancherTableArabe((fr) => arabicTextsReady() && hasFrench(toArabic(fr, 'ar')));
 // La langue écrite à cet endroit de la page, et un texte pour cet endroit.
@@ -81,6 +93,14 @@ export function sansHomonymes(list, lang = current) {
 
 const skipped = (el) => !el || Boolean(el.closest && el.closest(SKIP));
 const aEcrire = (value) => MOT_LATIN.test(value) || (enLatin() && LETTRE_ARABE.test(value));
+// À l'écran seulement : « l- » ne reste pas seul en fin de ligne, « ? » et « » » ne passent pas seuls à la ligne ; une phrase et un titre ont leur majuscule.
+const COLLE = '\u2060'; // invisible, de largeur nulle ; texte-dit.js ne compte que les lettres : la voix retrouve la même phrase
+const PHRASE = /[ \u00a0][^]*[.?!…][ \u00a0]*»?\s*$/;
+const poser = (latin, node, el) => {
+  const debut = !node.previousSibling && !LETTRE_ARABE.test(latin) && (PHRASE.test(latin) || /^H[1-6]$/.test(el.tagName));
+  const texte = debut ? latin.replace(DEBUT, capitale) : latin;
+  return el.tagName === 'OPTION' ? texte : texte.replace(/(?<=\p{L})-(?=[\p{L}\d])/gu, `-${COLLE}`).replace(/« /g, '«\u00a0').replace(/(?<=\S) (?=[»?!:;…])/g, '\u00a0');
+};
 const ecrire = (value, el) => (enLatin() ? ecrireLatin(value) : toArabic(value, langueIci(el)));
 
 function paintText(node) {
@@ -92,7 +112,7 @@ function paintText(node) {
   if (!value || !aEcrire(value)) return;
   const parent = node.parentElement;
   if (skipped(parent)) return;
-  const to = ecrire(value, parent);
+  const to = enLatin() ? poser(ecrire(value, parent), node, parent) : ecrire(value, parent);
   if (to === value) { if (deja) { node.nodeValue = value; texts.delete(node); } return; }
   // Une option sans « value » vaut son texte : on garde la valeur d'origine pour le code qui la relit.
   if (parent.tagName === 'OPTION' && !parent.hasAttribute('value')) parent.setAttribute('value', parent.text);

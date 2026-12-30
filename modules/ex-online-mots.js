@@ -136,7 +136,7 @@ function motIllustre(goalId, label, jeu) {
       // Modèle écrit : visible aux étapes 1 à 3, caché à l'étape 4 avec « 👀 Revoir », absent à l'étape 5 et plus.
       let modelEl = null;
       if (stageN <= 4) {
-        const block = memoryModel(stageN, h('div', { class: 'model-word' }, word), () => { replayed = true; });
+        const block = memoryModel(stageN, h('div', { class: 'model-word', translate: 'no' }, word), () => { replayed = true; });
         modelEl = block.element;
         memory = block.memory;
       }

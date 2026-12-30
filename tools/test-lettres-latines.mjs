@@ -17,7 +17,7 @@ const ecrit = (t) => enLettresLatines(t, { entier: false });
 const ARABE = /[\u0600-\u06FF]/;
 
 // Ceux qui parlaient français en lettres latines avant la 11.21 (compte du 30/12/2026), et quatre jeux qui choisissaient leur contenu selon l'écriture.
-const IDS = ['A.2', 'A.6', 'C.1', 'C.2', 'C.5', 'C.6', 'C.7', 'C.9', 'C.10', 'D.3', 'D.4', 'E.1', 'E.2', 'E.3', 'E.4', 'E.6', 'F.6', 'G.1', 'H.1', 'H.2', 'H.3', 'L.1', 'L.2', 'L.4', 'L.6', 'N.4', 'Q.1', 'Q.2', 'Q.3', 'Q.4', 'Q.5', 'Q.7', 'R.1', 'R.2', 'T.4', 'W.3', 'X.2', 'Y.4'];
+const IDS = ['A.2', 'A.6', 'C.1', 'C.2', 'C.5', 'C.6', 'C.7', 'C.9', 'C.10', 'D.3', 'D.4', 'E.1', 'E.2', 'E.3', 'E.4', 'E.6', 'F.6', 'G.1', 'H.1', 'H.2', 'H.3', 'L.1', 'L.2', 'L.4', 'L.6', 'N.4', 'Q.1', 'Q.2', 'Q.3', 'Q.4', 'Q.5', 'Q.6', 'Q.7', 'R.1', 'R.2', 'T.1', 'T.2', 'T.3', 'T.4', 'W.3', 'X.2', 'Y.4'];
 
 if (process.argv[2] === 'jouer') {
   let g = 1;
@@ -41,6 +41,9 @@ if (process.argv[2] === 'jouer') {
   const EMPRUNTS = /caméra|métro|météo|béb[ée]|mètre|bébé|télé|canapé|café|cassé|purée/gi; // les mots que la darija dit ainsi
   const lireEcran = (textes) => { const lire = (x, exercice) => { if (x.tagName === '#TEXT') { if (!exercice && String(x.texte).trim()) textes.push(String(x.texte).trim()); return; } if (['SCRIPT', 'STYLE'].includes(x.tagName)) return; const non = exercice || x.getAttribute?.('translate') === 'no'; for (const a of ['aria-label', 'placeholder', 'title', 'alt']) { const v = x.getAttribute?.(a); if (v && !non) textes.push(v.trim()); } x.childNodes?.forEach((c) => lire(c, non)); }; lire(document.body, false); };
   const francais = new Set();
+  // Ce que l'enfant lit ou pose : le modèle, les lettres, les syllabes, le mot à écrire. Vu comme à l'écran : peint, sauf ce qui est marqué translate="no".
+  const aLire = {};
+  const lireExercice = (id) => { const lire = (x, garde, dedans) => { if (x.tagName === '#TEXT') { if (dedans && /[\p{L}]/u.test(x.texte)) (aLire[id] ||= new Set()).add(garde ? x.texte : ecran.texteEcran(x.texte)); return; } const non = garde || x.getAttribute?.('translate') === 'no'; const ici = dedans || /(?:^| )(?:model-word|magnet|letter-card|emoji|pill)(?: |$)/.test(x.className || '') || (non && !garde); x.childNodes?.forEach((c) => lire(c, non, ici)); }; lire(document.body, false, false); };
   async function jouer(id, ecriture) {
     setDarijaScript(ecriture);
     await ecran.syncArabicScreen('dr');
@@ -48,7 +51,7 @@ if (process.argv[2] === 'jouer') {
     const textes = [];
     const el = JEUX[id]({ lang: 'dr', parent: false, cards, goalId: id, onCleanup: (f) => nettoyer.push(f), back() {}, state: {} });
     document.body.replaceChildren(el);
-    await calme(60); lireEcran(textes); avancerHeure(2000);
+    await calme(60); lireEcran(textes); if (ecriture === 'latin') lireExercice(id); avancerHeure(2000);
     const son = [...el.querySelectorAll('button')].find((x) => x.textContent.includes('🔊'));
     if (son) { graine(`${id}son`); son.click(); await calme(60); lireEcran(textes); }
     const dits = journal.map((x) => `${x.voix}|${x.id || ''}|${x.texte}`);
@@ -58,7 +61,7 @@ if (process.argv[2] === 'jouer') {
   const dits = {};
   for (const id of IDS) dits[id] = await jouer(id, process.argv[3]);
   quitter();
-  process.stdout.write(JSON.stringify({ dits, francais: [...francais] }), () => process.exit(0));
+  process.stdout.write(JSON.stringify({ dits, francais: [...francais], aLire: Object.fromEntries(Object.entries(aLire).map(([id, t]) => [id, [...t]])) }), () => process.exit(0));
   await new Promise(() => {});
 }
 
@@ -118,6 +121,15 @@ assert.ok(entendus >= IDS.length, `${entendus} sons entendus : l’essai écoute
 assert.deepEqual(latin.francais, [], 'aucun français à l’écran de ces jeux');
 ok(`${IDS.length} jeux : mêmes sons dans les deux écritures, ${entendus} sons, aucun par la voix du téléphone, aucun français écrit`);
 
+// 4 bis. Lettres à toucher, modèle à copier, syllabe et mot à lire : la même écriture dans un jeu. Avant : « mama » en modèle, et م ا م ا à poser.
+for (const id of ['Q.4', 'Q.5', 'Q.6', 'Q.7', 'T.1', 'T.2', 'T.3', 'T.4']) {
+  assert.ok(latin.aLire[id]?.length, `${id} : l’essai voit l’exercice`);
+  assert.deepEqual(latin.aLire[id].filter((t) => /\p{Script=Latin}/u.test(t)), [], `${id} : ${latin.aLire[id].join(' ; ')}`);
+}
+// Les syllabes que l'enfant DIT s'écrivent comme l'écran (« fa · ra · cha »), jamais une en lettres arabes à côté des autres.
+for (const id of ['E.1', 'E.4']) assert.deepEqual(latin.aLire[id].filter((t) => ARABE.test(t)), [], `${id} : ${latin.aLire[id].join(' ; ')}`);
+ok('Lettres, syllabes et mots à lire : une seule écriture par jeu ; les syllabes à dire suivent l’écran');
+
 // 5. Changer d'écriture puis revenir au français, sur la même page : rien n'est perdu.
 document.createTreeWalker = (racine) => { const L2 = []; const aller = (x) => x.childNodes.forEach((c) => { L2.push(c); aller(c); }); aller(racine); let i = -1; return { nextNode() { i += 1; this.currentNode = L2[i]; return i < L2.length; } }; };
 const Faux = Object.getPrototypeOf(document.body);
@@ -134,6 +146,16 @@ assert.equal(vues[3], 'Je veux / Avec aide / chat');
 assert.ok(vues.every((v) => v.endsWith('/ chat')), 'ce qui est marqué translate="no" ne change pas');
 assert.equal(getDarijaScript(), 'latin');
 ok('La même page passe du latin à l’arabe et au français, sans rien perdre');
+{ // Les fins de ligne et les majuscules, sur la page peinte.
+  const lire = async (balise, texte) => { const x = document.createElement(balise); x.append(texte); document.body.replaceChildren(x); await ecran.syncArabicScreen('fr'); await ecran.syncArabicScreen('dr'); return x.childNodes[0].texte; };
+  assert.equal(await lire('p', 'نكملو من بعد الغلط'), 'Nkemmlou mn be3d l-\u2060ghlet', '« l- » ne finit jamais une ligne');
+  assert.equal(await lire('p', 'شنو هادا؟'), 'Chno hada\u00a0?', '« ? » ne passe pas seul à la ligne');
+  assert.equal(await lire('p', '« التفاح » ومن بعد'), '«\u00a0T-\u2060teffa7\u00a0» w mn be3d', 'les guillemets restent avec leur mot');
+  assert.equal(await lire('h2', 'كنشوف'), 'Kanchouf', 'un titre a sa majuscule');
+  assert.equal(await lire('p', 'baba kaysewwel : « nle3bo ? »'), 'Baba kaysewwel\u00a0: «\u00a0nle3bo\u00a0?\u00a0»', 'une phrase écrite à la main aussi');
+  assert.equal((await M('modules/texte-dit.js')).noteEcran('n9iyed l-\u2060ghlet')?.lang, 'dr');
+  ok('Aucun petit mot ni signe seul en fin de ligne ; phrases et titres ont leur majuscule');
+}
 
 // 5 bis. Un mot glissé dans une phrase est en darija lui aussi : le mot à écrire (T.4), le mot de départ (C.4), le titre d'un puzzle.
 {

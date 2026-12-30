@@ -323,7 +323,8 @@ function fill(box) {
     const sources = svg ? [] : libreSources(box);
     if (svg) return h('span', { class: 'visual-art' }, svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-hidden="true">${svg}</svg>`));
     if (sources.length) return libreImage(box, sources);
-    return h('span', { class: 'emoji' }, box.dataset.renderedEmoji || '❔');
+    // 11.21 : une lettre, une syllabe ou un prénom à reconnaître : le texte EST le dessin, il garde ses lettres.
+    return h('span', { class: 'emoji', translate: /[\u0621-\u06D3]/.test(box.dataset.renderedEmoji) ? 'no' : null }, box.dataset.renderedEmoji || '❔');
   };
   if (url) {
     const img = h('img', { src: url, alt: '', class: 'visual-photo', loading: 'lazy', decoding: 'async' });

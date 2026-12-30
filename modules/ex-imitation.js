@@ -21,7 +21,7 @@ import { nour, setBubbleLevel } from './nour.js';
 import { renderVisual } from './visuals.js';
 import { GESTURE_SEQUENCE, FINE_GESTURES, SONGS, ECHO_WORDS, ECHO_PHRASES, PHONEMES } from './content.js';
 import { tx, getActiveLang } from './section-i18n.js';
-import { arabicText } from './ecran-arabe.js';
+import { arabicText, syllabeEcran } from './ecran-arabe.js';
 import { syllabeDite } from './catalog.js'; // 11.07 (réponse 38)
 import { inArabic, pickContent, ECHO_WORDS_AR, SONGS_AR, PHONEME_WORDS_AR } from './contenu-arabe.js'; // Lot AE
 import { chansonsDarija } from './darija-des-jeux.js';
@@ -155,7 +155,7 @@ function e1(ctx) {
   const micBtn = btn(yourTurn, () => toggleMic(), 'primary');
   const replay = btn('▶ Réécouter', () => { if (lastVoice) playBlob(lastVoice); }, 'ghost');
   replay.disabled = true;
-  const draw = () => pills.replaceChildren(renderVisual({ emoji: word.emoji, fr: word.fr }), ...word.syllables.map((s) => h('span', { class: 'pill' }, s)));
+  const draw = () => pills.replaceChildren(renderVisual({ emoji: word.emoji, fr: word.fr }), ...word.syllables.map((s) => h('span', { class: 'pill', translate: 'no' }, syllabeEcran(s))));
   const dire = async () => {
     const encore = lecture.commencer();
     const { syllables, fr } = word;
