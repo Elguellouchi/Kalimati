@@ -17,7 +17,6 @@ jobs:
       matrix:
         include:
           - { nom: '11.18', ref: 51bfe802 }
-          - { nom: '11.12', ref: e14fbbb }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

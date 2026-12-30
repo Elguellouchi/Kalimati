@@ -18,8 +18,8 @@ async function setSetting(page, key, value) {
 
 async function start(page, lang) {
   // Heure fixe 10 h (Casablanca) : « Matin » partout, pas de bandeau « Bonne nuit ».
-  const now = new Date();
-  await page.clock.setSystemTime(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 10, 0, 0)));
+  // 11.18 : jour fixe, le vendredi 25 décembre 2026, comme les images publiques de la 11.12. Sinon « Cette semaine » change selon le jour des images.
+  await page.clock.setSystemTime(new Date(Date.UTC(2026, 11, 25, 10, 0, 0)));
   await page.goto('/');
   await expect(page.locator(TALK)).toBeVisible();
   await setSetting(page, 'lang', lang);
