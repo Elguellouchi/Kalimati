@@ -1,0 +1,117 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-m",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Progrès"
+  },
+  {
+   "do": "chercher",
+   "texte": "Enfants sur ce téléphone"
+  },
+  {
+   "do": "toucher",
+   "texte": "Enfants sur ce téléphone"
+  },
+  {
+   "do": "chercher",
+   "texte": "Prénom du nouvel enfant"
+  },
+  {
+   "do": "toucher",
+   "texte": "Prénom du nouvel enfant"
+  },
+  {
+   "do": "ecrire",
+   "texte": "زيد 🙂 Élio-Très-Long-Prénom-Composé"
+  },
+  {
+   "do": "toucher",
+   "texte": "➕ Ajouter un enfant"
+  },
+  {
+   "do": "chercher",
+   "texte": "Ouvrir"
+  },
+  {
+   "do": "toucher",
+   "texte": "Ouvrir"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Progrès"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "chercher",
+   "texte": "Carnet du jour"
+  },
+  {
+   "do": "toucher",
+   "texte": "Carnet du jour"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Progrès"
+  },
+  {
+   "do": "chercher",
+   "texte": "Enfants sur ce téléphone"
+  },
+  {
+   "do": "toucher",
+   "texte": "Enfants sur ce téléphone"
+  },
+  {
+   "do": "chercher",
+   "texte": "Ouvrir"
+  },
+  {
+   "do": "toucher",
+   "texte": "Ouvrir"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  }
+ ]
+}
