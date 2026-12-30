@@ -1,0 +1,174 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-ye",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Orthophoniste"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "tenir",
+   "texte": "Ouvrir mon espace",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Importer une fiche"
+  },
+  {
+   "do": "toucher",
+   "texte": "📂 Choisir un fichier"
+  },
+  {
+   "do": "fichier",
+   "nom": "Fiche-exemple-KALI-7Q4M-complete.json"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "chercher",
+   "texte": "📤 Préparer le plan pour la famille"
+  },
+  {
+   "do": "toucher",
+   "texte": "📤 Préparer le plan pour la famille"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "chercher",
+   "texte": "👀 Regarder"
+  },
+  {
+   "do": "toucher",
+   "texte": "👀 Regarder"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "chercher",
+   "texte": "Ajouter un mot à la phrase"
+  },
+  {
+   "do": "toucher",
+   "texte": "Épingler",
+   "n": 2
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "chercher",
+   "texte": "Garder ce plan"
+  },
+  {
+   "do": "toucher",
+   "texte": "Garder ce plan"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "chercher",
+   "texte": "Envoyer un plan à la famille"
+  },
+  {
+   "do": "toucher",
+   "texte": "Envoyer un plan à la famille"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "telephone",
+   "n": 2
+  },
+  {
+   "do": "toucher",
+   "texte": "Commencer maintenant"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "🥤 Boire"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "chercher",
+   "texte": "Afficher ma grille"
+  },
+  {
+   "do": "toucher",
+   "texte": "Afficher ma grille"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "chercher",
+   "texte": "J’ai reçu un plan"
+  },
+  {
+   "do": "toucher",
+   "texte": "J’ai reçu un plan"
+  },
+  {
+   "do": "fichier",
+   "nom": "plan-*.json"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "chercher",
+   "texte": "Appliquer"
+  },
+  {
+   "do": "toucher",
+   "texte": "Appliquer"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  }
+ ]
+}
