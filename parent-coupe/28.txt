@@ -1,0 +1,7 @@
+image 28 · 393x727 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : la page n'a pas bougé : rien de plus dans ce sens
+texte « 📷 Photo : Le compagnon » centre=(196,101)
+bouton « 🎨 Chercher une image ARASAAC » centre=(196,518)
+bouton « Fermer » centre=(317,608)
