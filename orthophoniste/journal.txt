@@ -1,0 +1,1 @@
+sudo: unable to resolve host ip-10-0-143-101: Temporary failure in name resolution
