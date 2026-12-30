@@ -1,0 +1,3 @@
+image 10 · 353x745 · téléphone 1
+geste : {"do": "glisser", "x1": 60, "y1": 210, "x2": 320, "y2": 210}
+la page elle-même ne défile pas (une partie peut défiler)
