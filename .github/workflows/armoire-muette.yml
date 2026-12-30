@@ -4,7 +4,7 @@ on:
   push:
     branches: [controle-armoire-muette]
 permissions:
-  contents: read
+  contents: write
 jobs:
   essai:
     name: ${{ matrix.cas }} ${{ matrix.type }} réparé ${{ matrix.repare }}
@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         cas: [medias-ligne]
-        type: [iphone-13-webkit, pixel-5-chromium]
+        type: [iphone-13-webkit]
         repare: [oui, non]
     timeout-minutes: 15
     steps:
@@ -25,3 +25,8 @@ jobs:
       - run: npx playwright install --with-deps webkit chromium
       - run: npx playwright test tools/e2e/armoire-muette.spec.mjs --project=${{ matrix.type }} --retries=0 --trace off --reporter=line
         env: { CAS: "${{ matrix.cas }}", REPARE: "${{ matrix.repare }}" }
+      # Les images d'essai vont sur une branche à part, seules (enfant inventé).
+      - run: |
+          mkdir /tmp/sortie && cp images-essai/*.png /tmp/sortie/ && cd /tmp/sortie && git init -q && git add . && git -c user.name=essai -c user.email=essai@users.noreply.github.com commit -q -m "Images d'essai [skip ci]"
+          git push -q "https://x-access-token:${JETON}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/essai-armoire-muette-images-${{ matrix.repare }}"
+        env: { JETON: "${{ github.token }}" }

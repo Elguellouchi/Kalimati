@@ -825,9 +825,9 @@ async function repondre(event, request, url) {
   if (first === 'slow') slowUntil = Date.now() + SLOW_MS;
   else if (first && first.ok) return give(first, found);
   // Trop lent, hors ligne, ou site en panne (erreur) : la copie gardée d'abord.
-  // Le rangement peut se taire : si le site arrive pendant ce temps, c'est lui qui répond.
+  // Le rangement peut se taire : si le fichier du site arrive en entier pendant ce temps, c'est lui qui répond.
   const garde = rightCopy(request, url, version);
-  const copy = await Promise.race([garde, flowing.then((r) => (r?.ok ? { site: r } : garde))]);
+  const copy = await Promise.race([garde, network.catch(() => null).then((r) => (r?.ok ? { site: r } : garde))]);
   if (copy?.site) return give(copy.site, found);
   if (copy) { event.waitUntil(network.catch(() => {})); return give(copy); }
   if (first && first !== 'slow') return first;
