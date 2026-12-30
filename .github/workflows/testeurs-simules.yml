@@ -1,0 +1,94 @@
+name: Testeurs simulés de Kalimati
+# TESTEURS SIMULÉS : ni de vrais enfants, ni de vrais parents, ni de vrais professionnels.
+# Branche de contrôle, à ne JAMAIS fusionner. Kalimati est servi sur la machine d'essai elle-même (127.0.0.1), réseau coupé.
+# Aucun secret, aucun accès au vrai site. Le travail « jouer » lit seulement. « ranger » ne lance ni l'outil ni Kalimati :
+# il dépose les images dans la branche sortie-testeurs-11.18.
+on:
+  push:
+    branches: [testeurs-simules-11.18]
+    paths: ['testeurs-simules/gestes/**']
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    outputs:
+      profils: ${{ steps.lire.outputs.profils }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2, persist-credentials: false }
+      - id: lire
+        run: |
+          noms=$(git diff --name-only --diff-filter=d HEAD~1 -- testeurs-simules/gestes | sed -n 's#.*/\([a-z-]*\)\.json$#\1#p' | jq -R . | jq -sc .)
+          echo "profils=$noms" >> "$GITHUB_OUTPUT"; echo "$noms"
+  jouer:
+    needs: liste
+    if: needs.liste.outputs.profils != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        profil: ${{ fromJSON(needs.liste.outputs.profils) }}
+    env:
+      PROFIL: ${{ matrix.profil }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Installer le navigateur d'essai
+        run: |
+          mkdir -p "/tmp/sortie/$PROFIL"
+          moteur=$(jq -r --arg p "$PROFIL" '.profils[] | select(.id==$p) | .moteur' testeurs-simules/profils.json)
+          { python3 -m venv /tmp/venv && /tmp/venv/bin/pip -q install playwright==1.58.0 pillow && /tmp/venv/bin/playwright install --with-deps "$moteur"; } > /tmp/installation.txt 2>&1 \
+            || { grep -v '%' /tmp/installation.txt | tail -30 > "/tmp/sortie/$PROFIL/journal-installation.txt"; exit 1; }
+      - name: Préparer la copie de Kalimati
+        run: mkdir -p /tmp/fabrique && cd /tmp/fabrique && node "$GITHUB_WORKSPACE/tools/build-pages.mjs" --main "$GITHUB_WORKSPACE" --essai "$GITHUB_WORKSPACE" --out _site
+      - name: Couper le réseau, puis jouer
+        run: |
+          sudo ip netns add bulle
+          sudo ip -n bulle link set lo up
+          # une fausse connexion qui ne mène nulle part : le téléphone se croit en ligne, rien ne sort
+          sudo ip -n bulle link add vide type dummy && sudo ip -n bulle addr add 10.77.0.2/24 dev vide
+          sudo ip -n bulle link set vide up && sudo ip -n bulle route add default via 10.77.0.1
+          dedans() { sudo ip netns exec bulle sudo -u "$USER" env PATH="$PATH" HOME="$HOME" "$@"; }
+          dedans PORT=4173 SERVE_ROOT=/tmp/fabrique/_site node tools/serve.mjs > /tmp/serveur.log 2>&1 &
+          for i in $(seq 20); do dedans curl -s -o /dev/null http://127.0.0.1:4173/ && break; sleep 0.5; done
+          if dedans curl -s -m 5 -o /dev/null https://example.com; then echo "le réseau n'est pas coupé"; exit 1; fi
+          mkdir -p "/tmp/sortie/$PROFIL"
+          dedans /tmp/venv/bin/python testeurs-simules/telephone.py "$PROFIL" "testeurs-simules/gestes/$PROFIL.json" "/tmp/sortie/$PROFIL" 2>&1 | tail -40 | tee "/tmp/sortie/$PROFIL/journal.txt"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "sortie-${{ matrix.profil }}", path: /tmp/sortie, retention-days: 7, if-no-files-found: ignore }
+  ranger:
+    needs: jouer
+    if: always() && needs.jouer.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/tout, merge-multiple: true }
+      - name: Déposer les images dans la branche de sortie
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          adresse="https://x-access-token:${JETON}@github.com/${GITHUB_REPOSITORY}.git"
+          git config --global user.name "github-actions[bot]"; git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for essai in 1 2 3 4 5 6; do
+            rm -rf /tmp/depot
+            if ! git clone -q --depth 1 --branch sortie-testeurs-11.18 "$adresse" /tmp/depot 2>/dev/null; then
+              git init -q -b sortie-testeurs-11.18 /tmp/depot && git -C /tmp/depot remote add origin "$adresse"
+              printf '%s\n' '# TESTEURS SIMULÉS de Kalimati : images' '' 'Un programme joue des profils inventés. Ce ne sont ni de vrais enfants, ni de vrais parents, ni de vrais professionnels, et ce n’est l’avis de personne.' 'L’enfant est inventé. Branche de contrôle, à ne jamais fusionner.' > /tmp/depot/LISEZMOI.md
+            fi
+            cp -r /tmp/tout/. /tmp/depot/ 2>/dev/null || true
+            cd /tmp/depot && git add -A && git commit -q --allow-empty -m "Testeurs simulés : images du passage ${GITHUB_SHA}"
+            git push -q origin sortie-testeurs-11.18 && exit 0
+            cd / && sleep $((RANDOM % 5 + 2))
+          done
+          exit 1

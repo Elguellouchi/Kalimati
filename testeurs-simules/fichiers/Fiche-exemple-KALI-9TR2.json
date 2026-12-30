@@ -1,0 +1,630 @@
+{
+ "kind": "kalimati-followup",
+ "v": 1,
+ "code": "KALI-9TR2",
+ "day": "2026-12-24",
+ "ageBand": null,
+ "totals": {
+  "trials": 0,
+  "scored": 0,
+  "plus": 0,
+  "prompt": 0,
+  "minus": 0,
+  "activeDays": 28,
+  "lastDay": "2026-12-24"
+ },
+ "autonomy": null,
+ "goals": [],
+ "days": [],
+ "intervenants": [],
+ "environments": [],
+ "prompts": {},
+ "routines": {
+  "logs": 0,
+  "autonomous": 0,
+  "reminded": 0,
+  "days": 0
+ },
+ "abc": {
+  "total": 3,
+  "last30": 1,
+  "detail": {
+   "v": 1,
+   "semaines": [
+    {
+     "week": "2026-W45",
+     "n": 4,
+     "remplace": 1,
+     "par": {
+      "scream": 2,
+      "throw": 1,
+      "refusal": 1
+     }
+    },
+    {
+     "week": "2026-W46",
+     "n": 3,
+     "remplace": 1,
+     "par": {
+      "elope": 1,
+      "refusal": 2
+     }
+    },
+    {
+     "week": "2026-W47",
+     "n": 4,
+     "remplace": 2,
+     "par": {
+      "scream": 2,
+      "throw": 1,
+      "refusal": 1
+     }
+    },
+    {
+     "week": "2026-W48",
+     "n": 3,
+     "remplace": 0,
+     "par": {
+      "elope": 1,
+      "refusal": 2
+     }
+    },
+    {
+     "week": "2026-W49",
+     "n": 3,
+     "remplace": 2,
+     "par": {
+      "scream": 2,
+      "refusal": 1
+     }
+    },
+    {
+     "week": "2026-W50",
+     "n": 2,
+     "remplace": 2,
+     "par": {
+      "throw": 1,
+      "refusal": 1
+     }
+    },
+    {
+     "week": "2026-W51",
+     "n": 2,
+     "remplace": 1,
+     "par": {
+      "elope": 1,
+      "refusal": 1
+     }
+    },
+    {
+     "week": "2026-W52",
+     "n": 2,
+     "remplace": 1,
+     "par": {
+      "scream": 1,
+      "refusal": 1
+     }
+    }
+   ],
+   "maintenant": {
+    "n": 10,
+    "jours": 10,
+    "remplace": 6,
+    "carnet": 6,
+    "nuits": 4,
+    "sante": 0
+   },
+   "avant": {
+    "n": 14,
+    "jours": 14,
+    "remplace": 4,
+    "carnet": 6,
+    "nuits": 3,
+    "sante": 0
+   },
+   "comportements": [
+    {
+     "id": "refusal",
+     "n": 5,
+     "avantN": 6,
+     "duree": 165,
+     "durees": 4,
+     "force": [
+      1,
+      2,
+      2,
+      0
+     ],
+     "juste": {
+      "demand": 2,
+      "transition": 2,
+      "waiting": 1,
+      "sensory": 2
+     },
+     "apres": {
+      "escape_given": 2,
+      "attention_given": 1,
+      "redirect": 2,
+      "prompt_aac": 1
+     },
+     "contexte": {
+      "fatigue": 1
+     },
+     "remplace": {
+      "help": 1,
+      "break": 2
+     },
+     "famille": {
+      "E": 1,
+      "T": 2
+     }
+    },
+    {
+     "id": "scream",
+     "n": 3,
+     "avantN": 4,
+     "duree": 123,
+     "durees": 3,
+     "force": [
+      1,
+      1,
+      1,
+      0
+     ],
+     "juste": {
+      "demand": 1,
+      "denied": 2
+     },
+     "apres": {
+      "escape_given": 1,
+      "attention_given": 1,
+      "redirect": 1,
+      "prompt_aac": 1
+     },
+     "contexte": {
+      "fatigue": 1
+     },
+     "remplace": {
+      "help": 1,
+      "break": 1
+     },
+     "famille": {
+      "E": 1,
+      "T": 1
+     }
+    },
+    {
+     "id": "throw",
+     "n": 1,
+     "avantN": 2,
+     "duree": 165,
+     "durees": 1,
+     "force": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "juste": {
+      "waiting": 1
+     },
+     "apres": {
+      "escape_given": 1,
+      "attention_given": 1
+     },
+     "contexte": {
+      "fatigue": 1
+     },
+     "remplace": {
+      "help": 1
+     },
+     "famille": {
+      "E": 1
+     }
+    },
+    {
+     "id": "elope",
+     "n": 1,
+     "avantN": 2,
+     "duree": null,
+     "durees": 0,
+     "force": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "juste": {
+      "demand": 1
+     },
+     "apres": {
+      "escape_given": 1
+     },
+     "contexte": {},
+     "remplace": {},
+     "famille": {}
+    }
+   ],
+   "moments": {
+    "morning": 2,
+    "noon": 2,
+    "afternoon": 3,
+    "evening": 3
+   },
+   "lieux": {
+    "home": 6,
+    "school": 4
+   }
+  }
+ },
+ "ortho": {
+  "total": 5,
+  "last30": 2,
+  "mlu": null,
+  "detail": {
+   "v": 1,
+   "journal": true,
+   "langue": "fr",
+   "semaines": [
+    {
+     "week": "2026-W45",
+     "jours": 7,
+     "enfant": 14,
+     "adulte": 7,
+     "mots": 5
+    },
+    {
+     "week": "2026-W46",
+     "jours": 7,
+     "enfant": 14,
+     "adulte": 7,
+     "mots": 5
+    },
+    {
+     "week": "2026-W47",
+     "jours": 7,
+     "enfant": 14,
+     "adulte": 7,
+     "mots": 5
+    },
+    {
+     "week": "2026-W48",
+     "jours": 7,
+     "enfant": 23,
+     "adulte": 10,
+     "mots": 9
+    },
+    {
+     "week": "2026-W49",
+     "jours": 7,
+     "enfant": 42,
+     "adulte": 16,
+     "mots": 10
+    },
+    {
+     "week": "2026-W50",
+     "jours": 7,
+     "enfant": 35,
+     "adulte": 14,
+     "mots": 9
+    },
+    {
+     "week": "2026-W51",
+     "jours": 7,
+     "enfant": 35,
+     "adulte": 14,
+     "mots": 9
+    },
+    {
+     "week": "2026-W52",
+     "jours": 4,
+     "enfant": 32,
+     "adulte": 11,
+     "mots": 10
+    }
+   ],
+   "maintenant": {
+    "jours": 28,
+    "enfant": 33,
+    "adulte": 9,
+    "mots": 4
+   },
+   "avant": {
+    "jours": 28,
+    "enfant": 56,
+    "adulte": 28,
+    "mots": 5
+   },
+   "fonctions": {
+    "demande": {
+     "enfant": 75,
+     "adulte": 37
+    },
+    "refus": {
+     "enfant": 15,
+     "adulte": 7
+    }
+   },
+   "situations": {
+    "mand": {
+     "seul": 3,
+     "aide": 2
+    },
+    "refusal": {
+     "seul": 2,
+     "aide": 2
+    },
+    "tact": {
+     "seul": 2,
+     "aide": 3
+    }
+   },
+   "types": {
+    "person": 2,
+    "verb": 1,
+    "noun": 2,
+    "adj": 1,
+    "social": 4
+   },
+   "mots": {
+    "famille": 1,
+    "nouveaux": 5,
+    "top": [
+     {
+      "id": "c-base-encore",
+      "n": 34
+     },
+     {
+      "id": "c-boire-eau",
+      "n": 33
+     },
+     {
+      "id": "c-base-je-veux",
+      "n": 28
+     },
+     {
+      "id": "c-base-fini",
+      "n": 15
+     },
+     {
+      "id": "c-base-non",
+      "n": 15
+     },
+     {
+      "id": "c-actions-jouer",
+      "n": 14
+     },
+     {
+      "id": "c-personnes-maman",
+      "n": 14
+     },
+     {
+      "id": "c-base-aide-moi",
+      "n": 13
+     },
+     {
+      "id": "c-manger-pain",
+      "n": 7
+     }
+    ]
+   },
+   "phrases": {
+    "n": 28,
+    "moyenne": 2.5,
+    "max": 3
+   },
+   "sons": [
+    {
+     "son": "/m/",
+     "place": "debut",
+     "exact": 14,
+     "approx": 0,
+     "prompt": 0,
+     "fail": 0
+    },
+    {
+     "son": "/b/",
+     "place": "milieu",
+     "exact": 0,
+     "approx": 14,
+     "prompt": 0,
+     "fail": 0
+    },
+    {
+     "son": "/m/",
+     "place": "fin",
+     "exact": 14,
+     "approx": 0,
+     "prompt": 0,
+     "fail": 0
+    },
+    {
+     "son": "/b/",
+     "place": "debut",
+     "exact": 0,
+     "approx": 0,
+     "prompt": 14,
+     "fail": 0
+    },
+    {
+     "son": "/m/",
+     "place": "milieu",
+     "exact": 0,
+     "approx": 0,
+     "prompt": 0,
+     "fail": 7
+    }
+   ],
+   "mesures": [
+    {
+     "day": "2026-12-04",
+     "type": "baseline",
+     "lieu": "maison",
+     "activite": "repas",
+     "secondes": 600,
+     "enfant": 7,
+     "adulte": 2,
+     "mots": 3
+    },
+    {
+     "day": "2026-12-21",
+     "type": "intervention",
+     "lieu": "maison",
+     "activite": "repas",
+     "secondes": 600,
+     "enfant": 12,
+     "adulte": 3,
+     "mots": 3
+    }
+   ]
+  }
+ },
+ "atec": null,
+ "brief": {
+  "v": 1,
+  "weeks": [
+   {
+    "week": "2026-W45",
+    "activeDays": 4,
+    "trials": 0,
+    "plus": 0,
+    "prompt": 0,
+    "minus": 0,
+    "difficult": 1,
+    "prompts": {
+     "verbal": 0,
+     "gestuel": 0,
+     "partiel": 0,
+     "physique": 0,
+     "appli": 0
+    }
+   },
+   {
+    "week": "2026-W46",
+    "activeDays": 3,
+    "trials": 0,
+    "plus": 0,
+    "prompt": 0,
+    "minus": 0,
+    "difficult": 1,
+    "prompts": {
+     "verbal": 0,
+     "gestuel": 0,
+     "partiel": 0,
+     "physique": 0,
+     "appli": 0
+    }
+   },
+   {
+    "week": "2026-W47",
+    "activeDays": 4,
+    "trials": 0,
+    "plus": 0,
+    "prompt": 0,
+    "minus": 0,
+    "difficult": 1,
+    "prompts": {
+     "verbal": 0,
+     "gestuel": 0,
+     "partiel": 0,
+     "physique": 0,
+     "appli": 0
+    }
+   },
+   {
+    "week": "2026-W48",
+    "activeDays": 3,
+    "trials": 0,
+    "plus": 0,
+    "prompt": 0,
+    "minus": 0,
+    "difficult": 1,
+    "prompts": {
+     "verbal": 0,
+     "gestuel": 0,
+     "partiel": 0,
+     "physique": 0,
+     "appli": 0
+    }
+   },
+   {
+    "week": "2026-W49",
+    "activeDays": 4,
+    "trials": 0,
+    "plus": 0,
+    "prompt": 0,
+    "minus": 0,
+    "difficult": 1,
+    "prompts": {
+     "verbal": 0,
+     "gestuel": 0,
+     "partiel": 0,
+     "physique": 0,
+     "appli": 0
+    }
+   },
+   {
+    "week": "2026-W50",
+    "activeDays": 3,
+    "trials": 0,
+    "plus": 0,
+    "prompt": 0,
+    "minus": 0,
+    "difficult": 1,
+    "prompts": {
+     "verbal": 0,
+     "gestuel": 0,
+     "partiel": 0,
+     "physique": 0,
+     "appli": 0
+    }
+   },
+   {
+    "week": "2026-W51",
+    "activeDays": 4,
+    "trials": 0,
+    "plus": 0,
+    "prompt": 0,
+    "minus": 0,
+    "difficult": 1,
+    "prompts": {
+     "verbal": 0,
+     "gestuel": 0,
+     "partiel": 0,
+     "physique": 0,
+     "appli": 0
+    }
+   },
+   {
+    "week": "2026-W52",
+    "activeDays": 2,
+    "trials": 0,
+    "plus": 0,
+    "prompt": 0,
+    "minus": 0,
+    "difficult": 1,
+    "prompts": {
+     "verbal": 0,
+     "gestuel": 0,
+     "partiel": 0,
+     "physique": 0,
+     "appli": 0
+    }
+   }
+  ],
+  "marks": [
+   {
+    "day": "2026-11-30",
+    "kind": "repere_ecole"
+   }
+  ],
+  "tags28": {
+   "sommeil_dur": 4,
+   "moment_difficile": 6
+  },
+  "milestones": [],
+  "watch": [],
+  "focus": [],
+  "pinned": []
+ }
+}

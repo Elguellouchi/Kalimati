@@ -1,0 +1,446 @@
+{
+ "a_lire": "TESTEURS SIMULÉS : profils inventés, joués par un programme. Ni de vrais enfants, ni de vrais parents, ni de vrais professionnels.",
+ "profils": [
+  {
+   "id": "mere-darija",
+   "telephone": "iPhone 13",
+   "moteur": "webkit",
+   "locale": "ar-MA",
+   "depart": "téléphone vide",
+   "reglages": {}
+  },
+  {
+   "id": "pere-presse",
+   "telephone": "Galaxy S24",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "THEME": "dark"
+   }
+  },
+  {
+   "id": "grand-mere-voit-mal",
+   "telephone": "iPhone SE",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "INCREASE_CONTRAST": "true",
+    "REDUCE_MOTION": "true"
+   }
+  },
+  {
+   "id": "parent-rouge-vert",
+   "telephone": "Pixel 7",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "COLOR_FILTER": "deuteranopia"
+   }
+  },
+  {
+   "id": "parent-coupe",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, puis un deuxième téléphone vide",
+   "reglages": {
+    "internet": "coupé puis remis, plusieurs fois"
+   }
+  },
+  {
+   "id": "famille-partage",
+   "telephone": "Galaxy S9+",
+   "moteur": "chromium",
+   "locale": "ar-MA",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {}
+  },
+  {
+   "id": "orthophoniste",
+   "telephone": "Galaxy A55",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {}
+  },
+  {
+   "id": "psychologue",
+   "telephone": "iPhone 15 Pro Max",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {}
+  },
+  {
+   "id": "enseignante",
+   "telephone": "Galaxy Tab S9 landscape",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "tablette vide",
+   "reglages": {}
+  },
+  {
+   "id": "sans-lecture",
+   "telephone": "Pixel 4",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "mots": "floutés sur l'image, et liste des boutons retirée"
+   }
+  },
+  {
+   "id": "pere-espagne",
+   "telephone": "iPhone 14 Plus",
+   "moteur": "webkit",
+   "locale": "es-ES",
+   "depart": "téléphone vide",
+   "reglages": {}
+  },
+  {
+   "id": "controle-a",
+   "telephone": "Galaxy S24",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-b",
+   "telephone": "iPhone 13",
+   "moteur": "webkit",
+   "locale": "ar-MA",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-c",
+   "telephone": "iPhone SE",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-d",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-e",
+   "telephone": "Galaxy A55",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-f",
+   "telephone": "iPhone 13",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-g",
+   "telephone": "iPhone 14 Plus",
+   "moteur": "webkit",
+   "locale": "es-ES",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-h",
+   "telephone": "Pixel 7",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true,
+    "micro": "refusé"
+   }
+  },
+  {
+   "id": "controle-i",
+   "telephone": "Galaxy S24",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true,
+    "internet": "lent"
+   }
+  },
+  {
+   "id": "controle-j",
+   "telephone": "Galaxy S9+",
+   "moteur": "chromium",
+   "locale": "ar-MA",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-k",
+   "telephone": "Galaxy Tab S9",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-l",
+   "telephone": "Galaxy A55",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-m",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-n",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-o",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-q",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-s",
+   "telephone": "Pixel 7",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-t",
+   "telephone": "Galaxy S24",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-u",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-v",
+   "telephone": "Galaxy A55",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-w",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-x",
+   "telephone": "iPhone 13",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-ta",
+   "telephone": "Galaxy Tab S9",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "tablette vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-tb",
+   "telephone": "Galaxy Tab S9 landscape",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "tablette vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-tc",
+   "telephone": "iPad Mini",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "tablette vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-td",
+   "telephone": "iPad Mini landscape",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "tablette vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-ya",
+   "telephone": "Galaxy S24",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-yb",
+   "telephone": "iPhone 13",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-yc",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-yd",
+   "telephone": "iPhone 13",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-ye",
+   "telephone": "Galaxy A55",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-yf",
+   "telephone": "Galaxy S9+",
+   "moteur": "chromium",
+   "locale": "ar-MA",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-yg",
+   "telephone": "Pixel 7",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-yh",
+   "telephone": "iPhone SE",
+   "moteur": "webkit",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  }
+ ]
+}
