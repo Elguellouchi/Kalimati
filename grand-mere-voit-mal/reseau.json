@@ -2,12 +2,12 @@
  "testeur_simule": "grand-mere-voit-mal",
  "version": "v11.15",
  "navigateur": "webkit",
- "gestes_joues": 17,
+ "gestes_joues": 20,
  "arret": null,
  "essai_de_sortie": {
   "https://example.com/": "refusée : Page.goto: Error resolving “example.com”: Temporary failure in name resolution",
   "https://api.arasaac.org/": "refusée : Page.goto: Error resolving “api.arasaac.org”: Temporary failure in name resolution"
  },
  "adresses_exterieures_demandees": {},
- "secondes": 38
+ "secondes": 49
 }
