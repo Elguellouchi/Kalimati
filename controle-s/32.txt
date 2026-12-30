@@ -1,0 +1,24 @@
+image 32 · 412x839 · téléphone 1
+geste : {"do": "toucher", "texte": "🖨️ Page à imprimer"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « 🖨️ Page à imprimer »
+À CÔTÉ : la fenêtre Imprimer du téléphone s'ouvre
+bouton « Langue : Français. Changer de langue » centre=(365,44)
+bouton « Réglages parent » centre=(84,110)
+bouton « Toilettes, 0 sur 4 » centre=(70,160)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(157,160)
+bouton « Sauvegarde · jamais » centre=(244,110)
+texte « Nuits difficiles notées » centre=(206,233)
+texte « 4 à peu près autant que les 28 jours d’avant » centre=(206,265)
+bouton « 🖨️ Page à imprimer » centre=(206,330)
+texte « Résumé pour le rendez-vous » centre=(206,424)
+bouton « Imprimer ou enregistrer en PDF » centre=(156,463)
+texte « Résumé pour le rendez-vous » centre=(206,518)
+texte « Résumé pour le rendez-vous · Code KALI-7Q4M · 24/12 » centre=(206,544)
+texte « Semaine du 14/12 : 4/7 » centre=(206,695)
+bouton « Accueil » centre=(38,802)
+bouton « Parler » centre=(105,802)
+bouton « Jeux » centre=(172,802)
+bouton « Ma journée » centre=(240,802)
+bouton « Émotions » centre=(307,802)
+bouton « Progrès » centre=(374,802)
