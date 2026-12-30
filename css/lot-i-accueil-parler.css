@@ -772,16 +772,16 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
 /* ---------- Tablette et ordinateur : la barre des temps tient sur une ligne ---------- */
 /* Lot 1 (1.m) : dans Parler, sa place ne change pas, avec ou sans phrase, courte ou longue. La phrase longue tient sur deux lignes,
    puis « … » : la barre du haut la montre en entier. Avant le premier mot, Nour est à cette place. */
-.morph-slot.tient { box-sizing: border-box; height: 66px; overflow: hidden; }
-.morph-slot.tient > * { box-sizing: border-box; width: 100%; max-width: 880px; height: 58px; margin: 0 auto; }
-.morph-slot.tient > .friend-banner { padding: 3px 12px; gap: 10px; border-radius: 18px; box-shadow: none; }
-.morph-slot.tient .friend-avatar { width: 42px !important; height: 48px !important; }
+.morph-slot.tient { box-sizing: border-box; height: 58px; overflow: hidden; }
+.morph-slot.tient > * { box-sizing: border-box; width: 100%; max-width: 880px; height: 50px; margin: 0 auto; }
+.morph-slot.tient > .friend-banner { padding: 1px 12px; gap: 10px; border-radius: 16px; box-shadow: none; }
+.morph-slot.tient .friend-avatar { width: 38px !important; height: 44px !important; }
 .morph-slot.tient .friend-banner-text { gap: 0; }
 .morph-slot.tient .friend-banner-text strong { font-size: 14px; line-height: 1.2; }
 .morph-slot.tient .friend-speech { font-size: 15px; line-height: 1.25; }
 .morph-slot.tient :is(.friend-speech, .friend-banner-text strong) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .morph-slot.tient .friend-sub { display: none; }
-.morph-slot.tient .coach-sentence { height: 100%; min-height: 0; padding: 3px 11px; overflow: hidden; }
+.morph-slot.tient .coach-sentence { height: 100%; min-height: 0; padding: 2px 11px; overflow: hidden; }
 .morph-slot.tient .coach-sentence strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.2; }
 .morph-slot.tient .coach-sentence:has(small) strong { -webkit-line-clamp: 1; }
 .morph-slot.tient .coach-sentence small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

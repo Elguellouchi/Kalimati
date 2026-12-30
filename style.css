@@ -2353,8 +2353,8 @@ body.uppercase .coach-sentence strong { text-transform: uppercase; letter-spacin
   box-shadow: 0 6px 16px rgb(0 0 0 / .16);
 }
 /* Les cartes rapides peuvent défiler ; les trois aides, jamais : elles portent le mot qui répare. */
-.rail-cards { display: flex; align-items: center; gap: 8px; flex: 1 1 482px; min-width: 0; overflow-x: auto; }
-.rail-help { display: flex; align-items: center; gap: 8px; flex: 1 1 290px; }
+.rail-cards { display: flex; align-items: center; gap: 8px; flex: 9 1 540px; min-width: 0; overflow-x: auto; }
+.rail-help { display: flex; align-items: center; gap: 8px; flex: 1 1 276px; }
 /* Sur téléphone, le 🌈 flotte en bas à droite : la barre s'arrête avant son disque pour qu'un mot
    ne disparaisse jamais sous lui. */
 @media (max-width: 600px) { .rail-help { flex: 1 1 100%; } }
@@ -2364,8 +2364,9 @@ body.uppercase .coach-sentence strong { text-transform: uppercase; letter-spacin
   flex: 1 1 96px; min-height: 52px; min-width: 44px; max-width: 190px; padding: 6px 8px;
   display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center;
   border: 2px dashed #E0B030; border-radius: 16px; background: #FFF8E1; color: #5A4300;
-  font-size: 13px; font-weight: 800; line-height: 1.15;
+  font-size: 13px; font-weight: 800; line-height: 1.15; text-wrap: balance;
 }
+.rail-help > .rail-chip { flex: 1 1 0; max-width: 250px; padding: 6px 5px; }
 .rail-chip:active { transform: var(--press-transform); }
 .rail-cards, .rail-cards::-webkit-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .rail-cards::-webkit-scrollbar { display: none; }
