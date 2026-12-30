@@ -1,0 +1,123 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-yb",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Commencer maintenant"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "🥤 Boire"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "chercher",
+   "texte": "Afficher ma grille"
+  },
+  {
+   "do": "toucher",
+   "texte": "Afficher ma grille"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Sauvegarde · jamais"
+  },
+  {
+   "do": "toucher",
+   "texte": "💾 Sauvegarder"
+  },
+  {
+   "do": "chercher",
+   "texte": "Enregistrer le fichier"
+  },
+  {
+   "do": "toucher",
+   "texte": "Enregistrer le fichier"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Je ne le trouve pas"
+  },
+  {
+   "do": "chercher",
+   "texte": "Enregistrer le fichier"
+  },
+  {
+   "do": "toucher",
+   "texte": "Enregistrer le fichier"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Je l’ai trouvé"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "telephone",
+   "n": 2
+  },
+  {
+   "do": "chercher",
+   "texte": "J’ai déjà une sauvegarde"
+  },
+  {
+   "do": "repondre",
+   "avec": "ok"
+  },
+  {
+   "do": "toucher",
+   "texte": "J’ai déjà une sauvegarde"
+  },
+  {
+   "do": "fichier",
+   "nom": "kalimati-sauvegarde-*.json"
+  },
+  {
+   "do": "attendre",
+   "s": 4
+  },
+  {
+   "do": "toucher",
+   "texte": "Un garçon"
+  },
+  {
+   "do": "toucher",
+   "texte": "Fermer"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "toucher",
+   "texte": "Oui"
+  },
+  {
+   "do": "quitter_revenir"
+  }
+ ]
+}
