@@ -69,6 +69,8 @@ const remplir = (page) => page.evaluate(async () => {
 });
 const dire2mots = async (page) => { await page.locator(HOME_TILE_TALK).dispatchEvent('click'); await expect(visibleCards(page).first()).toBeVisible({ timeout: 15_000 }); await visibleCards(page).nth(0).click(); await visibleCards(page).nth(1).click(); await page.waitForTimeout(800); await page.locator('#btn-play').click(); await page.waitForTimeout(2500);
   await page.evaluate(async () => { await (await import(new URL('modules/utterance-log.js', location.href).href)).flushUtteranceLogs(); }); };
+// Remettre une sauvegarde date une carte qui n'avait pas de date (restauration.js, déjà dans la 11.15). Tout le reste est comparé.
+const sansDate = (cartes) => cartes.map(({ updatedAt, ...reste }) => reste);
 const question = (page) => page.locator('.exercise-body .ask').first();
 const accueil = async (page) => { await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 60_000 }); };
 const jeu = async (page, id) => { await accueil(page); await unlockParent(page); await openGoal(page, id); await expect(question(page)).toBeVisible(); };
@@ -100,7 +102,7 @@ test('11.19 → 11.20 de secours → 11.21 : la voix et les mots mis dans les je
   await contexte.setOffline(true); await page.close(); page = await ouvrir(); expect(await version(page), 'sans internet').toBe('v11.20'); expect((await lire(page)).jeux).toEqual(avant.jeux); await contexte.setOffline(false);
 
   site.dossier = v1121; page = await rouvrirJusquA(page, 'v11.21');
-  const fin = await lire(page); expect(fin.jeux, 'le dossier en 11.21').toEqual(avant.jeux); expect(fin.cartes).toEqual(avant.cartes); expect(fin.essais).toEqual(avant.essais); for (const mot of avant.mots) expect(fin.mots).toContainEqual(mot);
+  const fin = await lire(page); expect(fin.jeux, 'le dossier en 11.21').toEqual(avant.jeux); expect(sansDate(fin.cartes)).toEqual(sansDate(avant.cartes)); expect(fin.essais).toEqual(avant.essais); for (const mot of avant.mots) expect(fin.mots).toContainEqual(mot);
   await jeu(page, JEU); expect(await entendre(page), 'la voix de la famille est revenue').toEqual(['famille']); await expect(question(page)).toContainText(MOTS);
   expect(erreurs, 'aucune erreur dans la page').toEqual([]);
 });
