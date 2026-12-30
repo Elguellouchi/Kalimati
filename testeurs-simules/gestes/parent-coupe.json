@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-coupe",
- "depuis": 36,
+ "depuis": 39,
  "gestes": [
   {
    "do": "tenir",
@@ -157,6 +157,26 @@
   {
    "do": "attendre",
    "s": 3
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Enregistrer le fichier"
+  },
+  {
+   "do": "attendre",
+   "s": 2
+  },
+  {
+   "do": "internet",
+   "etat": "revenu"
+  },
+  {
+   "do": "telephone",
+   "n": 2
   }
  ]
 }
