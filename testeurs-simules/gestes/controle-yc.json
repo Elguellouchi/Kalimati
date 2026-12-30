@@ -58,15 +58,19 @@
   },
   {
    "do": "chercher",
-   "texte": "📤 Envoyer au thérapeute"
+   "texte": "💾 Enregistrer le fichier"
   },
   {
    "do": "toucher",
-   "texte": "📤 Envoyer au thérapeute"
+   "texte": "💾 Enregistrer le fichier"
   },
   {
    "do": "attendre",
-   "s": 2
+   "s": 1
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   }
  ]
 }
