@@ -1,0 +1,7 @@
+image 13 · 412x839 · téléphone 1
+geste : {"do": "toucher", "texte": "Réglages parent"}
+GESTE IMPOSSIBLE : « Réglages parent » n'est pas visible sur cet écran. Le parcours s'arrête ici.
+la page elle-même ne défile pas (une partie peut défiler)
+texte « 📝 Sur moi » centre=(76,46)
+bouton « Fermer » centre=(361,46)
+texte « La fiche est vide pour le moment. Un adulte peut la remplir dans Progrès ➜ « Sur moi ». » centre=(206,237)
