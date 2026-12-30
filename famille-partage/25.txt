@@ -1,0 +1,19 @@
+image 25 · 320x658 · téléphone 1
+geste : {"do": "toucher", "texte": "توصلت بخطة"}
+GESTE IMPOSSIBLE : « توصلت بخطة » n'est pas visible sur cet écran. Le parcours s'arrête ici.
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « إعدادات الوالدين » centre=(233,30)
+bouton « طواليط، 0 من 4 » centre=(253,130)
+bouton « وضع الوالدين مفتوح: المسوا للقفل » centre=(171,130)
+bouton « النسخة الاحتياطية · لا توجد بعد » centre=(191,80)
+bouton « نهاري الصباح و المساء » centre=(238,275)
+bouton « إحساس الفرحة، الحزن، القلق… » centre=(82,275)
+bouton « الإعدادات والمتابعة · لم يتم الحفظ من قبل · تذكروا إنشاء نسخة احتياطية » centre=(160,394)
+bouton « فضاء الأخصائي / الأخصائية · مكتب لعدة أطفال » centre=(160,471)
+bouton « الملف ديال هاد الجهاز: الوالدين ولا العائلة · بدل » centre=(160,542)
+bouton « الدار » centre=(30,622)
+bouton « نهضر » centre=(82,622)
+bouton « لعب » centre=(134,622)
+bouton « نهاري » centre=(186,622)
+bouton « إحساس » centre=(238,622)
+bouton « تقدم » centre=(290,622)
