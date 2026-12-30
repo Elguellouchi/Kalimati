@@ -32,9 +32,10 @@ lacks('app.js', /class: 'talk-quick'/, 'l’ancienne rangée cachée tant que la
 has('app.js', /railChip\('⏳', 'quickWait'/, 'la barre doit laisser dire « Attends » sans toucher à la phrase');
 has('app.js', /railChip\('🙈', 'quickOups'/, 'la barre doit laisser dire « Oups » sans toucher à la phrase');
 has('style.css', /\.talk-rail \{[^}]*position: sticky/, 'la barre doit rester visible pendant le défilement (écran de plus de 600 px)');
-// Lecture T08 : sur téléphone, cette barre est cachée depuis la v10.30 ; la ligne de mots de base (.talk-start) doit alors exister.
-has('style.css', /\.talk > \.board-scroll > \.talk-rail, [^{]*\{ display: none !important; \}/, 'téléphone : la barre laisse la place à la ligne de mots de base');
-has('app.js', /class: 'quick-pills talk-start'/, 'téléphone : la ligne de mots de base est là pour la remplacer');
+// Lecture T08 : sur téléphone, cette barre est cachée depuis la v10.30 ; ses mots sont dans « Mes mots », « Oups » a sa ligne (réponse 60).
+has('style.css', /\.talk > \.board-scroll > \.talk-rail, [^{]*\{ display: none !important; \}/, 'téléphone : la barre laisse la place aux images');
+has('app.js', /class: 'oups-ligne'/, 'téléphone : « Oups » est là pour la remplacer');
+lacks('style.css', /\.has-phrase/, 'lot 1 (1.m) : la barre des mots rapides ne change plus avec la phrase');
 // Vérifié dans un navigateur à 390 px : si tout défile sur une ligne, « Oups » sort de l'écran.
 const railSrc = appSrc.slice(appSrc.indexOf("class: 'talk-rail'"));
 assert.ok(railSrc.includes("class: 'rail-help'") && railSrc.indexOf('rail-help') < railSrc.indexOf('rail-cards'), 'les trois aides sont posées avant les cartes qui peuvent défiler');

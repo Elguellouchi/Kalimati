@@ -126,6 +126,7 @@ export const MESSAGES_ADULTES = {
   sauv_jour_2: t('il y a 2 jours', 'hadi youmayn', 'هادي يوماين', 'منذ يومين'),
   sauv_jours_peu: t('il y a {n} jours', 'hadi {n} iyyam', 'هادي {n} أيام', 'منذ {n} أيام'),
   sauv_jours: t('il y a {n} jours', 'hadi {n} youm', 'هادي {n} يوم', 'منذ {n} يوما'),
+  sauv_jours_cent: t('il y a {n} jours', 'hadi {n} youm', 'هادي {n} يوم', 'منذ {n} يوم'), // 100, 101, 102, 200…
   sauv_barre_sans: t('Dernière sauvegarde : {quand}, sans les photos ni les voix.', 'Akher nouskha: {quand}, bla tsawer w bla aswat.', 'آخر نسخة: {quand}، بلا تصاور وبلا أصوات.', 'آخر نسخة احتياطية: {quand}، من دون الصور والأصوات.'),
   sauv_barre_sans_fiche: t('Dernière sauvegarde : {quand}, sans la fiche « Sur moi ».', 'Akher nouskha: {quand}, bla l-wer9a « عليا ».', 'آخر نسخة: {quand}، بلا الورقة « عليا ».', 'آخر نسخة احتياطية: {quand}، من دون ورقة « عني ».'),
   sauv_barre_medias: t('Dernière sauvegarde : {quand}. Photos et voix : {medias}.', 'Akher nouskha: {quand}. T-tsawer w l-aswat: {medias}.', 'آخر نسخة: {quand}. التصاور والأصوات: {medias}.', 'آخر نسخة احتياطية: {quand}. الصور والأصوات: {medias}.'),
@@ -133,7 +134,18 @@ export const MESSAGES_ADULTES = {
   sauv_progres_sans: t('Sans les photos ni les voix', 'Bla tsawer w bla aswat', 'بلا تصاور وبلا أصوات', 'من دون الصور والأصوات'),
   sauv_progres_sans_fiche: t('Sans la fiche « Sur moi »', 'Bla l-wer9a « عليا »', 'بلا الورقة « عليا »', 'من دون ورقة « عني »'),
   sauv_progres_medias: t('Photos et voix à refaire', 'T-tsawer w l-aswat khasshoum nouskha jdida', 'التصاور والأصوات خاصهم نسخة جديدة', 'الصور والأصوات تحتاج إلى نسخة جديدة'),
-  sauv_nombre: t('{n} j', '{n} youm', '{n} يوم', '{n} يوم'), // le « j » français restait en darija et en arabe
+  // Progrès : le nombre seul, sans « il y a ». Le « j » français restait en darija et en arabe, et « 5 يوم » n'existe pas : le mot suit le nombre.
+  sauv_duree_1: t('1 j', 'youm wa7ed', 'يوم واحد', 'يوم واحد'),
+  sauv_duree_2: t('2 j', 'youmayn', 'يوماين', 'يومان'),
+  sauv_durees_peu: t('{n} j', '{n} iyyam', '{n} أيام', '{n} أيام'),
+  sauv_durees: t('{n} j', '{n} youm', '{n} يوم', '{n} يوما'),
+  sauv_durees_cent: t('{n} j', '{n} youm', '{n} يوم', '{n} يوم'),
+  // Rien ne manque : la date seule. En français, les mots de toujours.
+  sauv_jour_1_compte: t('il y a 1 jour', 'l-bare7', 'البارح', 'أمس'),
+  sauv_accueil_date: t('Sauvegarde {quand}', 'Akher nouskha: {quand}', 'آخر نسخة: {quand}', 'آخر نسخة احتياطية: {quand}'),
+  sauv_pastille_date: t('Sauvegarde · {quand}', 'N-nouskha · {quand}', 'النسخة · {quand}', 'النسخة · {quand}'),
+  sauv_barre_date: t('Dernière sauvegarde : {quand}.', 'Akher nouskha: {quand}.', 'آخر نسخة: {quand}.', 'آخر نسخة احتياطية: {quand}.'),
+  sauv_rappel_date: t('Dernière sauvegarde {quand}.', 'Akher nouskha: {quand}.', 'آخر نسخة: {quand}.', 'آخر نسخة احتياطية: {quand}.'),
   sauv_ajouter: t('Ajouter et sauvegarder', 'Zidou w 7efdou', 'زيدو وحفظو', 'إضافة وحفظ'),
   sauv_plus_tard: t('Plus tard', 'Mba3d', 'مبعد', 'لاحقا'),
   sauv_note_sans: t('Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix.',

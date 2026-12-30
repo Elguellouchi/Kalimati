@@ -853,11 +853,8 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
 }
 
 /* ---------- 14. Vue enfant de Parler : plus de rangées d'emoji au-dessus des images ----------
-   Les rangées « Je veux / Aide-moi / Encore » et « Hier / Maintenant / Après » restent
-   dans le code (elles servent sur grand écran et aux tests), mais elles ne s'affichent
-   plus sur le téléphone de l'enfant : les mêmes mots sont déjà dans la grille. */
+   Les questions de l'adulte restent dans le code pour les grands écrans ; elles ne s'affichent plus sur le téléphone. */
 @media (max-width: 600px) {
-  .talk .talk-start,
   .talk .ask-pills { display: none; }
 }
 

@@ -15,7 +15,6 @@ import { scanSpeed, touchSettingsBox } from './aac-plus.js';
 import { ofName } from './aba.js';
 import { tipOfDay } from './caregiver-tips.js';
 import { clinicT } from './clinic-i18n.js';
-import { friendCompanionBanner } from './friends.js';
 import { cardAt, freeRestoredPlaces, moveCard, nextFreeSlot } from './grid-layout.js';
 import { formatNumber } from './intl-format.js';
 import { categoryName, htmlDirFor, isAmazighLang, isExtraLang, ui } from './languages.js';
@@ -231,16 +230,11 @@ export function createViews(app) { installerMissingVisual();
     stopScan();
     const tappable = tappableCard;
     const pickCard = (id) => state.cards.find((c) => c.id === id && visibleFor(c));
-    // v10.19 : six grands mots pour commencer, puis une rangée rapide pour continuer.
-    const STARTER_IDS = ['c-base-je-veux', 'c-base-aide-moi', 'c-base-encore', 'c-base-fini', 'c-base-oui', 'c-base-non'];
-    const QUICK_IDS = ['c-base-oui', 'c-base-non', 'c-base-aide-moi', 'c-base-attends', 'c-base-encore', 'c-base-fini'];
-    const fallback = sortedCards(CORE_CAT).filter(visibleFor);
-    const starters = STARTER_IDS.map(pickCard).filter(Boolean);
-    const starterCards = starters.length ? starters : fallback.slice(0, 6);
-    const quickCards = QUICK_IDS.map(pickCard).filter(Boolean);
-    const noPhrase = state.strip.length === 0;
-    const starterRow = state.parent ? null : h('div', { class: 'quick-pills talk-start', 'aria-label': 'Pour commencer' },
-      starterCards.map((card) => tappable(card, { className: 'starter' })));
+    // Lot 1 (1.m) : les six grands mots « Pour commencer » (v10.19) partaient au premier mot, et toute la grille montait sous le doigt.
+    // Ils sont dans la barre des mots rapides, à une place qui ne change jamais, dans tous les dossiers. Sur téléphone : dans « Mes mots ».
+    const QUICK_IDS = ['c-base-je-veux', 'c-base-oui', 'c-base-non', 'c-base-aide-moi', 'c-base-attends', 'c-base-encore', 'c-base-fini'];
+    const connus = QUICK_IDS.map(pickCard).filter(Boolean);
+    const quickCards = connus.length ? connus : sortedCards(CORE_CAT).filter(visibleFor).slice(0, 6);
     // L'adulte peut ouvrir les outils sans quitter la page ; rien n'est imposé à l'enfant.
     // Lot AL (A08-59) : en mode adulte, « Je montre » resté allumé garde son bouton pour l'arrêter.
     const modelToggle = state.parent && !state.modeling ? null : h('button', { type: 'button', class: `btn ghost tiny model-toggle${state.modeling ? ' on' : ''}`,
@@ -287,8 +281,6 @@ export function createViews(app) { installerMissingVisual();
     const exploring = exploreActive();
     const exploreBtn = state.parent ? h('button', { type: 'button', class: `btn ghost tiny explore-toggle${exploring ? ' on' : ''}`, onclick: toggleExplore }, exploreText(exploring)) : null;
     const exploreNote = exploring ? h('p', { class: 'note explore-note' }, clinicT('exploreOn', state.lang)) : null;
-    // v9.12 : Nour accompagne l'espace Parler (masquable par le parent). v10.19 : il laisse la place dès que la phrase commence.
-    const friend = state.parent ? null : friendCompanionBanner('talk', { lang: state.lang });
     // Grandes tuiles de catégories : emoji + mot, jamais une petite pastille illisible.
     const tabs = h('nav', { class: 'tabs talk-cats', 'aria-label': 'Catégories' }, allCategories.map((category) => {
       const tab = h('button', {
@@ -514,13 +506,13 @@ export function createViews(app) { installerMissingVisual();
       // Maquette X03 : base lente → cartes de départ utilisables, message ambre, jamais rouge.
       isFallbackMode() ? h('p', { class: 'note fallback-note' }, FALLBACK_NOTE_TEXT) : null,
       adultTools, rail);
-    const view = h('div', { class: `talk${state.modeling ? ' modeling' : ''}${noPhrase ? '' : ' has-phrase'}${rail ? ' has-rail' : ''}` },
+    const view = h('div', { class: `talk${state.modeling ? ' modeling' : ''}${rail ? ' has-rail' : ''}` },
       // Maquette E02 : les suggestions se lisent sous la grille, pas avant. L’ordre DOM compte
       // aussi pour la navigation au clavier : Tab depuis les familles tombe sur la première carte.
-      talkHead, fallbackNoticeElement(), friend, starterRow, placeView || tabs, boardHead, grammarBar, board);
+      talkHead, fallbackNoticeElement(), placeView || tabs, boardHead, grammarBar, board);
     // Lot 1, L1-06 : les voix des cartes visibles partent en pré-chargement, jamais pendant le rendu.
     // Les mp3 livrés n'existent qu'en français et en darija ; les autres langues passent par la voix du téléphone.
-    const visibleCards = [...starterCards, ...quickCards, ...(placeView ? [] : boardCards.filter(visibleFor))];
+    const visibleCards = [...quickCards, ...(placeView ? [] : boardCards.filter(visibleFor))];
     const useDefaultMp3 = state.lang === 'fr' || state.lang === 'dr';
     preloadVisibleVoices(visibleCards, state.lang, { getDefaultUrl: useDefaultMp3 ? defaultVoiceUrl : null });
     // Lot K bis (KB2) : appareil au repos, on prépare le premier écran des autres catégories,
@@ -710,6 +702,7 @@ export function createViews(app) { installerMissingVisual();
     lastSearch = { q: '', msg: '' };
     state.space = id;
     renderSpaces();
+    const barre = $('#morph-slot'); if (barre) barre.style.minHeight = ''; // Lot 1 (1.m) : la place gardée après un effacement est rendue à l'écran suivant
     renderView();
     $('#view').scrollTop = 0; // Lot 1 (T11) : un onglet touché montre le haut de sa page, même depuis un jeu du même espace
   }

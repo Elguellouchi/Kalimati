@@ -89,14 +89,9 @@
   border-color: var(--brand);
 }
 
-/* Lot AE — ordinateur et grande tablette : les six mots de départ tiennent sur une rangée,
-   et l'invite de la barre vide est visible (la rangée vide n'avait aucune hauteur). */
+/* Lot AE — ordinateur et grande tablette : l'invite de la barre vide est visible (la rangée vide n'avait aucune hauteur). */
 @media (min-width: 601px) {
   .strip.empty #strip-cards { min-height: 52px; } /* Lot 1 (T3) : la hauteur d'une carte, pour que ▶ ne descende pas avec le premier mot */
-}
-
-@media (min-width: 900px) {
-  .talk > .talk-start { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 /* Lot AE — choix de la langue sur grand écran : « Português » entier dans son bouton. */

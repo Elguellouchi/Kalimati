@@ -180,7 +180,8 @@ test('TAcc-05 — « 😌 Je suis calme » ferme le coin calme après un court m
 
 // Lot AL (T01) : TAcc-06 et TAcc-07 parcouraient ces groupes sans vérifier qu'il y avait quelque chose à mesurer.
 // « départs » et « calme » n'étaient jamais affichés à ce moment-là : zéro cible mesurée, test vert quand même.
-const PHRASE_VIDE = { départs: '.talk-start .card.starter', grille: 'main .grid button.card' };
+// Lot 1 (1.m) : les six grands départs sont dans la barre des mots rapides, là aussi quand la phrase est vide.
+const PHRASE_VIDE = { aides: '.rail-help .rail-chip', 'mots rapides': '.rail-cards .quick-card', grille: 'main .grid button.card' };
 const RANGEES = {
   phrase: '#strip .strip-btn',
   'cartes phrase': '#strip-cards button.card',
@@ -191,8 +192,8 @@ const RANGEES = {
   espaces: '#spaces .space-btn',
 };
 const PHRASE_COMMENCEE = { ...RANGEES, toilettes: '#toilet', parent: '#lock', calme: '#calm' };
-// Sur téléphone (600 px au plus), ces trois groupes sont cachés exprès : les mêmes mots sont dans la grille, et « Oups » a sa ligne (TAcc-06 bis).
-const GRAND_ECRAN = ['départs', 'aides', 'mots rapides'];
+// Sur téléphone (600 px au plus), ces deux groupes sont cachés exprès : les mêmes mots sont dans la grille, et « Oups » a sa ligne (TAcc-06 bis).
+const GRAND_ECRAN = ['aides', 'mots rapides'];
 const groupesVides = (page, vus) => Object.keys(vus)
   .filter((label) => !vus[label] && (page.viewportSize().width > 600 || !GRAND_ECRAN.includes(label)));
 

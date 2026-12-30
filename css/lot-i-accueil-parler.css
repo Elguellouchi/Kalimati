@@ -575,12 +575,9 @@ body .screen.home .app-version {
   color: var(--muted);
 }
 
-/* Sur téléphone, on garde une grille calme : pas de rangée de départs en double
-   (les mêmes mots sont dans « Mes mots ») ni de mots rapides au-dessus des images. */
+/* Sur téléphone, on garde une grille calme : pas de mots rapides au-dessus des images
+   (les mêmes mots sont dans « Mes mots »). */
 @media (max-width: 600px) {
-  /* Le nom complet est nécessaire : style.css remet la rangée en grille quand une phrase existe. */
-  .talk > .talk-start,
-  .talk.has-phrase > .talk-start { display: none; }
   .talk > .board-scroll > .grid .card {
     padding: 6px 4px 4px;
     border-width: 1.5px;
@@ -773,7 +770,23 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
 }
 
 /* ---------- Tablette et ordinateur : la barre des temps tient sur une ligne ---------- */
+/* Lot 1 (1.m) : dans Parler, sa place ne change pas, avec ou sans phrase, courte ou longue. La phrase longue tient sur deux lignes,
+   puis « … » : la barre du haut la montre en entier. Avant le premier mot, Nour est à cette place. */
+.morph-slot.tient { box-sizing: border-box; height: 66px; overflow: hidden; }
+.morph-slot.tient > * { box-sizing: border-box; width: 100%; max-width: 880px; height: 58px; margin: 0 auto; }
+.morph-slot.tient > .friend-banner { padding: 3px 12px; gap: 10px; border-radius: 18px; box-shadow: none; }
+.morph-slot.tient .friend-avatar { width: 42px !important; height: 48px !important; }
+.morph-slot.tient .friend-banner-text { gap: 0; }
+.morph-slot.tient .friend-banner-text strong { font-size: 14px; line-height: 1.2; }
+.morph-slot.tient .friend-speech { font-size: 15px; line-height: 1.25; }
+.morph-slot.tient :is(.friend-speech, .friend-banner-text strong) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.morph-slot.tient .friend-sub { display: none; }
+.morph-slot.tient .coach-sentence { height: 100%; min-height: 0; padding: 3px 11px; overflow: hidden; }
+.morph-slot.tient .coach-sentence strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.2; }
+.morph-slot.tient .coach-sentence:has(small) strong { -webkit-line-clamp: 1; }
+.morph-slot.tient .coach-sentence small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @media (min-width: 601px) {
+  body:not(.parent) .talk-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* « 3 mots dans ta phrase » prend la même ligne que l'invite */
   .morph-slot > .coach { flex-direction: row; align-items: center; gap: 10px; }
   .morph-slot .coach-row, .morph-slot .coach-tenses { flex: none; }
   .morph-slot .coach-tense { min-height: 44px; } /* 42 avant : la ligne en fait déjà 44 */
@@ -807,7 +820,7 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
   body:not(.parent) .view > .talk:not(.modeling) > * { flex: 0 0 auto; }
   /* Le menu du bas dit déjà « Parler » ; le titre reste lu par le téléphone. */
   body:not(.parent) .talk:not(.modeling) > .talk-head { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-  body:not(.parent) .talk:not(.modeling) > :is(.friend-banner, .talk-start, .talk-board-head),
+  body:not(.parent) .talk:not(.modeling) > .talk-board-head,
   body:not(.parent) .talk:not(.modeling) > .board-scroll > .talk-rail { display: none !important; }
   body:not(.parent) .talk:not(.modeling) > .talk-cats { position: static; border-bottom: 0; background: transparent; padding-block: 2px 4px; }
   body:not(.parent) .view > .talk:not(.modeling) > .board-scroll {

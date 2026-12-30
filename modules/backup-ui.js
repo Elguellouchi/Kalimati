@@ -14,7 +14,7 @@ import { speak, unlockAudio } from '../speech.js';
 import { assignPositions, relayout } from './grid-layout.js';
 import { LANGS, getLocalNumbers, htmlDirFor, htmlLangFor, isAmazighLang, langInfo, setLocalNumbers, spokenUi } from './languages.js';
 import { backupReminderElement } from './backup-reminder.js';
-import { lireEtat, noterSauvegarde, phraseManque, rappelDuMoment, remettreAPlusTard } from './etat-sauvegarde.js'; // Lot 1 (1.h)
+import { lireEtat, noterSauvegarde, phraseManque, phraseRappel, rappelDuMoment, remettreAPlusTard } from './etat-sauvegarde.js'; // Lot 1 (1.h)
 import { activeChildId } from './child-profiles.js';
 import { noteRepere, repereEnfant } from './nom-fichier.js'; // 11.07 (réponse 71)
 import { fallbackBannerElement, getFallbackCards, isFallbackMode, rememberDisplay, rememberedDisplay, watchReturn } from './db-fallback.js';
@@ -87,14 +87,9 @@ export function createBackupUi(app) {
 
   // Bandeau pêche de l'écran P02 : la règle d'affichage (14 jours, mode parent) reste celle de
   // modules/backup-reminder.js ; seule la présentation change (icône dessinée, mot court, une action).
-  function dressReminder(reminder, days) {
+  function dressReminder(reminder) {
     reminder.classList.add('hub-reminder');
     reminder.classList.remove('note');
-    const message = days === null
-      ? 'Jamais sauvegardé sur ce téléphone.'
-      : `Dernière sauvegarde il y a ${days} jour${days > 1 ? 's' : ''}.`;
-    const textNode = [...reminder.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
-    if (textNode) textNode.textContent = message;
     reminder.prepend(svgNode(uiIcon('alert-triangle', 18)));
     const button = reminder.querySelector('button');
     if (button) {
@@ -128,9 +123,10 @@ export function createBackupUi(app) {
     const reminder = quoi === 'medias' ? rappelMedias(phraseManque(etat)) : backupReminderElement({
       days: etat.days,
       parent: true,
+      phrase: phraseRappel(etat.days), // Lot 1 (1.h) : la même date, écrite pareil qu'aux autres endroits
       onBackup: () => exportBtn.click(),
     });
-    if (quoi === 'date') dressReminder(reminder, etat.days);
+    if (quoi === 'date') dressReminder(reminder);
     const anchor = document.querySelector('#parent-bar .hub-section');
     if (anchor) anchor.before(reminder); else exportBtn.before(reminder);
   }

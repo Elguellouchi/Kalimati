@@ -124,8 +124,20 @@ await partie('complète, ancienne, jamais, 14 jours : les bons mots', async () =
   await poserEtat({ jours: 0, medias: true, mediasJours: 0 }); let l = await tousLesEcrans(); egal([l.accueil, l.pastille, l.barre, l.rappel], ['Sauvegardé aujourd’hui', 'Sauvegarde · aujourd’hui', '✅ Sauvegardé aujourd’hui.', ''], 'complète');
   await poserEtat({ jours: 3 }); l = await tousLesEcrans(); egal([l.accueil, l.barre, l.rappel], ['Sauvegarde il y a 3 jours', '✅ Dernière sauvegarde : il y a 3 jours.', ''], 'date d’une ancienne version'); for (const k of PLACES) vrai(!/photo|voix/i.test(l[k]), `${k} : rien n’est affirmé sur les photos`);
   await poserEtat({ jours: 15, medias: false }); l = await tousLesEcrans(); egal(l.barre, '⚠️ Dernière sauvegarde : il y a 15 jours, sans les photos ni les voix.', '15 jours : la barre dit les deux'); vrai(/Dernière sauvegarde il y a 15 jours|15 jours/.test(l.rappel) && !/Plus tard/.test(l.rappel), `le rappel des 14 jours passe devant (${l.rappel})`); vrai(/À refaire bientôt/.test(l.progres), 'Progrès : à refaire');
-  vider(); l = await tousLesEcrans(); vrai(/Jamais/.test(l.accueil) && /jamais/.test(l.pastille) && /Jamais/.test(l.barre) && /Aucune sauvegarde/.test(l.rappel) && /Jamais/.test(l.progres), `jamais (${JSON.stringify(l)})`);
+  vider(); l = await tousLesEcrans(); vrai(/Jamais/.test(l.accueil) && /jamais/.test(l.pastille) && /Jamais/.test(l.barre) && /^Jamais sauvegardé sur ce téléphone\./.test(l.rappel) && /Jamais/.test(l.progres), `jamais (${JSON.stringify(l)})`);
   await poserEtat({ jours: 1, medias: false, avec: null }); await db.setSetting('aboutMe', { calme: 'Une couverture' }); l = await tousLesEcrans(); egal([l.accueil, l.barre], ['Sauvegardé, sans la fiche « Sur moi »', '⚠️ Dernière sauvegarde : hier, sans la fiche « Sur moi ».'], 'seule la fiche manque : elle est nommée');
+});
+// « 5 يوم » n'existe pas : le mot change avec le nombre, à chacun des six endroits, que des photos manquent ou non.
+await partie('1, 2, 5, 12 et 100 jours : le bon mot en arabe et en darija, aux six endroits', async () => {
+  const mots = { ar: { 1: ['يوم واحد', 'أمس'], 2: ['يومان', 'منذ يومين'], 5: ['5 أيام', 'منذ 5 أيام'], 12: ['12 يوما', 'منذ 12 يوما'], 100: ['100 يوم', 'منذ 100 يوم'] }, dr: { 1: ['يوم واحد', 'البارح'], 2: ['يوماين', 'هادي يوماين'], 5: ['5 أيام', 'هادي 5 أيام'], 12: ['12 يوم', 'هادي 12 يوم'], 100: ['100 يوم', 'هادي 100 يوم'] } };
+  const fini = (phrase, mot) => new RegExp(`${mot}(?![\\u0621-\\u064a])`).test(phrase); // « 12 يوم » n'est pas « 12 يوما »
+  for (const lang of ['ar', 'dr']) for (const [jours, [nombre, date]] of Object.entries(mots[lang])) for (const medias of [true, false]) {
+    await poserEtat({ jours: Number(jours), medias, mediasJours: medias ? Number(jours) : null }); const d = await tousLesEcrans({ lang }); d.progres = texte(vue.querySelectorAll('.pg-kpi').find((n) => /Sauvegarde/.test(texte(n)))?.querySelector('.pg-k-value')); const nom = `${lang}, ${jours} jour(s), ${medias ? 'avec' : 'sans'} photos`;
+    vrai(fini(d.progres, nombre), `Progrès, ${nom} (${d.progres})`); vrai(fini(d.barre, date), `Réglages parent, ${nom} (${d.barre})`);
+    if (medias) for (const k of ['accueil', 'pastille']) vrai(fini(d[k], date), `${k}, ${nom} (${d[k]})`);
+    if (Number(jours) >= 14) vrai(fini(d.rappel, date), `rappel, ${nom} (${d.rappel})`);
+    for (const k of ['progres', 'barre', 'accueil', 'pastille']) vrai(!/[a-zà-ÿ]/i.test(d[k]), `${k}, ${nom} : pas un mot de français (${d[k]})`);
+  }
 });
 await partie('« Plus tard » laisse une semaine, le mode enfant ne voit rien', async () => {
   await poserEtat({ jours: 1, medias: false }); await tousLesEcrans(); const plusTard = $('backup-reminder')?.querySelectorAll('button').find((b) => /Plus tard/.test(texte(b))); if (!vrai(plusTard, 'le bouton existe')) return;
