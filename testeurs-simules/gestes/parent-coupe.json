@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-coupe",
- "depuis": 17,
+ "depuis": 22,
  "gestes": [
   {
    "do": "tenir",
@@ -92,6 +92,26 @@
   {
    "do": "toucher",
    "texte": "Sauvegarde"
+  },
+  {
+   "do": "toucher",
+   "texte": "💾 Sauvegarder"
+  },
+  {
+   "do": "toucher",
+   "texte": "Inclure exceptionnellement"
+  },
+  {
+   "do": "toucher",
+   "texte": "💾 Sauvegarder"
+  },
+  {
+   "do": "internet",
+   "etat": "revenu"
+  },
+  {
+   "do": "telephone",
+   "n": 2
   }
  ]
 }
