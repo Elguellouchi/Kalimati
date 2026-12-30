@@ -9,6 +9,9 @@ on:
     paths: ['testeurs-simules/gestes/**']
 permissions:
   contents: read
+defaults:
+  run:
+    shell: bash
 jobs:
   liste:
     runs-on: ubuntu-latest
@@ -24,7 +27,7 @@ jobs:
   jouer:
     needs: liste
     if: needs.liste.outputs.profils != '[]'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -40,6 +43,7 @@ jobs:
         with: { node-version: 22 }
       - name: Installer le navigateur d'essai
         run: |
+          mkdir -p "/tmp/sortie/$PROFIL"; exec > >(tail -40 | tee "/tmp/sortie/$PROFIL/journal-installation.txt") 2>&1
           python3 -m venv /tmp/venv && /tmp/venv/bin/pip -q install playwright==1.58.0 pillow
           moteur=$(jq -r --arg p "$PROFIL" '.profils[] | select(.id==$p) | .moteur' testeurs-simules/profils.json)
           /tmp/venv/bin/playwright install --with-deps "$moteur"
@@ -56,7 +60,8 @@ jobs:
           dedans PORT=4173 SERVE_ROOT=/tmp/fabrique/_site node tools/serve.mjs > /tmp/serveur.log 2>&1 &
           for i in $(seq 20); do dedans curl -s -o /dev/null http://127.0.0.1:4173/ && break; sleep 0.5; done
           if dedans curl -s -m 5 -o /dev/null https://example.com; then echo "le réseau n'est pas coupé"; exit 1; fi
-          dedans /tmp/venv/bin/python testeurs-simules/telephone.py "$PROFIL" "testeurs-simules/gestes/$PROFIL.json" "/tmp/sortie/$PROFIL"
+          mkdir -p "/tmp/sortie/$PROFIL"
+          dedans /tmp/venv/bin/python testeurs-simules/telephone.py "$PROFIL" "testeurs-simules/gestes/$PROFIL.json" "/tmp/sortie/$PROFIL" 2>&1 | tail -40 | tee "/tmp/sortie/$PROFIL/journal.txt"
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "sortie-${{ matrix.profil }}", path: /tmp/sortie, retention-days: 7, if-no-files-found: ignore }
