@@ -47,7 +47,7 @@ const APPLAUDIT = 'يصفق'; // aussi dans « كيصفق »
 const vues = []; const vue = (n, nom, faire) => vues.push([String(n).padStart(2, '0'), nom, faire]);
 vue(1, 'qui-applaudit-adulte-darija', async (page) => { await lancer(page, 'dr'); await jeu(page, 'C.9', { veut: APPLAUDIT }); await viser(page); });
 vue(2, 'qui-applaudit-enfant-darija', async (page) => { await lancer(page, 'dr'); await jeu(page, 'C.9', { veut: APPLAUDIT, parent: false }); await viser(page); });
-vue(3, 'qui-applaudit-darija-lettres-latines', async (page) => { await lancer(page, 'dr', 'latin'); await jeu(page, 'C.9', { veut: '[Cc]hkoun|شكون', parent: false }); await viser(page); });
+vue(3, 'qui-applaudit-darija-lettres-latines', async (page) => { await lancer(page, 'dr', 'latin'); await jeu(page, 'C.9', { veut: 'seffe9|[Aa]pplaudit|يصفق', parent: false }); await viser(page); });
 vue(4, 'jeu-adulte-francais', async (page) => { await lancer(page, 'fr'); await jeu(page, 'C.9', { lang: 'fr', veut: 'applaudit' }); await viser(page); });
 vue(5, 'jeu-enfant-francais', async (page) => { await lancer(page, 'fr'); await jeu(page, 'C.9', { lang: 'fr', veut: 'applaudit', parent: false }); await viser(page); });
 const fenetre = async (page, lang) => { await lancer(page, lang); await jeu(page, 'C.9', { lang, veut: lang === 'fr' ? 'applaudit' : APPLAUDIT }); await viser(page); return ouvrir(page); };
@@ -56,7 +56,7 @@ vue(7, 'fenetre-darija', async (page) => { await fenetre(page, 'dr'); });
 vue(8, 'enregistre-en-cours-francais', async (page) => { const f = await fenetre(page, 'fr'); if (f) { await bouton(f, ENREGISTRER).click(); await page.waitForTimeout(700); } });
 vue(9, 'voix-gardee-francais', async (page) => { const f = await fenetre(page, 'fr'); if (f) { await bouton(f, ENREGISTRER).click(); await page.waitForTimeout(500); await bouton(f, ARRETER).click(); await page.waitForTimeout(700); } });
 vue(10, 'voix-gardee-darija', async (page) => { const f = await fenetre(page, 'dr'); if (f) { await bouton(f, ENREGISTRER).click(); await page.waitForTimeout(500); await bouton(f, ARRETER).click(); await page.waitForTimeout(700); } });
-vue(11, 'mots-a-soi-sans-voix-darija', async (page) => { const f = await fenetre(page, 'dr'); if (f) { await f.locator('textarea').fill('شكون كيدير برافو؟'); await page.waitForTimeout(500); } });
+vue(11, 'mots-a-soi-sans-voix-darija', async (page) => { const f = await fenetre(page, 'dr'); if (f) { await f.locator('textarea').fill('شكون كيدير برافو؟'); await page.waitForTimeout(1300); } });
 vue(12, 'mots-a-soi-dans-le-jeu-darija', async (page) => { const f = await fenetre(page, 'dr'); if (f) { await f.locator('textarea').fill('شكون كيدير برافو؟'); await bouton(f, TERMINE).click(); await page.waitForTimeout(600); await viser(page); } });
 vue(13, 'revenir-a-kalimati-francais', async (page) => { const f = await fenetre(page, 'fr'); if (f) { await f.locator('textarea').fill('Qui dit bravo ?'); await bouton(f, TERMINE).click(); await page.waitForTimeout(500); const g = await ouvrir(page); await bouton(g, /Revenir/).click(); await page.waitForTimeout(400); } });
 vue(14, 'micro-refuse-francais', async (page) => { const f = await fenetre(page, 'fr'); if (f) { await base(page, () => { window.__refus = 'NotAllowedError'; }); await bouton(f, ENREGISTRER).click(); await page.waitForTimeout(600); } });
@@ -81,7 +81,7 @@ vue(21, 'page-partagee-darija', async (page) => partagee(page, 'dr'));
 vue(22, 'page-partagee-bas-darija', async (page) => { const s = await partagee(page, 'dr'); await s.evaluate(() => scrollTo(0, document.body.scrollHeight)); await s.waitForTimeout(200); return s; });
 vue(23, 'page-partagee-arabe', async (page) => partagee(page, 'ar'));
 vue(24, 'page-partagee-francais', async (page) => partagee(page, 'fr'));
-vue(25, 'espace-orthophoniste-darija', async (page) => { await espace(page, 'dr'); await page.locator('.cab-tab').nth(1).click(); await page.waitForTimeout(400); const t = page.locator('.esp-table').first(); if (await t.count()) await t.evaluate((el) => el.scrollIntoView({ block: 'center' })); await page.waitForTimeout(200); });
+vue(25, 'espace-orthophoniste-darija', async (page) => { await espace(page, 'dr'); const t = page.locator('.cab-brief'); if (await t.count()) await t.evaluate((el) => el.scrollIntoView({ block: 'start' })); await page.waitForTimeout(300); await page.evaluate(() => { const boite = document.querySelector('.cab-brief'); let p = boite?.parentElement; while (p && p.scrollHeight <= p.clientHeight + 4) p = p.parentElement; if (p) p.scrollTop -= 230; }); await page.waitForTimeout(200); });
 
 for (const [n, nom, faire] of vues) {
   test(`${n} ${nom}`, async ({ page: premiere }, info) => { let page = premiere;
