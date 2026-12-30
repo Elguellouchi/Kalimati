@@ -1,0 +1,44 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-ye",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Orthophoniste"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "tenir",
+   "texte": "Ouvrir mon espace",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Importer une fiche"
+  },
+  {
+   "do": "toucher",
+   "texte": "📂 Choisir un fichier"
+  },
+  {
+   "do": "fichier",
+   "nom": "photo-doudou-invente.png"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  }
+ ]
+}
