@@ -1,0 +1,16 @@
+image 15 · 393x727 · téléphone 1
+geste : {"do": "toucher", "texte": "Continuer"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « ✕ » centre=(55,105)
+texte « 🌍 Langue principale & Voix » centre=(196,172)
+texte « Votre enfant pourra passer du Français à la Darija en 1 tap à tout moment (code-switching). Choisissez la lang » centre=(196,224)
+bouton « 🇫🇷 Français » centre=(116,293)
+bouton « 🇲🇦 Darija » centre=(277,293)
+bouton « 🌙 العربية » centre=(116,374)
+bouton « 🇬🇧 English Games: partly in French » centre=(277,374)
+bouton « 🇪🇸 Español Juegos: en parte en francés » centre=(116,475)
+bouton « 🇩🇪 Deutsch Spiele: teilweise auf Französisch » centre=(277,475)
+bouton « 🇮🇹 Italiano Giochi: in parte in francese » centre=(116,585)
+bouton « 🇵🇹 Português Jogos: em parte em francês » centre=(277,585)
+bouton « 🇳🇱 Nederlands Spelletjes: deels in het Frans » centre=(116,694)
+bouton « 🇹🇷 Türkçe Oyunlar: kısmen Fransızca » centre=(277,694)

@@ -1,0 +1,12 @@
+image 18 · 393x727 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « ✕ » centre=(55,50)
+texte « 📐 Taille des cartes de communication » centre=(196,131)
+texte « Vous pourrez changer cette taille à tout moment depuis la barre Parent. » centre=(196,187)
+bouton « Très grandes cartes (2 par ligne) Idéal pour débuter ou en cas de motricité fine en émergence. » centre=(196,260)
+bouton « Grandes cartes (3 par ligne) Recommandé sur téléphone pour une lecture visuelle immédiate. » centre=(196,360)
+bouton « ✅ Cartes moyennes (4 par ligne) Équilibre idéal pour construire des phrases riches (sujet + verbe + complément » centre=(196,459)
+bouton « Petites cartes (5 par ligne) Idéal sur iPad / tablette ou pour un vocabulaire étendu. » centre=(196,559)
+bouton « ⬅ Retour » centre=(85,646)
+bouton « Continuer ➔ » centre=(292,646)

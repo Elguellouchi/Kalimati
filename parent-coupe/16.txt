@@ -1,0 +1,16 @@
+image 16 · 393x727 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « 🇮🇹 Italiano Giochi: in parte in francese » centre=(116,83)
+bouton « 🇵🇹 Português Jogos: em parte em francês » centre=(277,83)
+bouton « 🇳🇱 Nederlands Spelletjes: deels in het Frans » centre=(116,192)
+bouton « 🇹🇷 Türkçe Oyunlar: kısmen Fransızca » centre=(277,192)
+bouton « 🇨🇳 中文 游戏：部分为法语 » centre=(116,293)
+bouton « ⵣ Tachelhit » centre=(277,293)
+bouton « ⵣ Tamazight » centre=(116,374)
+bouton « ⵣ Tarifit » centre=(277,374)
+bouton « ⵣ Tamazight IRCAM » centre=(116,449)
+texte « Les jeux sont complets en français, en darija et en arabe. Dans les autres langues, une partie des jeux est en » centre=(196,523)
+bouton « 🔊 Tester la voix pour Pomme » centre=(157,593)
+bouton « ⬅ Retour » centre=(85,667)
+bouton « Continuer ➔ » centre=(292,667)
