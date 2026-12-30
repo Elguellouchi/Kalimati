@@ -1,0 +1,69 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-b",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "toucher",
+   "texte": "Commencer maintenant"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇲🇦 Darija"
+  },
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "toucher",
+   "texte": "ناكل"
+  },
+  {
+   "do": "toucher",
+   "texte": "ماما"
+  },
+  {
+   "do": "toucher",
+   "texte": "التالي"
+  },
+  {
+   "do": "toucher",
+   "texte": "بنت"
+  },
+  {
+   "do": "toucher",
+   "x": 195,
+   "y": 426
+  },
+  {
+   "do": "toucher",
+   "texte": "وريني الشبكة"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "toucher",
+   "texte": "نهضر"
+  },
+  {
+   "do": "tenir",
+   "texte": "وضع الوالدين",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "نهضر"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  }
+ ]
+}
