@@ -17,10 +17,6 @@
   },
   {
    "do": "toucher",
-   "texte": "🍽️ Manger"
-  },
-  {
-   "do": "toucher",
    "texte": "Suivant"
   },
   {
@@ -32,48 +28,40 @@
    "texte": "Afficher ma grille"
   },
   {
-   "do": "toucher",
-   "texte": "Boire · "
+   "do": "mesurer"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
   },
   {
    "do": "toucher",
-   "texte": "Manger · "
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "chercher",
+   "texte": "Taille"
+  },
+  {
+   "do": "choisir",
+   "texte": "Taille des cartes dans la grille",
+   "option": "Très grandes"
   },
   {
    "do": "toucher",
-   "texte": "Effacer le dernier mot"
+   "texte": "Mode parent ouvert"
   },
   {
    "do": "toucher",
-   "texte": "Effacer le dernier mot"
+   "texte": "Parler"
+  },
+  {
+   "do": "mesurer"
   },
   {
    "do": "toucher",
-   "texte": "Langue"
-  },
-  {
-   "do": "toucher",
-   "texte": "🇲🇦 Darija"
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "toucher",
-   "texte": "🥤"
-  },
-  {
-   "do": "toucher",
-   "texte": "🍽️"
-  },
-  {
-   "do": "toucher",
-   "texte": "⭐ "
-  },
-  {
-   "do": "attendre",
-   "s": 1
+   "texte": "⭐ Mes premiers mots"
   }
  ]
 }
