@@ -2,12 +2,12 @@
  "testeur_simule": "mere-darija",
  "version": "v11.18",
  "navigateur": "webkit",
- "gestes_joues": 26,
+ "gestes_joues": 29,
  "arret": null,
  "essai_de_sortie": {
   "https://example.com/": "refusée : Page.goto: Error resolving “example.com”: Temporary failure in name resolution",
   "https://api.arasaac.org/": "refusée : Page.goto: Error resolving “api.arasaac.org”: Temporary failure in name resolution"
  },
  "adresses_exterieures_demandees": {},
- "secondes": 46
+ "secondes": 50
 }
