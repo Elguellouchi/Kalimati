@@ -10,128 +10,63 @@
   },
   {
    "do": "toucher",
-   "texte": "Réglages parent"
-  },
-  {
-   "do": "toucher",
-   "texte": "📸 Nos vraies photos"
+   "texte": "Progrès"
   },
   {
    "do": "chercher",
-   "texte": "Le compagnon"
+   "texte": "Partage avec le thérapeute"
   },
   {
    "do": "toucher",
-   "texte": "Le compagnon"
+   "texte": "Partage avec le thérapeute"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "chercher",
+   "texte": "🗣️ Orthophoniste"
   },
   {
    "do": "toucher",
-   "x": 196,
-   "y": 454
+   "texte": "🗣️ Orthophoniste"
   },
   {
-   "do": "fichier",
-   "nom": "photo-doudou-invente.png"
+   "do": "chercher",
+   "texte": "Code du dossier"
+  },
+  {
+   "do": "toucher",
+   "texte": "Code du dossier"
+  },
+  {
+   "do": "ecrire",
+   "texte": "KALI-7Q4M"
+  },
+  {
+   "do": "chercher",
+   "texte": "📦 Préparer la fiche"
+  },
+  {
+   "do": "toucher",
+   "texte": "📦 Préparer la fiche"
+  },
+  {
+   "do": "attendre",
+   "s": 3
+  },
+  {
+   "do": "chercher",
+   "texte": "📤 Envoyer au thérapeute"
+  },
+  {
+   "do": "toucher",
+   "texte": "📤 Envoyer au thérapeute"
   },
   {
    "do": "attendre",
    "s": 2
-  },
-  {
-   "do": "toucher",
-   "texte": "Sauvegarde · jamais"
-  },
-  {
-   "do": "toucher",
-   "texte": "💾 Sauvegarder"
-  },
-  {
-   "do": "chercher",
-   "texte": "Enregistrer le fichier"
-  },
-  {
-   "do": "toucher",
-   "texte": "Enregistrer le fichier"
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "toucher",
-   "texte": "Je l’ai trouvé"
-  },
-  {
-   "do": "toucher",
-   "texte": "Accueil"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "toucher",
-   "texte": "Progrès"
-  },
-  {
-   "do": "horloge",
-   "date": "2026-12-31T15:00:00+01:00"
-  },
-  {
-   "do": "quitter_revenir"
-  },
-  {
-   "do": "tenir",
-   "texte": "Mode parent",
-   "s": 3.5
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "toucher",
-   "texte": "Réglages parent"
-  },
-  {
-   "do": "toucher",
-   "texte": "Ajouter et sauvegarder"
-  },
-  {
-   "do": "chercher",
-   "texte": "Enregistrer le fichier"
-  },
-  {
-   "do": "toucher",
-   "texte": "Enregistrer le fichier"
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "toucher",
-   "texte": "Je l’ai trouvé"
-  },
-  {
-   "do": "toucher",
-   "texte": "Accueil"
-  },
-  {
-   "do": "toucher",
-   "texte": "Progrès"
   }
  ]
 }
