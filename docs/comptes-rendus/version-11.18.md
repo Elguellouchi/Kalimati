@@ -1,6 +1,6 @@
 # Version 11.18 — Lot 1 : réparer ce qui trompe
 
-**Sur TestFlight depuis le 30 décembre, 18 h 03 (heure UTC), numéro 1118.23.** Aziz a dit : « Oui, envoie-la ». Elle est pour les testeurs internes seulement. Le site, l'App Store et Android n'ont pas changé. Une mise en ligne demande un nouveau oui écrit d'Aziz.
+**Sur le site depuis le 30 décembre, 18 h 48 (heure UTC), et sur TestFlight depuis 18 h 03, numéro 1118.23.** Aziz a essayé les gestes 1 à 6 sur son iPhone, puis a dit : « Pousse vers le site et vers Android et Apple ». Le fichier Android signé est prêt : Aziz le dépose lui-même. L'App Store donne encore la 11.12.
 
 Partie de la 11.15 (`site-cloudflare`, c0d46db). Les numéros 11.16 et 11.17 restent réservés au secours.
 
@@ -131,6 +131,27 @@ Côté enfant, rien d'autre que 1.e, 1.i, 1.l et 1.m ne change. Aucun rouge, auc
 - Copie de secours : `sauvegarde-ios-testflight-avant-11.18` = c0d46db (11.15, numéro 1115.22).
 - `ios-testflight` avancé à 51bfe802 à 16 h 59, sans forcer. Aucun Mac libre chez GitHub pendant 50 minutes : trois demandes annulées sans avoir commencé. La quatrième a construit la version. Apple a reçu le fichier à 18 h 03.
 - Pas vu : la fin de la préparation chez Apple, ni l'installation sur un vrai iPhone.
+
+## Mise en ligne sur le site (30 décembre)
+- Copie de secours : `sauvegarde-site-cloudflare-avant-11.18` = c0d46db (11.15). `site-cloudflare` avancé à 51bfe802 à 18 h 48 min 22, sans forcer. Cloudflare a répondu « Deployed successfully » à 18 h 48 min 45.
+- Vérifié sur le site, avec des appareils d'essai vides et un enfant inventé : 85 essais bons, aucun rouge. Huit appareils sont passés de la 11.15 à la 11.18, dossier intact, même sans internet. Les 5 074 adresses du site sont celles du commit.
+- Retour en arrière, seulement sur un nouveau oui : `secours-11.20`, le contenu de la 11.15 avec un numéro plus grand. 1 176 essais bons, aucun rouge.
+- Pas vérifié : un vrai téléphone sur le site, et une famille encore en 11.12 sur le vrai site.
+
+## Android (30 décembre)
+- Fichier signé 1118 prêt (passage GitHub 52813518043, gardé jusqu'au 6 janvier). Aziz le dépose lui-même chez Google.
+- Mise à jour de la 11.15 à la 11.18 sur des téléphones simulés : photo, voix enregistrée, mots dits et essai de jeu gardés à l'octet près, même en mode avion.
+- Point 1.j sur Android 17 simulé (WebView 145) : un doigt posé sur une carte ne faisait pas bouger la page en 11.15 ; il la fait monter en 11.18.
+- Pas vérifié : un vrai téléphone Android.
+
+## La page bloquée après une mise à jour : ce qui est su (30 décembre)
+- Vu deux fois dans nos essais du 30 décembre après-midi, type iPhone, une fois avec la 11.18 et une fois avec la 11.15 seule. Même moment les deux fois : une famille en 11.12 ferme, puis rouvre, et la nouvelle version prend la place. L'essai attendait que la page soit « finie », et elle ne l'a jamais été. Personne ne l'a signalé sur un vrai téléphone.
+- **Pas reproduit.** De la 11.12 à la 11.18 : 0 sur 1 615 passages (1 453 mesurés à part, et les deux vrais essais refaits 81 fois chacun). De la 11.15 à la 11.18 : 0 sur 910.
+- Éliminé : le lot 1 (la 11.15 seule l'a eu aussi) ; une panne fréquente ; le navigateur seul (page minuscule sans Kalimati, 0 sur 626) ; l'installation entière de la 11.12 juste avant, dans le même navigateur (0 sur 465) ; les essais qui passent avant (les deux fichiers entiers, dix fois, aucun arrêt).
+- **Un vrai point faible, trouvé en cherchant.** Si le rangement du téléphone ne répond plus, le code de l'application a une limite d'attente depuis la 11.13. Les images, les sons, les listes et les polices n'en ont pas. En forçant cette panne, avec internet : l'accueil se voit au bout de 13 secondes, la page n'est jamais « finie » (le même signe que nos deux arrêts), et les cartes de Parler restent sans image. C'est l'explication la plus proche, **pas une preuve** que c'est ce qui est arrivé.
+- **Réparation proposée, dans aucune version :** branche `reparation-rangement-muet`, un seul fichier de l'application (`sw.js`). Après 4 secondes sans réponse, l'image ou le son vient du site ; la copie du téléphone garde la main si elle répond, même tard ; jamais un autre son. Contrôle neuf `test-rangement-muet` : 10 cas, dont 4 rouges avant. Dans de vrais navigateurs, types iPhone et Android : 15 images sur 15 absentes avant, 0 après. Passage complet de la branche (52828701134) : 162 contrôles et 1 252 essais bons, aucun rouge. Elle se fusionne avec la 11.19 ; seule la liste des contrôles de `package.json` est à réunir à la main.
+- Reste : rangement muet **et** pas d'internet, rien ne peut répondre et rien ne s'ouvre. Éteindre et rallumer le téléphone l'a réglé la seule fois où c'est noté dans le code.
+- Branches de mesure, jamais fusionnées : `controle-page-bloquee` (passages 52811311389, 52817752926, 52823188066) et `controle-armoire-muette` (52825867349, 52827444232, 52828156941, 52829362919).
 
 ## Images avant et après
 - 62 vues, avant et après, sur un petit (360 × 640) et un grand téléphone (402 × 874). Branche `images-lot-1`, faite par la branche de contrôle `controle-images-lot-1`, jamais fusionnée.
