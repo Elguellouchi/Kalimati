@@ -8,6 +8,7 @@ permissions:
 jobs:
   essais:
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { sur: [lot1, avant] } }
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -27,10 +28,12 @@ jobs:
           cp tools/e2e/lot-1-*.spec.mjs ../avant/tools/e2e/
           mkdir -p /tmp/out/photos
       - name: Les essais neufs, sur le lot 1 (ils doivent passer)
+        if: matrix.sur == 'lot1'
         continue-on-error: true
         env: { QUOI: "${{ contains(github.event.head_commit.message, '[rapide]') && 'tools/e2e/lot-1-gestes.spec.mjs' || 'tools/e2e/lot-1-' }}", SUR: "${{ contains(github.event.head_commit.message, '[rapide]') && '--project=pixel-5-chromium --project=iphone-13-webkit' || '' }}" }
         run: mkdir -p /tmp/out && npx playwright test "$QUOI" $SUR --reporter=line --trace off 2>&1 | tee /tmp/out/essais-neufs-sur-le-lot-1.txt
       - name: Les essais neufs, sur la 11.15 (ils doivent échouer)
+        if: matrix.sur == 'avant'
         continue-on-error: true
         env: { QUOI: "${{ contains(github.event.head_commit.message, '[rapide]') && 'tools/e2e/lot-1-gestes.spec.mjs' || 'tools/e2e/lot-1-' }}" }
         run: cd ../avant && npx playwright test "$QUOI" --project=pixel-5-chromium --project=iphone-13-webkit --reporter=line --trace off 2>&1 | tee /tmp/out/essais-neufs-sur-11.15.txt
