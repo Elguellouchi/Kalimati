@@ -17,7 +17,7 @@ import { buildBackupFile, deliverBackup, encryptBackupFile } from '../backup.js'
 import { backupNotes, collectBackup } from './backup-ui.js';
 import { isFallbackMode } from './db-fallback.js';
 import { dire, proposerRestauration } from './restauration.js';
-import { h, btn } from './util.js';
+import { btn, h, mettreEnVue } from './util.js';
 import { dateHeure, noteRepere, numeroEnfant, repereEnfant } from './nom-fichier.js'; // 11.07 (réponse 71)
 import { profile, saveProfile, clinic, saveClinic, INTERVENANTS } from './aba.js';
 import { LANGS, langInfo, isExtraLang, cardSpeechText, htmlDirFor } from './languages.js';
@@ -504,7 +504,7 @@ export async function exportEncryptedBackup({ zone = h('div', {}) } = {}) {
     // 11.07 (réponse 71) : le contenu est chiffré, le nom du fichier ne l'est pas. Les anciens fichiers, avec le prénom, s'ouvrent toujours.
     const file = new File([sealed], `kalimati-dossier-${dateHeure()}${repereEnfant()}.kalimati.enc`, { type: 'application/json' });
     const illisibles = db.unreadableCount();
-    const notes = [msg('medias_oui'), noteRepere(profile.name), ...backupNotes(content, illisibles)];
+    const notes = [noteRepere(profile.name), ...backupNotes(content, illisibles)]; // elles disent déjà que les photos et les voix y sont
     // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde.
     const dater = () => noterSauvegarde({ medias: true, illisibles })
       .catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'backup_date_failed', { module: 'modules/admin-files.js', sev: 'warn' }));
@@ -519,6 +519,7 @@ export async function exportEncryptedBackup({ zone = h('div', {}) } = {}) {
       }
       montrerLignes(zone, [...lignesDonne(file.name), ...notes]);
       zone.append(boutonsTrouve({ onTrouve: async () => { await dater(); montrerLignes(zone, [msg('donne_fait')]); }, onEncore: () => donner().catch(rate) }));
+      mettreEnVue(zone); // avec ses boutons : sur un petit téléphone, « Je l'ai trouvé » passait sous l'écran
     };
     const rate = (err) => {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'encrypted_backup_failed', { module: 'modules/admin-files.js', sev: 'error' });
