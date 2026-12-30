@@ -4,86 +4,89 @@
  "depuis": 0,
  "gestes": [
   {
-   "do": "tenir",
-   "texte": "Mode parent",
-   "s": 3.5
+   "do": "toucher",
+   "texte": "Parler"
   },
   {
-   "do": "chercher",
-   "texte": "Noter",
-   "sens": "haut"
+   "do": "toucher",
+   "texte": "Oui"
   },
   {
-   "do": "double",
-   "texte": "Noter",
-   "ms": 60
+   "do": "toucher",
+   "texte": "Accueil"
   },
   {
    "do": "attendre",
    "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Émotions"
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "toucher",
+   "texte": "Effacer le dernier mot"
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "toucher",
+   "texte": "Langue"
+  },
+  {
+   "do": "chercher",
+   "texte": "Fermer"
   },
   {
    "do": "toucher",
    "texte": "Fermer"
   },
   {
-   "do": "double",
-   "texte": "Noter",
-   "ms": 250
-  },
-  {
-   "do": "attendre",
-   "s": 1
+   "do": "toucher",
+   "texte": "Parler"
   },
   {
    "do": "toucher",
-   "texte": "Fermer"
-  },
-  {
-   "do": "double",
-   "texte": "Noter",
-   "ms": 450
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "double",
-   "texte": "Moment difficile",
-   "ms": 60
-  },
-  {
-   "do": "attendre",
-   "s": 1
+   "texte": "Je veux"
   },
   {
    "do": "toucher",
-   "texte": "Non merci"
+   "texte": "Encore"
   },
   {
    "do": "toucher",
-   "texte": "Réglages parent"
+   "texte": "Fini"
   },
   {
-   "do": "chercher",
-   "texte": "Carnet du jour"
+   "do": "glisser",
+   "x1": 60,
+   "y1": 212,
+   "x2": 340,
+   "y2": 212
   },
   {
-   "do": "toucher",
-   "texte": "Carnet du jour"
+   "do": "glisser",
+   "x1": 340,
+   "y1": 212,
+   "x2": 60,
+   "y2": 212
   },
   {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
+   "do": "glisser",
+   "x1": 60,
+   "y1": 212,
+   "x2": 340,
+   "y2": 212
   }
  ]
 }
