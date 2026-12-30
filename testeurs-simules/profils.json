@@ -261,6 +261,26 @@
    "reglages": {
     "clics": true
    }
+  },
+  {
+   "id": "controle-s",
+   "telephone": "Pixel 7",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-t",
+   "telephone": "Galaxy S24",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
   }
  ]
 }

@@ -173,8 +173,15 @@ class Telephone(Browser):
         self.surveiller(self.nouvelle_page())
         if self.debit:
             self.ralentir()
+        debut = time.time()
         try:
-            self.page.goto(URL, wait_until="domcontentloaded", timeout=60000)
+            self.page.goto(URL, wait_until="commit" if self.debit else "domcontentloaded", timeout=60000)
+            if self.debit:
+                self.page.screenshot(path=str(self.sortie / "ecran-au-debut.png"), scale="css")
+                self.page.get_by_role("button").first.wait_for(state="visible", timeout=120000)
+                self.vie.append(f"premier bouton visible après {time.time() - debut:.0f} secondes")
+                self.page.get_by_text("Commencer maintenant").first.wait_for(state="visible", timeout=120000)
+                self.vie.append(f"« Commencer maintenant » visible après {time.time() - debut:.0f} secondes")
         except Exception as e:  # hors ligne sans copie : c'est ce que la personne voit
             self.vie.append(f"la page ne s'ouvre pas : {str(e).splitlines()[0][:160]}")
         self.pump(3500)
