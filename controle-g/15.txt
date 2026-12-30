@@ -1,0 +1,21 @@
+image 15 · 428x746 · téléphone 1
+geste : {"do": "tenir", "texte": "Mode parent", "s": 3.5}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button#lock « Mode parent ouvert : toucher pour verrouiller »
+bouton « Réglages parent » centre=(85,30)
+bouton « Baño, 0 sur 4 » centre=(59,80)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(133,80)
+bouton « Sauvegarde · jamais » centre=(246,30)
+texte « Mode parent ouvert · l’enfant peut voir cet écran » centre=(214,136)
+bouton « Noter un moment du jour » centre=(67,295)
+bouton « Hola Mi peque ! ¿Qué hacemos hoy? » centre=(214,381)
+bouton « Hablar Mis tarjetas y mi voz » centre=(110,488)
+bouton « Juegos Juegos para aprender » centre=(318,488)
+bouton « Mi día Mi rutina de mañana y noche » centre=(110,624)
+bouton « Emociones Alegría, tristeza, enfado… » centre=(318,624)
+bouton « Inicio » centre=(39,710)
+bouton « Hablar » centre=(109,710)
+bouton « Juegos » centre=(179,710)
+bouton « Mi día » centre=(249,710)
+bouton « Emociones » centre=(319,710)
+bouton « Progreso » centre=(389,710)
