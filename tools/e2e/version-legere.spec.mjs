@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { HOME_TILE_TALK, visibleCards } from './support.mjs';
+import { allerOuDire } from './bilan-blocage.mjs';
 import { ancienneVersion, ouvrirSite, publier, versionSuivante } from './site-compteur.mjs';
 
 const AVANT = 'e14fbbb'; // la 11.12, telle qu'elle est chez les familles
@@ -42,7 +43,7 @@ test.beforeEach(async ({ playwright, browserName, contextOptions }, info) => {
 });
 test.afterEach(async () => { await contexte?.close(); await site?.fermer(); if (memoire) fs.rmSync(memoire, { recursive: true, force: true }); contexte = null; site = null; memoire = ''; });
 
-const ouvrir = async () => { const page = await contexte.newPage(); await page.goto(site.url); await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 60_000 }); return page; };
+const ouvrir = async () => { const page = await contexte.newPage(); await allerOuDire(contexte, page, site.url, () => site.demandes); await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 60_000 }); return page; };
 const version = (page) => page.evaluate(() => document.querySelector('meta[name="kalimati-version"]').content);
 const demandes = () => site.demandes.map(({ chemin }) => chemin);
 // En cas d'échec, l'état du navigateur est écrit : sans lui, un raté rare reste un mystère.

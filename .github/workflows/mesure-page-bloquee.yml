@@ -6,14 +6,14 @@ on:
 permissions:
   contents: read
 jobs:
-  mesure:
+  vrais:
     name: ${{ matrix.cas }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        cas: [12-0-trace-complet-1, 12-0-trace-complet-2, 12-0-trace-complet-3, 12-0-nu-complet-1, 12-0-nu-complet-2, 15-0-trace-complet-1, 15-0-trace-complet-2]
-    timeout-minutes: 50
+        cas: [deux-1, deux-2, deux-3, deux-4, tout-1, tout-2]
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -21,5 +21,15 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test tools/e2e/page-bloquee.spec.mjs --project=iphone-13-webkit --trace off
-        env: { CAS: "${{ matrix.cas }}", MINUTES: "28" }
+      # Les vrais essais, dans leur ordre. « deux » : seulement les deux qui se sont arrêtés et la première visite rechargée. « tout » : les deux fichiers entiers.
+      - run: |
+          FIN=$(( $(date +%s) + 27*60 )); T=0; B=0
+          while [ "$(date +%s)" -lt "$FIN" ]; do
+            T=$((T+1))
+            if [ "${CAS%%-*}" = deux ]; then set -- -g "une famille en 11.12|famille installée depuis Vercel"; else set --; fi
+            npx playwright test tools/e2e/version-legere.spec.mjs tools/e2e/demenagement-cloudflare.spec.mjs --project=iphone-13-webkit --retries=0 --trace off --reporter=line "$@" > /tmp/tour.txt 2>&1 || true
+            grep -E "BLOQUÉE|page bloquée" /tmp/tour.txt && B=$((B+1)); echo "TOUR $T : $(grep -E '^ +[0-9]+ (passed|failed|did not run)' /tmp/tour.txt | tr '\n' ' ')"
+            grep -qE "[0-9]+ failed" /tmp/tour.txt && grep -vE "^\s*$" /tmp/tour.txt | tail -40 | cut -c1-300
+          done
+          echo "RÉSULTAT $CAS : $B tours avec une page bloquée sur $T"
+        env: { CAS: "${{ matrix.cas }}" }

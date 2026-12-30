@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { HOME_TILE_TALK, unlockParent, visibleCards } from './support.mjs';
+import { allerOuDire } from './bilan-blocage.mjs';
 import { arrete, cloudflare, muet, ouvrirAdresse, publierCloudflare, publierVercel, vercel } from './site-qui-demenage.mjs';
 
 const CHEZ_VERCEL = 'e14fbbb'; // la 11.12, telle que les familles l'ont reçue de Vercel
@@ -34,7 +35,7 @@ test.beforeEach(async ({ playwright, browserName, contextOptions }, info) => {
 test.afterEach(async () => { await contexte?.close(); for (const site of sites) await site.fermer(); if (memoire) fs.rmSync(memoire, { recursive: true, force: true }); contexte = null; memoire = ''; sites = []; });
 
 const adresse = async (hebergeur) => { const site = await ouvrirAdresse(hebergeur); sites.push(site); return site; };
-const ouvrir = async (site, chemin = '/') => { const page = await contexte.newPage(); await page.goto(`${site.url}${chemin}`); await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 60_000 }); return page; };
+const ouvrir = async (site, chemin = '/') => { const page = await contexte.newPage(); await allerOuDire(contexte, page, `${site.url}${chemin}`, () => site.demandes || []); await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 60_000 }); return page; };
 const version = (page) => page.evaluate(() => document.querySelector('meta[name="kalimati-version"]').content);
 const base = (page, quoi, valeur) => page.evaluate(async ([action, donnee]) => {
   const db = await import(new URL('db.js', location.href).href);
