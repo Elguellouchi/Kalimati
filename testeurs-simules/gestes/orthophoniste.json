@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "orthophoniste",
- "depuis": 35,
+ "depuis": 36,
  "gestes": [
   {
    "do": "toucher",
@@ -145,6 +145,14 @@
    "do": "toucher",
    "texte": "Épingler",
    "n": 4
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   },
   {
    "do": "toucher",
