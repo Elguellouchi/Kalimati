@@ -1,21 +1,19 @@
 image 12 · 393x727 · téléphone 1
-geste : {"do": "toucher", "texte": "Enregistrer le fichier"}
+geste : {"do": "toucher", "texte": "📦 Préparer la fiche"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : button#backup-save « 📤 Enregistrer le fichier »
-À CÔTÉ : toucher reçu par : a «  »
-À CÔTÉ : fichier rangé dans Téléchargements : kalimati-sauvegarde-2026-12-30.json
-bouton « Réglages parent » centre=(84,30)
-bouton « Toilettes, 0 sur 4 » centre=(70,80)
-bouton « Mode parent ouvert : toucher pour verrouiller » centre=(157,80)
-bouton « Sauvegarde · jamais » centre=(244,30)
-bouton « Ajouter aussi les photos et les voix » (valeur : off) centre=(196,135)
-bouton « Chiffrer la sauvegarde par mot de passe » (valeur : off) centre=(196,175)
-bouton « Inclure le journal des mots » (valeur : off) centre=(196,214)
-texte « Vérifiez qu’il est bien là : cherchez-le dans « Téléchargements » ou « Fichiers ». » centre=(196,318)
-texte « Les photos et les voix ne sont pas dedans. » centre=(196,355)
-bouton « Je l’ai trouvé » centre=(103,404)
-bouton « Je ne le trouve pas, recommencer » centre=(168,476)
-texte « Restaurer AJOUTE la sauvegarde : les cartes déjà sur le téléphone ne sont pas effacées. » centre=(196,605)
+À CÔTÉ : toucher reçu par : button « 📦 Préparer la fiche »
+bouton « Langue : Français. Changer de langue » centre=(294,44)
+bouton « Réglages parent » centre=(84,110)
+bouton « Toilettes, 0 sur 4 » centre=(70,160)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(157,160)
+bouton « Sauvegarde · jamais » centre=(244,110)
+case « Code de la fiche » (valeur : KALI-7Q4M) centre=(153,269)
+bouton « 📋 Copier » centre=(331,269)
+texte « Un seul code pour votre enfant : donnez le même au psychologue et à l’orthophoniste. » centre=(196,319)
+case « Code du dossier donné par le thérapeute (facultatif) » (valeur : KALI-7Q4M) centre=(196,412)
+texte « ✅ La fiche utilisera le code donné par le thérapeute. » centre=(196,463)
+bouton « 🔒 Ce que contient la fiche — et ce qui ne part jamais » centre=(196,528)
+bouton « 📦 Préparer la fiche » centre=(112,605)
 bouton « Accueil » centre=(36,690)
 bouton « Parler » centre=(100,690)
 bouton « Jeux » centre=(164,690)
