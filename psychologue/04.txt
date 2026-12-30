@@ -1,0 +1,13 @@
+image 04 · 430x739 · téléphone 1
+geste : {"do": "toucher", "texte": "Suivant"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « Retour » centre=(388,54)
+texte « Pédopsychiatre ou psychologue » centre=(215,148)
+texte « Votre espace est prêt » centre=(215,186)
+texte « Sur l’accueil, quand le cadenas est ouvert, vous trouverez : » centre=(215,230)
+texte « Mon cabinet · plusieurs enfants » centre=(215,278)
+texte « Suivi et bilans » centre=(215,306)
+texte « La grille de l’enfant » centre=(215,336)
+texte « Restez appuyé 3 secondes sur le cadenas pour ouvrir les espaces adultes. » centre=(215,391)
+bouton « Ouvrir mon espace » centre=(215,460)
+texte « Restez appuyé 3 secondes » centre=(215,506)
