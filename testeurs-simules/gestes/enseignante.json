@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "enseignante",
- "depuis": 32,
+ "depuis": 37,
  "gestes": [
   {
    "do": "toucher",
@@ -149,6 +149,15 @@
   {
    "do": "defiler",
    "sens": "bas"
+  },
+  {
+   "do": "choisir",
+   "texte": "Activité",
+   "option": "Livre"
+  },
+  {
+   "do": "toucher",
+   "texte": "Démarrer la séance"
   }
  ]
 }
