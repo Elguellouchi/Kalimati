@@ -1,7 +1,7 @@
 image 16 · 360x780 · téléphone 1
-geste : {"do": "toucher", "texte": "🖼️ Galerie"}
-GESTE IMPOSSIBLE : « 🖼️ Galerie » n'est pas visible sur cet écran. Le parcours s'arrête ici.
+geste : {"do": "toucher", "x": 206, "y": 336}
 la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : le téléphone demande une photo ou un fichier : le donner avec le geste « fichier »
 texte « Nouvelle carte » centre=(180,63)
 texte « Aperçu et image » centre=(108,95)
 bouton « 🔍 Pictogramme (ARASAAC) » centre=(161,408)
