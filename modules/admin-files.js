@@ -1,6 +1,6 @@
 // admin-files.js — Écrans d'administration : invitations, assistant de configuration et sauvegarde chiffrée.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, aba.js, languages.js, speech.js, data.js, morphology.js, backup.js, backup-ui.js, nom-fichier.js, restauration.js…
+// Dépendances : db.js, deux-touchers.js, util.js, aba.js, languages.js, speech.js, data.js, morphology.js, backup.js, backup-ui.js, nom-fichier.js, restauration.js…
 // API exportée : checkUrlInvite, openSetupWizard, exportEncryptedBackup, importEncryptedBackup, parentBetaSettingsBox.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
@@ -17,6 +17,7 @@ import { buildBackupFile, deliverBackup, encryptBackupFile } from '../backup.js'
 import { backupNotes, collectBackup } from './backup-ui.js';
 import { isFallbackMode } from './db-fallback.js';
 import { dire, proposerRestauration } from './restauration.js';
+import { sansDoubleToucher } from './deux-touchers.js';
 import { btn, h, mettreEnVue } from './util.js';
 import { dateHeure, noteRepere, numeroEnfant, repereEnfant } from './nom-fichier.js'; // 11.07 (réponse 71)
 import { profile, saveProfile, clinic, saveClinic, INTERVENANTS } from './aba.js';
@@ -178,7 +179,7 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false,
 
   let step = 1;
   const totalSteps = 5;
-  const dialog = h('dialog', { class: 'wizard-dialog' });
+  const dialog = sansDoubleToucher(h('dialog', { class: 'wizard-dialog' })); // Lot 1 (T2) : l'accord et « fille ou garçon » s'ouvrent sous le doigt
   const content = h('div', { class: 'stack wizard-box' });
   dialog.append(content);
 

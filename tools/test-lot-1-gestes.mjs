@@ -57,7 +57,7 @@ if (garde) {
 }
 // Chaque fenêtre qui s'ouvre sous le doigt, et où un choix agit tout de suite.
 const GARDEES = { 'carnet-ui': /sansDoubleToucher\(overlay\)/, 'backup-ui': /sansDoubleToucher\(h\('dialog', \{ class: 'lang-dialog'/, 'ex-schedule': /sansDoubleToucher\(h\('dialog', \{ class: 'sched-dialog'/, visuals: /sansDoubleToucher\(h\('dialog', \{ id: 'photo-picker'/,
-  'rewards-kids': /sansDoubleToucher\(h\('div', \{ class: 'kid-overlay'/, 'fichier-donne': /return sansDoubleToucher\(/, 'plan-famille': /const choix = sansDoubleToucher\(/, onboarding: /const mount = sansDoubleToucher\(/, 'profile-journey': /const mount = sansDoubleToucher\(/ };
+  'rewards-kids': /sansDoubleToucher\(h\('div', \{ class: 'kid-overlay'/, 'fichier-donne': /return sansDoubleToucher\(/, 'plan-famille': /const choix = sansDoubleToucher\(/, onboarding: /const mount = sansDoubleToucher\(/, 'profile-journey': /const mount = sansDoubleToucher\(/, 'admin-files': /sansDoubleToucher\(h\('dialog', \{ class: 'wizard-dialog'/ };
 for (const [f, motif] of Object.entries(GARDEES)) vrai(existsSync(new URL(`../modules/${f}.js`, import.meta.url)) && motif.test(lire(`modules/${f}.js`)), `T2 : la fenêtre de ${f}.js est gardée`);
 
 // ---------- La vraie application ----------
