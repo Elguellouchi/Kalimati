@@ -2,12 +2,12 @@
  "testeur_simule": "pere-espagne",
  "version": "v11.15",
  "navigateur": "webkit",
- "gestes_joues": 30,
- "arret": null,
+ "gestes_joues": 40,
+ "arret": "« Dire la phrase » n'est pas visible sur cet écran",
  "essai_de_sortie": {
-  "https://example.com/": "refusée : Page.goto: Error resolving “example.com”: Temporary failure in name resolution",
-  "https://api.arasaac.org/": "refusée : Page.goto: Error resolving “api.arasaac.org”: Temporary failure in name resolution"
+  "https://example.com/": "refusée : Page.goto: Timeout 8000ms exceeded.",
+  "https://api.arasaac.org/": "refusée : Page.goto: Timeout 8000ms exceeded."
  },
  "adresses_exterieures_demandees": {},
- "secondes": 50
+ "secondes": 81
 }
