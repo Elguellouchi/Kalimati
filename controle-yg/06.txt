@@ -1,14 +1,8 @@
 image 06 · 412x839 · téléphone 1
-geste : {"do": "toucher", "texte": "Effacer le dernier mot"}
+geste : {"do": "toucher", "texte": "Parler"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : button#btn-back « Effacer le dernier mot »
-bouton « Oui » centre=(28,44)
-bouton « Non » centre=(86,44)
-bouton « Encore » centre=(144,44)
-bouton « Dire la phrase » centre=(203,44)
-bouton « Effacer le dernier mot » centre=(259,44)
+À CÔTÉ : toucher reçu par : button « Parler »
 bouton « Langue : Français. Changer de langue » centre=(313,44)
-bouton « Tout effacer » centre=(367,44)
 bouton « Toilettes, 0 sur 4 » centre=(64,116)
 bouton « Pause » centre=(175,116)
 bouton « Aide » centre=(286,116)
@@ -18,10 +12,10 @@ bouton « ⭐ Mes mots » centre=(78,210)
 bouton « 🍽️ Manger » centre=(206,210)
 bouton « 🥤 Boire » centre=(315,210)
 bouton « Je veux · بغيت » centre=(58,301)
-bouton « Oui · اه » centre=(156,302)
-bouton « Non · لا » centre=(256,302)
-bouton « Encore · زيد » centre=(354,302)
-bouton « Fini · صافي » centre=(58,414)
+bouton « Oui · اه » centre=(156,301)
+bouton « Non · لا » centre=(256,301)
+bouton « Encore · زيد » centre=(354,301)
+bouton « Fini · صافي » centre=(58,413)
 bouton « Aide-moi · عاوني » centre=(156,413)
 bouton « Attends · تسنى » centre=(256,413)
 bouton « J'ai mal · كيضرني » centre=(354,413)
