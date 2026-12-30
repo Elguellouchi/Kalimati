@@ -12,7 +12,7 @@ const json = (name, o) => ({ name, mimeType: 'application/json', buffer: Buffer.
 const base = (page, faire, arg) => page.evaluate(faire, arg);
 const poser = (page, reglages) => page.evaluate(async (r) => { const db = await import(new URL('db.js', location.href).href); for (const [k, v] of Object.entries(r)) await db.setSetting(k, v); }, reglages);
 const reglages = async (page) => { const b = page.locator('#pb-toggle'); if (await b.getAttribute('aria-expanded') !== 'true') await b.click(); await expect(page.locator('#parent-bar')).toHaveClass(/open/); };
-const progres = async (page) => { await page.locator('#spaces .space-btn').filter({ hasText: /Progrès|التقدم/ }).click(); await page.locator('.beta-parent-box h3').first().waitFor({ state: 'attached', timeout: 15_000 }); await page.waitForTimeout(600); };
+const progres = async (page) => { await page.locator('#spaces [data-space="progress"]').click(); await page.locator('.beta-parent-box h3').first().waitFor({ state: 'attached', timeout: 15_000 }); await page.waitForTimeout(600); };
 const accueilAdulte = async (page) => { await page.locator('#spaces [data-space="home"]').click(); await page.locator('.period-home-card').waitFor(); };
 const cabinet = async (page, role = 'psy') => { await base(page, async (r) => { const { writeUsageProfile } = await import(new URL('modules/profile-data.js', location.href).href); writeUsageProfile(r); }, role); await accueilAdulte(page); await page.locator('.home-therapist').click(); await page.locator('.screen.cabinet').waitFor(); await page.waitForTimeout(300); };
 const fermer = async (page) => { await page.waitForTimeout(1700); await base(page, () => document.getElementById('lock').click()); await page.waitForTimeout(500); };
