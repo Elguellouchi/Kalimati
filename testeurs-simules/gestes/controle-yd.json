@@ -10,47 +10,11 @@
   },
   {
    "do": "toucher",
-   "texte": "Progrès"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "toucher",
-   "texte": "Mode parent ouvert"
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "tenir",
-   "texte": "Mode parent",
-   "s": 3.5
-  },
-  {
-   "do": "toucher",
    "texte": "Réglages parent"
   },
   {
-   "do": "chercher",
-   "texte": "Imprimer mes réglages"
-  },
-  {
-   "do": "toucher",
-   "texte": "Imprimer mes réglages"
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "retour"
+   "do": "defiler",
+   "sens": "bas"
   },
   {
    "do": "toucher",
@@ -68,6 +32,10 @@
   {
    "do": "toucher",
    "texte": "Émotions"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   },
   {
    "do": "toucher",
@@ -91,12 +59,54 @@
    "sens": "bas"
   },
   {
-   "do": "defiler",
-   "sens": "bas"
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
   },
   {
    "do": "toucher",
    "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "toucher",
+   "texte": "＋ Noter"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "attendre",
+   "s": 1
   }
  ]
 }
