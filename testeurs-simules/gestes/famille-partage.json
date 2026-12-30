@@ -1,12 +1,16 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "famille-partage",
- "depuis": 1,
+ "depuis": 2,
  "gestes": [
   {
    "do": "tenir",
    "texte": "وضع الوالدين مقفل",
    "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "تقدم"
   }
  ]
 }
