@@ -1,6 +1,6 @@
 // test-lot-1-gestes.mjs — Lot 1 (11.18), les quatre réparations choisies par Aziz le 30/12/2026 (« Oui, les quatre ») :
 //   T3 ▶ garde sa place dans la barre de phrase ; T1 la page de l'adulte défile où que le doigt se pose ;
-//   T2 un double toucher n'écrit et n'efface rien ; T11 un écran s'ouvre en haut.
+//   T2 un double toucher n'écrit et n'efface rien ; T11 un écran s'ouvre en haut. Puis le point 1.m : rien ne bouge au premier mot.
 // Ici : le code et les feuilles de style, et la vraie application ouverte dans Node (page-factice.mjs). Les vrais doigts et les vraies places
 // sont mesurés dans des navigateurs : tools/e2e/lot-1-gestes.spec.mjs. Chaque partie échoue sur la 11.15. Tout est inventé : aucun enfant réel.
 // Usage : node tools/test-lot-1-gestes.mjs
@@ -101,6 +101,25 @@ for (const [id, parent] of [['home', true], ['talk', true], ['home', false], ['t
   document.dispatchEvent(new CustomEvent('visual-changed', { detail: {} })); await dodo(40); vrai(vue.scrollTop === 640, `T11, ${id} : une photo reçue ne remonte pas la page (${vue.scrollTop})`);
 }
 
+// ---------- 1.m (« Oui, ajoute-la », 30/12/2026) : le premier mot n'ajoute et n'enlève aucun bloc sur l'écran de l'enfant ----------
+// Les places, au point près, sont mesurées dans de vrais navigateurs : tools/e2e/lot-1-tablette.spec.mjs.
+for (const r of REGLES) vrai(!/\.has-phrase/.test(r.sel), `1.m : une règle de style dépend encore de la phrase (${r.f} : ${r.sel})`);
+{
+  const barreDesTemps = document.getElementById('morph-slot'); const carte = (id) => state.cards.find((c) => c.id === id); const phrase = (...ids) => { state.strip = ids.map((id) => ({ card: carte(id), lang: 'fr' })); app.renderStrip(); };
+  // Les blocs de Parler, dans l'ordre, les cartes de la barre des mots rapides, et la place de la barre des temps.
+  const blocs = () => JSON.stringify([[...vue.querySelector('.talk').children].map((n) => n.className), [...vue.querySelector('.board-scroll').children].map((n) => `${n.className} ${n.hidden}`), [...vue.querySelectorAll('.quick-card')].map((n) => n.dataset.cardId), barreDesTemps.hidden, barreDesTemps.classList.contains('tient')]);
+  state.talkMode = 'coach'; await espace('talk', false); phrase(); app.renderView(); await dodo(30); const vide = blocs(); vrai(/quick-card/.test(vue.innerHTML || '') || vue.querySelectorAll('.quick-card').length >= 6, '1.m : la barre des mots rapides est là, phrase vide');
+  vrai(vue.querySelector('.quick-card')?.dataset.cardId === 'c-base-je-veux', '1.m : « Je veux » y est aussi, en premier'); vrai(!vue.querySelector('.talk-start') && !vue.querySelector('.friend-banner'), '1.m : plus de rangée « Pour commencer » ni de Nour au-dessus de la grille');
+  vrai(barreDesTemps.hidden === false && Boolean(barreDesTemps.querySelector('.friend-banner')), '1.m : phrase vide, Nour garde la place de la barre des temps');
+  for (const [nom, ids] of [['premier mot', ['c-base-je-veux']], ['trois mots', ['c-base-je-veux', 'c-manger-pain', 'c-base-encore']], ['un mot de moins', ['c-base-je-veux', 'c-manger-pain']], ['phrase effacée', []]]) {
+    phrase(...ids); await dodo(20); vrai(blocs() === vide, `1.m, ${nom} : les mêmes blocs qu'au départ`); vrai(Boolean(barreDesTemps.querySelector(ids.length ? '.coach-sentence' : '.friend-banner')), `1.m, ${nom} : la barre des temps ou Nour, à la même place`);
+    app.renderView(); await dodo(20); vrai(blocs() === vide, `1.m, ${nom}, page repeinte : les mêmes blocs`);
+  }
+  for (const mode of ['simple', 'aide']) { state.talkMode = mode; phrase(); app.renderView(); await dodo(20); const sans = blocs(); phrase('c-base-je-veux'); await dodo(20); vrai(blocs() === sans && barreDesTemps.hidden, `1.m, façon « ${mode} » : pas de barre des temps, et rien ne change au premier mot`); }
+  state.talkMode = 'coach'; phrase('c-base-je-veux'); app.openSpace('home'); await dodo(30); vrai(!barreDesTemps.hidden, '1.m : sur l’accueil, la barre des temps suit la phrase'); phrase(); vrai(!barreDesTemps.hidden && !barreDesTemps.children.length, '1.m : phrase effacée sur l’accueil, la place reste, les tuiles ne montent pas');
+  app.openSpace('home'); await dodo(20); vrai(barreDesTemps.hidden, '1.m : l’accueil ouvert de nouveau rend cette place');
+}
+
 if (erreurs.length) { console.error(`❌ ${erreurs.length} défaut(s) sur ${controles} contrôles :\n   ${erreurs.join('\n   ')}`); process.exit(1); }
-console.log(`✅ Lot 1, gestes : ${controles} contrôles (▶, page de l’adulte, double toucher, haut de page).`);
+console.log(`✅ Lot 1, gestes : ${controles} contrôles (▶, page de l’adulte, double toucher, haut de page, rien ne bouge au premier mot).`);
 process.exit(0);

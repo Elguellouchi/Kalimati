@@ -253,7 +253,7 @@ export function createViews(app) { installerMissingVisual();
     // la phrase en cours. L'enfant peut dire « Non », « Attends » ou « Oups » au milieu d'une phrase.
     // Sur téléphone (600 px au plus), cette barre est cachée (v10.30) : seul « Oups » y reste, dans `oups` (11.07, réponse 60).
     const railChip = (emoji, key, fr) => h('button', { type: 'button', class: 'rail-chip', onclick: () => sayPill(key, fr) },
-      `${emoji} ${clinicT(key, state.lang)}`);
+      `${emoji} ${clinicT(key, state.lang)}`.replace(/ ([!?:;])/g, '\u00a0$1'));
     const rail = state.parent ? null : h('div', { class: 'talk-rail', 'aria-label': 'Mots rapides, toujours visibles' },
       h('div', { class: 'rail-help' },
         railChip('⏳', 'quickWait', 'Attends, je prépare ma phrase !'),

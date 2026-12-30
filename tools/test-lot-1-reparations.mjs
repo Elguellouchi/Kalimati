@@ -244,6 +244,9 @@ await partie('n15', '« Retirer ce plan » nomme les objectifs donnés et laisse
   bouton(b, /Ne rien retirer/)?.click(); await attendre(10); vrai((await db.getSetting('proPlans')).psy, '« Ne rien retirer » garde le plan');
   b = await poser(); b.querySelector('.plan-pro-retirer').click(); await attendre(20); bouton(b, /Retirer le plan et tout cela/)?.click(); vrai(await jusque(async () => !(await db.getSetting('proPlans')).psy, 600), 'le plan part'); egal(await actifs(), [G[1]], 'avec son objectif ; celui de la famille reste');
   b = await poser(); b.querySelector('.plan-pro-retirer').click(); await attendre(20); bouton(b, /garder le reste/)?.click(); vrai(await jusque(async () => !(await db.getSetting('proPlans')).psy, 600), 'l’autre choix retire le plan'); egal(await actifs(), [G[0], G[1]].sort(), 'et garde les objectifs');
+  // Plusieurs noms, en arabe et en darija : la virgule de l'écran aussi.
+  for (const l of ['ar', 'dr']) { await langue(l); await db.setSetting('proPlans', { psy: { day: AUJ, recu: AUJ, focus: [G[0], G[1]], pinned: [], pro: { message: 'break' } } }); const c = montrer(new Faux('div')); await remplirPlansPro(c, { lang: l }); c.querySelector('.plan-pro-retirer').click(); await attendre(20); const dit = texteDe(c.querySelector('.plan-pro-choix')); vrai(dit.includes('، ') && !/, /.test(dit), `${l} : « ${dit.slice(0, 80)} »`); }
+  await langue('fr');
 });
 await partie('n16', 'un plan reçu dans la journée ne prend pas la réponse donnée à l’ancien', async () => {
   await db.setSetting('focusGoals', []); await db.setSetting('proPlans', { psy: { day: il(5), recu: il(5), focus: [], pinned: [], pro: { message: 'help' } } }); await db.setSetting('proPlanAnswers', { psy: { [AUJ]: 'oui' } });
