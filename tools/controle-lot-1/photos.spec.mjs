@@ -119,6 +119,24 @@ const descendu = async (page, espace) => { await page.locator(`#spaces [data-spa
 vue(61, '1l-de-progres-a-accueil', async (page) => { await adulte(page); await replier(page); await descendu(page, 'progress'); await page.locator('#spaces [data-space="home"]').click(); await page.waitForTimeout(700); });
 vue(62, '1l-de-accueil-a-parler', async (page) => { await adulte(page); await replier(page); await descendu(page, 'home'); await page.locator('#spaces [data-space="talk"]').click(); await page.waitForTimeout(700); });
 
+// 1.m : la tablette. « petit » = une tablette Android de 768 × 1024, « grand » = un iPad de 820 × 1180 ; couchées : 1024 × 768 et 1180 × 820.
+// Le cadre en pointillé est ajouté par le contrôle : il montre où était la carte « Je veux » quand le doigt l'a touchée.
+const tablette = async (page, info, couchee, reglagesEnfant = {}) => { const t = info.project.name === 'petit' ? [768, 1024] : [820, 1180]; if (couchee) t.reverse(); await page.setViewportSize({ width: couchee === 'petite' ? 962 : t[0], height: couchee === 'petite' ? 601 : t[1] }); await enfant(page, reglagesEnfant); };
+const cadre = (page, b) => base(page, (r) => { const d = document.createElement('div'); Object.assign(d.style, { position: 'fixed', left: `${r.x - 5}px`, top: `${r.y - 5}px`, width: `${r.width + 10}px`, height: `${r.height + 10}px`, border: '4px dashed #E08A00', borderRadius: '24px', zIndex: 99999, pointerEvents: 'none', boxSizing: 'border-box' }); document.body.append(d); }, b);
+const jeVeux = async (page) => { const c = page.locator('.talk-start [data-card-id="c-base-je-veux"], main .grid [data-card-id="c-base-je-veux"]').first(); const b = await c.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(500); return b; };
+const dossierEnfant = async (page, cat) => { await page.locator(`.talk-cat[data-cat="${cat}"]`).evaluate((el) => el.click()); await page.waitForTimeout(400); };
+vue(63, '1m-tablette-phrase-vide', async (page, info) => { await tablette(page, info); });
+vue(64, '1m-tablette-premier-mot', async (page, info) => { await tablette(page, info); await cadre(page, await jeVeux(page)); });
+vue(65, '1m-tablette-phrase-effacee', async (page, info) => { await tablette(page, info); const b = await jeVeux(page); await page.locator('#btn-clear').click(); await page.waitForTimeout(400); await cadre(page, b); });
+vue(66, '1m-tablette-autre-dossier', async (page, info) => { await tablette(page, info); await dossierEnfant(page, 'manger'); });
+vue(67, '1m-tablette-phrase-longue', async (page, info) => { await tablette(page, info); await jeVeux(page); await dossierEnfant(page, 'manger'); await page.locator('main .grid [data-card-id="c-manger-pain"]').click(); await page.waitForTimeout(500); await dossierEnfant(page, 'jouer'); await page.locator('main .grid [data-card-id="c-jouer-dessin-anime"]').click(); await page.waitForTimeout(500); });
+vue(68, '1m-tablette-couchee-phrase-vide', async (page, info) => { await tablette(page, info, true); });
+vue(69, '1m-tablette-couchee-premier-mot', async (page, info) => { await tablette(page, info, true); await cadre(page, await jeVeux(page)); });
+vue(70, '1m-tablette-darija-premier-mot', async (page, info) => { await tablette(page, info, false, { lang: 'dr' }); await cadre(page, await jeVeux(page)); });
+vue(71, '1m-tablette-arabe-phrase-vide', async (page, info) => { await tablette(page, info, false, { lang: 'ar' }); });
+vue(72, '1m-petite-tablette-couchee', async (page, info) => { await tablette(page, info, 'petite'); await cadre(page, await jeVeux(page)); });
+vue(73, '1m-accueil-phrase-effacee', async (page, info) => { await tablette(page, info); await jeVeux(page); await page.locator('#spaces [data-space="home"]').click(); await page.locator('.home-grid').waitFor(); await page.waitForTimeout(300); const b = await page.locator('.home-grid button').first().boundingBox(); await page.locator('#btn-clear').click(); await page.waitForTimeout(400); await cadre(page, b); });
+
 for (const [n, nom, faire] of vues.filter(([n]) => !process.env.VUES || Number(n) >= Number(process.env.VUES))) {
   test(`${n} ${nom}`, async ({ page: premiere, playwright }, info) => { let page = premiere;
     await page.emulateMedia({ reducedMotion: 'reduce' });
