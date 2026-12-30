@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "grand-mere-voit-mal",
- "depuis": 15,
+ "depuis": 17,
  "gestes": [
   {
    "do": "defiler",
@@ -68,6 +68,15 @@
   {
    "do": "defiler",
    "sens": "bas"
+  },
+  {
+   "do": "choisir",
+   "texte": "Taille des cartes dans la grille",
+   "option": "Très grandes"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
   }
  ]
 }
