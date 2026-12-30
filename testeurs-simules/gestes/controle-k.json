@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "controle-k",
- "depuis": 0,
+ "depuis": 11,
  "gestes": [
   {
    "do": "toucher",
@@ -46,8 +46,8 @@
   },
   {
    "do": "toucher",
-   "x": 470.4,
-   "y": 424.44000000000005
+   "x": 320,
+   "y": 543
   },
   {
    "do": "ecrire",
