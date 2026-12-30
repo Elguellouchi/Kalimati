@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "pere-espagne",
- "depuis": 3,
+ "depuis": 4,
  "gestes": [
   {
    "do": "toucher",
@@ -14,6 +14,10 @@
   {
    "do": "toucher",
    "texte": "Commencer maintenant"
+  },
+  {
+   "do": "toucher",
+   "texte": "Plus tard"
   }
  ]
 }
