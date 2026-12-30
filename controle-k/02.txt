@@ -1,0 +1,12 @@
+image 02 · 640x1024 · téléphone 1
+geste : {"do": "toucher", "texte": "🇫🇷 Français"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « 🇫🇷Français »
+bouton « Retour » centre=(598,54)
+texte « AVS, enseignant ou éducateur » centre=(320,149)
+texte « Par où voulez-vous commencer ? » centre=(320,187)
+bouton « La grille de l’enfant Les images pour parler. » centre=(320,244)
+bouton « La journée en images Routine et étapes de la classe. » centre=(320,316)
+bouton « Noter une séance à l’école Compter les demandes, lieu « école » déjà choisi. » centre=(320,388)
+bouton « Cacher les jeux pendant la classe Seules la grille, la journée et les émotions restent visibles. » (valeur : on) centre=(320,461)
+bouton « Suivant » centre=(320,540)

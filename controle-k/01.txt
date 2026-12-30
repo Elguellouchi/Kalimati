@@ -1,0 +1,10 @@
+image 01 · 640x1024 · téléphone 1
+geste : {"do": "toucher", "texte": "AVS, enseignant"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « AVS, enseignant ou éducateur »
+bouton « Plus tard » centre=(590,54)
+texte « AVS, enseignant ou éducateur » centre=(320,149)
+texte « Dans quelle langue voulez-vous l’application ? » centre=(320,187)
+bouton « 🇫🇷 Français » centre=(320,256)
+bouton « 🇲🇦 Darija » centre=(320,328)
+bouton « 🌙 العربية » centre=(320,400)
