@@ -4,13 +4,60 @@
  "depuis": 0,
  "gestes": [
   {
-   "do": "tenir",
-   "texte": "Mode parent",
-   "s": 3.5
+   "do": "toucher",
+   "texte": "Commencer maintenant"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "🥤 Boire"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "chercher",
+   "texte": "Afficher ma grille"
+  },
+  {
+   "do": "toucher",
+   "texte": "Afficher ma grille"
+  },
+  {
+   "do": "toucher",
+   "texte": "Boire · "
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "toucher",
+   "texte": "Langue"
+  },
+  {
+   "do": "chercher",
+   "texte": "Italiano"
+  },
+  {
+   "do": "toucher",
+   "texte": "Italiano"
   },
   {
    "do": "attendre",
    "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Emozioni"
+  },
+  {
+   "do": "toucher",
+   "texte": "Home"
   }
  ]
 }
