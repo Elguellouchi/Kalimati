@@ -1,5 +1,6 @@
 // armoire-muette.spec.mjs — ESSAI, branche à part, jamais fusionnée. Et si le rangement du téléphone ne répondait plus, juste après le passage de la 11.12 à la
 // nouvelle version ? Ce que voit la famille, et en combien de temps. On ne prouve pas que cela arrive : on regarde ce que Kalimati ferait. Site local, enfant inventé.
+// REPARE=oui : le même essai avec la réparation proposée (sw.js de la branche reparation-rangement-muet, copié ici sous le nom sw-repare.js).
 // CAS = rien | medias (l'armoire des sons et des images) | tout (tout le rangement) ; puis « ligne » ou « avion ».
 import fs from 'node:fs';
 import os from 'node:os';
@@ -22,6 +23,7 @@ for (const cas of (process.env.CAS || 'rien-ligne').split(',')) {
   test(`rangement qui ne répond plus : ${cas}`, async ({ playwright, browserName, contextOptions }) => {
     test.setTimeout(8 * 60_000); const [quoi, reseau] = cas.split('-');
     const ancienne = publier(`m12-${cas}`, { source: ancienneVersion('e14fbbb', path.join(TMP, `v12-${cas}`)) }); const nouvelle = publier(`m18-${cas}`);
+    if (process.env.REPARE === 'oui') { const f = path.join(nouvelle, 'sw.js'); const vieux = fs.readFileSync(f, 'utf8'); const empreinte = /const EMPREINTE = [^\n]*/.exec(vieux)[0]; fs.writeFileSync(f, fs.readFileSync('tools/e2e/sw-repare.js', 'utf8').replace(/const EMPREINTE = [^\n]*/, () => empreinte)); }
     if (quoi !== 'rien') { const f = path.join(nouvelle, 'sw.js'); fs.writeFileSync(f, MUET(quoi) + fs.readFileSync(f, 'utf8')); }
     const site = await ouvrirSite(ancienne); const contexte = await playwright[browserName].launchPersistentContext(path.join(TMP, `mem-${cas}`), { ...contextOptions, baseURL: site.url });
     let page = await contexte.newPage(); await page.goto(site.url);

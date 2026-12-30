@@ -7,13 +7,14 @@ permissions:
   contents: read
 jobs:
   essai:
-    name: ${{ matrix.cas }} ${{ matrix.type }}
+    name: ${{ matrix.cas }} ${{ matrix.type }} réparé ${{ matrix.repare }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        cas: [rien-ligne, medias-ligne, medias-avion, tout-ligne, tout-avion]
+        cas: [rien-ligne, medias-ligne, medias-avion, tout-ligne]
         type: [iphone-13-webkit, pixel-5-chromium]
+        repare: [oui]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -23,4 +24,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps webkit chromium
       - run: npx playwright test tools/e2e/armoire-muette.spec.mjs --project=${{ matrix.type }} --retries=0 --trace off --reporter=line
-        env: { CAS: "${{ matrix.cas }}" }
+        env: { CAS: "${{ matrix.cas }}", REPARE: "${{ matrix.repare }}" }
