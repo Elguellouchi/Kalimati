@@ -317,7 +317,8 @@ export function createStripController(app) {
   // sous la bande. v10.19 : elle devient le coach de conjugaison de la page Parler.
   // Lot 1 (1.m) : elle arrivait avec le premier mot et partait à l'effacement ; tout l'écran descendait puis remontait sous le doigt.
   // Dans Parler, sur grand écran, sa place est gardée dès l'ouverture : Nour l'occupe tant que la phrase est vide. Ailleurs (l'accueil),
-  // la place qu'elle a prise reste jusqu'au prochain écran.
+  // la place qu'elle a prise reste jusqu'au prochain écran, ou jusqu'à la prochaine langue (11.19) : la barre des langues étrangères est vide
+  // sur un petit téléphone, et la place prise par la darija ou le français y laissait une bande vide.
   let ecranDeLaBarre = '';
   function renderMorphSlot() {
     const slot = document.getElementById('morph-slot');
@@ -329,7 +330,7 @@ export function createStripController(app) {
     const bar = show ? coachBar({ compact: phoneTalk }) : null;
     const cats = phoneTalk && bar ? document.querySelector('.talk-cats') : null;
     const tient = state.space === 'talk' && !state.parent && !phoneTalk && !state.modeling && showsCoach(state.talkMode);
-    const ecran = `${state.space} ${state.parent} ${tient} ${Boolean(ecranTelephone()?.matches)}`;
+    const ecran = `${state.space} ${state.lang} ${state.parent} ${tient} ${Boolean(ecranTelephone()?.matches)}`;
     if (ecran !== ecranDeLaBarre || phoneTalk) { ecranDeLaBarre = ecran; slot.style.minHeight = ''; }
     slot.classList.toggle('tient', tient);
     if (cats) {
@@ -342,6 +343,13 @@ export function createStripController(app) {
     slot.replaceChildren(...[bar || ami].filter(Boolean));
     slot.hidden = !bar && !tient && !slot.style.minHeight;
     if (bar && !tient) slot.style.minHeight = `${slot.offsetHeight}px`;
+  }
+
+  // 11.19 : à 320 points, les mots proposés tiennent sur une ligne (css/lot-i-accueil-parler.css). S'il manque de la place, le dernier part :
+  // jamais un mot coupé, jamais une deuxième ligne qui pousse « Oups » sous le bord de l'écran.
+  function surUneLigne(row) {
+    const coupe = (el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+    while (row.children.length > 1 && (row.scrollWidth > row.clientWidth + 1 || [...row.querySelectorAll('.label')].some(coupe))) row.lastElementChild.remove();
   }
 
   // Mots proposés après le dernier mot de la phrase (appris sur les phrases de l'enfant).
@@ -363,6 +371,7 @@ export function createStripController(app) {
     row.replaceChildren(...next.map((card) => tappableCard(card, { small: true })));
     row.dataset.titre = texteParler('suggestions', state.lang);
     row.hidden = !next.length;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 345px)').matches) surUneLigne(row);
     // v10.37 (mode Aide / Coach) : les cartes probables brillent dans la grille, sans prendre de place.
     document.querySelectorAll('.talk .grid .card.hint-glow').forEach((el) => el.classList.remove('hint-glow', 'hint-first'));
     if (state.strip.length) {

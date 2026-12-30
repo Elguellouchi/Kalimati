@@ -62,8 +62,8 @@ const carnet = [
 ];
 {
   const d = D.detailPsy({ abcLogs, carnet, plan: { day: il(5) }, reponses: { [il(6)]: 'oui', [il(5)]: 'oui', [il(2)]: 'peu', [il(1)]: 'non', [JOUR]: 'peut-être' }, day: JOUR });
-  assert.deepEqual(d.maintenant, { n: 3, jours: 3, remplace: 1, carnet: 1, nuits: 1, sante: 0 });
-  assert.deepEqual(d.avant, { n: 2, jours: 2, remplace: 1, carnet: 0, nuits: 1, sante: 0 });
+  assert.deepEqual(d.maintenant, { n: 3, jours: 3, remplace: 1, dits: 2, carnet: 1, nuits: 1, sante: 0 });
+  assert.deepEqual(d.avant, { n: 2, jours: 2, remplace: 1, dits: 1, carnet: 0, nuits: 1, sante: 0 });
   const cris = d.comportements.find((row) => row.id === 'scream');
   assert.deepEqual([cris.n, cris.avantN, cris.duree, cris.durees], [2, 1, 60, 1], 'une durée à zéro n’est pas une durée');
   assert.deepEqual(cris.force, [0, 1, 1, 0]);

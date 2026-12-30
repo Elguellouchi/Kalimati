@@ -1,7 +1,7 @@
 // widgets-jeux.js — Jetons, jeux de tri, compteur, vidéo modèle et onglets d'un jeu.
 // Lot AL : sorti de widgets.js (plafond de 800 lignes), qui continue de les exporter : aucun appelant ne change.
 // Dépendances : db.js, util.js, speech.js, media.js, drag.js, visuals.js, catalog.js, section-i18n.js, jeux-langues.js, ecran-arabe.js, deux-touchers.js, error-log.js.
-// API exportée : tokenBoard, sorter, counter, videoModel, libererVideos, modeTabs, voixDeLEnfant.
+// API exportée : tokenBoard, sorter, counter, videoModel, libererVideos, modeTabs, voixDeLEnfant, seulOuAide.
 // État partagé : les vidéos modèles ouvertes (leur adresse en mémoire est rendue à la fermeture du jeu).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : tools/test-lot-al-a11.mjs et e2e généraux.
@@ -19,6 +19,21 @@ import { deuxTouchers } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const noter = (code, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/widgets-jeux.js', sev });
+
+// 11.19 : un puzzle fini. L'application ne voit pas si une main a aidé : l'adulte le dit, en un toucher. Avant, « Réalisé sans aide » était
+// coché d'avance, et la réussite « seul » s'écrivait sans que personne l'ait dit. `ecrire(aide)` note l'essai ; `suite` vient après.
+// Lot AL (A12-08) : un toucher = un essai. Les boutons se ferment pendant l'écriture ; si elle échoue, ils reviennent et l'adulte le sait.
+export function seulOuAide(ecrire, suite) {
+  const avis = h('span');
+  const fermer = (oui) => boutons.forEach((b) => { b.disabled = oui; });
+  const boutons = [['✅ Sans aide', false, 'primary'], ['👉 Avec aide', true, 'ghost']].map(([texte, aide, cls]) => btn(texte, async () => {
+    if (boutons[0].disabled) return;
+    fermer(true);
+    try { await ecrire(aide); } catch { noter('caught_puzzle_essai_non_ecrit', 'error'); avis.replaceChildren(h('p', { class: 'note note-warn', role: 'status' }, 'L’essai n’a pas pu être noté. On réessaie.')); fermer(false); return; }
+    if (boutons[0].isConnected) suite();
+  }, cls));
+  return h('div', { class: 'row center wrap' }, boutons, avis);
+}
 
 export function tokenBoard({ count = 5, onFull } = {}) {
   let filled = 0;

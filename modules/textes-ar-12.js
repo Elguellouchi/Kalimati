@@ -174,6 +174,11 @@ export const TEXTES = [
   ['🧠 Pour le psychologue, en plus : les comportements du journal ABC en nombres par semaine, ce qui se passe avant et après, et vos réponses sur son plan.', '🧠 للأخصائي النفسي، زيادة على ذلك: سلوكات سجل السلوك بالأرقام كل أسبوع، وما يحدث قبلها وبعدها، وأجوبتكم عن خطته.', '🧠 للأخصائي النفسي، زيادة: السلوكات بالأرقام كل سيمانة، وشنو كيوقع قبل ومن بعد، والأجوبة ديالكم على الخطة ديالو.'],
   ["🗣️ Pour l'orthophoniste, en plus : le nombre de messages par semaine, les mots de Kalimati les plus dits, les sons travaillés, les mesures de quelques minutes, et vos réponses sur son plan.", '🗣️ لأخصائي النطق، زيادة على ذلك: عدد الرسائل كل أسبوع، وكلمات كلماتي الأكثر استعمالا، والأصوات التي تم العمل عليها، والقياسات من بضع دقائق، وأجوبتكم عن خطته.', '🗣️ لأخصائي النطق، زيادة: شحال من رسالة كل سيمانة، والكلمات ديال كلماتي اللي كتقال بزاف، والأصوات اللي خدمنا عليهم، والقياسات ديال شي دقايق، والأجوبة ديالكم على الخطة ديالو.'],
   ["🚫 Jamais non plus : l'heure d'un message, une phrase entière, ou un mot que votre famille a ajouté.", '🚫 وأبدا أيضا: ساعة الرسالة، أو جملة كاملة، أو كلمة أضافتها أسرتكم.', '🚫 وحتى هادو أبدا: الساعة ديال الرسالة، ولا جملة كاملة، ولا كلمة زادتها العائلة ديالكم.'],
+  // 11.19 : le journal des moments difficiles. Rien n'est coché d'avance ; ce qui manque est dit, rien n'est effacé.
+  ["Choisissez ce qui s'est passé, puis l'intensité. Rien n'est effacé.", 'اختاروا ما حدث، ثم الشدة. لم يُمسح أي شيء.', 'ختارو شنو وقع، ومن بعد الشدة. ما تمسح والو.'],
+  ["Choisissez ce qui s'est passé. Rien n'est effacé.", 'اختاروا ما حدث. لم يُمسح أي شيء.', 'ختارو شنو وقع. ما تمسح والو.'],
+  ["Choisissez l'intensité, de 1 à 4. Rien n'est effacé.", 'اختاروا الشدة، من 1 إلى 4. لم يُمسح أي شيء.', 'ختارو الشدة، من 1 حتى ل 4. ما تمسح والو.'],
+  ['Durée non notée', 'المدة غير مسجلة', 'المدة ما تسجلاتش'],
   // Lot 1 (11.18) : réparations. Les phrases neuves en quatre écritures sont dans messages-adultes.js, lu par filet-arabe.js.
   ["Le code n'utilise jamais les lettres I et O, ni les chiffres 0 et 1. Relisez-le.", 'لا يستعمل الرمز أبدا الحرفين I و O ولا الرقمين 0 و 1. أعيدوا قراءته.', 'الرمز عمرو ما كيستعمل الحروف I و O ولا الأرقام 0 و 1. عاودو قراوه.'],
   ['{0} objectif', 'عدد الأهداف: {0}', 'عدد الأهداف: {0}'],

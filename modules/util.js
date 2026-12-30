@@ -113,12 +113,24 @@ export const mirrorArrows = (text) => (typeof text === 'string' && typeof docume
 export const wordDir = (word) => (/[\u0600-\u06FF]/.test(String(word)) ? 'rtl' : 'ltr');
 // Lot 1 (11.18) : amène un message sous les yeux. Un aperçu qui se referme le laissait caché sous la barre du haut.
 // Plus haut que la place (petit téléphone) : on montre son début, pas son milieu.
-export const mettreEnVue = (el) => {
-  if (!el?.isConnected || typeof el.scrollIntoView !== 'function') return;
-  el.scrollIntoView({ block: 'center' });
+// 11.19 : déjà entier à l'écran, il ne fait plus rien bouger. Avant, il allait toujours au milieu : après une fiche reçue, le nom et la flèche
+// de retour du dossier partaient sous la barre du haut. On regarde ce qu'il y a vraiment sous son premier et son dernier point.
+const cadreDe = (el) => {
   let cadre = el.parentElement;
   while (cadre && !(cadre.scrollHeight > cadre.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(cadre).overflowY))) cadre = cadre.parentElement;
-  if (cadre && el.offsetHeight > cadre.clientHeight) el.scrollIntoView({ block: 'start' });
+  return cadre;
+};
+const dejaEntier = (el, cadre) => {
+  if (typeof document.elementFromPoint !== 'function') return false;
+  const { left, top, bottom, width, height } = el.getBoundingClientRect();
+  const seVoit = (y) => { const la = document.elementFromPoint(left + width / 2, y); return Boolean(la) && (el.contains(la) || (la.contains(el) && (!cadre || cadre.contains(la)))); };
+  return width > 0 && height > 0 && seVoit(top + 1) && seVoit(bottom - 1);
+};
+export const mettreEnVue = (el) => {
+  if (!el?.isConnected || typeof el.scrollIntoView !== 'function') return;
+  const cadre = cadreDe(el);
+  if (dejaEntier(el, cadre)) return;
+  el.scrollIntoView({ block: cadre && el.offsetHeight > cadre.clientHeight ? 'start' : 'center' });
 };
 export function btn(label, onclick, cls = '') {
   return h('button', { type: 'button', class: `btn ${cls}`.trim(), onclick }, mirrorArrows(label));

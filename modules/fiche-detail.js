@@ -104,6 +104,8 @@ const heureDe = (ts) => {
   return h >= 7 && h < 12 ? 'morning' : (h >= 12 && h < 14 ? 'noon' : (h >= 14 && h < 18 ? 'afternoon' : 'evening'));
 };
 const remplace = (log) => REMPLACEMENTS.includes(log.replacement);
+// 11.19 : « Aucun utilisé » n'est plus coché d'avance. Sans réponse, un moment ne compte pas comme un moment « sans message ».
+const aRepondu = (log) => typeof log.replacement === 'string' && log.replacement !== '';
 
 function comportementDe(id, maintenant, avant) {
   const logs = maintenant.filter((log) => log.behavior === id);
@@ -144,8 +146,8 @@ export function detailPsy({ abcLogs = [], carnet = [], plan = null, reponses = n
       const de = logs.filter((log) => weekKeyOfDay(log.day) === week);
       return { week, n: de.length, remplace: de.filter(remplace).length, par: Object.fromEntries(COMPORTEMENTS.map((id) => [id, de.filter((log) => log.behavior === id).length])) };
     }),
-    maintenant: { n: maintenant.length, jours: new Set(maintenant.map((log) => log.day)).size, remplace: maintenant.filter(remplace).length, carnet: ici.moment_difficile, nuits: ici.sommeil_dur, sante: ici.sante },
-    avant: { n: avant.length, jours: new Set(avant.map((log) => log.day)).size, remplace: avant.filter(remplace).length, carnet: la.moment_difficile, nuits: la.sommeil_dur, sante: la.sante },
+    maintenant: { n: maintenant.length, jours: new Set(maintenant.map((log) => log.day)).size, remplace: maintenant.filter(remplace).length, dits: maintenant.filter(aRepondu).length, carnet: ici.moment_difficile, nuits: ici.sommeil_dur, sante: ici.sante },
+    avant: { n: avant.length, jours: new Set(avant.map((log) => log.day)).size, remplace: avant.filter(remplace).length, dits: avant.filter(aRepondu).length, carnet: la.moment_difficile, nuits: la.sommeil_dur, sante: la.sante },
     comportements: COMPORTEMENTS.map((id) => comportementDe(id, maintenant, avant)),
     moments, lieux,
     compare: { abc: notaitDeja(logs, b), carnet: notaitDeja(carnet, b) },
@@ -153,7 +155,8 @@ export function detailPsy({ abcLogs = [], carnet = [], plan = null, reponses = n
   });
 }
 
-const periodePsy = (raw) => ({ n: ent(raw?.n), jours: ent(raw?.jours, PERIODE), remplace: Math.min(ent(raw?.remplace), ent(raw?.n)), carnet: ent(raw?.carnet), nuits: ent(raw?.nuits, 400), sante: ent(raw?.sante, 400) });
+// `dits` manque dans une fiche d'avant la 11.19 : tous les moments y avaient une réponse.
+const periodePsy = (raw) => ({ n: ent(raw?.n), jours: ent(raw?.jours, PERIODE), remplace: Math.min(ent(raw?.remplace), ent(raw?.n)), dits: Math.min(raw?.dits === undefined ? ent(raw?.n) : ent(raw.dits), ent(raw?.n)), carnet: ent(raw?.carnet), nuits: ent(raw?.nuits, 400), sante: ent(raw?.sante, 400) });
 
 // Relu par le cabinet : tout ce qui n'est pas écrit ici est écarté. null = la fiche n'a pas ce détail.
 export function lireDetailPsy(raw) {

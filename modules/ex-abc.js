@@ -8,9 +8,9 @@
 // Journal scientifique des comportements à problème (méthode ABA / FBA : ABC + SEAT + Scatterplot).
 // Conçu pour les parents et la psychologue de la famille, dans l'espace adulte, 100 % hors ligne.
 import * as db from '../db.js';
-import { h, btn, uid, dayKey, addDays, percent, svgNode } from './util.js';
+import { h, btn, uid, dayKey, addDays, mettreEnVue, percent, svgNode } from './util.js';
 import { iconLabel } from './ui-icons.js';
-import { clinic, INTERVENANTS, ENVIRONMENTS, profile } from './aba.js';
+import { INTERVENANTS, ENVIRONMENTS, profile } from './aba.js';
 import { deuxTouchers } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -94,6 +94,8 @@ export function csvCell(value) {
   const text = String(value ?? '');
   return `"${(/^[=+\-@\t\r\n]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
 }
+// 11.19 : une durée jamais mesurée n'est pas « 0 s ». Le chrono compte au moins une seconde, donc 0 veut toujours dire « pas mesurée ».
+const chronometres = (logs) => logs.filter((l) => l.durationSec > 0);
 const NON_PRECISEE = 'Non précisée';
 const PAGE = 25;
 const jourMois = (day) => `${String(day).slice(8)}/${String(day).slice(5, 7)}`; // Lot AL (A14-56) : le jour avant le mois
@@ -134,7 +136,7 @@ export async function exportAbcCsv() {
       (l.antecedents || []).map((id) => labelOf(ANTECEDENTS, id)).join(' | '),
       labelOf(BEHAVIORS, l.behavior),
       l.intensity,
-      l.durationSec || 0,
+      l.durationSec > 0 ? l.durationSec : '',
       (l.consequences || []).map((id) => labelOf(CONSEQUENCES, id)).join(' | '),
       labelOf(FUNCTIONS_SEAT, l.fn),
       labelOf(REPLACEMENTS, l.replacement),
@@ -153,9 +155,8 @@ export function abcSummaryCard(logs, onOpen) {
   const weekDays = new Set(Array.from({ length: 7 }, (_, i) => addDays(today, -i)));
   const weekLogs = logs.filter((l) => weekDays.has(l.day));
   const todayCount = logs.filter((l) => l.day === today).length;
-  const avgInt = weekLogs.length
-    ? (weekLogs.reduce((s, l) => s + (l.intensity || 1), 0) / weekLogs.length).toFixed(1)
-    : '—';
+  const forts = weekLogs.filter((l) => l.intensity > 0); // 11.19 : une intensité absente ne compte pas pour « 1 »
+  const avgInt = forts.length ? (forts.reduce((s, l) => s + l.intensity, 0) / forts.length).toFixed(1) : '—';
   const fnCounts = { S: 0, E: 0, A: 0, T: 0 };
   weekLogs.forEach((l) => { if (fnCounts[l.fn] !== undefined) fnCounts[l.fn] += 1; });
   const [topId, topCount] = Object.entries(fnCounts).sort((a, b) => b[1] - a[1])[0];
@@ -202,10 +203,10 @@ function scatterplotMatrix(logs) {
       ...days.map((d) => {
         const hits = logs.filter((l) => l.day === d && slot.check(new Date(l.ts).getHours()));
         if (!hits.length) return h('td', { class: 'scatter-cell empty' }, '·');
-        const maxInt = Math.max(...hits.map((x) => x.intensity || 1));
-        const color = INTENSITIES.find((i) => i.id === maxInt)?.color || '#FFB300';
+        const maxInt = Math.max(...hits.map((x) => x.intensity || 0));
+        const color = INTENSITIES.find((i) => i.id === maxInt)?.color || '#8A8175';
         return h('td', { class: 'scatter-cell hit' },
-          h('span', { class: 'scatter-dot', style: { background: color }, title: `${hits.length} épisode(s), intensité max ${maxInt}/4` }, String(hits.length)));
+          h('span', { class: 'scatter-dot', style: { background: color }, title: `${hits.length} épisode(s), intensité max ${maxInt || '—'}/4` }, String(hits.length)));
       })))));
   return h('div', { class: 'scatter-wrap' }, table);
 }
@@ -271,27 +272,33 @@ function tsaraReflexBox() {
       h('p', { class: 'note' }, h('b', {}, '3. Prévention : '), c.prevent)))));
 }
 
-// Une observation vide. Le lieu et l'adulte viennent du dernier choix.
-const vide = (place, intervenant) => ({
+// Une observation vide. 11.19 : rien n'est coché d'avance. « Cris », « Modéré », « Maison », « Aucun utilisé » et « 0 s » s'écrivaient tout seuls,
+// et le psychologue les lisait comme des réponses. Une réponse absente reste vide. Le lieu et l'adulte choisis restent pour l'observation suivante.
+const vide = (place = '', intervenant = '') => ({
   setting: new Set(), antecedents: new Set(), consequences: new Set(),
-  behavior: BEHAVIORS[0].id, intensity: 2, fn: null, fnManual: false, replacement: 'none',
-  durationSec: 0, minutes: '0', note: '', when: '', place, intervenant,
+  behavior: '', intensity: 0, fn: null, fnManual: false, replacement: '',
+  durationSec: 0, minutes: '', note: '', when: '', place, intervenant,
 });
+// Les deux réponses sans lesquelles l'observation ne dit rien. Le reste peut manquer.
+const MANQUE = { deux: 'Choisissez ce qui s’est passé, puis l’intensité. Rien n’est effacé.', behavior: 'Choisissez ce qui s’est passé. Rien n’est effacé.', intensity: 'Choisissez l’intensité, de 1 à 4. Rien n’est effacé.' };
+const manqueDe = ({ behavior, intensity }) => (behavior ? (intensity ? '' : 'intensity') : (intensity ? 'behavior' : 'deux'));
 
 export function abcScreen(nav) {
-  const intervenantConnu = INTERVENANTS.some((x) => x.id === clinic.intervenant) ? clinic.intervenant : 'parents'; // Lot AL (A21-12)
-  const state = vide(clinic.environment || 'home', intervenantConnu);
+  const state = vide();
   // Hors du formulaire : chrono, filtre, lignes montrées, observation en cours de modification, brouillon mis de côté.
   const vue = { timerStart: null, timerTick: null, filterFn: 'ALL', shown: PAGE, editing: null, draft: null, busy: false };
 
   const formStatus = h('span', { class: 'note' });
   const noteInput = h('input', { placeholder: 'Précision optionnelle (ex. refus de ranger la tablette)…', maxlength: 140 });
-  const durInput = h('input', { type: 'number', min: 0, max: 180, value: '0', style: { width: '72px' } });
+  const durInput = h('input', { type: 'number', min: 0, max: 180, value: '', style: { width: '72px' } });
   // Lot AL (A14-55) : le jour et l'heure de l'épisode, pour noter le soir ce qui s'est passé le matin.
   const whenInput = h('input', { type: 'datetime-local', 'aria-label': 'Quand ?' });
   const chronoLabel = h('strong', {}, '00:00');
   const fnButtonsBox = h('div', { class: 'chip-grid' });
   const formBox = h('section', { class: 'card-box stack' });
+  // 11.19 : ce qui manque se dit à côté des réponses, pas seulement sous le bouton, tout en bas.
+  const manque = h('p', { class: 'note abc-manque', role: 'status', hidden: true });
+  const direManque = (quoi) => { manque.textContent = quoi ? MANQUE[quoi] : ''; manque.hidden = !quoi; };
   const analysisBox = h('div', { class: 'stack' });
 
   const showChrono = (sec) => { chronoLabel.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; };
@@ -386,6 +393,7 @@ export function abcScreen(nav) {
     noteInput.value = state.note;
     durInput.value = state.minutes;
     showChrono(state.durationSec);
+    direManque('');
     whenInput.max = champDate(Date.now());
     whenInput.value = state.when || champDate(Date.now());
     chronoBtn.replaceChildren(...iconLabel('timer', 'Démarrer chrono'));
@@ -402,8 +410,8 @@ export function abcScreen(nav) {
     formStatus.textContent = '';
     fill({
       setting: new Set(log.setting || []), antecedents: new Set(log.antecedents || []), consequences: new Set(log.consequences || []),
-      behavior: log.behavior, intensity: log.intensity, fn: log.fn || null, fnManual: Boolean(log.fn), replacement: log.replacement || 'none',
-      durationSec: Math.max(0, log.durationSec || 0), minutes: String(log.durationSec > 0 ? Math.max(1, Math.round(log.durationSec / 60)) : 0),
+      behavior: log.behavior, intensity: log.intensity, fn: log.fn || null, fnManual: Boolean(log.fn), replacement: log.replacement || '',
+      durationSec: Math.max(0, log.durationSec || 0), minutes: log.durationSec > 0 ? String(Math.max(1, Math.round(log.durationSec / 60))) : '',
       note: log.note || '', when: champDate(log.ts), place: log.place, intervenant: log.intervenant,
     });
     formBox.scrollIntoView?.({ block: 'start' });
@@ -456,9 +464,9 @@ export function abcScreen(nav) {
         h('span', { class: 'chip', style: { background: `${fnObj?.color || '#555555'}20`, color: fnObj?.color || '#333' } },
           fnObj ? [`${fnObj.code} · `, h('span', {}, fnObj.label.split(' ')[0])] : (l.fn || NON_PRECISEE))),
       h('p', { class: 'note' },
-        h('span', {}, `Intensité : ${intObj?.label || l.intensity}`), ' · ',
-        h('span', {}, `Durée : ${fmtDur(l.durationSec)}`), ' · ',
-        h('span', {}, labelOf(ENVIRONMENTS, l.place)),
+        h('span', {}, `Intensité : ${intObj?.label || l.intensity || NON_PRECISEE}`), ' · ',
+        l.durationSec > 0 ? h('span', {}, `Durée : ${fmtDur(l.durationSec)}`) : h('span', {}, 'Durée non notée'),
+        l.place ? [' · ', h('span', {}, labelOf(ENVIRONMENTS, l.place))] : null,
         l.antecedents?.length ? [' · ', h('span', {}, 'A (avant) : '), ...names(ANTECEDENTS, l.antecedents)] : null,
         l.consequences?.length ? [' · ', h('span', {}, 'C (après) : '), ...names(CONSEQUENCES, l.consequences)] : null,
         l.replacement && l.replacement !== 'none' ? [' · ', h('span', {}, 'Remplacement : '), h('span', {}, labelOf(REPLACEMENTS, l.replacement))] : null,
@@ -471,7 +479,9 @@ export function abcScreen(nav) {
     const last30 = new Set(Array.from({ length: 30 }, (_, i) => addDays(today, -i)));
     const logs30 = all.filter((l) => last30.has(l.day));
     const filtered = vue.filterFn === 'ALL' ? all : all.filter((l) => l.fn === vue.filterFn);
-    const fctUsed = logs30.filter((l) => l.replacement && l.replacement !== 'none').length;
+    const fctDits = logs30.filter((l) => l.replacement); // 11.19 : seulement les épisodes où l'adulte a répondu
+    const fctUsed = fctDits.filter((l) => l.replacement !== 'none').length;
+    const mesures = chronometres(logs30);
     const more = filtered.length - vue.shown;
 
     const filterBtn = (id, content) => btn(content, () => { vue.filterFn = id; vue.shown = PAGE; refreshAnalysis(); }, vue.filterFn === id ? 'primary' : 'ghost');
@@ -491,8 +501,8 @@ export function abcScreen(nav) {
         h('h3', {}, '📊 Analyse fonctionnelle (30 derniers jours)'),
         h('div', { class: 'kpis' },
           h('div', { class: 'kpi' }, h('strong', {}, String(logs30.length)), h('span', {}, 'épisodes (30j)')),
-          h('div', { class: 'kpi' }, h('strong', {}, logs30.length ? fmtDur(logs30.reduce((s, l) => s + (l.durationSec || 0), 0) / logs30.length) : '—'), h('span', {}, 'durée moyenne')),
-          h('div', { class: 'kpi' }, h('strong', {}, `${percent(fctUsed, logs30.length)} %`), h('span', {}, 'remplacement CAA'))),
+          h('div', { class: 'kpi' }, h('strong', {}, mesures.length ? fmtDur(mesures.reduce((s, l) => s + l.durationSec, 0) / mesures.length) : '—'), h('span', {}, 'durée moyenne')),
+          h('div', { class: 'kpi' }, h('strong', {}, fctDits.length ? `${percent(fctUsed, fctDits.length)} %` : '—'), h('span', {}, 'remplacement CAA'))),
         seatDistributionChart(logs30)),
       h('section', { class: 'card-box' },
         h('h3', {}, '🕒 Scatterplot (7 jours × créneaux horaires)'),
@@ -521,6 +531,8 @@ export function abcScreen(nav) {
 
   const saveBtn = btn(iconLabel('check-circle-2', 'Enregistrer l’observation ABC'), async () => {
     if (vue.busy) return; // Lot AL (A14-52) : un double toucher ne crée qu'un épisode
+    const absent = manqueDe(state);
+    if (absent) { formStatus.textContent = ''; direManque(absent); mettreEnVue(manque); return; } // rien n'est écrit ; ce qui est coché, tapé ou chronométré reste là
     vue.busy = true;
     saveBtn.disabled = true;
     formStatus.textContent = '';
@@ -573,9 +585,10 @@ export function abcScreen(nav) {
       h('h3', {}, '2. A — Antécédent (juste avant)'),
       multiChipGroup(ANTECEDENTS, state.antecedents, updateSuggestedFn),
       h('h3', {}, '3. B — Comportement observable, Intensité & Durée'),
-      singleChipGroup(BEHAVIORS, state.behavior, (v) => { state.behavior = v; }),
+      manque,
+      singleChipGroup(BEHAVIORS, state.behavior, (v) => { state.behavior = v; if (!manque.hidden) direManque(manqueDe(state)); }),
       h('small', { class: 'note' }, 'Intensité (1 = léger à 4 = danger)'),
-      singleChipGroup(INTENSITIES, state.intensity, (v) => { state.intensity = v; }),
+      singleChipGroup(INTENSITIES, state.intensity, (v) => { state.intensity = v; if (!manque.hidden) direManque(manqueDe(state)); }),
       h('div', { class: 'row' }, chronoBtn, chronoLabel, h('span', { class: 'note' }, 'ou durée (min) :'), durInput),
       h('h3', {}, '4. C — Conséquence (juste après) & Fonction SEAT'),
       multiChipGroup(CONSEQUENCES, state.consequences, updateSuggestedFn),

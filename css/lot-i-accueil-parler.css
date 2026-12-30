@@ -676,9 +676,14 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
   /* style.css masquait la rangée sur téléphone : la maquette E03 la montre. */
   .talk > .board-scroll > .suggest-row:not([hidden]) { display: flex !important; }
 }
-/* Lot 1 (1.m) : à 320 points, trois mots proposés passent parfois sur deux lignes, et « Oups » descendait. La place des deux lignes est gardée. */
+/* Lot 1 (1.m) : à 320 points, trois mots proposés passaient parfois sur deux lignes, et « Oups » descendait.
+   11.19 : la place de deux lignes, gardée d'avance, cachait « Oups » sous le bord. Les mots tiennent maintenant toujours sur une seule ligne :
+   un mot de deux parties se coupe entre elles, et le dernier mot n'est pas montré quand il ne tient pas (renderSuggestions, strip-controller.js). */
 @media (max-width: 345px) {
-  .talk > .board-scroll > .suggest-row:not([hidden]) { min-height: 164px; align-content: flex-start; }
+  .talk > .board-scroll > .suggest-row:not([hidden]) { display: grid !important; grid-template-columns: repeat(3, minmax(min-content, auto)); justify-content: start; }
+  .talk > .board-scroll > .suggest-row:not([hidden])::before { grid-column: 1 / -1; }
+  .talk > .board-scroll > .suggest-row button.card.small { padding: 0 9px; }
+  .talk > .board-scroll > .suggest-row button.card.small .label { white-space: normal; line-height: 1.15; }
 }
 
 /* ---------- Rangée d'outils du haut sur téléphone : trois pilules sur une ligne (E01, E02) ---------- */

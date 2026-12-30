@@ -10,7 +10,7 @@
 // 100 % local-first, 0 $ de serveur, aucune image de la caméra ne quitte jamais l'appareil.
 
 import * as db from '../db.js';
-import { h, btn } from './util.js';
+import { h, btn, mettreEnVue } from './util.js';
 import { searchPictograms, downloadPictogram } from './arasaac.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js'; // v10.8
 import { setRegard } from './temps-acces.js'; // Lot AL (A10-06) : les jeux laissent le temps de fixer avant d'aider
@@ -527,7 +527,7 @@ function montrerResultat(wrap, essais = 0) {
   if (!recent || recent.montre || essais > 40) return;
   if (!wrap.isConnected) { setTimeout(() => montrerResultat(wrap, essais + 1), 50); return; }
   recent.montre = true;
-  wrap.querySelector('.note')?.scrollIntoView?.({ block: 'center' });
+  mettreEnVue(wrap.querySelector('.note'));
 }
 
 const texteCamera = (err) => (['NotAllowedError', 'SecurityError'].includes(err?.name) ? '⚠️ La caméra n’est pas autorisée pour Kalimati sur ce téléphone.' : `⚠️ ${err?.message || err}`);

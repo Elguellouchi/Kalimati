@@ -3,7 +3,7 @@
 // Dépendances : util.js, speech.js, media.js, aba.js, auto-rating.js, widgets.js, ex-visual.js, ex-academic.js, levels.js, catalog.js, lot-q.js…
 // API exportée : P, pool, motsArabes, visibles, groupesVisibles, groupesCousins, itemsClairs, boitesSansDouble, vaAussi, memeImage,
 //   imagesUniques, imagesPropres, choicesN, choixVoulus, choicesWant, engineTarget, turnFor, pickSet, emojiTile, pic, askLine, nextBtn, retryBtn,
-//   boutonEnregistrer, consigneOrdre, memoryModel, chainCleanup, choiceGame, orderGame, coachGame, showSequence, suiteRejouable.
+//   consigneOrdre, memoryModel, chainCleanup, choiceGame, orderGame, coachGame, showSequence, suiteRejouable.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (cible illisible, essai non écrit).
 // Tests : tools/test-lot-al-a12.mjs et e2e généraux.
@@ -148,18 +148,6 @@ const essaiPerdu = () => {
   logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_essai_non_ecrit', { module: MODULE, sev: 'error' });
   return h('p', { class: 'note note-warn', role: 'status' }, NON_NOTE);
 };
-// Lot AL (A12-08) : un toucher = un essai. Le bouton se ferme pendant l'écriture ; si elle échoue, il revient et l'adulte le sait.
-export function boutonEnregistrer(label, ecrire, suite) {
-  const avis = h('span');
-  const bouton = btn(label, async () => {
-    if (bouton.disabled) return;
-    bouton.disabled = true;
-    try { await ecrire(); } catch { avis.replaceChildren(essaiPerdu()); bouton.disabled = false; return; }
-    if (bouton.isConnected) suite();
-  }, 'primary');
-  return h('div', { class: 'row center' }, bouton, avis);
-}
-
 // Modèle à mémoriser (L Q-02) : visible aux étapes 1 à 3 ; à partir de l'étape 4, il disparaît après un délai
 // et le bouton « 👀 Revoir » le réaffiche en comptant l'essai comme aidé.
 export function memoryModel(stage, modelEl, onReveal) {

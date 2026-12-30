@@ -13,6 +13,7 @@ import { exTx, exPraise } from './ex-i18n.js';
 import { ratingPanel } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, bigCard, praise, autoNext, getFixedChoiceCount } from './widgets.js';
+import { seulOuAide } from './widgets-jeux.js';
 import { PAIRS } from './content.js';
 import { CATALOG, FUNCTIONS, GROUPS, isConceptHidden } from './catalog.js';
 import { B1_OBJECTS } from './visuals.js';
@@ -208,21 +209,9 @@ function b2(ctx) {
     modelBox.append(memory ? memory.element : preview);
     buildPuzzle(area, source, pieces, () => {
       speak('Bravo, le puzzle est fini !');
-      const alone = h('input', { type: 'checkbox', checked: true });
       result.replaceChildren(praise(exPraise('Puzzle terminé !', getActiveLang(), { stage })),
-        h('label', { class: 'check' }, alone, ' Réalisé seul, sans aide physique'),
-        btn('Enregistrer cet essai', async (e) => {
-          const b = e.currentTarget;
-          b.disabled = true;
-          try {
-            await rateFromOutcome('B.2', { erred: false, helped: !alone.checked || replayed, prompt: replayed ? 'aide-visuelle' : 'physique' }, { item: `${pieces}p`, meta: { pieces, game: 'puzzle', stage } });
-            b.textContent = 'Enregistré ✅';
-          } catch {
-            logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_puzzle_essai_non_ecrit', { module: 'modules/ex-visual.js', sev: 'error' });
-            b.disabled = false;
-            b.after(h('p', { class: 'note', role: 'status' }, 'L’essai n’a pas pu être noté. On réessaie.'));
-          }
-        }, 'primary'));
+        seulOuAide((aide) => rateFromOutcome('B.2', { erred: false, helped: aide || replayed, prompt: aide ? 'physique' : 'aide-visuelle' }, { item: `${pieces}p`, meta: { pieces, game: 'puzzle', stage } }),
+          () => result.append(h('p', { class: 'note', role: 'status' }, 'Enregistré ✅'))));
     });
   };
   requestAnimationFrame(start);

@@ -157,6 +157,7 @@ export function lifeTool(ctx) {
   // --- La voix de l'adulte ---
   const peindreVoix = () => boutonsVoix.forEach((button, slot) => {
     button.textContent = enVoix === slot && micro.ouvert ? T('lifeRecording') : T('lifeAddVoice');
+    button.classList.toggle('recording', enVoix === slot && micro.ouvert); // 11.19 : le bouton qui arrête se voit
     button.disabled = micro.occupe && !micro.ouvert; // le téléphone demande l'autorisation : un deuxième toucher ouvrait un deuxième micro
   });
   async function finirVoix() {

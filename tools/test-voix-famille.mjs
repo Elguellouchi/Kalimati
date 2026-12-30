@@ -247,6 +247,19 @@ await essai('Les textes : quatre versions chacun, sans français en darija ; les
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'); for (const nom of ['langue-dite', 'voix-famille', 'voix-famille-ecran', 'voix-famille-fenetre']) { assert.ok(sw.includes(`'./modules/${nom}.js'`), nom); assert.ok(fs.readFileSync(path.join(ROOT, `modules/${nom}.js`), 'utf8').split('\n').length <= 800); }
 });
 
+// 11.19 : sous le même jeu, la photo disait « لمسو » (« kebso ») et le micro « ضغطو على » (« dghtou ») pour le même geste de l'adulte.
+await essai('Un seul mot en darija pour le geste de l’adulte ; et chaque bouton qui arrête un enregistrement se voit', async () => {
+  const lire = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'); const modules = fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => f.endsWith('.js'));
+  for (const f of modules) { const t = lire(`modules/${f}`); assert.doesNotMatch(t, /(?<![\u0600-\u06FF])لمسو(?![\u0600-\u06FF])/, f); assert.doesNotMatch(t, /\bkebso\b/i, f); }
+  for (const cle of ['photoHint', 'tip', 'albumNote']) { langues.setDarijaScript('arabe'); assert.match(S.tx(cle, 'dr'), /ضغطو على/, cle); langues.setDarijaScript('latin'); assert.match(S.tx(cle, 'dr'), /dghtou 3la/i, cle); }
+  langues.setDarijaScript('arabe');
+  // Tous les écrans où un adulte s'enregistre : le bouton prend la même classe pendant l'enregistrement, et cette classe a un fond et un bord.
+  for (const f of ['modules/voix-famille-fenetre.js', 'modules/stories.js', 'modules/schedule-editor.js', 'modules/cahier-de-vie.js', 'modules/ex-imitation.js', 'editor.js']) assert.match(lire(f), /'recording'/, f);
+  const css = lire('style.css'); for (const regle of css.match(/[^\n]*\.btn\.recording \{[^}]*\}/g)) assert.match(regle, /background: var\(--plum-fill\)[^}]*color: var\(--plum-ink\)/); assert.match(css, /\n\.btn\.recording \{[^}]*border: 2px solid/);
+  // Le flou s'écrit deux fois partout : Safari avant la 18 ne lit que la première écriture. Une fenêtre garde un bord, même sans flou.
+  assert.equal(css.match(/[^-]backdrop-filter: /g).length, css.match(/-webkit-backdrop-filter: /g).length); assert.match(css, /\ndialog \{ border: 2px solid var\(--line-strong\)/);
+});
+
 REGISTRY['B.1'] = jeuVrai; assert.deepEqual(rejets.map(String), []);
 console.log(`${bons} essais bons, ${rates.length} rouge(s)`);
 process.exit(rates.length ? 1 : 0);
