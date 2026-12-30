@@ -1,0 +1,15 @@
+image 05 · 390x664 · téléphone 1
+geste : {"do": "toucher", "texte": "ناكل"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « 🍽️ناكلناكل »
+bouton « رجوع » centre=(38,54)
+texte « اختارو من 1 حتى 3 كلمات باش تبداو » centre=(195,165)
+bouton « 👩 ماما ماما » centre=(322,268)
+bouton « 🍽️ ناكل ناكل » centre=(195,268)
+bouton « 🥤 نشرب نشرب » centre=(68,268)
+bouton « 🚽 طواليط طواليط » centre=(322,377)
+bouton « 🧸 نلعب نلعب » centre=(195,377)
+bouton « ✋ صافي صافي » centre=(68,377)
+texte « 1 كلمة من 3 » centre=(325,472)
+bouton « التالي » centre=(195,532)
+texte « اختارو كلمة وحدة على الأقل، وثلاثة فالأقصى. » centre=(195,583)
