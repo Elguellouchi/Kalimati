@@ -8,7 +8,7 @@
 //   3) ce qui est seulement écrit pour l'adulte (la réponse attendue) est toujours en darija : aucun son n'est demandé ;
 //   4) les lettres, les syllabes et les mots à lire restent en arabe de l'école (contenu-arabe.js).
 // Dépendances : ../speech.js (aUnSonDarija), section-i18n.js, languages.js, texte-dit.js, word-lang.js.
-// API exportée : enDarija, enArabeDe, ecritEnDarija, ouClassique, VERBES_DR, verbeEntendu, verbeEcrit, auFeminin, nomEtVerbe, PRONOMS_DR, pronomsVerbes,
+// API exportée : enDarija, enArabeDe, ecritEnDarija, ouClassique, VERBES_DR, verbeEntendu, verbeEcrit, verbesPrets, auFeminin, nomEtVerbe, PRONOMS_DR, pronomsVerbes,
 //   SITUATIONS_DR, SENTIMENT_DR, DEMANDES_DR, chansonsDarija, G7_DR, formeDarija.
 // État partagé : les textes en lettres latines déjà rendus, avec leur texte en lettres arabes (pour la voix).
 // Journal erreurs : aucun.
@@ -49,6 +49,12 @@ export const VERBES_DR = {
 // « Qui colle ? » et « Qui téléphone ? » ont leur phrase entière enregistrée, pas le verbe seul : les deux façons comptent.
 const QUI = (ar) => `شكون ${ar}؟`;
 export const verbeEntendu = (id, avant) => (enDarija() && VERBES_DR[id] && aUnSonDarija(QUI(VERBES_DR[id][0])) ? ecritEnDarija(VERBES_DR[id]) : avant);
+// C.9 en lettres latines : « porte » donnait « Chkoun bab ? » (la porte), et d'autres verbes une question en lettres arabes. Ici, un verbe
+// attend d'avoir son mot de darija et son son. En lettres arabes, l'ancienne question reste juste : tous les verbes sont gardés.
+export const verbesPrets = (verbes) => {
+  const prets = enDarija() && !isDarijaArabicScript() ? verbes.filter(({ id }) => VERBES_DR[id] && aUnSonDarija(QUI(VERBES_DR[id][0]))) : verbes;
+  return prets.length >= 6 ? prets : verbes; // les sons ne sont pas encore là : le jeu s'ouvre quand même
+};
 export const verbeEcrit = (id, avant) => (enDarija() && VERBES_DR[id] ? ecritEnDarija(VERBES_DR[id]) : avant);
 
 // « البقرة كتاكل » : le verbe suit le nom, et « ses dents » aussi (سنانها).

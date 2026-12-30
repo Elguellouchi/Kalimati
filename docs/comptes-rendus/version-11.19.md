@@ -43,11 +43,12 @@ Une deuxième lecture du code a rejoué chaque cas. Chacun a maintenant son essa
 - **Un toucher juste après avoir tapé** était perdu, car la fenêtre se redessinait sous le doigt.
 - **Safari en navigation privée** refusait de garder la voix. Elle est maintenant rangée dans une forme acceptée partout.
 - **L'espace du professionnel** gardait un peu de darija : le résumé, le plan et les boutons d'accueil. Les 12 écrans ont été comparés, un par un.
-- **La page partagée en français** dépassait un peu d'un petit téléphone.
+- **La page partagée en français** dépassait un peu d'un petit téléphone. En arabe, des mots étaient coupés en deux dans les cases étroites.
+- **« Qui fait quoi ? » en lettres latines** pouvait demander « Chkoun bab ? » (la porte, au lieu de « il porte »), ou une question en lettres arabes. Le jeu ne prend plus que les verbes qui ont leur son.
 
 ## Exigences non faites et pourquoi
-- **55 sons** ne sont pas encore enregistrés. Aucun n'entre sans l'écoute d'Aziz.
-- **13 sons déjà présents** n'ont jamais été écoutés par lui. Ils seront sur la même page d'écoute, avec « بيكالا » et « پازل ».
+- **55 sons** sont fabriqués (17e passage), pas encore dans l'application. Un texte est à refaire : « ماما كتسول: نخرجو؟ ». Aucun n'entre sans l'écoute d'Aziz.
+- **13 sons déjà présents** n'ont jamais été écoutés par lui. Ils sont sur la même page d'écoute, avec « بيكالا » et « پازل ».
 - **36 textes de la fenêtre** (n° 405 à 440) et **31 écritures en lettres latines** (n° 441 à 471) attendent sa lecture.
 
 ## Défauts connus qui restent
@@ -60,6 +61,7 @@ Une deuxième lecture du code a rejoué chaque cas. Chacun a maintenant son essa
 ## Tests lancés et résultat
 - `npm test` : 165 contrôles, 165 bons.
 - `tools/test-voix-famille.mjs` : 24 essais. `tools/test-cabinet-un-arabe.mjs` : 12 écrans du professionnel, rouges avant. `tools/test-darija-des-jeux.mjs` : 20 essais, sans et avec les nouveaux sons, dans les deux écritures. `tools/test-page-partagee.mjs` : 6 essais, rouges sur la 11.18.
+- 1 794 suites de gestes tirées au hasard dans la fenêtre (écrire, enregistrer, écouter, refuser le micro, fermer le cadenas, quitter) : aucun défaut. Le même essai, sur le code d'avant la relecture, en trouvait 15 sur 199.
 - Avant et après comparés sur les 134 jeux, 3 réglages et 5 langues : sans enregistrement, seuls B.12, B.15 et C.9 changent, en darija.
 - Navigateurs, sur les machines de GitHub : NAVIGATEURS_A_REMPLIR
 

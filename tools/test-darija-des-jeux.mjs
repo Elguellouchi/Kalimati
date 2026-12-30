@@ -118,6 +118,11 @@ if (passage === 'sans') {
     }
     assert.ok(darija >= 17 && avant >= 20, `${darija} en darija, ${avant} comme avant`);
   });
+  await essai('sans son, en lettres latines : « Qui fait quoi ? » s’ouvre, seulement avec les verbes prêts ; jamais « Chkoun bab ? », ni une question en lettres arabes', async () => {
+    await (await M('modules/texte-arabe.js')).loadArabicTexts(); await langue('dr', 'latin'); const prets = Object.values(D.VERBES_DR).filter(([ar]) => speech.aUnSonDarija(`شكون ${ar}؟`)).map(([, lat]) => nu(`Chkoun ${lat}`));
+    try { const vues = await toutes('C.9', 'dr', 300); assert.ok(vues.length >= 4, vues.join()); assert.deepEqual(vues.filter((v) => !prets.includes(nu(v))), []); assert.equal(D.verbesPrets(VERBS).length, prets.length); } finally { await langue('dr'); }
+    assert.equal(D.verbesPrets(VERBS).length, VERBS.length, 'en lettres arabes, tous les verbes restent');
+  });
   await essai('sans son : C.10 garde ses quatre pronoms, L.4, L.6 et D.3 leurs phrases d’avant, jamais un mélange', async () => {
     assert.equal(D.pronomsVerbes(), null);
     const c10 = await toutes('C.10', 'dr', 200, (el) => String(el.querySelectorAll('.pronoun-tile').length), { niveau: 900 }); assert.deepEqual(c10, ['4']);
