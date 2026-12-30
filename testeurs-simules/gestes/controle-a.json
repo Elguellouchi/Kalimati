@@ -1,0 +1,105 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-a",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "toucher",
+   "texte": "Commencer maintenant"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "🧸 Jouer"
+  },
+  {
+   "do": "toucher",
+   "texte": "🥤 Boire"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "toucher",
+   "texte": "🥤 Boire"
+  },
+  {
+   "do": "toucher",
+   "texte": "Un garçon"
+  },
+  {
+   "do": "toucher",
+   "texte": "Afficher ma grille"
+  },
+  {
+   "do": "toucher",
+   "texte": "Boire"
+  },
+  {
+   "do": "toucher",
+   "x": 219,
+   "y": 44
+  },
+  {
+   "do": "toucher",
+   "texte": "Boire"
+  },
+  {
+   "do": "toucher",
+   "texte": "Dire la phrase"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "toucher",
+   "texte": "Encore"
+  }
+ ]
+}
