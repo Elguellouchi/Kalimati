@@ -106,7 +106,8 @@ await partie('le lendemain, sans les photos : les six endroits le disent', async
   egal(l.accueil, 'Sauvegardé, sans les photos ni les voix', 'accueil'); vrai(l.accueilFort, 'accueil : écrit plus fort');
   egal(l.pastille, 'Sauvegarde · partielle', 'pastille du haut'); egal(l.barre, '⚠️ Dernière sauvegarde : hier, sans les photos ni les voix.', 'Réglages parent'); vrai(l.barreFort, 'Réglages parent : écrit plus fort');
   vrai(/sans les photos ni les voix/.test(l.entete), `en-tête de la section (${l.entete})`); vrai(/^Sauvegardé, sans les photos ni les voix\. ?Ajouter et sauvegarder ?Plus tard$/.test(l.rappel), `rappel (${l.rappel})`);
-  vrai(/Sans les photos ni les voix/.test(l.progres) && l.progresFort, `Progrès (${l.progres})`);
+  vrai(/1 j/.test(l.progres) && /Sans les photos ni les voix/.test(l.progres) && l.progresFort, `Progrès (${l.progres})`);
+  for (const lang of ['dr', 'ar']) { const d = await tousLesEcrans({ lang }); for (const k of PLACES.filter((x) => x !== 'entete')) vrai(/[\u0600-\u06ff]/.test(d[k]) && !/[a-zà-ÿ]/i.test(d[k].replace(/^Sauvegarde(?=\S)/, '')), `${k} (${lang}) : pas un mot de français (${d[k]})`); }
   for (const k of PLACES) vrai(!/✅|récente|Sauvegardé hier|il y a 1 jour/.test(l[k]), `${k} : ne rassure pas (${l[k]})`);
 });
 await partie('une famille sans photo ni voix à elle : aucune alerte', async () => {

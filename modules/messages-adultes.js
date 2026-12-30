@@ -133,6 +133,7 @@ export const MESSAGES_ADULTES = {
   sauv_progres_sans: t('Sans les photos ni les voix', 'Bla tsawer w bla aswat', 'بلا تصاور وبلا أصوات', 'من دون الصور والأصوات'),
   sauv_progres_sans_fiche: t('Sans la fiche « Sur moi »', 'Bla l-wer9a « عليا »', 'بلا الورقة « عليا »', 'من دون ورقة « عني »'),
   sauv_progres_medias: t('Photos et voix à refaire', 'T-tsawer w l-aswat khasshoum nouskha jdida', 'التصاور والأصوات خاصهم نسخة جديدة', 'الصور والأصوات تحتاج إلى نسخة جديدة'),
+  sauv_nombre: t('{n} j', '{n} youm', '{n} يوم', '{n} يوم'), // le « j » français restait en darija et en arabe
   sauv_ajouter: t('Ajouter et sauvegarder', 'Zidou w 7efdou', 'زيدو وحفظو', 'إضافة وحفظ'),
   sauv_plus_tard: t('Plus tard', 'Mba3d', 'مبعد', 'لاحقا'),
   sauv_note_sans: t('Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix.',

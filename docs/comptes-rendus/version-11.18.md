@@ -68,16 +68,18 @@ Côté enfant, rien d'autre que 1.e ne change. Aucun rouge, aucun mot médical, 
 
 ## Tests lancés et résultat
 - `npm test` : 160 contrôles, tous bons (157 avant ce lot, plus trois nouveaux).
-- `tools/test-lot-1-reparations.mjs` : 17 parties, 2 288 vérifications. Sur la 11.15, les 17 échouent.
+- `tools/test-lot-1-reparations.mjs` : 17 parties, 2 308 vérifications. Sur la 11.15, les 17 échouent.
 - `tools/test-lot-1-cadenas.mjs` : 54 vérifications. Sur la 11.15, 23 échouent.
-- `tools/test-lot-1-sauvegarde.mjs` (1.h) : 11 parties, 318 vérifications. Sur la 11.15, les 11 échouent.
+- `tools/test-lot-1-sauvegarde.mjs` (1.h) : 11 parties, 338 vérifications. Sur la 11.15, les 11 échouent.
 - `tools/e2e/lot-1-reparations.spec.mjs` : 8 essais dans de vrais navigateurs, sur les machines de GitHub. Sur la 11.15, les 8 échouent.
 - Premier passage complet des navigateurs : 1 173 essais bons, 31 rouges. Aucun n'était un défaut de Kalimati : 5 anciens essais attendaient les phrases d'avant, 3 essais neufs allaient trop vite. Ils sont mis à jour, sans être affaiblis.
+- Passage complet avec les points 1.a à 1.g (ecd2319) : 1 204 essais bons, aucun rouge, six machines.
+- Premier passage avec le point 1.h (19f0333) : un seul essai rouge, celui du point 1.h. Il montrait un vrai défaut sur un téléphone de 320 points, corrigé.
 - Constructions iPhone et Android : bonnes. Rien n'est envoyé aux magasins.
 
 ## Images avant et après
 - 48 vues, avant et après, sur un petit (360 × 640) et un grand téléphone (402 × 874). Branche `images-lot-1`, faite par la branche de contrôle `controle-images-lot-1`, jamais fusionnée.
-- Les images ont montré huit détails, corrigés : noms des onglets en darija, guillemets coupés en bout de ligne, « Une fille » entourée comme déjà choisie, nom du fichier à chercher, nom de fichier à l'envers en arabe, conseils oubliés dans « Retirer ce plan », mot trop long dans la pastille du haut, gestes du rappel qui ne ressemblaient pas à des boutons.
+- Les images et les petits écrans ont montré dix détails, corrigés : noms des onglets en darija, guillemets coupés en bout de ligne, « Une fille » entourée comme déjà choisie, nom du fichier à chercher, nom de fichier à l'envers en arabe, conseils oubliés dans « Retirer ce plan », mot trop long dans la pastille du haut, gestes du rappel qui ne ressemblaient pas à des boutons, haut du message « Sauvegarde prête » caché à 320 points, « j » français dans Progrès en darija et en arabe.
 
 ## Vérifié sur quels appareils
 - Aucun navigateur n'a tourné sur la machine de travail. Les essais de navigateur tournent sur GitHub.
