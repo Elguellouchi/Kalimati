@@ -1,0 +1,860 @@
+{
+ "note": "Dix-septième passage : les verbes et les phrases des jeux en vraie darija.",
+ "textes": [
+  {
+   "cle": "j01",
+   "code": "J1",
+   "tableau": 2,
+   "texte": "كيبكي",
+   "dire": "كيبكي",
+   "guide": "\"kaybki\", he is crying. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-a08a6de9"
+   ],
+   "latin": "kaybki",
+   "fr": "Il pleure"
+  },
+  {
+   "cle": "j02",
+   "code": "J2",
+   "tableau": 3,
+   "texte": "كيعوم",
+   "dire": "كيعوم",
+   "guide": "\"kay3oum\", he is swimming (3 = a clear ع). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-7f7cf760"
+   ],
+   "latin": "kay3oum",
+   "fr": "Il nage"
+  },
+  {
+   "cle": "j03",
+   "code": "J3",
+   "tableau": 4,
+   "texte": "كيغني",
+   "dire": "كيغني",
+   "guide": "\"kayghenni\", he is singing (gh = غ). the n is doubled. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-285f1ae1"
+   ],
+   "latin": "kayghenni",
+   "fr": "Il chante"
+  },
+  {
+   "cle": "j04",
+   "code": "J4",
+   "tableau": 5,
+   "texte": "كيشطح",
+   "dire": "كيشطح",
+   "guide": "\"kaychte7\", he is dancing (7 = a strong breathy ح). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-0ac3bb68"
+   ],
+   "latin": "kaychte7",
+   "fr": "Il danse"
+  },
+  {
+   "cle": "j05",
+   "code": "J5",
+   "tableau": 6,
+   "texte": "كيطيح",
+   "dire": "كيطيح",
+   "guide": "\"kayti7\", he is falling (7 = a strong breathy ح). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-89f83e3d"
+   ],
+   "latin": "kayti7",
+   "fr": "Il tombe"
+  },
+  {
+   "cle": "j06",
+   "code": "J6",
+   "tableau": 7,
+   "texte": "كيضحك",
+   "dire": "كيضحك",
+   "guide": "\"kayd7ek\", he is laughing (7 = a strong breathy ح). said in a normal calm voice. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-2ec1c407"
+   ],
+   "latin": "kayd7ek",
+   "fr": "Il rit"
+  },
+  {
+   "cle": "j07",
+   "code": "J7",
+   "tableau": 8,
+   "texte": "كيغوت",
+   "dire": "كيغوت",
+   "guide": "\"kayghewwet\", he is shouting (gh = غ). the w is doubled; said in a normal calm voice, not shouted. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-133ac10e"
+   ],
+   "latin": "kayghewwet",
+   "fr": "Il crie"
+  },
+  {
+   "cle": "j08",
+   "code": "J8",
+   "tableau": 9,
+   "texte": "كيدفع",
+   "dire": "كيدفع",
+   "guide": "\"kaydfe3\", he is pushing (3 = a clear ع). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-224a3c02"
+   ],
+   "latin": "kaydfe3",
+   "fr": "Il pousse"
+  },
+  {
+   "cle": "j09",
+   "code": "J9",
+   "tableau": 10,
+   "texte": "كيجبد",
+   "dire": "كيجبد",
+   "guide": "\"kayjbed\", he is pulling. j as in the French word \"je\". One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-edf69fda"
+   ],
+   "latin": "kayjbed",
+   "fr": "Il tire"
+  },
+  {
+   "cle": "j10",
+   "code": "J10",
+   "tableau": 11,
+   "texte": "كيرمي",
+   "dire": "كيرمي",
+   "guide": "\"kayrmi\", he is throwing. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-8257fb63"
+   ],
+   "latin": "kayrmi",
+   "fr": "Il lance"
+  },
+  {
+   "cle": "j11",
+   "code": "J11",
+   "tableau": 12,
+   "texte": "كيشد",
+   "dire": "كيشد",
+   "guide": "\"kaychedd\", he is catching. the d is doubled. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-a96230aa"
+   ],
+   "latin": "kaychedd",
+   "fr": "Il attrape"
+  },
+  {
+   "cle": "j12",
+   "code": "J12",
+   "tableau": 0,
+   "texte": "كيلصق",
+   "dire": "كيلصق",
+   "guide": "\"kaylesse9\", he is gluing (9 = a deep q, ق). the s is doubled. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-c734017f"
+   ],
+   "latin": "kaylesse9",
+   "fr": "Il colle"
+  },
+  {
+   "cle": "j13",
+   "code": "J13",
+   "tableau": 13,
+   "texte": "كيصبغ",
+   "dire": "كيصبغ",
+   "guide": "\"kaysbegh\", he is painting (gh = غ). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-fa684a45"
+   ],
+   "latin": "kaysbegh",
+   "fr": "Il peint"
+  },
+  {
+   "cle": "j14",
+   "code": "J14",
+   "tableau": 14,
+   "texte": "كيطيب",
+   "dire": "كيطيب",
+   "guide": "\"kaytayyeb\", he is cooking. the y is doubled. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-7550d4ee"
+   ],
+   "latin": "kaytayyeb",
+   "fr": "Il cuisine"
+  },
+  {
+   "cle": "j15",
+   "code": "J15",
+   "tableau": 15,
+   "texte": "كيشطب",
+   "dire": "كيشطب",
+   "guide": "\"kaychetteb\", he is sweeping the floor. the t is doubled. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-dfff4873"
+   ],
+   "latin": "kaychetteb",
+   "fr": "Il balaie"
+  },
+  {
+   "cle": "j16",
+   "code": "J16",
+   "tableau": 16,
+   "texte": "كيلبس حوايجو",
+   "dire": "كيلبس حوايجو",
+   "guide": "\"kaylbess 7wayjo\", he is putting on his clothes (7 = a strong breathy ح). j as in the French word \"je\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-2715b7db"
+   ],
+   "latin": "kaylbess 7wayjo",
+   "fr": "Il s’habille"
+  },
+  {
+   "cle": "j17",
+   "code": "J17",
+   "tableau": 17,
+   "texte": "كيغسل سنانو",
+   "dire": "كيغسل سنانو",
+   "guide": "\"kayghssel snano\", he is brushing his teeth (gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-b38261ab"
+   ],
+   "latin": "kayghssel snano",
+   "fr": "Il se brosse les dents"
+  },
+  {
+   "cle": "j18",
+   "code": "J18",
+   "tableau": 18,
+   "texte": "كيمشط شعرو",
+   "dire": "كيمشط شعرو",
+   "guide": "\"kaymchet ch3ro\", he is combing his hair (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-d9d4229e"
+   ],
+   "latin": "kaymchet ch3ro",
+   "fr": "Il se coiffe"
+  },
+  {
+   "cle": "j19",
+   "code": "J19",
+   "tableau": 19,
+   "texte": "راكب فالبيكالا",
+   "dire": "راكب ف لپيكالا",
+   "guide": "\"rakeb f l-pikala\", he is riding a bike. the P is a real P as in the French word \"papa\", never a B. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-c1d381dd"
+   ],
+   "latin": "rakeb f l-pikala",
+   "fr": "Il fait du vélo"
+  },
+  {
+   "cle": "j20",
+   "code": "J20",
+   "tableau": 20,
+   "texte": "كيطلع",
+   "dire": "كيطلع",
+   "guide": "\"kaytle3\", he is climbing (3 = a clear ع). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-d41a7b8b"
+   ],
+   "latin": "kaytle3",
+   "fr": "Il grimpe"
+  },
+  {
+   "cle": "j21",
+   "code": "J21",
+   "tableau": 21,
+   "texte": "كيزلق",
+   "dire": "كيزلق",
+   "guide": "\"kayzle9\", he is sliding (9 = a deep q, ق). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-2e3d55e5"
+   ],
+   "latin": "kayzle9",
+   "fr": "Il glisse"
+  },
+  {
+   "cle": "j22",
+   "code": "J22",
+   "tableau": 23,
+   "texte": "كيسد",
+   "dire": "كيسد",
+   "guide": "\"kaysedd\", he is closing. the d is doubled. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-4182cb6b"
+   ],
+   "latin": "kaysedd",
+   "fr": "Il ferme"
+  },
+  {
+   "cle": "j23",
+   "code": "J23",
+   "tableau": 24,
+   "texte": "كيهز",
+   "dire": "كيهز",
+   "guide": "\"kayhezz\", he is carrying. the z is doubled. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-22af193f"
+   ],
+   "latin": "kayhezz",
+   "fr": "Il porte"
+  },
+  {
+   "cle": "j24",
+   "code": "J24",
+   "tableau": 25,
+   "texte": "كيبوس",
+   "dire": "كيبوس",
+   "guide": "\"kaybouss\", he is kissing. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-8da3be5d"
+   ],
+   "latin": "kaybouss",
+   "fr": "Il embrasse"
+  },
+  {
+   "cle": "j25",
+   "code": "J25",
+   "tableau": 26,
+   "texte": "كيصفق",
+   "dire": "كيصفق",
+   "guide": "\"kayseffe9\", he is clapping his hands (9 = a deep q, ق). the f is doubled. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-33f9b1ef"
+   ],
+   "latin": "kayseffe9",
+   "fr": "Il applaudit"
+  },
+  {
+   "cle": "j26",
+   "code": "J26",
+   "tableau": 0,
+   "texte": "كيهضر فالتيليفون",
+   "dire": "كيهضر فالتيليفون",
+   "guide": "\"kayhder f t-tilifoun\", he is talking on the phone. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-8fe63cbe"
+   ],
+   "latin": "kayhder f t-tilifoun",
+   "fr": "Il téléphone"
+  },
+  {
+   "cle": "j27",
+   "code": "J27",
+   "tableau": 27,
+   "texte": "كينفخ",
+   "dire": "كينفخ",
+   "guide": "\"kaynfekh\", he is blowing (kh = خ). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-224768d5"
+   ],
+   "latin": "kaynfekh",
+   "fr": "Il souffle"
+  },
+  {
+   "cle": "j28",
+   "code": "J28",
+   "tableau": 28,
+   "texte": "كيسقي",
+   "dire": "كيسقي",
+   "guide": "\"kays9i\", he is watering the plants (9 = a deep q, ق). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-fd7e1528"
+   ],
+   "latin": "kays9i",
+   "fr": "Il arrose"
+  },
+  {
+   "cle": "j29",
+   "code": "J29",
+   "tableau": 30,
+   "texte": "هيا كتعوم",
+   "dire": "هيا كتعوم",
+   "guide": "\"hiya kat3oum\", she is swimming (3 = a clear ع). \"hiya\", never \"haya\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-f334c785"
+   ],
+   "latin": "hiya kat3oum",
+   "fr": "Elle nage"
+  },
+  {
+   "cle": "j30",
+   "code": "J30",
+   "tableau": 31,
+   "texte": "هوما كيجريو",
+   "dire": "هوما كيجريو",
+   "guide": "\"houma kayjriw\", they are running. j as in the French word \"je\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-47f5d7e7"
+   ],
+   "latin": "houma kayjriw",
+   "fr": "Ils courent"
+  },
+  {
+   "cle": "j31",
+   "code": "J31",
+   "tableau": 32,
+   "texte": "هوما كياكلو",
+   "dire": "هوما كياكلو",
+   "guide": "\"houma kayaaklo\", they are eating. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-43a05b07"
+   ],
+   "latin": "houma kayaaklo",
+   "fr": "Ils mangent"
+  },
+  {
+   "cle": "j32",
+   "code": "J32",
+   "tableau": 33,
+   "texte": "هوما كيشربو",
+   "dire": "هوما كيشربو",
+   "guide": "\"houma kaycherbo\", they are drinking. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-65911701"
+   ],
+   "latin": "houma kaycherbo",
+   "fr": "Ils boivent"
+  },
+  {
+   "cle": "j33",
+   "code": "J33",
+   "tableau": 34,
+   "texte": "هوما كينعسو",
+   "dire": "هوما كينعسو",
+   "guide": "\"houma kayne3so\", they are sleeping (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-1e2461fd"
+   ],
+   "latin": "houma kayne3so",
+   "fr": "Ils dorment"
+  },
+  {
+   "cle": "j34",
+   "code": "J34",
+   "tableau": 35,
+   "texte": "هوما كيعومو",
+   "dire": "هوما كيعومو",
+   "guide": "\"houma kay3oumo\", they are swimming (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-c184c8d0"
+   ],
+   "latin": "houma kay3oumo",
+   "fr": "Ils nagent"
+  },
+  {
+   "cle": "j35",
+   "code": "J35",
+   "tableau": 36,
+   "texte": "هوما كيلعبو",
+   "dire": "هوما كيلعبو",
+   "guide": "\"houma kayle3bo\", they are playing (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-40932889"
+   ],
+   "latin": "houma kayle3bo",
+   "fr": "Ils jouent"
+  },
+  {
+   "cle": "j36",
+   "code": "J36",
+   "tableau": 37,
+   "texte": "هوما كيرسمو",
+   "dire": "هوما كيرسمو",
+   "guide": "\"houma kayressmo\", they are drawing. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-143f6d25"
+   ],
+   "latin": "houma kayressmo",
+   "fr": "Ils dessinent"
+  },
+  {
+   "cle": "j37",
+   "code": "J37",
+   "tableau": 38,
+   "texte": "شنو هو الإحساس؟",
+   "dire": "شنو هو الإحساس؟",
+   "guide": "\"chnou houwa l-i7sass?\", what is the feeling? (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-477e06e8"
+   ],
+   "latin": "chnou houwa l-i7sass?",
+   "fr": "Quel est le sentiment ?"
+  },
+  {
+   "cle": "j38",
+   "code": "J38",
+   "tableau": 39,
+   "texte": "كنلعبو بجوج بنفس اللعبة",
+   "dire": "كنلعبو بجوج بنفس اللعبة",
+   "guide": "\"kanle3bo b-jouj b-nefss l-le3ba\", we are both playing with the same toy (3 = a clear ع). j as in the French word \"je\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-94c9913f"
+   ],
+   "latin": "kanle3bo b-jouj b-nefss l-le3ba",
+   "fr": "On joue ensemble avec le même jouet"
+  },
+  {
+   "cle": "j39",
+   "code": "J39",
+   "tableau": 40,
+   "texte": "طاحت لاڭلاس فالأرض",
+   "dire": "طاحت لاڭلاس فالأرض",
+   "guide": "\"ta7et la glace f l-ard\", the ice cream fell on the ground (7 = a strong breathy ح). \"la glace\" exactly like the French words. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-ae99c15f"
+   ],
+   "latin": "ta7et la glace f l-ard",
+   "fr": "La glace est tombée par terre"
+  },
+  {
+   "cle": "j40",
+   "code": "J40",
+   "tableau": 41,
+   "texte": "كاين صداع كبير بزاف",
+   "dire": "كاين صداع كبير بزاف",
+   "guide": "\"kayn sda3 kbir bezzaf\", there is a very loud noise (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-68e881cb"
+   ],
+   "latin": "kayn sda3 kbir bezzaf",
+   "fr": "Il y a un très gros bruit"
+  },
+  {
+   "cle": "j41",
+   "code": "J41",
+   "tableau": 42,
+   "texte": "جا وقت النعاس",
+   "dire": "جا وقت النعاس",
+   "guide": "\"ja we9t n-n3ass\", it is time to sleep (3 = a clear ع; 9 = a deep q, ق). j as in the French word \"je\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-c0864ccd"
+   ],
+   "latin": "ja we9t n-n3ass",
+   "fr": "C’est l’heure de dormir"
+  },
+  {
+   "cle": "j42",
+   "code": "J42",
+   "tableau": 43,
+   "texte": "شي واحد خسر الپازل",
+   "dire": "شي واحد خسر الپازل",
+   "guide": "\"chi wa7ed khesser l-puzzle\", someone broke the puzzle (7 = a strong breathy ح; kh = خ). \"puzzle\" like the French word, the P is a real P as in the French word \"papa\", never a B; the s of khesser is doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-aa915cf1"
+   ],
+   "latin": "chi wa7ed khesser l-puzzle",
+   "fr": "Quelqu’un a cassé le puzzle"
+  },
+  {
+   "cle": "j43",
+   "code": "J43",
+   "tableau": 44,
+   "texte": "طحت على ركبتي",
+   "dire": "طحت على ركبتي",
+   "guide": "\"te7t 3la rkebti\", I fell on my knee (3 = a clear ع; 7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6a8c56f8"
+   ],
+   "latin": "te7t 3la rkebti",
+   "fr": "Je suis tombé sur le genou"
+  },
+  {
+   "cle": "j44",
+   "code": "J44",
+   "tableau": 45,
+   "texte": "ساليت كلشي بوحدي",
+   "dire": "ساليت كلشي بوحدي",
+   "guide": "\"salit kolchi bou7di\", I finished everything by myself (7 = a strong breathy ح). proud and calm. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5e751184"
+   ],
+   "latin": "salit kolchi bou7di",
+   "fr": "J’ai tout fini tout seul"
+  },
+  {
+   "cle": "j45",
+   "code": "J45",
+   "tableau": 46,
+   "texte": "تعنيقة مع ماما فوق الكانابي",
+   "dire": "تعنيقة مع ماما فوق الكانابي",
+   "guide": "\"t3ni9a m3a mama fou9 l-canapé\", a hug with mum on the sofa (3 = a clear ع; 9 = a deep q, ق). \"canapé\" exactly like the French word. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-e6d6e664"
+   ],
+   "latin": "t3ni9a m3a mama fou9 l-canapé",
+   "fr": "Un câlin avec Maman sur le canapé"
+  },
+  {
+   "cle": "j46",
+   "code": "J46",
+   "tableau": 47,
+   "texte": "بابا كيسول: «نلعبو؟»",
+   "dire": "بابا كيسول: نلعبو؟",
+   "guide": "\"baba kaysewwel : nle3bo?\", dad asks: shall we play? (3 = a clear ع). the last word rises, like a question; the w of kaysewwel is doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6762f34c"
+   ],
+   "latin": "baba kaysewwel : nle3bo?",
+   "fr": "Papa demande : « On joue ? »"
+  },
+  {
+   "cle": "j47",
+   "code": "J47",
+   "tableau": 48,
+   "texte": "ماما كتسول: «ناكلو؟»",
+   "dire": "ماما كتسول: ناكلو؟",
+   "guide": "\"mama katsewwel : naaklo?\", mum asks: shall we eat?. the last word rises, like a question; the w of katsewwel is doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-3a1f0418"
+   ],
+   "latin": "mama katsewwel : naaklo?",
+   "fr": "Maman demande : « On mange ? »"
+  },
+  {
+   "cle": "j48",
+   "code": "J48",
+   "tableau": 49,
+   "texte": "بابا كيسول: «نشربو الما؟»",
+   "dire": "بابا كيسول: نشربو الما؟",
+   "guide": "\"baba kaysewwel : ncherbo l-ma?\", dad asks: shall we drink water?. the end rises, like a question; the w of kaysewwel is doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-57e0257d"
+   ],
+   "latin": "baba kaysewwel : ncherbo l-ma?",
+   "fr": "Papa demande : « On boit de l’eau ? »"
+  },
+  {
+   "cle": "j49",
+   "code": "J49",
+   "tableau": 50,
+   "texte": "ماما كتسول: «نخرجو؟»",
+   "dire": "ماما كتسول: نخرجو؟",
+   "guide": "\"mama katsewwel : nkherjo?\", mum asks: shall we go out? (kh = خ). the last word rises, like a question; the w of katsewwel is doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-32dedcce"
+   ],
+   "latin": "mama katsewwel : nkherjo?",
+   "fr": "Maman demande : « On sort ? »"
+  },
+  {
+   "cle": "j50",
+   "code": "J50",
+   "tableau": 51,
+   "texte": "بابا كيسول: «ننعسو؟»",
+   "dire": "بابا كيسول: ننعسو؟",
+   "guide": "\"baba kaysewwel : nne3so?\", dad asks: shall we sleep? (3 = a clear ع). the last word rises, like a question; the w of kaysewwel is doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-242e3c32"
+   ],
+   "latin": "baba kaysewwel : nne3so?",
+   "fr": "Papa demande : « On dort ? »"
+  },
+  {
+   "cle": "j51",
+   "code": "J51",
+   "tableau": 52,
+   "texte": "ماما كتسول: «نقراو قصة؟»",
+   "dire": "ماما كتسول: نقراو قصة؟",
+   "guide": "\"mama katsewwel : n9raw 9issa?\", mum asks: shall we read a story? (9 = a deep q, ق). the end rises, like a question; the w of katsewwel is doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9b6ca963"
+   ],
+   "latin": "mama katsewwel : n9raw 9issa?",
+   "fr": "Maman demande : « On lit une histoire ? »"
+  },
+  {
+   "cle": "j52",
+   "code": "J52",
+   "tableau": 54,
+   "texte": "ندورو بحال الطاحونة",
+   "dire": "ندورو بحال الطاحونة",
+   "guide": "\"ndouro b7al t-ta7ouna\", we turn like the windmill (7 = a strong breathy ح). playful and calm. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-14eb55b8"
+   ],
+   "latin": "ndouro b7al t-ta7ouna",
+   "fr": "On tourne comme le moulin"
+  },
+  {
+   "cle": "j53",
+   "code": "J53",
+   "tableau": 55,
+   "texte": "نعومو بحال الحوتة",
+   "dire": "نعومو بحال الحوتة",
+   "guide": "\"n3oumo b7al l-7outa\", we swim like the fish (3 = a clear ع; 7 = a strong breathy ح). playful and calm. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-3204f577"
+   ],
+   "latin": "n3oumo b7al l-7outa",
+   "fr": "On nage comme le poisson"
+  },
+  {
+   "cle": "j54",
+   "code": "J54",
+   "tableau": 56,
+   "texte": "نطيرو بحال الطويير",
+   "dire": "نطيرو بحال الطويير",
+   "guide": "\"ntiro b7al t-twiyer\", we fly like the little bird (7 = a strong breathy ح). playful and calm. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9084624d"
+   ],
+   "latin": "ntiro b7al t-twiyer",
+   "fr": "On vole comme le petit oiseau"
+  },
+  {
+   "cle": "j55",
+   "code": "J55",
+   "tableau": 58,
+   "texte": "ليمونية",
+   "dire": "ليمونية",
+   "guide": "\"limouniya\", orange, the colour, for a feminine word. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-ffd109a2"
+   ],
+   "latin": "limouniya",
+   "fr": "Orange (la couleur, au féminin)"
+  },
+  {
+   "cle": "j56",
+   "code": "J56",
+   "tableau": 19,
+   "texte": "بيكالا",
+   "dire": "پيكالا",
+   "guide": "\"pikala\", a bicycle. the P is a real P as in the French word \"papa\", never a B. One single breath, no gap inside the word",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "jeu-velo"
+   ],
+   "latin": "pikala",
+   "fr": "Vélo (le mot seul)"
+  },
+  {
+   "cle": "j57",
+   "code": "J57",
+   "tableau": 43,
+   "texte": "پازل",
+   "dire": "پازل",
+   "guide": "\"puzzle\", a jigsaw puzzle. exactly like the French word \"puzzle\", the P is a real P as in the French word \"papa\", never a B. One single breath, no gap inside the word",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "jeu-puzzle"
+   ],
+   "latin": "puzzle",
+   "fr": "Puzzle (le mot seul)"
+  }
+ ]
+}
