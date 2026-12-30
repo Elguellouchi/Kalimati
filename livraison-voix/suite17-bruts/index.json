@@ -3721,6 +3721,17 @@
   "alertes": []
  },
  {
+  "cle": "j56",
+  "texte": "بيكالا",
+  "ids": [
+   "jeu-velo"
+  ],
+  "fichier": "j56__2.5-flash-na-latest_Achird_V8_tdef_g66_seul__e1.wav",
+  "transcription": "پيكالا",
+  "parlee": 0.65,
+  "alertes": []
+ },
+ {
   "cle": "j45",
   "texte": "تعنيقة مع ماما فوق الكانابي",
   "ids": [
