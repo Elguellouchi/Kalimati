@@ -66,7 +66,8 @@
   },
   {
    "do": "toucher",
-   "texte": "🖼️ Galerie"
+   "x": 206,
+   "y": 336
   },
   {
    "do": "fichier",
