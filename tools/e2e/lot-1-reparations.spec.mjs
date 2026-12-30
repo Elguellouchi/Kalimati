@@ -87,7 +87,9 @@ test('Lot 1 d — « Imprimer mes réglages » est loin du partage ; « Nos vrai
 });
 
 test('Lot 1 e — le cadenas se referme : l’enfant revoit toujours son accueil', async ({ page }) => {
-  await openTalkGrid(page); await unlockParent(page);
+  await openTalkGrid(page);
+  await page.evaluate(async (jour) => { const db = await import(new URL('db.js', location.href).href); await db.setSetting('onboardingDone', true); await db.setSetting('focusGoals', [{ goalId: 'D.1', freq: '1_jour', place: 'maison', since: jour, updatedAt: 1 }]); }, AUJ());
+  await unlockParent(page);
   for (const ouvrir of [async () => { await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click(); await expect(page.locator('.dash, .dashboard, #view h2').first()).toBeVisible(); }, async () => cabinet(page)]) {
     await ouvrir(); await fermer(page); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await expect(page.locator('#view')).not.toContainText(/réservés? aux adultes|Restez appuyé/); await unlockParent(page);
   }
@@ -107,7 +109,7 @@ test('Lot 1 f — la sauvegarde : le nom du fichier, « Je l’ai trouvé », et
   const contenu = readFileSync(await fait.path()); const dialogues = []; page.on('dialog', async (d) => { dialogues.push(d.message()); await d.accept(); });
   const relue = page.waitForEvent('load'); await page.locator('#import').setInputFiles({ name: fait.suggestedFilename(), mimeType: 'application/json', buffer: contenu }); await relue;
   expect(dialogues.join('\n')).toContain('Les photos et les voix ne sont pas dedans.');
-  const question = page.locator('.question-retour'); await expect(question).toBeVisible(); await expect(question).toContainText('Votre enfant est une fille ou un garçon ?'); await largeur(page, 'la question'); await question.getByRole('button', { name: /garçon/i }).click(); await question.getByRole('button', { name: 'Fermer' }).click(); await expect(question).toHaveCount(0);
+  const question = page.locator('.question-retour'); await expect(question).toBeVisible(); await expect(question).toContainText('Votre enfant est une fille ou un garçon ?'); await largeur(page, 'la question'); await expect(question.getByRole('button', { name: /fille/i }), 'aucune réponse n’est choisie d’avance').not.toBeFocused(); await question.getByRole('button', { name: /garçon/i }).click(); await question.getByRole('button', { name: 'Fermer' }).click(); await expect(question).toHaveCount(0);
   expect(await page.evaluate(async () => (await import(new URL('db.js', location.href).href)).getSetting('childGender'))).toBe('boy');
   await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await page.waitForTimeout(500); await expect(question, 'posée une seule fois').toHaveCount(0);
 });

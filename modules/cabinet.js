@@ -18,6 +18,7 @@ import {
 } from './followup-schema.js';
 import { CODE_INTERDIT, codeProblem, readFollowupFile } from './followup.js';
 import { TYPES_ACCEPTES, expliquer, montrerLignes } from './fichier-recu.js'; // Lot 1 (1.b)
+import { msg } from './messages-adultes.js';
 import { loadProSession } from './pro-auth.js';
 import { proCloudBox, proRightsBox } from './pro-cabinet.js';
 import { nextChildNumber, isLocalNickname } from './pro-backend.js';
@@ -726,7 +727,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     return [
       head('📥 Importer une fiche', 'La fiche arrive du téléphone de la famille.'),
       h('section', { class: 'card-box stack' },
-        h('p', {}, 'Choisissez le fichier reçu, ou collez le texte si vous l’avez reçu par message.'),
+        h('p', {}, msg('importer_aide')),
         h('div', { class: 'row wrap' }, btn('📂 Choisir un fichier', () => input.click(), 'primary'), input),
         textarea,
         h('div', { class: 'row' }, btn('Importer le texte collé', () => attempt(async () => receive(await lire({ texte: textarea.value }))), 'ghost')),
