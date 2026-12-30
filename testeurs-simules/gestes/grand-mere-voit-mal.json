@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "grand-mere-voit-mal",
- "depuis": 6,
+ "depuis": 8,
  "gestes": [
   {
    "do": "defiler",
@@ -30,6 +30,15 @@
   {
    "do": "defiler",
    "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "x": 68,
+   "y": 300
+  },
+  {
+   "do": "toucher",
+   "texte": "Afficher ma grille"
   }
  ]
 }
