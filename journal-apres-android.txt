@@ -1,0 +1,11 @@
+
+Running 6 tests using 3 workers
+
+  ✓  3 [android] › tools/controle-latin/regards.spec.mjs:47:3 › écrans latin (25.8s)
+  ✓  1 [android] › tools/controle-latin/regards.spec.mjs:30:30 › jeux latin 1 (27.5s)
+  ✓  2 [android] › tools/controle-latin/regards.spec.mjs:30:30 › jeux latin 0 (27.6s)
+  ✓  4 [android] › tools/controle-latin/regards.spec.mjs:30:30 › jeux arabe 0 (26.3s)
+  ✓  6 [android] › tools/controle-latin/regards.spec.mjs:47:3 › écrans arabe (25.1s)
+  ✓  5 [android] › tools/controle-latin/regards.spec.mjs:30:30 › jeux arabe 1 (26.5s)
+
+  6 passed (1.0m)
