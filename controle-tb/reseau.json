@@ -1,0 +1,13 @@
+{
+ "testeur_simule": "controle-tb",
+ "version": "v11.18",
+ "navigateur": "chromium",
+ "gestes_joues": 7,
+ "arret": null,
+ "essai_de_sortie": {
+  "https://example.com/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://example.com/",
+  "https://api.arasaac.org/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://api.arasaac.org/"
+ },
+ "adresses_exterieures_demandees": {},
+ "secondes": 16
+}
