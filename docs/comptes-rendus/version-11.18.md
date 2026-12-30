@@ -39,11 +39,13 @@ Côté enfant, rien d'autre que 1.e, 1.i et 1.l ne change. Aucun rouge, aucun mo
 
 ## Le point 1.i en détail
 - **La place choisie est celle que l'enfant connaît déjà**, quand sa phrase a des mots. La croix, invisible, garde la sienne. Elle ne peut ni se toucher, ni être lue, ni être choisie au contacteur.
-- **Le texte « Touchez une image pour commencer » a moins de place.** Il passe sur quatre lignes au plus sur un très petit téléphone. Avec le bouton de la deuxième langue, il devient 👆 sous 400 points de large.
+- **Le texte « Touchez une image pour commencer » a moins de place.** Il passe sur quatre lignes au plus. Avec le bouton de la deuxième langue, il devient 👆 jusqu'à 400 points de large.
+- **Sur tablette**, ▶ descendait aussi d'un point avec le premier mot. La barre a maintenant la hauteur d'une carte, même vide.
 
 ## Le point 1.k en détail
 - Un toucher ne compte pas s'il arrive moins de 0,6 seconde après le précédent, au même endroit, sur un autre bouton venu prendre sa place.
 - Un choix fait ailleurs, un instant plus tard, au clavier ou au contacteur marche du premier coup.
+- Une liste changée entre-temps, ou une lettre tapée, dit que le premier toucher est fini. Un ancien essai (`lot-x-outils-pro`) l'a montré : la garde retenait un toucher voulu, fait par une machine en moins de 0,6 seconde. C'est réparé dans la garde, pas dans l'essai.
 
 ## Le point 1.h en détail
 - **Une seule règle** (`modules/backup-reminder.js`), quatre réponses : jamais, complète, sans, inconnue. Une seule lecture et une seule écriture (`modules/etat-sauvegarde.js`). Les six endroits et les deux façons de sauvegarder passent par là. Aucun septième endroit ne lit la date.
@@ -77,11 +79,13 @@ Côté enfant, rien d'autre que 1.e, 1.i et 1.l ne change. Aucun rouge, aucun mo
 - **« Options adultes » dans Parler** : prévu au lot 2.
 - **1.j** n'est pas prouvé sur un vrai téléphone Android. Seul un vrai doigt le dira.
 
-## Défauts qui restent, vus pendant ce lot (4)
+## Défauts qui restent, vus pendant ce lot (6)
 1. Le défaut n° 12, ci-dessus.
 2. Après un partage réussi depuis un iPhone, le cabinet dit encore « Plan préparé. Partagez-le avec la famille ».
 3. L'adresse de l'administrateur (`?admin=1`), cadenas fermé, montre encore une phrase pour adulte. Aucun bouton n'y mène.
 4. « Importer une grille » montre deux fois la même petite image devant son nom. Déjà ainsi en 11.15.
+5. Sur tablette, au premier mot, la rangée « Pour commencer » disparaît et la grille remonte d'un coup, de 543 points sur un écran de 768. Déjà ainsi en 11.15. ▶ ne bouge pas, les cartes si.
+6. Sur un téléphone de 320 points avec deux langues, la barre n'a que 17 à 33 points pour les mots : l'enfant ne voit pas sa carte en entier. Déjà ainsi en 11.15.
 
 ## Tests lancés et résultat
 - `npm test` : 161 contrôles, tous bons (157 avant ce lot, plus quatre nouveaux).
