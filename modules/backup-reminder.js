@@ -50,10 +50,10 @@ export function rappelNecessaire(etat, { parent, plusTardAt = 0, now = Date.now(
 }
 
 // Bandeau de rappel, mode parent seulement. Renvoie null quand rien ne doit s'afficher.
-// onBackup = action du bouton (équivalent à un clic sur #export).
-export function backupReminderElement({ days, parent, onBackup } = {}) {
+// onBackup = action du bouton (équivalent à un clic sur #export). phrase = la date déjà écrite dans la langue ouverte (etat-sauvegarde.js).
+export function backupReminderElement({ days, parent, onBackup, phrase } = {}) {
   if (!parent || !backupReminderNeeded(days)) return null;
-  const message = days === null
+  const message = phrase ? `${phrase} ` : days === null
     ? '⚠️ Aucune sauvegarde sur ce téléphone. '
     : `⚠️ Dernière sauvegarde il y a ${days} jour${days > 1 ? 's' : ''}. `;
   return h('p', { class: 'backup-reminder note', id: 'backup-reminder', role: 'alert' },
