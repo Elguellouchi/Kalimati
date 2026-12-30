@@ -1,0 +1,15 @@
+image 36 · 430x739 · téléphone 1
+geste : {"do": "toucher", "texte": "Mode parent ouvert"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « Langue : Français. Changer de langue » centre=(383,44)
+bouton « Toilettes, 0 sur 4 » centre=(67,117)
+bouton « Pause » centre=(184,117)
+bouton « Aide » centre=(301,117)
+bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(390,117)
+texte « 🔒 L’espace thérapeute est réservé aux adultes. » centre=(215,226)
+texte « Restez appuyé 3 secondes sur le cadenas en haut à droite, puis rouvrez l’espace thérapeute depuis l’accueil. » centre=(215,283)
+bouton « Accueil » centre=(39,703)
+bouton « Parler » centre=(109,703)
+bouton « Jeux » centre=(180,703)
+bouton « Ma journée » centre=(250,703)
+bouton « Émotions » centre=(320,703)
