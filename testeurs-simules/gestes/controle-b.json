@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "controle-b",
- "depuis": 0,
+ "depuis": 3,
  "gestes": [
   {
    "do": "mesurer"
@@ -12,7 +12,10 @@
   },
   {
    "do": "toucher",
-   "texte": "🇲🇦 الدارجة"
+   "texte": "🇲🇦 Darija"
+  },
+  {
+   "do": "mesurer"
   },
   {
    "do": "toucher",
@@ -57,6 +60,10 @@
   {
    "do": "toucher",
    "texte": "نهضر"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   }
  ]
 }
