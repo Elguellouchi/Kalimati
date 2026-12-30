@@ -2,12 +2,12 @@
  "testeur_simule": "mere-darija",
  "version": "v11.15",
  "navigateur": "webkit",
- "gestes_joues": 16,
- "arret": null,
+ "gestes_joues": 18,
+ "arret": "« 📍 الأماكن » n'est pas visible sur cet écran",
  "essai_de_sortie": {
   "https://example.com/": "refusée : Page.goto: Error resolving “example.com”: Temporary failure in name resolution",
   "https://api.arasaac.org/": "refusée : Page.goto: Error resolving “api.arasaac.org”: Temporary failure in name resolution"
  },
  "adresses_exterieures_demandees": {},
- "secondes": 28
+ "secondes": 36
 }
