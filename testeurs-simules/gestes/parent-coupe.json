@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-coupe",
- "depuis": 29,
+ "depuis": 32,
  "gestes": [
   {
    "do": "tenir",
@@ -129,6 +129,22 @@
   {
    "do": "attendre",
    "s": 2
+  },
+  {
+   "do": "internet",
+   "etat": "coupe"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Sauvegarde · jamais"
   }
  ]
 }
