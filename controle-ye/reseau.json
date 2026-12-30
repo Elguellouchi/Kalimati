@@ -2,12 +2,12 @@
  "testeur_simule": "controle-ye",
  "version": "v11.15",
  "navigateur": "chromium",
- "gestes_joues": 15,
- "arret": "« Ajouter un mot à la phrase » introuvable jusqu'en bas (3 défilements)",
+ "gestes_joues": 35,
+ "arret": "« Appliquer » introuvable jusqu'en bas (5 défilements)",
  "essai_de_sortie": {
-  "https://example.com/": "refusée : Page.goto: Timeout 8000ms exceeded.",
-  "https://api.arasaac.org/": "refusée : Page.goto: Timeout 8000ms exceeded."
+  "https://example.com/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://example.com/",
+  "https://api.arasaac.org/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://api.arasaac.org/"
  },
  "adresses_exterieures_demandees": {},
- "secondes": 60
+ "secondes": 96
 }
