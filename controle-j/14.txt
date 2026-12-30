@@ -1,0 +1,18 @@
+image 14 · 320x658 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « اللغة: الدارجة. تغيير اللغة » centre=(49,44)
+bouton « إعدادات الوالدين » centre=(233,110)
+bouton « طواليط، 0 من 4 » centre=(253,210)
+bouton « وضع الوالدين مفتوح: المسوا للقفل » centre=(171,210)
+bouton « النسخة الاحتياطية · لا توجد بعد » centre=(191,160)
+bouton « 🧼 W. النظافة » centre=(160,285)
+bouton « 🚽 X. نظافة / طواليط » centre=(160,363)
+bouton « 🤸 Y. الحركات الكبيرة » centre=(160,441)
+bouton « ✂️ Z. الحركات الدقيقة » centre=(160,519)
+bouton « الدار » centre=(30,622)
+bouton « نهضر » centre=(82,622)
+bouton « لعب » centre=(134,622)
+bouton « نهاري » centre=(186,622)
+bouton « إحساس » centre=(238,622)
+bouton « تقدم » centre=(290,622)
