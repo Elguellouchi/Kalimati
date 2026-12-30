@@ -1,16 +1,24 @@
 image 13 · 320x568 · téléphone 1
-geste : {"do": "toucher", "texte": "الدارجة"}
-GESTE IMPOSSIBLE : « الدارجة » n'est pas visible sur cet écran. Le parcours s'arrête ici.
+geste : {"do": "toucher", "texte": "🇲🇦 Darija"}
 la page elle-même ne défile pas (une partie peut défiler)
-texte « 🌍 Langue / اللغة / Language » centre=(150,55)
-bouton « Écouter l’aide pour choisir la langue » centre=(76,102)
-bouton « 🇫🇷 Français » centre=(135,164)
-bouton « Écouter : Français » centre=(263,164)
-bouton « 🇲🇦 Darija » centre=(135,233)
-bouton « Écouter : Darija » centre=(263,233)
-bouton « 🌙 العربية » centre=(135,302)
-bouton « Écouter : العربية » centre=(263,302)
-bouton « 🇬🇧 English Games: partly in French » centre=(135,382)
-bouton « Écouter : English » centre=(263,382)
-bouton « 🇪🇸 Español Juegos: en parte en francés » centre=(135,472)
-bouton « Écouter : Español » centre=(263,472)
+À CÔTÉ : toucher reçu par : button « 🇲🇦Darija »
+À CÔTÉ : un son enregistré démarre : voix/dr/dit-8fcb1ff4.mp3
+bouton « اللغة: الدارجة. تغيير اللغة » centre=(98,44)
+bouton « طواليط، 0 من 4 » centre=(271,117)
+bouton « نرتاح » centre=(191,117)
+bouton « عاوني » centre=(111,117)
+bouton « وضع الوالدين مقفل: اضغطوا 3 ثوان لفتحه » centre=(40,117)
+texte « نهضر » centre=(160,165)
+bouton « 🔨 الأدوات » centre=(319,211)
+bouton « ⭐ كلماتي الأولى » centre=(175,211)
+bouton « 📍 الأماكن » centre=(31,211)
+bouton « ناكل » centre=(274,293)
+bouton « نشرب » centre=(198,293)
+bouton « عافاك » centre=(271,404)
+bouton « زيد » centre=(201,404)
+bouton « صافي » centre=(130,404)
+bouton « الدار » centre=(30,532)
+bouton « نهضر » centre=(82,532)
+bouton « لعب » centre=(134,532)
+bouton « نهاري » centre=(186,532)
+bouton « إحساس » centre=(238,532)

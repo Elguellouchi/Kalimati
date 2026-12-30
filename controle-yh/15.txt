@@ -1,0 +1,19 @@
+image 15 · 320x568 · téléphone 1
+geste : {"do": "toucher", "texte": "🥤"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : 18 boutons portent ce nom, le premier est touché
+À CÔTÉ : toucher reçu par : button#btn-lang « اللغة: الدارجة. تغيير اللغة »
+texte « 🌍 اللغة » centre=(254,61)
+bouton « الاستماع إلى المساعدة لاختيار اللغة » centre=(90,61)
+bouton « 🇫🇷 Français » centre=(185,123)
+bouton « استماع: الفرنسية » centre=(57,123)
+bouton « 🇲🇦 Darija » centre=(185,192)
+bouton « استماع: الدارجة » centre=(57,192)
+bouton « 🌙 العربية » centre=(185,261)
+bouton « استماع: العربية » centre=(57,261)
+bouton « 🇬🇧 English Games: partly in French » centre=(185,341)
+bouton « استماع: English » centre=(57,341)
+bouton « 🇪🇸 Español Juegos: en parte en francés » centre=(185,431)
+bouton « استماع: Español » centre=(57,431)
+bouton « 🇩🇪 Deutsch Spiele: teilweise auf Französisch » centre=(185,521)
+bouton « استماع: Deutsch » centre=(57,521)
