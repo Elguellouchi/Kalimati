@@ -1,0 +1,10 @@
+image 19 · 393x727 · téléphone 1
+geste : {"do": "toucher", "texte": "Continuer"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « ✕ » centre=(55,105)
+texte « 🔐 Votre Clé de Chiffrement Familiale (AES-256) » centre=(196,186)
+texte « Voici la clé secrète de votre téléphone. Elle ferme et ouvre vos sauvegardes chiffrées (.kalimati.enc). La sau » centre=(196,282)
+bouton « 📋 Copier la clé » centre=(112,471)
+bouton « 📥 Télécharger ma clé de secours (.txt) » centre=(182,523)
+bouton « ⬅ Retour » centre=(85,613)
+bouton « 🚀 Activer Kalimati maintenant ✅ » centre=(185,685)
