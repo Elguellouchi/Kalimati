@@ -1,12 +1,13 @@
 // plan-famille.js — Lot AM (v11.09) : chez la famille, ce que le psychologue et l'orthophoniste ont ajouté à leur plan.
 // Rôle : le même texte dans l'aperçu du plan reçu et sur l'accueil adulte ; une question par jour et par plan (« Oui / Un peu / Pas aujourd'hui »).
-// Dépendances : db.js, util.js, languages.js, error-log.js, focus-goals.js, goals.js, tips-cards.js, messages-adultes.js, plan-pro.js, fiche-detail.js, mots-connus.js, ortho-mots-arabe.js, ortho-sons.js, deux-touchers.js, visuals.js, data.js.
+// Dépendances : db.js, util.js, languages.js, ecran-arabe.js, error-log.js, focus-goals.js, goals.js, tips-cards.js, messages-adultes.js, plan-pro.js, fiche-detail.js, mots-connus.js, ortho-mots-arabe.js, ortho-sons.js, deux-touchers.js, visuals.js, data.js.
 // API exportée : lignesDuPlan, garderPlanPro, remplirPlansPro.
 // État partagé : réglages « proPlans » et « proPlanAnswers ». Journal erreurs : LOG_TYPES.JS_RUNTIME, sans donnée personnelle.
 // Tests : tools/test-lot-am.mjs, tools/test-relecture-11.11.mjs, tools/e2e/lot-am-espaces.spec.mjs.
 // Jamais de rouge, de série de jours, ni de rappel : un jour sans réponse ne se voit nulle part.
 import * as db from '../db.js';
 import { h, btn, dayKey } from './util.js';
+import { wantsArabic } from './ecran-arabe.js';
 import { getDarijaScript } from './languages.js';
 import { FOCUS_KEY, PINNED_KEY, activeFocus, activePinned, removeFocus, unpinTip } from './focus-goals.js'; // lot 1 (n° 15)
 import { GOALS } from './goals.js';
@@ -117,7 +118,7 @@ async function carteDuPlan(role, plan, { lang, mots, reponse, redessiner }) {
   };
   const demander = (noms) => {
     const fermer = () => { choix.replaceChildren(); choix.hidden = true; retirer.hidden = false; };
-    choix.replaceChildren(h('p', { class: 'note' }, msg('retirer_objectifs', { liste: noms.join(', ') }, lang)),
+    choix.replaceChildren(h('p', { class: 'note' }, msg('retirer_objectifs', { liste: noms.join(wantsArabic(lang) ? '، ' : ', ') }, lang)),
       btn(msg('retirer_tout', {}, lang), () => oter({ avecObjectifs: true }), 'ghost'), btn(msg('retirer_plan_seul', {}, lang), () => oter(), 'ghost'), btn(msg('retirer_non', {}, lang), fermer, 'ghost'));
     choix.hidden = false; retirer.hidden = true;
   };
