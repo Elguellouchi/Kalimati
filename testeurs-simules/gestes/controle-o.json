@@ -40,48 +40,13 @@
    "texte": "Ajouter"
   },
   {
-   "do": "chercher",
-   "texte": "Mot en français"
-  },
-  {
    "do": "toucher",
-   "texte": "Mot en français"
+   "x": 196,
+   "y": 595
   },
   {
    "do": "ecrire",
-   "texte": "Deux"
-  },
-  {
-   "do": "chercher",
-   "texte": "Enregistrer la carte"
-  },
-  {
-   "do": "toucher",
-   "texte": "Enregistrer la carte"
-  },
-  {
-   "do": "attendre",
-   "s": 1
-  },
-  {
-   "do": "fenetre",
-   "n": 1
-  },
-  {
-   "do": "toucher",
-   "texte": "Ajouter"
-  },
-  {
-   "do": "chercher",
-   "texte": "Mot en français"
-  },
-  {
-   "do": "toucher",
-   "texte": "Mot en français"
-  },
-  {
-   "do": "ecrire",
-   "texte": "Seul"
+   "texte": "Zizou"
   },
   {
    "do": "chercher",
@@ -94,6 +59,43 @@
   {
    "do": "attendre",
    "s": 2
+  },
+  {
+   "do": "fenetre",
+   "n": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Ajouter"
+  },
+  {
+   "do": "toucher",
+   "x": 196,
+   "y": 595
+  },
+  {
+   "do": "ecrire",
+   "texte": "Bababou"
+  },
+  {
+   "do": "chercher",
+   "texte": "Enregistrer la carte"
+  },
+  {
+   "do": "toucher",
+   "texte": "Enregistrer la carte"
+  },
+  {
+   "do": "attendre",
+   "s": 2
+  },
+  {
+   "do": "fenetre",
+   "n": 2
+  },
+  {
+   "do": "attendre",
+   "s": 1
   },
   {
    "do": "quitter_revenir"
