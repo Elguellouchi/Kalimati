@@ -1,3 +1,4 @@
 image 02 · 353x745 · téléphone 1
-geste : {"do": "tenir", "x": 310, "y": 116, "s": 3.5}
+geste : {"do": "toucher", "x": 45, "y": 348}
 la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : la voix du téléphone parle (fr-FR : Parler)
