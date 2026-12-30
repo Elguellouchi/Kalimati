@@ -1,0 +1,10 @@
+image 01 · 480x1040 · téléphone 1
+geste : {"do": "toucher", "texte": "Orthophoniste"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Orthophoniste »
+bouton « Plus tard » centre=(430,54)
+texte « Orthophoniste » centre=(240,149)
+texte « Dans quelle langue voulez-vous l’application ? » centre=(240,203)
+bouton « 🇫🇷 Français » centre=(240,287)
+bouton « 🇲🇦 Darija » centre=(240,359)
+bouton « 🌙 العربية » centre=(240,431)
