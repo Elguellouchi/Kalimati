@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "pere-presse",
- "depuis": 17,
+ "depuis": 19,
  "gestes": [
   {
    "do": "toucher",
@@ -90,6 +90,36 @@
    "y1": 600,
    "x2": 180,
    "y2": 250
+  },
+  {
+   "do": "glisser",
+   "x1": 180,
+   "y1": 150,
+   "x2": 180,
+   "y2": 740
+  },
+  {
+   "do": "toucher",
+   "x": 205,
+   "y": 336
+  },
+  {
+   "do": "fichier",
+   "nom": "photo-doudou-invente.png"
+  },
+  {
+   "do": "glisser",
+   "x1": 180,
+   "y1": 700,
+   "x2": 180,
+   "y2": 100
+  },
+  {
+   "do": "glisser",
+   "x1": 180,
+   "y1": 700,
+   "x2": 180,
+   "y2": 100
   }
  ]
 }
