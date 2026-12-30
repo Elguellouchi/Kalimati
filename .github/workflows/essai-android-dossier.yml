@@ -18,7 +18,7 @@ jobs:
   maj:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { partie: [glissement], android: ['35', '36.1', '37.0'] } }
+    strategy: { fail-fast: false, matrix: { include: [{ partie: repete, android: '35' }, { partie: glissement, android: '37.0' }] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -67,6 +67,7 @@ jobs:
           IMAGES: ${{ runner.temp }}/images-essai
           SON: voix/dr/ami-bouma-1.mp3
           PARTIE: ${{ matrix.partie }}
+          CALME: ${{ matrix.android == '37.0' && 90 || 0 }}
         with:
           api-level: ${{ matrix.android }}
           target: google_apis

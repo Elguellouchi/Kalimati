@@ -17,8 +17,9 @@ const fermerMessages = () => { try { adb('shell', 'am', 'broadcast', '-a', 'andr
 
 let page; let coin = [0, 0];
 async function ouvrir() {
-  fermerMessages(); adb('shell', 'am', 'force-stop', PKG); await pause(1000); adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1');
-  page = await (await device.webView({ pkg: PKG }, { timeout: 90_000 })).page(); page.setDefaultTimeout(25_000); await page.waitForLoadState('domcontentloaded');
+  fermerMessages(); adb('shell', 'am', 'force-stop', PKG); await pause(1000); let vue = null;
+  for (let i = 0; i < 4 && !vue; i += 1) { console.log(adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.MainActivity`).replace(/\s+/g, ' ')); vue = await device.webView({ pkg: PKG }, { timeout: 60_000 }).catch(() => null); if (!vue) { dire(`ouverture ${i + 1} : pas de page ; ${adb('logcat', '-d', '-b', 'crash').split('\n').slice(-12).join(' | ').slice(0, 1200)}`); photo(`pas-de-page-${i + 1}`); } }
+  if (!vue) throw new Error('la page ne vient pas'); page = await vue.page(); page.setDefaultTimeout(25_000); await page.waitForLoadState('domcontentloaded');
 }
 const accueil = async () => { await page.locator('.home-grid .tile-talk').waitFor({ timeout: 60_000 }); await pause(2500); };
 // La place de la page à l'écran. Android ne sait la lire que si l'écran est calme : on réessaie, puis on la demande à l'activité elle-même.
@@ -52,11 +53,11 @@ const seVoitEtSEntend = (id) => page.evaluate(async (carteId) => {
 // Un vrai doigt d'Android, posé sur une carte, qui monte.
 async function glisser(nom, exige) {
   await page.evaluate(() => { document.querySelectorAll('#view, .board-scroll').forEach((el) => { el.scrollTop = 0; }); }); await pause(500);
-  const etat = () => page.evaluate(() => ({ page: Math.round(document.querySelector('#view').scrollTop + scrollY), grille: Math.round(document.querySelector('.talk .board-scroll')?.scrollTop || 0), reste: Math.round(document.querySelector('#view').scrollHeight - document.querySelector('#view').clientHeight), mots: document.querySelectorAll('#strip-cards button.card').length, fenetre: document.querySelectorAll('dialog[open]').length }));
+  const etat = () => page.evaluate(() => ({ page: Math.round(document.querySelector('#view').scrollTop + scrollY), grille: Math.round(document.querySelector('.talk .board-scroll')?.scrollTop || 0), resteGrille: ((z) => (z ? z.scrollHeight - z.clientHeight : 0))(document.querySelector('.talk .board-scroll')), reste: Math.round(document.querySelector('#view').scrollHeight - document.querySelector('#view').clientHeight), mots: document.querySelectorAll('#strip-cards button.card').length, fenetre: document.querySelectorAll('dialog[open]').length }));
   const p = await milieu(page.locator('main .grid button.card').filter({ visible: true }).nth(5)); const avant = await etat();
   adb('shell', 'input', 'swipe', String(p.x), String(p.y), String(p.x), String(Math.max(coin[1] + 250, p.y - 650)), '500'); await pause(1500);
   const apres = await etat(); photo(nom.replace(/[^\p{L}\d]+/gu, '-')); const monte = apres.page + apres.grille > avant.page + avant.grille + 40; const bon = monte && apres.mots === avant.mots && apres.fenetre === 0;
-  const detail = `doigt sur « ${p.mot} » ; page ${avant.page} → ${apres.page} (peut monter de ${avant.reste}), grille ${avant.grille} → ${apres.grille}, mots ${avant.mots} → ${apres.mots}, fenêtres ${apres.fenetre}`;
+  const detail = `doigt sur « ${p.mot} » ; page ${avant.page} → ${apres.page} (peut monter de ${avant.reste}), grille ${avant.grille} → ${apres.grille} (peut monter de ${avant.resteGrille}), mots ${avant.mots} → ${apres.mots}, fenêtres ${apres.fenetre}`;
   if (exige) note(bon, `glissement, ${nom}`, detail); else dire(`glissement, ${nom} : ${bon ? 'BON' : 'NE MONTE PAS'} — ${detail}`);
 }
 const montrer = async () => { await page.locator('.model-toggle').first().evaluate((el) => el.click()); await pause(1200); await placer(); };
@@ -67,13 +68,23 @@ async function lesTroisGlissements(version, exige) {
 }
 
 try {
-  adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1'); try { adb('uninstall', PKG); } catch { /* pas encore là */ }
+  await pause(Number(process.env.CALME || 0) * 1000); adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1'); try { adb('uninstall', PKG); } catch { /* pas encore là */ }
   adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable'); adb('install', process.env.APK_1115);
   for (const p of ['RECORD_AUDIO', 'CAMERA']) adb('shell', 'pm', 'grant', PKG, `android.permission.${p}`);
   await ouvrir(); await page.waitForFunction(() => document.readyState === 'complete' && document.body.innerText.trim().length > 20, null, { timeout: 60_000 }); await pause(3000);
   await page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); await db.setSettings({ onboardingDone: true, onboardingPending: false, essaiDossier: 'enfant inventé, 11.15' }); await db.writesDone(); });
   await page.reload(); await accueil(); dire(`avant : ${(await page.locator('.app-version').first().textContent()).trim()}`);
 
+  if (process.env.PARTIE === 'repete') {
+    const serie = async (version) => { for (let ouverture = 1; ouverture <= 4; ouverture += 1) { await ouvrir(); await accueil(); await parler();
+      await page.evaluate(() => { window.__redessins = []; new MutationObserver((l) => { for (const m of l) if (m.target.id === 'view') window.__redessins.push(Math.round(performance.now())); }).observe(document.querySelector('#view'), { childList: true }); });
+      for (let geste = 1; geste <= 4; geste += 1) {
+        await page.evaluate(() => { const z = document.querySelector('.talk .board-scroll'); z.scrollTop = 0; window.__haut = 0; window.__zone = z; window.__evs = []; z.addEventListener('scroll', () => { window.__haut = Math.max(window.__haut, z.scrollTop); }); for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) document.addEventListener(t, () => { const e = window.__evs; if (e.at(-1)?.[0] === t) e.at(-1)[1] += 1; else e.push([t, 1, Math.round(performance.now())]); }, { capture: true, passive: true }); }); await pause(400);
+        const p = await milieu(page.locator('main .grid button.card').filter({ visible: true }).nth(5)); adb('shell', 'input', 'swipe', String(p.x), String(p.y), String(p.x), String(p.y - 650), '500'); await pause(1500);
+        const lu = await page.evaluate(() => { const z = document.querySelector('.talk .board-scroll'); return { haut: Math.round(z.scrollTop), plusHaut: Math.round(window.__haut), reste: z.scrollHeight - z.clientHeight, memeZone: z === window.__zone, redessins: window.__redessins.splice(0), doigt: window.__evs.map(([t, k, q]) => `${t}×${k}@${q}`).join(' '), age: Math.round(performance.now()), mots: document.querySelectorAll('#strip-cards button.card').length }; });
+        dire(`répété ${version}, ouverture ${ouverture}, geste ${geste} : ${JSON.stringify(lu)}`); if (lu.haut < lu.reste - 3 && lu.haut < 60) photo(`${version}-${ouverture}-${geste}`); } } };
+    await serie('11.15'); adb('shell', 'am', 'force-stop', PKG); adb('install', '-r', process.env.APK_1118); await serie('11.18'); throw new Error('FIN');
+  }
   if (process.env.PARTIE === 'glissement') {
     await lesTroisGlissements('11.15', false); adb('shell', 'am', 'force-stop', PKG); adb('install', '-r', process.env.APK_1118); await ouvrir(); await accueil(); dire(`après : ${(await page.locator('.app-version').first().textContent()).trim()}`); await lesTroisGlissements('11.18', true); throw new Error('FIN');
   }
