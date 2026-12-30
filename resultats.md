@@ -1,0 +1,12 @@
+- ✅ 11.15 installée — Kalimati v11.15 · tout reste dans ce téléphone
+- ✅ mise à jour 11.15 → 11.18 acceptée par Android — Success
+- ✅ la 11.18 s’ouvre sur l’accueil, sans premier démarrage — Kalimati v11.18 · tout reste dans ce téléphone
+- ✅ dossier gardé : réglage de l’enfant — Yanis, enfant inventé, 11.15
+- ✅ dossier gardé : carte de l’enfant — dossier-de-Yanis-11.15
+- ✅ dossier gardé : nombre de cartes — 94 avant, 94 après
+- ✅ dossier gardé : mots dits — 0 avant, 0 après
+- ✅ « Je veux » écrit une seule fois, dans la barre — []
+- ✅ mode avion allumé, réseau coupé (ping sans réponse) — coupé
+- ✅ mode avion : Parler s’ouvre et « Je veux » s’écrit une fois — navigator.onLine=true
+- ✅ mode avion : images des cartes affichées — 16 images, 0 cassées
+- ✅ mode avion : dossier toujours là
