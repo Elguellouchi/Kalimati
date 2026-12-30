@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-coupe",
- "depuis": 26,
+ "depuis": 29,
  "gestes": [
   {
    "do": "tenir",
@@ -116,6 +116,19 @@
   {
    "do": "defiler",
    "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "x": 196,
+   "y": 454
+  },
+  {
+   "do": "fichier",
+   "nom": "photo-doudou-invente.png"
+  },
+  {
+   "do": "attendre",
+   "s": 2
   }
  ]
 }
