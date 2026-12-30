@@ -211,6 +211,56 @@
    "reglages": {
     "clics": true
    }
+  },
+  {
+   "id": "controle-l",
+   "telephone": "Galaxy A55",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-m",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-n",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-o",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
+  },
+  {
+   "id": "controle-q",
+   "telephone": "Pixel 5",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone déjà utilisé, enfant inventé",
+   "reglages": {
+    "clics": true
+   }
   }
  ]
 }

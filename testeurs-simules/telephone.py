@@ -307,7 +307,8 @@ class Telephone(Browser):
             if r.get("error"):
                 raise Echec(r["error"])
         elif quoi == "retour":
-            self.cmd_back([])
+            if (self.cmd_back([]) or {}).get("note"):
+                self.vie.append("plus de page avant celle-ci : sur un vrai Android, ce geste sort de Kalimati")
         elif quoi == "entree":
             self.cmd_enter([])
         elif quoi == "quitter_revenir":  # Kalimati est fermée, puis rouverte plus tard
@@ -338,6 +339,18 @@ class Telephone(Browser):
                 self.pages.append(self.fenetres[n])
                 self.page.bring_to_front()
             self.vie.append(f"fenêtre {n} de Kalimati")
+        elif quoi == "chercher":  # descend jusqu'à voir ces mots, et compte les défilements
+            for n in range(40):
+                try:
+                    self.viser(g)
+                    break
+                except Echec:
+                    avant = self.page.evaluate(PLACES_JS)
+                    self.cmd_scroll(["down"])
+                    self.pump(350)
+                    if self.page.evaluate(PLACES_JS) == avant:
+                        raise Echec(f"« {g.get('texte')} » introuvable jusqu'en bas ({n} défilements)")
+            self.vie.append(f"trouvé après {n} défilement(s)")
         elif quoi == "horloge":  # le téléphone change de jour ou d'heure
             self.context.clock.set_system_time(g["date"])
             self.vie.append(f"le téléphone est maintenant au {g['date']}")
