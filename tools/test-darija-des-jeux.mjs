@@ -106,6 +106,16 @@ if (passage === 'avec') {
   finir();
 }
 
+// ---------- Un seul son manque : « Maman demande : On sort ? » ----------
+if (passage === 'un-manque') {
+  const ecriture = process.env.ECRITURE; await langue('dr', ecriture);
+  await essai(`${ecriture} : L.6, la demande sans son n'est pas posée ; les cinq autres restent en darija`, async () => {
+    assert.ok(!speech.aUnSonDarija(D.DEMANDES_DR[3][0]), 'le son manque'); const k = ecriture === 'latin' ? 1 : 0;
+    assert.deepEqual((await toutes('L.6', 'dr', 160)).map(nu).sort(), D.DEMANDES_DR.filter((_, i) => i !== 3).map((p) => nu(p[k])).sort());
+  });
+  finir();
+}
+
 // ---------- Passage 1 bis : les nouveaux sons retirés ----------
 if (passage === 'sans') {
   await langue('dr');
@@ -165,7 +175,8 @@ const lancer = (env) => new Promise((ok) => {
   p.on('close', (code) => { console.log(s.trim().replace(/\nBONS .*$/, '')); const m = /BONS (\d+) RATES (\d+)/.exec(s); bons += Number(m?.[1] || 0); if (!m || code) rates.push(`passage ${env.PASSAGE} ${env.ECRITURE || ''}`); ok(); });
 });
 const avec = JSON.stringify({ dr: NOUVEAUX }); const sans = JSON.stringify({ dr: Object.fromEntries(Object.keys(NOUVEAUX).map((id) => [id, null])) });
-await Promise.all([lancer({ PASSAGE: 'sans', SONS_EN_PLUS: sans }), lancer({ PASSAGE: 'avec', ECRITURE: 'arabe', SONS_EN_PLUS: avec }), lancer({ PASSAGE: 'avec', ECRITURE: 'latin', SONS_EN_PLUS: avec })]);
+await Promise.all([lancer({ PASSAGE: 'sans', SONS_EN_PLUS: sans }), lancer({ PASSAGE: 'avec', ECRITURE: 'arabe', SONS_EN_PLUS: avec }), lancer({ PASSAGE: 'avec', ECRITURE: 'latin', SONS_EN_PLUS: avec }),
+  ...['arabe', 'latin'].map((ECRITURE) => lancer({ PASSAGE: 'un-manque', ECRITURE, SONS_EN_PLUS: JSON.stringify({ dr: { ...NOUVEAUX, [idDe(D.DEMANDES_DR[3][0])]: null } }) }))]);
 quitter(); assert.deepEqual(rejets.map(String), []);
 console.log(`\nDarija des jeux : ${bons} essais bons, ${rates.length} ratés.`);
 process.exit(rates.length ? 1 : 0);

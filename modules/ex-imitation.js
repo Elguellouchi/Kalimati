@@ -272,7 +272,7 @@ function phonemeTab(phoneme, ctx) {
     const mot = enCours;
     enCours = null;
     if (!mot) return;
-    mot.bouton.textContent = '🎙️';
+    mot.bouton.textContent = '🎙️'; mot.bouton.classList.remove('recording');
     const blob = sonGarde(await son);
     if (!blob) { avis.textContent = 'Rien entendu : recommencez'; return; } // A15-17 : un son vide n'est pas une voix
     try {
@@ -305,7 +305,7 @@ function phonemeTab(phoneme, ctx) {
       try {
         if (!await micro.enregistrer()) return;
         enCours = { key, bouton: rec, montrer: recs.montrer };
-        rec.textContent = '⏹';
+        rec.textContent = '⏹'; rec.classList.add('recording'); // 11.19 : le bouton qui arrête se voit
         avis.textContent = '';
       } catch {
         noteErreur('caught_phoneme_micro_refuse');

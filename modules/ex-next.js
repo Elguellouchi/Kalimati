@@ -16,6 +16,7 @@ import { playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, sisterName, midSister, people } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { tokenBoard, praise, bigCard, getGameChoiceCount } from './widgets.js';
+import { seulOuAide } from './widgets-jeux.js';
 import { visualTimer, hourglass } from './timer.js';
 import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { workshop } from './ex-writing.js';
@@ -36,7 +37,7 @@ import { viserDansGroupe } from './choice-trial.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import {
   P, pool, visibles, groupesVisibles, groupesCousins, memeImage, imagesUniques, choicesN, choicesWant, pickSet, emojiTile, pic, askLine, nextBtn, retryBtn,
-  boutonEnregistrer, choiceGame, orderGame, coachGame, showSequence, suiteRejouable,
+  choiceGame, orderGame, coachGame, showSequence, suiteRejouable,
 } from './jeux-outils.js';
 import { ECOLE_EXERCISES, shapeOptions } from './ex-next-ecole.js';
 import { avecSon, consigneDuJeu } from './consigne-dite.js'; // 11.07 (réponses 2, 3 et 5)
@@ -218,9 +219,8 @@ const b14 = (ctx) => {
     const p = P('B.14');
     const c = rPick(nextTrialRandom('B.14'), pool('B.14', (x) => ['ferme', 'sauvages', 'vehicules', 'fruits'].includes(x.cat)));
     buildPuzzle(area, c, p.level <= 300 ? 9 : 12, () => { speak(c.fr); speak('Bravo, le puzzle est fini !'); // Lot AF : avant, aucun son
-      const alone = h('input', { type: 'checkbox', checked: true });
-      result.replaceChildren(praise(exPraise('Puzzle terminé !', getActiveLang(), { stage: p.stage })), h('label', { class: 'check' }, alone, ' Réalisé sans aide'),
-        boutonEnregistrer('Enregistrer et puzzle suivant', () => rateFromOutcome('B.14', { erred: false, helped: !alone.checked, prompt: 'physique' }, { item: c.id, meta: { game: 'puzzle' } }), start)); // Lot AL (A12-08)
+      result.replaceChildren(praise(exPraise('Puzzle terminé !', getActiveLang(), { stage: p.stage })),
+        seulOuAide((helped) => rateFromOutcome('B.14', { erred: false, helped, prompt: 'physique' }, { item: c.id, meta: { game: 'puzzle' } }), start)); // Lot AL (A12-08)
     });
   };
   requestAnimationFrame(start);
@@ -520,7 +520,7 @@ const l5 = coachGame('L.5', (rand) => {
 });
 const l6 = coachGame('L.6', (rand) => {
   const questions = AR.inArabic() ? AR.ASKS_AR : [`${enTete(midSister())} demande : « Tu veux jouer ? »`, 'Papa demande : « Tu as faim ? »', 'Maman demande : « Tu veux de l’eau ? »', `${enTete(midSister())} demande : « C’est quoi ton jouet ? »`, 'Papa demande : « Tu veux te reposer ? »', 'Maman demande : « On va dehors ? »'];
-  const i = rInt(rand, 0, questions.length - 1); // Lot AL (A12-31) : le numéro de la question est noté, pas sa phrase avec un prénom
+  const i = rPick(rand, DR.demandesPretes()); // Lot AL (A12-31) : le numéro de la question est noté, pas sa phrase avec un prénom
   return { item: `question-${i + 1}`, ask: DR.ouClassique(DR.DEMANDES_DR[i], questions[i]), body: [h('div', { class: 'row center' }, btn('👍 Oui', () => speak('Oui'), 'rate-plus'), btn('👎 Non', () => speak('Non'), 'rate-minus'))], labels: { plus: 'A répondu ✅' } };
 });
 const m4 = (ctx) => {

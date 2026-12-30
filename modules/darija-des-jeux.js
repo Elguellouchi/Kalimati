@@ -104,6 +104,9 @@ export const DEMANDES_DR = [
   ['ماما كتسول: «نخرجو؟»', 'mama katsewwel : « nkherjo ? »'], ['بابا كيسول: «ننعسو؟»', 'baba kaysewwel : « nne3so ? »'], ['ماما كتسول: «نقراو قصة؟»', 'mama katsewwel : « n9raw 9issa ? »'],
 ];
 
+// L.6 : dès que trois demandes ont leur son, une demande sans son n'est pas posée. Sinon l'enfant passait d'une langue à l'autre, d'une question à la suivante.
+export const demandesPretes = () => { const p = enDarija() ? DEMANDES_DR.flatMap(([ar], i) => (aUnSonDarija(ar) ? [i] : [])) : []; return p.length >= 3 ? p : DEMANDES_DR.map((_, i) => i); };
+
 // ---------- D.3 : chansons à gestes (n° 53 à 56). Une chanson passe en darija quand toutes ses lignes ont leur son ----------
 const CHANSONS = [
   { id: 'ar-corps', titre: ['راس، كتف، ركبة، رجل', 'rass, ktef, rekba, rjel'], lines: [['🙆', ['راس', 'rass']], ['🤷', ['كتف', 'ktef']], ['🦵', ['ركبة', 'rekba']], ['🦶', ['رجل', 'rjel']], ['👂', ['ودن', 'wden']], ['👀', ['عين', '3in']], ['👃', ['نيف', 'nif']], ['👄', ['فم', 'fomm']]] },

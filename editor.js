@@ -3,7 +3,7 @@ import { GRAMMAR, cardAudio, foldLegacyAudio } from './data.js';
 import { allCategories } from './modules/lexique-rules.js';
 import { preparePhoto, prepareVideo, canRecord } from './media.js';
 import { searchPictograms, downloadPictogram, ARASAAC_CREDIT } from './modules/arasaac.js';
-import { escapeHtml, h, htmlFragment } from './modules/util.js';
+import { escapeHtml, h, htmlFragment, mettreEnVue } from './modules/util.js';
 import { playBlob, sayDefault, stopSpeaking } from './speech.js';
 import { creerMicro, sonGarde } from './modules/capteurs.js';
 import { TROP_VITE_MS, deuxTouchers } from './modules/deux-touchers.js';
@@ -178,7 +178,7 @@ function renderVoice(draft, lang, state) {
   box.replaceChildren(
     h('span', { class: 'voice-name' }, `${name} : ${status}`),
     h('button', { type: 'button', class: 'btn ghost', dataset: { act: 'default' }, disabled: !packVoice }, amz ? '▶ Voix du pack' : '▶ Voix par défaut'),
-    h('button', { type: 'button', class: `btn ${recording ? 'danger' : ''}`.trim(), dataset: { act: 'rec' }, disabled: !canRecord() }, recording ? '⏹ Arrêter' : (has ? '🎙️ Réenregistrer' : '🎙️ Remplacer par ma voix')),
+    h('button', { type: 'button', class: `btn ${recording ? 'recording' : ''}`.trim(), dataset: { act: 'rec' }, disabled: !canRecord() }, recording ? '⏹ Arrêter' : (has ? '🎙️ Réenregistrer' : '🎙️ Remplacer par ma voix')),
     h('button', { type: 'button', class: 'btn ghost', dataset: { act: 'play' }, disabled: !has }, '▶ Ma voix'),
     h('button', { type: 'button', class: 'btn ghost', dataset: { act: 'clear' }, disabled: !has, title: 'Revenir à la voix par défaut' }, '✕'),
   );
@@ -587,7 +587,7 @@ export function openEditor(card, { defaultCat, onSave, onDelete, onRestore, onFo
     await Promise.race([state.lexique, new Promise((resolve) => { setTimeout(resolve, 3000); })]);
     if (state.proposeA && performance.now() - state.proposeA < 1500) { // le parent n'a pas eu le temps de le voir
       state.proposeA = 0;
-      $('#ed-lexicon').scrollIntoView?.({ block: 'center' });
+      mettreEnVue($('#ed-lexicon'));
       showError('Un mot darija vient d’être proposé. Vérifiez-le, puis touchez encore « Enregistrer ».');
       return false;
     }

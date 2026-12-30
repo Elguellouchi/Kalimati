@@ -16,6 +16,7 @@ import { nomLettre } from './lettres-arabe.js'; // Lot AJ
 import { ratingPanel } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, praise, autoNext } from './widgets.js';
+import { seulOuAide } from './widgets-jeux.js';
 import { trialLoop, buildPuzzle, autresReponses } from './ex-visual.js';
 import { nearDigits, siAffiche, boutonEncore } from './ex-academic.js';
 import { levelOf, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
@@ -33,7 +34,7 @@ import { arabicText, sansHomonymes } from './ecran-arabe.js';
 import * as AR from './contenu-arabe.js'; // Lot AE
 import {
   P as params, pool, choixVoulus as wantChoices, engineTarget, turnFor, memoryModel, chainCleanup, memeImage, imagesUniques, visibles,
-  groupesVisibles, imagesPropres, boitesSansDouble, vaAussi, boutonEnregistrer, consigneOrdre, nextBtn, emojiTile,
+  groupesVisibles, imagesPropres, boitesSansDouble, vaAussi, consigneOrdre, nextBtn, emojiTile,
 } from './jeux-outils.js';
 import { MOTS_EXERCISES } from './ex-online-mots.js';
 import { avecSon, consigneDuJeu } from './consigne-dite.js'; // 11.07 (réponse 5)
@@ -161,12 +162,10 @@ function b2(ctx) {
     if (moi !== tour) return;
     buildPuzzle(area, source, p.pieces, () => {
       sayWordIn(concept.fr, getActiveLang()); speak('Bravo, le puzzle est fini !'); // Lot AF : le mot, puis le bravo
-      const alone = h('input', { type: 'checkbox', checked: true });
       result.replaceChildren(praise(exTx('Puzzle terminé !', getActiveLang())),
-        h('label', { class: 'check' }, alone, ' Réalisé sans aide physique'),
-        boutonEnregistrer('Enregistrer et puzzle suivant', () => {
-          const helped = !alone.checked || replayed;
-          const prompt = !alone.checked ? 'physique' : (replayed ? 'aide-visuelle' : null);
+        seulOuAide((aide) => {
+          const helped = aide || replayed;
+          const prompt = aide ? 'physique' : (replayed ? 'aide-visuelle' : null);
           return rateFromOutcome('B.2', { erred: false, helped, prompt }, { item: concept.id, meta: { pieces: p.pieces, level: p.level, stage: stageN, game: 'puzzle' } });
         }, start));
     });

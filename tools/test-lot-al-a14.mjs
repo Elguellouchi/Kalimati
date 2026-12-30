@@ -246,9 +246,11 @@ const J = await M('ex-abc');
   assert.equal(J.csvCell('=1+1'), `"'=1+1"`); assert.equal(J.csvCell('-refus'), `"'-refus"`); assert.equal(J.csvCell('a "b"; c'), '"a ""b""; c"'); assert.equal(J.csvCell(null), '""'); // A14-60
   const journal = async () => (await db.getAllAbcLogs()).sort((a, b) => a.ts - b.ts); const dernier = async () => (await journal()).at(-1);
   const el = await montrer(J.abcScreen({ back() {} })); const saisie = (type) => tous(el).find((x) => x.tagName === 'INPUT' && (type ? x.type === type : x.attrs.maxlength));
-  const ecrire = (input, v) => { input.value = v; input.oninput?.({ target: input }); }; const garder = async () => { bouton(el, 'Enregistrer l’observation').click(); await dodo(850); };
-  // A14-52, A14-53 : deux touchers = un épisode ; rien coché = aucune cause.
-  const ok = bouton(el, 'Enregistrer l’observation'); ok.click(); ok.click(); await dodo(850);
+  const ecrire = (input, v) => { input.value = v; input.oninput?.({ target: input }); }; 
+  // 11.19 : rien n'est coché d'avance. Chaque essai choisit d'abord ce qui s'est passé et l'intensité, comme l'adulte (tools/test-moment-difficile.mjs).
+  const choisir = () => { bouton(el, 'Cris / pleurs').click(); bouton(el, '2 · Modéré').click(); }; const garder = async () => { choisir(); bouton(el, 'Enregistrer l’observation').click(); await dodo(850); };
+  // A14-52, A14-53 : deux touchers = un épisode ; aucune cause cochée = aucune cause.
+  choisir(); const ok = bouton(el, 'Enregistrer l’observation'); ok.click(); ok.click(); await dodo(850);
   assert.equal((await journal()).length, 1); assert.equal((await dernier()).fn, ''); assert.match(el.textContent, /Non précisée1 \(100 %\)/);
   // A14-51 : la durée écrite à la main gagne sur le chrono, entre 0 et 180 minutes.
   const vraie = Date.now; let avance = 0; Date.now = () => vraie() + avance;
@@ -270,6 +272,37 @@ const J = await M('ex-abc');
   await garder(); assert.equal((await dernier()).note, 'brouillon'); assert.match(el.textContent, /enregistrée ✅/);
   // A16-03 : deux touchers pour supprimer. Relecture R4 : trop vite (double toucher involontaire), rien n'est supprimé.
   const rm = bouton(el, 'Supprimer'); rm.click(); await dodo(20); rm.click(); await dodo(60); assert.equal((await journal()).length, 2); await dodo(600); rm.click(); await dodo(60); assert.equal((await journal()).length, 1);
+}
+
+// ---------- 6 bis. 11.19 : rien n'est coché d'avance ----------
+// Un testeur simulé avait seulement touché « Enregistrer » : « Cris / pleurs intenses, Modéré, 0 s, Maison » était noté, et le psychologue le lisait.
+{
+  for (const l of await db.getAllAbcLogs()) await db.deleteAbcLog(l.id);
+  const el = await montrer(J.abcScreen({ back() {} })); const saisie = (type) => tous(el).find((x) => x.tagName === 'INPUT' && (type ? x.type === type : x.attrs.maxlength));
+  const coches = () => tous(el).filter((x) => x.classList.contains('abc-chip') && x.classList.contains('on')).map((x) => x.textContent);
+  const manque = () => { const m = tous(el).find((x) => x.classList.contains('abc-manque')); return m.hidden ? '' : m.textContent; };
+  const notes = () => db.getAllAbcLogs(); const enregistrer = async () => { bouton(el, 'Enregistrer l’observation').click(); await dodo(30); };
+  assert.deepEqual(coches(), [], 'aucune réponse à l’ouverture'); assert.equal(saisie('number').value, '', 'aucune durée à l’ouverture'); assert.equal(manque(), '');
+  // Ce qui manque est dit, rien n'est écrit, rien n'est effacé ; le bouton répond encore tout de suite.
+  bouton(el, 'Consigne / tâche').click(); saisie().value = 'à table'; await enregistrer();
+  assert.match(manque(), /ce qui s’est passé, puis l’intensité/); assert.equal((await notes()).length, 0); assert.equal(saisie().value, 'à table'); assert.ok(coches().some((t) => /Consigne/.test(t)));
+  bouton(el, 'Fuite / quitter').click(); assert.match(manque(), /l’intensité, de 1 à 4/); await enregistrer(); assert.equal((await notes()).length, 0);
+  bouton(el, '3 · Élevé').click(); assert.equal(manque(), '', 'le message part dès que tout est choisi'); await enregistrer(); await dodo(850);
+  const [un, ...plus] = await notes(); assert.equal(plus.length, 0); assert.deepEqual([un.behavior, un.intensity, un.antecedents, un.note], ['elope', 3, ['demand'], 'à table']);
+  assert.deepEqual([un.durationSec, un.replacement, un.place, un.intervenant], [0, '', '', ''], 'une réponse absente reste vide');
+  assert.match(el.textContent, /Durée non notée/); assert.doesNotMatch(el.textContent, /Durée : 0 s|undefined|null/); assert.match(el.textContent, /—durée moyenne/); assert.match(el.textContent, /—remplacement CAA/);
+  assert.deepEqual(coches(), [], 'l’observation suivante repart de zéro');
+  // Le lieu et l'adulte choisis restent ; la durée moyenne et le remplacement ne comptent que les vraies réponses.
+  bouton(el, 'Cris / pleurs').click(); bouton(el, '1 · Léger').click(); bouton(el, '« Aide-moi »').click(); bouton(el, 'École').click(); saisie('number').value = '4'; saisie('number').oninput(); await enregistrer(); await dodo(850);
+  assert.equal(coches().length, 1); assert.match(coches()[0], /École/); assert.match(el.textContent, /4 mindurée moyenne/); assert.match(el.textContent, /100 %remplacement CAA/);
+  // Une observation d'avant garde tout, même si on la rouvre et l'enregistre : ses réponses, et « Aucun utilisé » s'il était noté.
+  const vieux = { id: 'vieux', ts: Date.now() - 1000, day: un.day, place: 'home', intervenant: 'parents', setting: [], antecedents: [], consequences: [], behavior: 'scream', intensity: 2, durationSec: 0, fn: '', replacement: 'none', note: '' };
+  await db.addAbcLog(vieux); const autre = await montrer(J.abcScreen({ back() {} })); const ligne = tous(autre).find((x) => x.classList.contains('abc-history-row') && /2 · Modéré/.test(x.textContent)); bouton(ligne, '✏️ Modifier').click(); await dodo(10);
+  bouton(autre, 'Enregistrer l’observation').click(); await dodo(850); const { updatedAt, ...relu } = (await notes()).find((l) => l.id === 'vieux'); assert.ok(updatedAt); assert.deepEqual(relu, vieux);
+  // Le tableau du professionnel : une réponse absente n'est pas « 0 » ni « Aucun utilisé ».
+  const lignes = []; const vraiBlob = globalThis.Blob; const vraieAdresse = URL.createObjectURL; def('Blob', class { constructor([t]) { lignes.push(...t.split('\n')); } }); URL.createObjectURL = () => 'blob:essai';
+  await J.exportAbcCsv(); def('Blob', vraiBlob); URL.createObjectURL = vraieAdresse;
+  const fuite = lignes.find((l) => /Fuite/.test(l)).split(';'); assert.deepEqual([fuite[2], fuite[3], fuite[8], fuite[11]], ['""', '""', '""', '""']);
 }
 
 // ---------- 7. En darija et en arabe ----------

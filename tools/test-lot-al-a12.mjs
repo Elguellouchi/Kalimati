@@ -248,12 +248,16 @@ await check('A12-04 : la même image touchée deux fois ne compte qu’une fois 
     await quitter();
   }
 });
-await check('A12-08 : « Enregistrer et puzzle suivant », un essai même touché deux fois ; mémoire pleine, le bouton revient', async () => {
-  let notes = 0; let suites = 0; let rate = false;
-  const rangee = O.boutonEnregistrer('Enregistrer', async () => { await dodo(2); if (rate) throw new Error('plein'); notes += 1; }, () => { suites += 1; });
-  document.body.replaceChildren(rangee); const b = bouton(rangee, /Enregistrer/);
-  rate = true; b.click(); await dodo(10); assert.equal(b.disabled, false); assert.match(rangee.textContent, /pas pu/); assert.equal(suites, 0);
-  rate = false; b.click(); b.click(); await dodo(10); assert.deepEqual([notes, suites], [1, 1]);
+await check('A12-08 : puzzle fini, un essai même touché deux fois ; mémoire pleine, les boutons reviennent', async () => {
+  const notes = []; let suites = 0; let rate = false;
+  const rangee = (await M('widgets-jeux')).seulOuAide(async (aide) => { await dodo(2); if (rate) throw new Error('plein'); notes.push(aide); }, () => { suites += 1; });
+  document.body.replaceChildren(rangee); const seul = bouton(rangee, /Sans aide/); const aide = bouton(rangee, /Avec aide/);
+  rate = true; seul.click(); await dodo(10); assert.deepEqual([seul.disabled, aide.disabled], [false, false]); assert.match(rangee.textContent, /pas pu/); assert.equal(suites, 0);
+  rate = false; aide.click(); aide.click(); seul.click(); await dodo(10); assert.deepEqual([notes, suites], [[true], 1]);
+});
+// 11.19 : « Réalisé sans aide » était coché d'avance. Aucune réponse n'est donnée avant l'adulte, dans aucun des trois puzzles.
+await check('11.19 : aucun puzzle ne dit « sans aide » tout seul', async () => {
+  for (const f of ['ex-next', 'ex-online', 'ex-visual']) { const code = source(`modules/${f}.js`); assert.doesNotMatch(code, /type: 'checkbox', checked: true/, f); assert.match(code, /seulOuAide\(\((?:helped|aide)\) =>/, f); }
 });
 await check('A12-17 : E.4, le micro note une fois ; jeu quitté pendant l’écoute, rien n’est noté ni dit', async () => {
   const reseau = await M('network-policy'); reseau.setTeamMode?.(true); speech.setCloudSpeechAllowed(true);

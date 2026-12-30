@@ -34,7 +34,7 @@ export function bilanPsy(card) {
   const { maintenant: m, avant: a, compare } = detail;
   return h('dl', { class: 'esp-bilan' },
     ligneBilan('Moments détaillés dans le journal ABC', m.n, m.n ? `sur ${pluriel(m.jours, 'jour', 'jours')}` : '', comparaison(m.n, a.n, compare.abc)),
-    ligneBilan('Message utilisé à la place', m.n ? `${m.remplace} fois sur ${m.n}` : '—', '', compare.abc && a.n ? `Les 28 jours d’avant : ${a.remplace} fois sur ${a.n}` : ''),
+    ligneBilan('Message utilisé à la place', m.dits ? `${m.remplace} fois sur ${m.dits}` : '—', '', compare.abc && a.dits ? `Les 28 jours d’avant : ${a.remplace} fois sur ${a.dits}` : ''),
     ligneBilan('Moments difficiles notés au carnet', m.carnet, '', comparaison(m.carnet, a.carnet, compare.carnet)),
     ligneBilan('Nuits difficiles notées', m.nuits, '', comparaison(m.nuits, a.nuits, compare.carnet)),
     essaisPlan(detail.plan));

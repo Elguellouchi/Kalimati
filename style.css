@@ -1028,7 +1028,8 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 .ed-field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
 .ed-field input { padding: 6px 8px; font-size: 15px; }
 .voice-btns { display: inline-flex; gap: 4px; align-items: center; }
-.btn.recording { border-color: var(--danger); color: var(--danger); }
+/* 11.19 : pendant qu'on parle, « Arrêter » est le seul bouton utile. Fond et bord pleins ; avant, seule la couleur d'un bord absent changeait. */
+.btn.recording { background: var(--plum-fill); border: 2px solid var(--danger); color: var(--plum-ink); font-weight: 700; }
 @media (max-width: 520px) { .ft-view { grid-template-columns: 1fr; } .sched-check { width: 52px; height: 52px; } }
 @media print {
   .routine-sheet .ps-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1cm; }
@@ -1263,7 +1264,7 @@ body.paused :is(#view, #strip, #spaces, #morph-slot) { pointer-events: none; }
 
 /* Assistant de configuration 1re connexion (Setup Wizard) */
 .wizard-dialog { width: min(640px, 95vw); max-height: 92vh; max-height: 92dvh; border: 0; border-radius: 24px; padding: 0; box-shadow: 0 20px 50px rgb(0 0 0 / .32); background: var(--surface); color: var(--text); }
-.wizard-dialog::backdrop { background: rgb(12 32 27 / .65); backdrop-filter: blur(4px); }
+.wizard-dialog::backdrop { background: rgb(12 32 27 / .65); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .wizard-box { padding: 20px; }
 .wizard-header { display: flex; flex-direction: column; gap: 8px; }
 .wizard-badge { display: inline-block; background: var(--soft); color: var(--brand); font-weight: 800; font-size: 13px; padding: 4px 12px; border-radius: 999px; }
@@ -1320,9 +1321,11 @@ body { letter-spacing: .015em; }
 /* Anneau de focus jaune, bien visible au clavier. */
 :focus-visible { outline: 3px solid #FFD54F; outline-offset: 2px; }
 
-/* Fenêtres : ombre douce, fond crème à 25 %. */
-dialog { box-shadow: var(--modal-shadow); border-radius: var(--tile-radius); }
-dialog::backdrop { background: rgb(255 248 240 / .25); backdrop-filter: blur(2px); }
+/* Fenêtres : ombre douce, fond crème à 25 %.
+   11.19 : le flou manque sur certains appareils (Safari avant la 18 ne lit que l'écriture -webkit-), et la fenêtre a la couleur de la page.
+   Un vrai bord la détache, même sans flou et sans ombre. */
+dialog { border: 2px solid var(--line-strong); box-shadow: var(--modal-shadow); border-radius: var(--tile-radius); }
+dialog::backdrop { background: rgb(255 248 240 / .25); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 
 /* Notes de l'adulte : « Pas encore » en ambre doux, jamais rouge. */
 .rate-minus { background: #FFF1DC; color: #8A5A12; }
@@ -1358,8 +1361,8 @@ dialog::backdrop { background: rgb(255 248 240 / .25); backdrop-filter: blur(2px
 .garden-ico { font-size: 30px; }
 
 /* ---------- Fenêtre « choisis ton autocollant » et Jardin ---------- */
-.kid-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: max(16px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); background: rgb(255 248 240 / .25); backdrop-filter: blur(3px); animation: fade-in .25s ease-out; }
-.kid-modal { width: min(560px, 100%); max-height: 92vh; max-height: 92dvh; overflow: auto; background: var(--surface); border-radius: 28px; padding: 18px; box-shadow: var(--modal-shadow); display: flex; flex-direction: column; gap: 12px; animation: pop-in .3s ease-out; }
+.kid-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: max(16px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); background: rgb(255 248 240 / .25); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: fade-in .25s ease-out; }
+.kid-modal { width: min(560px, 100%); max-height: 92vh; max-height: 92dvh; overflow: auto; background: var(--surface); border-radius: 28px; padding: 18px; border: 2px solid var(--line-strong); box-shadow: var(--modal-shadow); display: flex; flex-direction: column; gap: 12px; animation: pop-in .3s ease-out; }
 @keyframes fade-in { from { opacity: 0; } }
 .picker-head, .garden-head { display: flex; align-items: center; gap: 12px; }
 .garden-head { justify-content: space-between; }
@@ -2501,7 +2504,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   background: var(--soft);
   border-color: var(--brand);
 }
-:root[data-theme="doux"] .btn.recording { border-color: var(--danger); color: var(--danger); }
+:root[data-theme="doux"] .btn.recording { background: var(--plum-fill); border-color: var(--danger); color: var(--plum-ink); } /* 11.19 */
 /* Lot AL (C01-02) : la bonne réponse, l'aide, la démonstration et le choix posé ressortent aussi en Doux. */
 :root[data-theme="doux"] .choice:is(.picked, .choice-demo) { border-color: var(--brand); outline: 4px solid var(--brand); outline-offset: 1px; }
 :root[data-theme="doux"] .choice.hint { border-color: var(--amber); outline: 4px solid var(--amber); outline-offset: 1px; }
@@ -2552,6 +2555,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 :root[data-theme="doux"] :is(.danger, [role="alert"]) { color: var(--danger) !important; background: var(--doux-orange) !important; border-color: var(--danger) !important; }
 :root[data-theme="doux"] :is(.visual.buddy, .visual > img.visual-picto, .sched-check, .photo-btn, .star-bar, .garden-btn, .clinic-canvas-wrap, .magic-url, .key-code) { background: var(--surface); }
 :root[data-theme="doux"] :is(.visual.buddy, .photo-btn, .star-bar, .garden-btn, .garden-btn:active, .skip-link, .clinic-tile, .clinic-life, .cab-patient, .wizard-dialog, .kid-modal, .echo-cue) { box-shadow: none; }
+:root[data-theme="doux"] :is(dialog, .kid-modal) { border: 2px solid var(--line-strong); } /* 11.19 : sans ombre, une fenêtre crème sur une page crème n'avait plus aucun bord */
 :root[data-theme="doux"] .garden-btn { background: var(--soft); color: var(--brand); }
 :root[data-theme="doux"] :is(.garden-ico, .garden-num) { color: var(--brand); }
 :root[data-theme="doux"] .kid-star { color: var(--muted); opacity: 1; }
