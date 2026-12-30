@@ -1,0 +1,5 @@
+image 16 · 353x745 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : un son enregistré démarre : durée 1.9 s
+À CÔTÉ : un son enregistré démarre : durée 1.9 s
