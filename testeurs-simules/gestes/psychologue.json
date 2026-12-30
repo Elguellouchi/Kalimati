@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "psychologue",
- "depuis": 12,
+ "depuis": 13,
  "gestes": [
   {
    "do": "toucher",
@@ -53,8 +53,40 @@
    "sens": "bas"
   },
   {
+   "do": "defiler",
+   "sens": "haut"
+  },
+  {
+   "do": "defiler",
+   "sens": "haut"
+  },
+  {
+   "do": "defiler",
+   "sens": "haut"
+  },
+  {
+   "do": "defiler",
+   "sens": "haut"
+  },
+  {
    "do": "toucher",
    "texte": "Comportements"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
   }
  ]
 }
