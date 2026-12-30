@@ -1,0 +1,4 @@
+image 07 · 390x664 · téléphone 1
+geste : {"do": "quitter_revenir"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : la page ne s'ouvre pas : Page.goto: WebKit encountered an internal error

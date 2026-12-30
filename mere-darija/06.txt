@@ -1,0 +1,12 @@
+image 06 · 390x664 · téléphone 1
+geste : {"do": "internet", "etat": "coupe"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : internet est coupé
+texte « الشبكة ديال ولدي واجدة » centre=(195,194)
+texte « دوسو على تصويرة باش تسمعو الكلمة. التصاور غادي يجيو من بعد. » centre=(195,247)
+texte « بنت ولا ولد؟ » centre=(195,316)
+bouton « بنت » centre=(346,364)
+bouton « ولد » centre=(294,364)
+texte « باش نقولو « فرحانة » ولا « فرحان ». » centre=(195,395)
+texte « 🍽️ ناكل ناكل » centre=(310,510)
+bouton « وريني الشبكة » centre=(195,631)

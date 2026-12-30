@@ -1,0 +1,2 @@
+07 request failed (WebKit encountered an internal error): http://127.0.0.1:4173/
+07 console error: Failed to load resource: WebKit encountered an internal error
