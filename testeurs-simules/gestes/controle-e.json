@@ -1,0 +1,104 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-e",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Orthophoniste"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "tenir",
+   "texte": "Ouvrir mon espace",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "+ Créer un dossier"
+  },
+  {
+   "do": "toucher",
+   "texte": "Surnom local de l’enfant"
+  },
+  {
+   "do": "ecrire",
+   "texte": "Pomme"
+  },
+  {
+   "do": "toucher",
+   "texte": "Code déjà utilisé par la famille"
+  },
+  {
+   "do": "ecrire",
+   "texte": "kali-7q4m"
+  },
+  {
+   "do": "toucher",
+   "texte": "Créer le dossier"
+  },
+  {
+   "do": "toucher",
+   "texte": "📋 Copier le code"
+  },
+  {
+   "do": "toucher",
+   "texte": "📥 J’ai reçu la fiche"
+  },
+  {
+   "do": "toucher",
+   "texte": "📂 Choisir un fichier"
+  },
+  {
+   "do": "fichier",
+   "nom": "Fiche-exemple-KALI-7Q4M-complete.json"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Objectifs"
+  },
+  {
+   "do": "toucher",
+   "texte": "Communication"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Aperçu"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Mon cabinet"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  }
+ ]
+}
