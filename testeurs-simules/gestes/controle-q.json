@@ -1,0 +1,93 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-q",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "toucher",
+   "texte": "Je veux"
+  },
+  {
+   "do": "retour"
+  },
+  {
+   "do": "toucher",
+   "texte": "Jeux"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "retour"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Progrès"
+  },
+  {
+   "do": "retour"
+  },
+  {
+   "do": "horloge",
+   "date": "2026-10-15T10:00:00"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Progrès"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "horloge",
+   "date": "2027-06-20T10:00:00"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "toucher",
+   "texte": "Ma journée"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Progrès"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  }
+ ]
+}
