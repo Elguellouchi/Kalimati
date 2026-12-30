@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 // test-darija-des-jeux.mjs — 11.19 (retour d'une orthophoniste, 30/12/2026) : les verbes et les phrases des jeux en vraie darija.
-// Trois passages, dans la fausse page : sans les nouveaux sons (rien ne doit changer pour l'enfant là où le son manque), avec tous les sons en
+// Plusieurs passages, dans la fausse page : avec les vrais sons rangés, sans les nouveaux sons (rien ne doit changer pour l'enfant là où le son manque), avec tous les sons en
 // lettres arabes, puis avec tous les sons en lettres latines. Les jeux sont vraiment ouverts ; le journal dit ce qui est entendu, et par quelle voix.
 // Node seul, sans dépendance. RACINE=/autre/copie essaie une autre version de l'application.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ICI = fileURLToPath(import.meta.url);
 const F = await import('./fausse-page-j.mjs');
-const { TEXTES_ATTENDUS } = await import('./attendent-leur-son.mjs');
 const { ROOT, journal, attendre, jusque, index, rejets } = F;
 const M = (f) => import(path.join(ROOT, f));
 const speech = await M('speech.js'); const S = await M('modules/section-i18n.js'); const E = await M('modules/ecran-arabe.js');
@@ -96,14 +96,37 @@ if (passage === 'avec') {
   await essai(`${ecriture} : B.12 et B.15 nomment la forme, sa couleur et sa taille en darija, accordées`, async () => {
     const orange = D.formeDarija('étoile', 'orange', '', false, 'avant'); assert.equal(orange, latin ? 'nejma limouniya' : 'نجمة ليمونية');
     assert.equal(D.formeDarija('rond', 'rouge', 'grand', true, 'avant'), latin ? 'dewwara 7mra kbira me9louba' : 'دوّارة حمرا كبيرة مقلوبة');
-    // « Triangle » attend son nouveau son (18e passage) : d'ici là, l'ancienne phrase reste entière. Le jour où il arrive, sa ligne part de la liste.
-    const attend = TEXTES_ATTENDUS.includes('موتلّات'); assert.equal(D.formeDarija('triangle', 'bleu', 'petit', true, 'avant'), attend ? 'avant' : latin ? 'motllat zre9 sghir me9loub' : 'موتلّات زرق صغير مقلوب');
+    assert.equal(D.formeDarija('triangle', 'bleu', 'petit', true, 'avant'), latin ? 'motllat zre9 sghir me9loub' : 'موتلّات زرق صغير مقلوب');
     const vues = await toutes('B.15', 'dr', 150, question, { niveau: 900 }); assert.ok(vues.length > 5); assert.ok(vues.every((v) => (latin ? !ARABE.test(v) : !LATIN.test(v))), String(vues.find((v) => (latin ? ARABE : LATIN).test(v))));
     const r = await entendre('B.15', 'dr'); assert.ok(r.dits.length && r.dits.every((x) => x.voix === 'dr'), JSON.stringify(r));
   });
   await essai(`${ecriture} : les réponses attendues par l'adulte sont en darija (C.9 en vidéo, G.1, G.7)`, async () => {
     const g7 = await toutes('G.7', 'dr', 200, texteDe); for (const x of D.G7_DR) for (const p of [x.papa, x.maman]) assert.ok(g7.some((v) => nu(v).includes(ecrit(p))), p[k]);
     for (const v of VERBS) assert.equal(AR.verbForAdult(v), D.VERBES_DR[v.id][k]);
+  });
+  finir();
+}
+
+// ---------- Les vrais sons, sans rien d'ajouté : chaque nouvelle phrase joue le son qu'Aziz a accepté (30/12/2026, 17e et 18e passages) ----------
+if (passage === 'vrais') {
+  const ecriture = process.env.ECRITURE; await langue('dr', ecriture); const { askLine } = await M('modules/jeux-outils.js'); const { createViews } = await M('modules/views.js');
+  const VALIDES = JSON.parse(readFileSync(path.join(ROOT, 'tools/sons-valides.json'), 'utf8'));
+  const LETTRE = /\p{L}/u; // au premier toucher, l'application réveille le téléphone avec un texte vide : ce n'est pas une parole
+  const ecoute = async (geste) => { speech.stopSpeaking(); await attendre(2); journal.length = 0; F.avancerHeure(2000); geste(); await jusque(() => journal.some((x) => LETTRE.test(x.texte)), 600); let n = -1; while (n !== journal.length) { n = journal.length; await attendre(40); } return journal.filter((x) => LETTRE.test(x.texte)); };
+  const touche = (bouton) => ecoute(() => bouton.click());
+  const acceptes = (dits, quoi) => { assert.ok(dits.length, `${quoi} : muet`); for (const x of dits) assert.ok(x.voix === 'dr' && VALIDES[x.id], `${quoi} : ${JSON.stringify(x)}`); };
+  await essai(`${ecriture} : C.9 (45 questions), L.6 (6 demandes) et « triangle » jouent les sons acceptés`, async () => {
+    const pool = D.verbesPrets(VERBS); assert.equal(pool.length, 45);
+    for (const v of pool) { const q = askLine(exTx(`Qui ${AR.verbLabel(v)} ?`, 'dr')); document.body.replaceChildren(q); const dits = await touche(q.querySelector('button')); acceptes(dits, v.id); assert.ok(memeTexte(dits, `شكون ${D.VERBES_DR[v.id][0]}`), v.id); }
+    for (const p of D.DEMANDES_DR) { const q = askLine(D.ecritEnDarija(p)); document.body.replaceChildren(q); const dits = await touche(q.querySelector('button')); acceptes(dits, p[0]); assert.deepEqual(dits.map((x) => x.id), [idDe(p[0])], 'la phrase entière, en un seul son'); }
+    for (const mot of ['triangle', D.formeDarija('triangle', 'bleu', 'petit', false, 'avant')]) { const dits = await ecoute(() => speech.sayWordIn(mot, 'dr')); assert.equal(dits[0]?.id, 'jeu-triangle', mot); assert.ok(VALIDES['jeu-triangle'] && dits.every((x) => x.voix === 'dr'), JSON.stringify(dits)); }
+  });
+  await essai(`${ecriture} : Parler, les phrases rapides touchées une par une, jamais la voix du téléphone`, async () => {
+    const etat = { parent: false, modeling: false, cards, cat: 'base', lang: 'dr', twin: null, cols: 4, strip: [], model: [], placeBoards: [], scenes: [] }; const vue = document.createElement('div'); document.body.replaceChildren(vue);
+    const app = new Proxy({ state: etat, nav: { state: etat }, photoUrls: new Map(), CORE_CAT: 'base', $: (s) => (/view/.test(s) ? vue : null), tappableCard: () => document.createElement('button'), label: (c) => c.ar || c.fr }, { get: (c, k) => (k in c ? c[k] : () => null), set: (c, k, v) => { c[k] = v; return true; } });
+    const rendu = createViews(app).renderTalk() || vue; const boutons = [...rendu.querySelectorAll('button')].filter((x) => /rail-chip|ask-pill/.test(x.className)); const entendus = new Map();
+    for (const b of boutons) { const dits = await touche(b); assert.ok(dits.length && dits.every((x) => x.voix === 'dr'), `${b.textContent} : ${JSON.stringify(dits)}`); entendus.set(dits.map((x) => x.texte).join(' '), dits); }
+    for (const t of ['تسنى، كنوجد جملتي', 'غير كنضحك', 'شنو الإحساس ديالك؟', 'شنو بغيتي؟', 'شنو كاين']) { assert.ok(entendus.has(t), `« ${t} » : ${[...entendus.keys()]}`); acceptes(entendus.get(t), t); assert.equal(entendus.get(t).length, 1, 'en un seul son'); }
   });
   finir();
 }
@@ -172,12 +195,18 @@ await essai('Chaque phrase du tableau se dit en entier quand ses sons sont là',
   const sons = new Set([...Object.values(index.dr), ...TEXTES].map(nu));
   for (const t of TEXTES) assert.ok(morceauxDarija(t, (x) => (sons.has(nu(x)) ? x : null), []).every((x) => x.file), t);
 });
+await essai('Chaque nouveau texte a son vrai son, accepté par Aziz', () => {
+  const VALIDES = JSON.parse(readFileSync(path.join(ROOT, 'tools/sons-valides.json'), 'utf8')); const parTexte = new Set(Object.values(VALIDES).map(([t]) => nu(t)));
+  const reels = new Set(Object.values(index.dr).map(nu)); // une phrase entière, ou ses morceaux (« هيا » + « كتاكل »)
+  assert.deepEqual([...TEXTES, 'موتلّات'].filter((t) => !morceauxDarija(t, (x) => (reels.has(nu(x)) && parTexte.has(nu(x)) ? x : null), []).every((x) => x.file)), []);
+});
 const lancer = (env) => new Promise((ok) => {
   const p = spawn(process.execPath, [ICI], { env: { ...process.env, ...env } }); let s = ''; p.stdout.on('data', (x) => { s += x; }); p.stderr.on('data', (x) => { s += x; });
   p.on('close', (code) => { console.log(s.trim().replace(/\nBONS .*$/, '')); const m = /BONS (\d+) RATES (\d+)/.exec(s); bons += Number(m?.[1] || 0); if (!m || code) rates.push(`passage ${env.PASSAGE} ${env.ECRITURE || ''}`); ok(); });
 });
 const avec = JSON.stringify({ dr: NOUVEAUX }); const sans = JSON.stringify({ dr: Object.fromEntries(Object.keys(NOUVEAUX).map((id) => [id, null])) });
 await Promise.all([lancer({ PASSAGE: 'sans', SONS_EN_PLUS: sans }), lancer({ PASSAGE: 'avec', ECRITURE: 'arabe', SONS_EN_PLUS: avec }), lancer({ PASSAGE: 'avec', ECRITURE: 'latin', SONS_EN_PLUS: avec }),
+  ...['arabe', 'latin'].map((ECRITURE) => lancer({ PASSAGE: 'vrais', ECRITURE })),
   ...['arabe', 'latin'].map((ECRITURE) => lancer({ PASSAGE: 'un-manque', ECRITURE, SONS_EN_PLUS: JSON.stringify({ dr: { ...NOUVEAUX, [idDe(D.DEMANDES_DR[3][0])]: null } }) }))]);
 quitter(); assert.deepEqual(rejets.map(String), []);
 console.log(`\nDarija des jeux : ${bons} essais bons, ${rates.length} ratés.`);

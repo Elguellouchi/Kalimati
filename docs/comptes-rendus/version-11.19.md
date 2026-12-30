@@ -2,7 +2,7 @@
 
 **Préparée seulement, sur la branche `voix-dans-les-jeux`.** Rien n'est en ligne. Une mise en ligne demande un nouveau oui écrit d'Aziz.
 
-Partie de la 11.18 (`lot-1-reparations`, 51bfe80), qui n'est pas en ligne non plus.
+Partie de la 11.18 (`lot-1-reparations`, 51bfe80), en ligne sur le site depuis le 30 décembre à 18:48.
 
 La demande, le 30 décembre 2026 : une orthophoniste veut enregistrer les sons aussi dans les jeux. Son exemple : « شكون يصفق ». Des enfants le disent autrement chez eux.
 
@@ -15,7 +15,7 @@ La demande, le 30 décembre 2026 : une orthophoniste veut enregistrer les sons a
 - **Une voix par langue et par enfant.** « Parler » ne change pas.
 - **Les jeux de sons, de lettres et de syllabes gardent la voix de Kalimati** : le son est l'exercice. L'écran le dit à l'adulte.
 - **La sauvegarde** suit la même règle que les voix de « Parler » : la voix part seulement avec la case « Ajouter aussi les photos et les voix ». Rien n'entre dans la fiche du thérapeute.
-- **Les jeux parlent en vraie darija** : 45 verbes et 38 phrases, relus par Aziz. Chacun attend que son son soit enregistré et accepté. D'ici là, l'ancienne phrase reste, entière.
+- **Les jeux parlent en vraie darija** : 45 verbes et 38 phrases, relus par Aziz. Chacun a maintenant son son, enregistré et accepté.
 - **La page partagée d'un professionnel** se lit de droite à gauche en arabe et en darija. Elle n'a plus qu'un seul arabe, et son titre est en arabe.
 - **La fenêtre de la voix est plus nette** : « Arrêter » a un fond et un bord, chaque fenêtre a un bord visible, et la darija garde un seul mot pour le même geste.
 - **Cinq défauts vus par les testeurs simulés sont réparés** (partie « Défauts des testeurs simulés », plus bas). Le plus important : le dessin d'une carte grandit enfin avec elle.
@@ -28,12 +28,16 @@ La demande, le 30 décembre 2026 : une orthophoniste veut enregistrer les sons a
 | Vraie darija | `modules/darija-des-jeux.js`. Une question n'est jamais à moitié darija. |
 | Page partagée | `modules/impression.js` écrit le sens de lecture. `data-arabe="ecole"` donne un seul arabe aux pages des professionnels. |
 
-## Les sons du 17e passage
+## Les sons des 17e et 18e passages
 Aziz a écouté les 69 sons le 30 décembre à 18:48 : 66 acceptés, 3 à refaire.
 - **66 sons rangés**, chacun avec l'essai qu'il a choisi : 52 nouveaux, 2 anciens remplacés (vélo, puzzle) et 12 anciens confirmés. Comparés à la page d'écoute, image audio par image audio : 66 sur 66 identiques, sur 3 978 images. Aucun réencodage ; seul le volume est réglé, par pas sans perte.
-- **« Il se coiffe » et « Papa demande : On dort ? »** gardent leur ancienne phrase, entière, avec sa voix enregistrée.
-- **« Triangle »** : l'ancien son est refusé, donc retiré. En attendant, aucun jeu en darija ne propose ce mot seul. « Triangle bleu », « petit triangle vert » et les autres se disent avec leur ancienne phrase, enregistrée. La voix du téléphone ne le dit dans aucun jeu.
 - **Pourquoi ces trois-là, d'après la mesure** (il ne l'a pas dit) : le « ط » de « كيمشط » fondait dans le mot suivant ; le premier « ن » de « ننعسو » était deux fois trop court ; le début de « موتلّات » était coupé. La consigne donnée à la voix a changé pour chacun.
+
+Aziz a écouté les 9 sons du 18e passage le 30 décembre à 19:55 : les 9 acceptés, aucun à refaire. Les trois refaits, « ماما كتسول: نخرجو؟ », et cinq phrases de « Parler » qui n'avaient aucun son.
+- **9 sons rangés**, chacun avec l'essai choisi. 9 sur 9 identiques à la page d'écoute, sur 603 images audio.
+- **« Triangle » est revenu** dans les jeux en darija. Plus aucun mot n'attend son son.
+- **Les sons refusés n'existent plus dans l'application** : cherchés, octet par octet, dans les 3 965 sons.
+- **Chaque son joue là où l'enfant l'entend**, essayé dans les deux écritures : les 45 questions de C.9, les 6 demandes de L.6, « triangle » dans B.15, et les phrases rapides de « Parler », touchées une par une.
 
 ## Les causes
 - **Les verbes** : la table des verbes n'avait que l'arabe de l'école. La darija existait pour 17 verbes, sans être utilisée dans 15 cas.
@@ -76,14 +80,13 @@ Cas semblables, trouvés en cherchant :
 - **D'autres messages** bougeaient la page sans besoin : l'éditeur de carte et les paquets d'images.
 
 ## Exigences non faites et pourquoi
-- **4 sons sont à refaire** (18e passage) : « كيمشط شعرو », « بابا كيسول: ننعسو؟ », « ماما كتسول: نخرجو؟ » et « موتلّات » (triangle). **Tant que « triangle » n'a pas son nouveau son, cette version ne doit pas être publiée** : la liste `tools/attendent-leur-son.mjs` le dit.
 - **36 textes de la fenêtre** (n° 405 à 440), **31 écritures en lettres latines** (n° 441 à 471) et **7 phrases des réparations** (n° 472 à 478) attendent sa lecture.
 - **Deux écritures en lettres latines** diffèrent déjà dans l'application : « njma » et « nejma », « Murab3a » et « mrebba3 ». Une seule restera, après sa réponse.
 - **Les 8 autres défauts des testeurs simulés** sont proposés, pas décidés. Rien n'est fait.
 
 ## Défauts connus qui restent
 1. Dans les jeux, d'autres phrases restent en arabe de l'école : « ما اسمك؟ » (H.1), la météo (U.4), le repas (V.1 à V.3), et environ 150 textes en tout. Ils sont déjà dans le tableau « Arabe classique par écran », avec une proposition, et attendent la lecture d'Aziz.
-2. Dans C.9, un seul verbe sur 45 reste en arabe de l'école : « se coiffe », dont le son est à refaire.
+2. En lettres latines, trois boutons de « Parler » ne s'écrivent pas comme ils se disent : « Tsenna, kanwjed jomla dyali », « Hadi ghir de7ka » et « Wa 3fwan, ghlte ». C'était déjà là. En lettres arabes, l'écriture et le son sont pareils.
 3. Hors du cabinet, les écrans d'adulte mélangent encore la darija et l'arabe de l'école. C'était déjà là.
 4. L'objectif D.3 demande 3 chansons différentes. En arabe et en darija, il n'y en a que 2 : il ne peut pas être atteint. C'était déjà là en lettres arabes. En lettres latines, les 3 chansons étaient en français. Il faut écrire une troisième chanson, avec les mots d'Aziz.
 5. Un mot changé après « le » ou « la » en français, ou collé à un autre mot en darija, ne change pas dans la phrase. C'est voulu : la phrase serait fausse. L'adulte peut changer la phrase entière.
@@ -108,5 +111,4 @@ Cas semblables, trouvés en cherchant :
 Des navigateurs de type iPhone et Android, sur les machines de GitHub. **Aucun vrai téléphone, aucune vraie tablette, aucun vrai micro.** Le bouton « retour » d'Android, fenêtre ouverte, n'a pas été essayé. Aucun parent ni professionnel ne l'a essayé.
 
 ## Questions pour Aziz
-- Les 4 sons à refaire, après son écoute.
 - La mise en ligne, seulement quand il aura tout vu.

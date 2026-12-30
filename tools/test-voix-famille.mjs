@@ -45,12 +45,14 @@ const jeuEssai = () => h('div', {}, h('p', { class: 'ask' }, question, btn('🔊
   choiceBoard({ gameId: 'B.1', targetWord: bonMot, choices: [{ emoji: '⚽', label: bonMot, targetId: 'x-bon', correct: true }, { emoji: '🍎', label: 'pomme', targetId: 'x-pomme' }], cols: 2, praise: 'Bravo !', ...options }));
 REGISTRY['B.1'] = jeuEssai; REGISTRY['E.1'] = jeuEssai;
 const ouvrir = async (id = 'B.1') => { navigator.onLine = false; nav.openGoal(id); assert.ok(await jusque(() => vue.querySelector('.exercise-body')), `${id} s'ouvre`); await attendre(5); };
-const dire = async (texte) => { speech.stopSpeaking(); await attendre(2); journal.length = 0; await speech.speak(texte); await attendre(6); return entendu(); };
+// Une machine chargée met plus que quelques millisecondes (un rouge sur une trentaine de passages, le 30/12/2026) : on attend que plus rien ne bouge.
+const calme = async () => { const etat = () => `${journal.length}|${document.body.textContent}|${JSON.stringify(memoire())}`; let avant = ''; for (let pareil = 0, n = 0; pareil < 2 && n < 40; n += 1) { const la = etat(); pareil = la === avant ? pareil + 1 : 0; avant = la; await attendre(3); } };
+const dire = async (texte) => { speech.stopSpeaking(); await attendre(2); journal.length = 0; await speech.speak(texte); await attendre(6); await calme(); return entendu(); };
 const entendu = () => journal.map((x) => (x.voix === 'famille' ? `famille:${x.texte.replace('blob:', '')}` : x.voix.startsWith('téléphone') ? `téléphone:${x.texte}` : `kalimati:${x.texte}`));
 const boutonsVoix = () => vue.querySelectorAll('.voix-btn');
 const fenetre = () => document.body.querySelector('dialog');
 const bouton = (re, ou = fenetre()) => ou.querySelectorAll('button').find((b) => re.test(b.textContent));
-const toucher = async (b, ms = 8) => { assert.ok(b, 'le bouton existe'); F.avancerHeure(1000); b.click(); await attendre(ms); };
+const toucher = async (b, ms = 8) => { assert.ok(b, 'le bouton existe'); F.avancerHeure(1000); b.click(); await attendre(ms); await calme(); };
 const ouvrirFenetre = async () => { await toucher(boutonsVoix()[0]); assert.ok(await jusque(() => fenetre()), 'la fenêtre s’ouvre'); };
 const memoire = () => tables.get('settings')?.get(V.REGLAGE)?.value ?? tables.get('settings')?.get(V.REGLAGE) ?? {};
 const vider = async () => { nav.leave(); await db.setSetting(V.REGLAGE, {}); await V.chargerPhrases(); micro.taille = 4; micro.refus = ''; micro.prochain = 'papa'; micro.retard = 0; state.parent = true; question = 'شكون كيصفق؟'; bonMot = 'ballon'; options = {}; stopAllChoiceTimers(); await attendre(3); };

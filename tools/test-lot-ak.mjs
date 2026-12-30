@@ -109,7 +109,7 @@ const { exTx } = await import('../modules/ex-i18n.js');
 const { CATALOG: TOUT_LE_CATALOGUE, FUNCTIONS, GROUPS } = await import('../modules/catalog.js');
 // 11.07 : les mots de jeux relus par Aziz ont tous leur son depuis le 10e passage. Un mot qui l'attendrait encore serait dans la liste fermée.
 const CATALOG = TOUT_LE_CATALOGUE.filter((c) => !Object.values(ATTENDENT_LEUR_SON).includes(GAME_WORDS_DR[normWord(c.fr)]?.[0]));
-assert.deepEqual(TOUT_LE_CATALOGUE.filter((c) => !CATALOG.includes(c)).map((c) => c.fr).sort(), ['triangle'], 'mots de jeux qui attendent leur son'); // « triangle » : ancien son refusé à l'écoute le 30/12/2026
+assert.deepEqual(TOUT_LE_CATALOGUE.filter((c) => !CATALOG.includes(c)).map((c) => c.fr).sort(), [], 'mots de jeux qui attendent leur son');
 // Les deux listes disent la même chose : en darija, aucun jeu ne propose un mot qui attend son son (sinon la voix du téléphone le dirait).
 const { attendSonMot } = await import('../modules/catalog.js'); const { setActiveLang, getActiveLang } = await import('../modules/section-i18n.js');
 const langueAvant = getActiveLang(); setActiveLang('dr');

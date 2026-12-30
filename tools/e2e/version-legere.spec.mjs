@@ -11,6 +11,7 @@ import { HOME_TILE_TALK, visibleCards } from './support.mjs';
 import { ancienneVersion, ouvrirSite, publier, versionSuivante } from './site-compteur.mjs';
 
 const AVANT = 'e14fbbb'; // la 11.12, telle qu'elle est chez les familles
+const EN_LIGNE = '51bfe80'; // la 11.18, celle du site depuis le 30/12/2026
 const PROJETS = ['iphone-13-webkit', 'pixel-5-chromium'];
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(240_000);
@@ -27,7 +28,8 @@ test.beforeAll(async ({}, info) => {
   const ancienne = publier(`ancienne-${process.pid}`, { source: ancienneVersion(AVANT, path.join(os.tmpdir(), `kalimati-${AVANT}-${process.pid}`)) });
   const cassee = versionSuivante(legere, `cassee-${process.pid}`, '99.0', (lire, ecrire) => ecrire('app.js', 'throw new Error("version cassée, pour l’essai");'));
   const apercu = publier(`apercu-${process.pid}`, { mode: 'preview' });
-  dossiers = { legere, suivante, ancienne, cassee, apercu };
+  const enLigne = publier(`en-ligne-${process.pid}`, { source: ancienneVersion(EN_LIGNE, path.join(os.tmpdir(), `kalimati-${EN_LIGNE}-${process.pid}`)) });
+  dossiers = { legere, suivante, ancienne, cassee, apercu, enLigne };
 });
 test.afterAll(() => { for (const dossier of Object.values(dossiers || {})) fs.rmSync(dossier, { recursive: true, force: true }); });
 // Un navigateur avec une vraie mémoire, comme sur un téléphone. En navigation privée (la mémoire habituelle des essais), WebKit oublie ce qu'une
@@ -68,6 +70,11 @@ const uneSeuleVersion = async (page, dossier) => {
   }))), ['./', 'app.js', 'modules/version.js', 'modules/pause.js', 'modules/demarrage.js', 'style.css']);
   for (const [nom, empreinte] of Object.entries(lus)) expect(empreinte, nom).toBe(createHash('sha256').update(fs.readFileSync(path.join(dossier, nom === './' ? 'index.html' : nom))).digest('hex'));
 };
+// Les sons et les images que la version d'avant n'a pas, ou pas avec les mêmes octets : eux seuls ont le droit d'être demandés, une fois chacun.
+const nouveaux = (avant, apres) => ['voix/dr', 'voix/fr', 'assets/mulberry', 'assets/emoji', 'assets/kalimati']
+  .flatMap((rayon) => fs.readdirSync(path.join(apres, rayon)).filter((nom) => /\.(mp3|svg)$/.test(nom)).map((nom) => `${rayon}/${nom}`))
+  .filter((f) => !fs.existsSync(path.join(avant, f)) || !fs.readFileSync(path.join(avant, f)).equals(fs.readFileSync(path.join(apres, f)))).sort();
+const mediasDemandes = () => demandes().filter((d) => /^voix\/.*\.mp3$|^assets\/(mulberry|emoji|kalimati)\/.*\.svg$|^paquets\/(sons|images)/.test(d)).sort();
 const carte = async (page, id, creer) => page.evaluate(async ({ id: nom, creer: neuve }) => {
   const db = await import(new URL('db.js', location.href).href);
   if (neuve) { const [modele] = await db.getAllCards(); await db.putCard({ ...modele, id: nom, fr: 'Carte de la famille', photo: null, audios: {}, hidden: false }); }
@@ -218,11 +225,35 @@ test('une famille en 11.12 : elle passe à la version légère sans redemander s
   await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter((nom) => /^kalimati-v/.test(nom)).join()).catch(() => ''), { timeout: 60_000 }).toBe('kalimati-v11-19');
   expect(await version(page)).toBe('v11.19');
   const apres = await site.compte({ calme: 2000 }); console.log('de la 11.12 à la 11.19, en tout :', JSON.stringify(apres));
-  expect(demandes().filter((d) => /^voix\/.*\.mp3$|^paquets\/(sons|images)/.test(d)), 'aucun son, aucune image').toEqual([]);
+  // Jusqu'à la 11.18, aucun son n'avait changé depuis la 11.12. La 11.19 en apporte : ceux-là seulement, une fois chacun, rien de ce que la famille a déjà.
+  expect(mediasDemandes(), 'seulement les sons nouveaux ou changés').toEqual(nouveaux(dossiers.ancienne, dossiers.legere));
   expect(await carte(page, 'e2e-famille')).toBe('Carte de la famille');
   await uneSeuleVersion(page, dossiers.legere);
   await page.close(); site.zero(); page = await ouvrir(); await site.compte({ calme: 1500 });
   expect(demandes().length, demandes().join(' ')).toBeLessThanOrEqual(3);
+});
+
+test('une famille en 11.18 : seuls les sons nouveaux arrivent, un son refusé laisse la place au nouveau, même sans internet', async () => {
+  const attendus = nouveaux(dossiers.enLigne, dossiers.legere); const sons = attendus.filter((f) => f.startsWith('voix/dr/'));
+  expect(attendus).toContain('voix/dr/jeu-triangle.mp3'); // l'ancien son de « triangle », refusé par Aziz le 30/12/2026, porte le même nom que le nouveau
+  site.dossier = dossiers.enLigne;
+  let page = await ouvrir(); await complet(page); await carte(page, 'e2e-famille', true); await page.close(); await site.compte({ calme: 1500 });
+  site.dossier = dossiers.legere; site.zero();
+  page = await ouvrir(); expect(await version(page)).toBe('v11.18'); await attendrePrete(page); await page.close();
+  page = await ouvrir(); await expect.poll(() => version(page).catch(() => ''), { timeout: 30_000 }).toBe('v11.19'); await complet(page);
+  const compte = await site.compte({ calme: 2000 }); console.log('de la 11.18 à la 11.19 :', JSON.stringify(compte));
+  expect(mediasDemandes(), 'seulement les sons nouveaux ou changés').toEqual(attendus);
+  await uneSeuleVersion(page, dossiers.legere); await page.close();
+  site.panne = () => 'coupe'; page = await ouvrir(); // sans internet
+  expect(await carte(page, 'e2e-famille')).toBe('Carte de la famille');
+  const lus = await page.evaluate(async (noms) => {
+    const speech = await import(new URL('speech.js', location.href).href); await speech.loadDefaultVoices();
+    const empreinte = async (adresse) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await (await fetch(adresse)).arrayBuffer())), (o) => o.toString(16).padStart(2, '0')).join('');
+    return { fichiers: Object.fromEntries(await Promise.all(noms.map(async (nom) => [nom, await empreinte(nom)]))), triangle: await empreinte(speech.defaultVoiceUrl({ id: 'essai', fr: 'x', ar: 'موتلّات' }, 'dr')) };
+  }, sons);
+  const publie = (nom) => createHash('sha256').update(fs.readFileSync(path.join(dossiers.legere, nom))).digest('hex');
+  expect(lus.fichiers).toEqual(Object.fromEntries(sons.map((nom) => [nom, publie(nom)])));
+  expect(lus.triangle, 'le mot « triangle » dit dans les jeux').toBe(publie('voix/dr/jeu-triangle.mp3'));
 });
 
 test('réseau coupé au milieu des paquets : l’application s’ouvre, puis finit ce qui manque, sans tout refaire', async () => {
