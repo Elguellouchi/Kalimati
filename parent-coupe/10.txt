@@ -1,0 +1,13 @@
+image 10 · 393x727 · téléphone 1
+geste : {"do": "toucher", "texte": "Continuer"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « ✕ » centre=(55,105)
+texte « 👧 Prénom & Entourage de votre enfant » centre=(196,186)
+texte « Ces prénoms personnalisent automatiquement les histoires sociales, les cartes de la famille et les bilans impr » centre=(196,251)
+bouton « 👧 Fille » centre=(72,311)
+bouton « 👦 Garçon » centre=(156,311)
+case « Prénom de l’enfant » centre=(196,388)
+case « Âge » centre=(196,465)
+case « Prénom sœur / frère » centre=(196,542)
+case « Sœur ou frère Les deux, ou pas précisé Une sœur Un frère » (valeur : Les deux, ou pas précisé) (choix : Les deux, ou pas précisé | Une sœur | Un frère) centre=(196,619)
+case « Ville » centre=(196,696)
