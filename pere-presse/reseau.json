@@ -2,12 +2,12 @@
  "testeur_simule": "pere-presse",
  "version": "v11.18",
  "navigateur": "chromium",
- "gestes_joues": 4,
+ "gestes_joues": 5,
  "arret": null,
  "essai_de_sortie": {
   "https://example.com/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://example.com/",
   "https://api.arasaac.org/": "refusée : Page.goto: net::ERR_NAME_NOT_RESOLVED at https://api.arasaac.org/"
  },
  "adresses_exterieures_demandees": {},
- "secondes": 10
+ "secondes": 13
 }
