@@ -1,0 +1,18 @@
+image 12 · 320x568 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « Langue : Français. Changer de langue » centre=(230,44)
+bouton « Toilettes, 0 sur 4 » centre=(49,117)
+bouton « Pause » centre=(129,117)
+bouton « Aide » centre=(209,117)
+bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(280,117)
+bouton « Parler Mes cartes et ma voix » centre=(82,170)
+bouton « Jeux Les jeux pour apprendre » centre=(238,170)
+bouton « Ma journée Ma routine du matin et du soir » centre=(82,322)
+bouton « Émotions Content, triste, fâché… » centre=(238,322)
+bouton « Maintenant : Faire ses devoirs 8 étapes · puis jouer / ranger sa chambre › » centre=(160,452)
+bouton « Accueil » centre=(30,532)
+bouton « Parler » centre=(81,532)
+bouton « Jeux » centre=(132,532)
+bouton « Ma journée » centre=(183,532)
+bouton « Émotions » centre=(237,532)
