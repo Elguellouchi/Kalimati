@@ -1,0 +1,404 @@
+{
+  "kind": "kalimati-followup",
+  "v": 1,
+  "code": "KALI-7Q4M",
+  "day": "2026-12-30",
+  "ageBand": null,
+  "totals": {
+    "trials": 0,
+    "scored": 0,
+    "plus": 0,
+    "prompt": 0,
+    "minus": 0,
+    "activeDays": 28,
+    "lastDay": "2026-12-30"
+  },
+  "autonomy": null,
+  "goals": [],
+  "days": [],
+  "intervenants": [],
+  "environments": [],
+  "prompts": {},
+  "routines": {
+    "logs": 0,
+    "autonomous": 0,
+    "reminded": 0,
+    "days": 0
+  },
+  "abc": {
+    "total": 24,
+    "last30": 11
+  },
+  "ortho": {
+    "total": 77,
+    "last30": 41,
+    "mlu": null,
+    "detail": {
+      "v": 1,
+      "journal": true,
+      "langue": "fr",
+      "compare": true,
+      "sansRelecture": true,
+      "semaines": [
+        {
+          "week": "2026-W46",
+          "jours": 7,
+          "enfant": 14,
+          "adulte": 7,
+          "mots": 5
+        },
+        {
+          "week": "2026-W47",
+          "jours": 7,
+          "enfant": 14,
+          "adulte": 7,
+          "mots": 5
+        },
+        {
+          "week": "2026-W48",
+          "jours": 7,
+          "enfant": 14,
+          "adulte": 7,
+          "mots": 5
+        },
+        {
+          "week": "2026-W49",
+          "jours": 7,
+          "enfant": 26,
+          "adulte": 11,
+          "mots": 9
+        },
+        {
+          "week": "2026-W50",
+          "jours": 7,
+          "enfant": 42,
+          "adulte": 16,
+          "mots": 10
+        },
+        {
+          "week": "2026-W51",
+          "jours": 7,
+          "enfant": 35,
+          "adulte": 14,
+          "mots": 9
+        },
+        {
+          "week": "2026-W52",
+          "jours": 7,
+          "enfant": 47,
+          "adulte": 17,
+          "mots": 10
+        },
+        {
+          "week": "2026-W53",
+          "jours": 3,
+          "enfant": 15,
+          "adulte": 6,
+          "mots": 8
+        }
+      ],
+      "maintenant": {
+        "jours": 28,
+        "enfant": 159,
+        "adulte": 61,
+        "mots": 10
+      },
+      "avant": {
+        "jours": 28,
+        "enfant": 56,
+        "adulte": 28,
+        "mots": 5
+      },
+      "fonctions": {
+        "demande": {
+          "enfant": 75,
+          "adulte": 37
+        },
+        "refus": {
+          "enfant": 15,
+          "adulte": 7
+        }
+      },
+      "situations": {
+        "mand": {
+          "seul": 3,
+          "aide": 2
+        },
+        "refusal": {
+          "seul": 2,
+          "aide": 2
+        },
+        "tact": {
+          "seul": 2,
+          "aide": 3
+        }
+      },
+      "types": {
+        "person": 2,
+        "verb": 1,
+        "noun": 2,
+        "adj": 1,
+        "social": 4
+      },
+      "mots": {
+        "famille": 1,
+        "nouveaux": 5,
+        "top": [
+          {
+            "id": "c-base-encore",
+            "n": 34
+          },
+          {
+            "id": "c-boire-eau",
+            "n": 33
+          },
+          {
+            "id": "c-base-je-veux",
+            "n": 28
+          },
+          {
+            "id": "c-base-fini",
+            "n": 15
+          },
+          {
+            "id": "c-base-non",
+            "n": 15
+          },
+          {
+            "id": "c-actions-jouer",
+            "n": 14
+          },
+          {
+            "id": "c-personnes-maman",
+            "n": 14
+          },
+          {
+            "id": "c-base-aide-moi",
+            "n": 13
+          },
+          {
+            "id": "c-manger-pain",
+            "n": 7
+          }
+        ]
+      },
+      "phrases": {
+        "n": 28,
+        "moyenne": 2.5,
+        "max": 3
+      },
+      "sons": [
+        {
+          "son": "/m/",
+          "place": "debut",
+          "exact": 14,
+          "approx": 0,
+          "prompt": 0,
+          "fail": 0
+        },
+        {
+          "son": "/b/",
+          "place": "milieu",
+          "exact": 0,
+          "approx": 14,
+          "prompt": 0,
+          "fail": 0
+        },
+        {
+          "son": "/m/",
+          "place": "fin",
+          "exact": 14,
+          "approx": 0,
+          "prompt": 0,
+          "fail": 0
+        },
+        {
+          "son": "/b/",
+          "place": "debut",
+          "exact": 0,
+          "approx": 0,
+          "prompt": 14,
+          "fail": 0
+        },
+        {
+          "son": "/m/",
+          "place": "milieu",
+          "exact": 0,
+          "approx": 0,
+          "prompt": 0,
+          "fail": 7
+        }
+      ],
+      "mesures": [
+        {
+          "day": "2026-12-10",
+          "type": "baseline",
+          "lieu": "maison",
+          "activite": "repas",
+          "secondes": 600,
+          "enfant": 7,
+          "adulte": 2,
+          "mots": 3
+        },
+        {
+          "day": "2026-12-27",
+          "type": "intervention",
+          "lieu": "maison",
+          "activite": "repas",
+          "secondes": 600,
+          "enfant": 12,
+          "adulte": 3,
+          "mots": 3
+        }
+      ]
+    }
+  },
+  "atec": null,
+  "brief": {
+    "v": 1,
+    "weeks": [
+      {
+        "week": "2026-W46",
+        "activeDays": 3,
+        "trials": 0,
+        "plus": 0,
+        "prompt": 0,
+        "minus": 0,
+        "difficult": 5,
+        "prompts": {
+          "verbal": 0,
+          "gestuel": 0,
+          "partiel": 0,
+          "physique": 0,
+          "appli": 0
+        }
+      },
+      {
+        "week": "2026-W47",
+        "activeDays": 4,
+        "trials": 0,
+        "plus": 0,
+        "prompt": 0,
+        "minus": 0,
+        "difficult": 5,
+        "prompts": {
+          "verbal": 0,
+          "gestuel": 0,
+          "partiel": 0,
+          "physique": 0,
+          "appli": 0
+        }
+      },
+      {
+        "week": "2026-W48",
+        "activeDays": 3,
+        "trials": 0,
+        "plus": 0,
+        "prompt": 0,
+        "minus": 0,
+        "difficult": 4,
+        "prompts": {
+          "verbal": 0,
+          "gestuel": 0,
+          "partiel": 0,
+          "physique": 0,
+          "appli": 0
+        }
+      },
+      {
+        "week": "2026-W49",
+        "activeDays": 4,
+        "trials": 0,
+        "plus": 0,
+        "prompt": 0,
+        "minus": 0,
+        "difficult": 6,
+        "prompts": {
+          "verbal": 0,
+          "gestuel": 0,
+          "partiel": 0,
+          "physique": 0,
+          "appli": 0
+        }
+      },
+      {
+        "week": "2026-W50",
+        "activeDays": 3,
+        "trials": 0,
+        "plus": 0,
+        "prompt": 0,
+        "minus": 0,
+        "difficult": 3,
+        "prompts": {
+          "verbal": 0,
+          "gestuel": 0,
+          "partiel": 0,
+          "physique": 0,
+          "appli": 0
+        }
+      },
+      {
+        "week": "2026-W51",
+        "activeDays": 3,
+        "trials": 0,
+        "plus": 0,
+        "prompt": 0,
+        "minus": 0,
+        "difficult": 4,
+        "prompts": {
+          "verbal": 0,
+          "gestuel": 0,
+          "partiel": 0,
+          "physique": 0,
+          "appli": 0
+        }
+      },
+      {
+        "week": "2026-W52",
+        "activeDays": 5,
+        "trials": 0,
+        "plus": 0,
+        "prompt": 0,
+        "minus": 0,
+        "difficult": 4,
+        "prompts": {
+          "verbal": 0,
+          "gestuel": 0,
+          "partiel": 0,
+          "physique": 0,
+          "appli": 0
+        }
+      },
+      {
+        "week": "2026-W53",
+        "activeDays": 1,
+        "trials": 0,
+        "plus": 0,
+        "prompt": 0,
+        "minus": 0,
+        "difficult": 2,
+        "prompts": {
+          "verbal": 0,
+          "gestuel": 0,
+          "partiel": 0,
+          "physique": 0,
+          "appli": 0
+        }
+      }
+    ],
+    "marks": [
+      {
+        "day": "2026-12-06",
+        "kind": "repere_ecole"
+      }
+    ],
+    "tags28": {
+      "sommeil_dur": 4,
+      "moment_difficile": 6
+    },
+    "milestones": [],
+    "watch": [],
+    "focus": [],
+    "pinned": []
+  }
+}

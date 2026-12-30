@@ -1,19 +1,21 @@
 image 15 · 393x727 · téléphone 1
-geste : {"do": "toucher", "texte": "📤 Envoyer au thérapeute"}
+geste : {"do": "toucher", "texte": "💾 Enregistrer le fichier"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : p « Touchez « Envoyer au thérapeute » (ou enregistrez  »
+À CÔTÉ : toucher reçu par : button « 💾 Enregistrer le fichier »
+À CÔTÉ : toucher reçu par : a «  »
+À CÔTÉ : fichier rangé dans Téléchargements : kalimati-fiche-KALI-7Q4M-2026-12-30.json
 bouton « Langue : Français. Changer de langue » centre=(294,44)
 bouton « Réglages parent » centre=(84,110)
 bouton « Toilettes, 0 sur 4 » centre=(70,160)
 bouton « Mode parent ouvert : toucher pour verrouiller » centre=(157,160)
 bouton « Sauvegarde · jamais » centre=(244,110)
-bouton « 💾 Enregistrer le fichier » centre=(118,244)
-texte « ✅ Fiche prête : 0 objectif(s), 0 essai(s) noté(s), tranche d’âge non renseignée. » centre=(196,305)
-bouton « 👀 Voir les mots envoyés » centre=(196,356)
-texte « Touchez « Envoyer au thérapeute » (ou enregistrez le fichier). » centre=(196,407)
-texte « 🔐 Sauvegarde chiffrée » centre=(199,476)
-texte « La sauvegarde est chiffrée avec la clé de ce téléphone. Gardez la clé : elle sert à ouvrir la sauvegarde sur u » centre=(199,522)
-bouton « 🔐 Exporter la sauvegarde chiffrée » centre=(160,582)
+bouton « 💾 Enregistrer le fichier » centre=(118,215)
+texte « ✅ Fiche prête : 0 objectif(s), 0 essai(s) noté(s), tranche d’âge non renseignée. » centre=(196,276)
+bouton « 👀 Voir les mots envoyés » centre=(196,327)
+texte « Kalimati a donné ce fichier au téléphone : kalimati-fiche-KALI-7Q4M-2026-12-30.json Vérifiez qu’il est bien là » centre=(196,424)
+texte « 🔐 Sauvegarde chiffrée » centre=(199,539)
+texte « La sauvegarde est chiffrée avec la clé de ce téléphone. Gardez la clé : elle sert à ouvrir la sauvegarde sur u » centre=(199,584)
+bouton « 🔐 Exporter la sauvegarde chiffrée » centre=(160,644)
 bouton « Accueil » centre=(36,690)
 bouton « Parler » centre=(100,690)
 bouton « Jeux » centre=(164,690)
