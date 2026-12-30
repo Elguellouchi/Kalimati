@@ -2,12 +2,12 @@
  "testeur_simule": "psychologue",
  "version": "v11.15",
  "navigateur": "webkit",
- "gestes_joues": 8,
+ "gestes_joues": 11,
  "arret": null,
  "essai_de_sortie": {
   "https://example.com/": "refusée : Page.goto: Error resolving “example.com”: Temporary failure in name resolution",
   "https://api.arasaac.org/": "refusée : Page.goto: Error resolving “api.arasaac.org”: Temporary failure in name resolution"
  },
  "adresses_exterieures_demandees": {},
- "secondes": 23
+ "secondes": 25
 }
