@@ -1,0 +1,26 @@
+name: Rangement du téléphone qui ne répond plus (essai)
+# Branche d'essai, à ne jamais fusionner. Ne publie rien, n'écrit rien. N'ouvre jamais le vrai site.
+on:
+  push:
+    branches: [controle-armoire-muette]
+permissions:
+  contents: read
+jobs:
+  essai:
+    name: ${{ matrix.cas }} ${{ matrix.type }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cas: [rien-ligne, medias-ligne, medias-avion, tout-ligne, tout-avion]
+        type: [iphone-13-webkit, pixel-5-chromium]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit chromium
+      - run: npx playwright test tools/e2e/armoire-muette.spec.mjs --project=${{ matrix.type }} --retries=0 --trace off --reporter=line
+        env: { CAS: "${{ matrix.cas }}" }
