@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-coupe",
- "depuis": 22,
+ "depuis": 26,
  "gestes": [
   {
    "do": "tenir",
@@ -110,8 +110,28 @@
    "etat": "revenu"
   },
   {
+   "do": "glisser",
+   "x1": 196,
+   "y1": 610,
+   "x2": 196,
+   "y2": 360
+  },
+  {
+   "do": "toucher",
+   "texte": "Enregistrer le fichier"
+  },
+  {
    "do": "telephone",
    "n": 2
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Sauvegarde"
   }
  ]
 }
