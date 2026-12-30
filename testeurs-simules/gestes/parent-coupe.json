@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-coupe",
- "depuis": 19,
+ "depuis": 21,
  "gestes": [
   {
    "do": "tenir",
@@ -84,6 +84,14 @@
   {
    "do": "defiler",
    "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "📥 Télécharger ma clé"
+  },
+  {
+   "do": "toucher",
+   "texte": "🚀 Activer Kalimati"
   }
  ]
 }
