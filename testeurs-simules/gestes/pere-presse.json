@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "pere-presse",
- "depuis": 24,
+ "depuis": 25,
  "gestes": [
   {
    "do": "toucher",
@@ -100,6 +100,30 @@
   {
    "do": "toucher",
    "texte": "Enregistrer la carte"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "toucher",
+   "texte": "Doudou"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent verrouillé",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Doudou"
   }
  ]
 }
