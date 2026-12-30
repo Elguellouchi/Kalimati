@@ -1,6 +1,6 @@
 # Version 11.18 — Lot 1 : réparer ce qui trompe
 
-**Préparée seulement, sur la branche `lot-1-reparations`.** Rien n'est en ligne. Une mise en ligne demande un nouveau oui écrit d'Aziz.
+**Sur TestFlight depuis le 30 décembre, 18 h 03 (heure UTC), numéro 1118.23.** Aziz a dit : « Oui, envoie-la ». Elle est pour les testeurs internes seulement. Le site, l'App Store et Android n'ont pas changé. Une mise en ligne demande un nouveau oui écrit d'Aziz.
 
 Partie de la 11.15 (`site-cloudflare`, c0d46db). Les numéros 11.16 et 11.17 restent réservés au secours.
 
@@ -122,7 +122,15 @@ Côté enfant, rien d'autre que 1.e, 1.i, 1.l et 1.m ne change. Aucun rouge, auc
 - Passage complet avec le point 1.m (0c52356b) : 1 247 essais bons, 1 rouge, 4 pas lancés à cause de lui. Le rouge est l'essai fragile « famille installée depuis Vercel ». Il s'arrête en ouvrant l'ancienne 11.12, serveur arrêté : la page de la 11.12 n'arrive pas en 60 secondes. Rouge deux fois sur huit passages ce jour-là, toujours au même endroit. La cause n'est pas trouvée. Cette partie de Kalimati (la copie gardée pour marcher sans internet) a été réécrite depuis la 11.12.
 - Passage complet final, avec la phrase 294 (0a1eb4a3) : 1 243 essais bons, 1 rouge, 8 pas lancés à cause de lui. Ces 8 essais étaient bons sur 0c52356b, et seul un mot a changé depuis. Le rouge est le second essai fragile, `version-legere` : toute première visite, rechargée aussitôt, type iPhone, plus de 5 secondes. Rouge deux fois sur neuf passages ce jour-là.
 - **Mesuré à part, pour savoir si le lot 1 en est la cause : non.** 144 premières ouvertures de la 11.15 et 144 du lot 1, tour à tour, sur trois machines : 1,9 seconde au milieu pour les deux. La plus lente : 4,9 secondes pour la 11.15, 3,9 pour le lot 1. L'attente suit la lenteur de la machine. L'essai refuse au-delà de 5 secondes. À surveiller.
-- Constructions iPhone et Android : bonnes, avec le point 1.m (0c52356b). Rien n'est envoyé aux magasins.
+- Passages sur la version envoyée (51bfe802, même application que 0a1eb4a3). Le premier : 1 249 essais bons, 1 rouge, 2 pas lancés à cause de lui. Le second, au moment de l'envoi : **1 252 essais bons, aucun rouge**, six machines.
+- **Le rouge du premier passage est à comprendre avant une mise en ligne sur le site.** Une famille ouvre encore l'ancienne 11.12 dans Safari. La nouvelle version arrive et se prépare. La famille ferme, puis rouvre : la page reste sans s'ouvrir plus de trois minutes. C'est `version-legere`, ligne 208 : une fois sur 32 pour le type iPhone, dans les 40 derniers passages lus.
+- **Le lot 1 n'en est pas la cause.** Le même jour, la 11.15 seule s'est arrêtée au même moment, sur un autre essai (`demenagement-cloudflare`, ligne 130, type iPhone). Le lot 1 n'a pas touché cette partie. La cause n'est pas trouvée. L'application iPhone n'a pas ce mécanisme : elle se met à jour par l'App Store.
+- Constructions iPhone et Android : bonnes, avec le point 1.m (0c52356b).
+
+## Envoi sur TestFlight (30 décembre)
+- Copie de secours : `sauvegarde-ios-testflight-avant-11.18` = c0d46db (11.15, numéro 1115.22).
+- `ios-testflight` avancé à 51bfe802 à 16 h 59, sans forcer. Aucun Mac libre chez GitHub pendant 50 minutes : trois demandes annulées sans avoir commencé. La quatrième a construit la version. Apple a reçu le fichier à 18 h 03.
+- Pas vu : la fin de la préparation chez Apple, ni l'installation sur un vrai iPhone.
 
 ## Images avant et après
 - 62 vues, avant et après, sur un petit (360 × 640) et un grand téléphone (402 × 874). Branche `images-lot-1`, faite par la branche de contrôle `controle-images-lot-1`, jamais fusionnée.
