@@ -152,6 +152,8 @@ ok('La même page passe du latin à l’arabe et au français, sans rien perdre'
   assert.equal(await lire('p', 'شنو هادا؟'), 'Chno hada\u00a0?', '« ? » ne passe pas seul à la ligne');
   assert.equal(await lire('p', '« التفاح » ومن بعد'), '«\u00a0T-\u2060teffa7\u00a0» w mn be3d', 'les guillemets restent avec leur mot');
   assert.equal(await lire('h2', 'كنشوف'), 'Kanchouf', 'un titre a sa majuscule');
+  assert.equal(await lire('button', 'نحلو'), 'N7ellou', 'un bouton aussi');
+  for (const code of ['KALI-7Q4M', 'ecrire@l-exemple.ma']) assert.equal(await lire('p', code), code, 'un code ou une adresse se copie sans signe invisible');
   assert.equal(await lire('p', 'baba kaysewwel : « nle3bo ? »'), 'Baba kaysewwel\u00a0: «\u00a0nle3bo\u00a0?\u00a0»', 'une phrase écrite à la main aussi');
   { // Un morceau en gras au milieu d'une phrase, et l'invite de la barre vide de Parler, montrée par la feuille de style.
     const x = document.createElement('p'); const gras = document.createElement('b'); gras.append('هاد الليلة'); x.append('ولدك يقدر يقول', gras); x.setAttribute('data-invite', 'لمسو تصويرة باش نبداو');
@@ -172,6 +174,11 @@ ok('La même page passe du latin à l’arabe et au français, sans rien perdre'
     const vu = ecran.texteEcran(t); if (vu.endsWith(` ${c.fr}`)) restes.push(vu);
   }
   assert.deepEqual(restes, []);
+  // La darija écrite à la main avant la 11.21 reste : la table des écrans y voyait du français et mettait l'arabe de l'école (« Nakoul » → « Aakol »).
+  const { DEJA_EN_DARIJA } = await M('modules/section-i18n-dr-latin.js'); assert.ok(DEJA_EN_DARIJA.length > 80);
+  assert.deepEqual([...DEJA_EN_DARIJA, 'nakoul', '🏠 Dar w lbas', 'Nghsel 3on9i w idiya w kerchi', 'Nmse7 b l papier'].filter((t) => ecran.texteEcran(t) !== t), []);
+  assert.equal(ecran.texteEcran('Manger'), 'Nakoul', 'le français, lui, s’écrit en darija');
+  assert.equal(ecran.texteEcran('Darija'), 'Darija', 'le bouton de langue ne s’élargit pas (« D-darija »)');
   ok(`${CATALOG.length} mots de jeux glissés dans quatre phrases : jamais le mot français`);
 }
 

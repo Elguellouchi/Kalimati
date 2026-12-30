@@ -143,7 +143,7 @@ await check('A15-31 : en lettres latines, un mot qui manque fait passer toute la
   for (const g of [...GROUPS, ...FUNCTIONS]) { const mot = g.label.toLowerCase(); const dit = exTx(`Montre-moi ${mot}`, 'dr'); assert.ok(!dit.includes(mot) && !(LATIN.test(dit) && /[\u0600-\u06FF]/.test(dit)), dit); }
   assert.equal(langues.getDarijaScript(), 'latin', 'le choix de la famille est remis');
   // 11.21 : les lettres à poser sont arabes dans les deux écritures ; le mot demandé est donc en darija, plus en français.
-  assert.equal(exTx('Écris le mot : eau', 'dr'), `Nketbou lkelma : ${displayWord('eau', 'dr', 'latin')}`);
+  assert.equal(exTx('Écris le mot : eau', 'dr'), `Nketbou l-kelma : ${displayWord('eau', 'dr', 'latin')}`);
   assert.ok(!/ eau$/.test(exTx('Écris le mot : eau', 'dr')));
   enLangue('fr');
 });

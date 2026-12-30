@@ -198,6 +198,8 @@ export async function trialsOf(page, goalId) {
 // 11.21 : en darija écrite en lettres latines, un mot en lettres latines n'est plus une preuve de français. Le lecteur rend « vrai » si :
 // l'écran pouvait encore écrire ce texte en darija, un mot est resté en lettres arabes (une lettre ou une syllabe à lire a le droit d'y être),
 // un petit mot du français est là, qu'aucun mot de la darija n'écrit pareil, ou un nom français que les jeux savent écrire autrement (« … m3a lunettes »).
+// En lettres latines, l'écran colle « l- » à son mot (signe invisible U+2060) pour qu'il ne finisse jamais une ligne. Le reste du texte est comparé tel quel.
+export const texteColle = (texte) => new RegExp(`^\\s*${texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/-/g, '-\u2060?').replace(/\s+/g, '\\s+')}\\s*$`);
 export const poserLecteurLatin = (page, { arabeAdmis = false } = {}) => page.evaluate(async (admis) => {
   const [{ texteEcran }, { chargerEcritureLatine }] = [await import('/modules/ecran-arabe.js'), await import('/modules/ecriture-latine.js')];
   await chargerEcritureLatine();
