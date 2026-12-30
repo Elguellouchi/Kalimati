@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "parent-rouge-vert",
- "depuis": 25,
+ "depuis": 29,
  "gestes": [
   {
    "do": "toucher",
@@ -115,6 +115,27 @@
   {
    "do": "toucher",
    "texte": "Carnet du jour"
+  },
+  {
+   "do": "choisir",
+   "texte": "Filtrer par élément",
+   "option": "Moment difficile"
+  },
+  {
+   "do": "choisir",
+   "texte": "Période",
+   "option": "Tout le carnet"
+  },
+  {
+   "do": "toucher",
+   "texte": "Fermer"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "quitter_revenir"
   }
  ]
 }
