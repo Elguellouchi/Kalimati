@@ -14,6 +14,10 @@
    "n": 2
   },
   {
+   "do": "toucher",
+   "texte": "🥤 Boire"
+  },
+  {
    "do": "fenetre",
    "n": 2
   },
@@ -28,8 +32,8 @@
    "n": 2
   },
   {
-   "do": "chercher",
-   "texte": "Ajouter"
+   "do": "toucher",
+   "texte": "🥤 Boire"
   },
   {
    "do": "toucher",
@@ -48,16 +52,20 @@
    "texte": "Deux"
   },
   {
+   "do": "chercher",
+   "texte": "Enregistrer la carte"
+  },
+  {
    "do": "toucher",
    "texte": "Enregistrer la carte"
   },
   {
-   "do": "fenetre",
-   "n": 1
+   "do": "attendre",
+   "s": 1
   },
   {
-   "do": "chercher",
-   "texte": "Ajouter"
+   "do": "fenetre",
+   "n": 1
   },
   {
    "do": "toucher",
@@ -73,27 +81,40 @@
   },
   {
    "do": "ecrire",
-   "texte": "Un seul"
+   "texte": "Seul"
+  },
+  {
+   "do": "chercher",
+   "texte": "Enregistrer la carte"
   },
   {
    "do": "toucher",
    "texte": "Enregistrer la carte"
   },
   {
-   "do": "defiler",
-   "sens": "bas"
+   "do": "attendre",
+   "s": 2
   },
   {
    "do": "quitter_revenir"
   },
   {
-   "do": "toucher",
-   "texte": "Parler"
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
   },
   {
-   "do": "defiler",
-   "sens": "bas"
+   "do": "toucher",
+   "texte": "Parler",
+   "n": 2
+  },
+  {
+   "do": "toucher",
+   "texte": "🥤 Boire"
+  },
+  {
+   "do": "attendre",
+   "s": 1
   }
- ],
- "passage": 1798618768
+ ]
 }
