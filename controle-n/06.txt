@@ -1,10 +1,9 @@
 image 06 · 393x727 · téléphone 1
-geste : {"do": "ecrire", "texte": "Un très très long mot avec des accents éèà et شوكولاتة 🍫 pour voir si la carte tient"}
+geste : {"do": "attendre", "s": 1}
 la page elle-même ne défile pas (une partie peut défiler)
-texte « Nouvelle carte » centre=(196,61)
-texte « Aperçu et image » centre=(108,93)
-bouton « 🔍 Pictogramme (ARASAAC) » centre=(161,406)
-bouton « Retirer l'image de la carte » centre=(115,478)
-texte « Mots et lecture » centre=(104,539)
-case « Mot en français » (valeur : Un très très long mot avec des accents é) centre=(196,597)
-case « Petit texte sous le mot (ex. « Ma sœur ») » centre=(196,672)
+texte « Noté. Moment difficile » centre=(196,253)
+case « Un mot sur ce moment » centre=(196,328)
+texte « 140 caractères au plus » centre=(196,374)
+bouton « Enregistrer le mot » centre=(113,417)
+bouton « Non merci » centre=(257,417)
+bouton « Remplir l’ABC complet » centre=(196,467)
