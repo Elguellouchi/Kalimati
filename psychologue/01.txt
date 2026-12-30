@@ -1,0 +1,9 @@
+image 01 · 430x739 · téléphone 1
+geste : {"do": "toucher", "texte": "Pédopsychiatre ou psychologue"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « Plus tard » centre=(380,54)
+texte « Pédopsychiatre ou psychologue » centre=(215,148)
+texte « Dans quelle langue voulez-vous l’application ? » centre=(215,202)
+bouton « 🇫🇷 Français » centre=(215,286)
+bouton « 🇲🇦 Darija » centre=(215,358)
+bouton « 🌙 العربية » centre=(215,430)
