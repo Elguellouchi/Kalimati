@@ -262,7 +262,7 @@ function consigne(fr, langue, vars) {
     [/^Où y en a-t-il le plus \?$/, () => ({ dr: 'Fin kayn kter ?', dra: 'فين كاين كتر؟', ar: 'أين يوجد عدد أكبر؟' })],
     [/^(.+) moins (.+), combien il en reste \?$/, (x, y) => ({ dr: x + ' na9es ' + y + ', ch7al b9a ?', dra: x + ' ناقص ' + y + '، شحال بقى؟', ar: x + ' ناقص ' + y + '، كم بقي؟' })],
     [/^(.+) plus (.+), combien en tout \?$/, (x, y) => ({ dr: x + ' zayed ' + y + ', ch7al b koll ?', dra: x + ' زايد ' + y + '، شحال بالكل؟', ar: x + ' زائد ' + y + '، كم في المجموع؟' })],
-    [/^Écris le mot : (.+)$/, (x) => ({ dr: 'Nketbou lkelma : ' + x, dra: 'نكتبو الكلمة: ' + x, ar: 'نكتب الكلمة: ' + x })],
+    [/^Écris le mot : (.+)$/, (x) => ({ dr: 'Nketbou l-kelma : ' + x, dra: 'نكتبو الكلمة: ' + x, ar: 'نكتب الكلمة: ' + x })],
     [/^(.+)\. Qu’est-ce qu’on met \?$/, (x) => ({ dr: x + '. Chno kan7etto ?', dra: x + '. شنو كنحطو؟', ar: x + '. ماذا نضع؟' })],
     [/^On gagne (.+) étoiles, puis la récompense !$/, (x) => ({ dr: 'Kanrba7o ' + x + ' njom, w men ba3d lmo9ada !', dra: 'كنربحو ' + x + ' نجوم، ومن بعد المكافأة!', ar: 'نربح ' + x + ' نجمة، ثم المكافأة!' })],
   ];

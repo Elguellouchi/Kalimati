@@ -152,6 +152,8 @@ ok('La même page passe du latin à l’arabe et au français, sans rien perdre'
   assert.equal(await lire('p', 'شنو هادا؟'), 'Chno hada\u00a0?', '« ? » ne passe pas seul à la ligne');
   assert.equal(await lire('p', '« التفاح » ومن بعد'), '«\u00a0T-\u2060teffa7\u00a0» w mn be3d', 'les guillemets restent avec leur mot');
   assert.equal(await lire('h2', 'كنشوف'), 'Kanchouf', 'un titre a sa majuscule');
+  assert.equal(await lire('button', 'نحلو'), 'N7ellou', 'un bouton aussi');
+  for (const code of ['KALI-7Q4M', 'ecrire@l-exemple.ma']) assert.equal(await lire('p', code), code, 'un code ou une adresse se copie sans signe invisible');
   assert.equal(await lire('p', 'baba kaysewwel : « nle3bo ? »'), 'Baba kaysewwel\u00a0: «\u00a0nle3bo\u00a0?\u00a0»', 'une phrase écrite à la main aussi');
   { // Un morceau en gras au milieu d'une phrase, et l'invite de la barre vide de Parler, montrée par la feuille de style.
     const x = document.createElement('p'); const gras = document.createElement('b'); gras.append('هاد الليلة'); x.append('ولدك يقدر يقول', gras); x.setAttribute('data-invite', 'لمسو تصويرة باش نبداو');

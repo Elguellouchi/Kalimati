@@ -335,7 +335,7 @@ export const GOAL_DR = {
   'N.4': 'Njem3o l-adawat dyalna bla mossa3ada',
   'P.4': 'N3emmou : s-soura ↔ r-rsem',
   'Q.4': 'Nrebtou l-7rouf l-kbar b s-sghar',
-  'Q.5': 'N9raw ma9ati3 AR, AL, MAR, SOL',
+  'Q.5': 'N9raw ma9ati3 b7al ar, al, mar, sol',
   'Q.6': 'N9raw kelma w nel9aw s-soura dyalha',
   'Q.7': 'N9raw jemla 9sira m3a tswira',
   'R.4': 'N7esbou 6 7tta 20 7aja',
