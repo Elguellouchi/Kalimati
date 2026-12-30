@@ -2,12 +2,12 @@
  "testeur_simule": "grand-mere-voit-mal",
  "version": "v11.15",
  "navigateur": "webkit",
- "gestes_joues": 10,
+ "gestes_joues": 11,
  "arret": null,
  "essai_de_sortie": {
-  "https://example.com/": "refusée : Page.goto: Error resolving “example.com”: Temporary failure in name resolution",
-  "https://api.arasaac.org/": "refusée : Page.goto: Error resolving “api.arasaac.org”: Temporary failure in name resolution"
+  "https://example.com/": "refusée : Page.goto: Timeout 8000ms exceeded.",
+  "https://api.arasaac.org/": "refusée : Page.goto: Timeout 8000ms exceeded."
  },
  "adresses_exterieures_demandees": {},
- "secondes": 21
+ "secondes": 41
 }
