@@ -205,7 +205,7 @@ function printReport(logs, path) {
   const month = indicators(logs, daysBack(0, 30));
   const line = (label, a, b) => h('tr', {}, h('th', {}, label), h('td', {}, a), h('td', {}, b));
   const counts = Object.entries(PROTOCOLS).map(([id, label]) => [label, logs.filter((l) => l.protocol === id).length]);
-  const area = h('div', { class: 'print-area' }, h('div', { class: 'print-sheet ortho-print' },
+  const area = h('div', { class: 'print-area', 'data-arabe': 'ecole' }, h('div', { class: 'print-sheet ortho-print' },
     h('h1', {}, 'Bilan orthophonique'),
     h('p', {}, 'Prénom : ____________________'), // 11.07 (réponse 70) : à remplir à la main, jamais écrit par l'application
     h('p', {}, `Édité le ${new Date().toLocaleDateString('fr-FR')} avec Kalimati. Données notées par les adultes pendant les ateliers et relevées dans l’espace Parler.`),

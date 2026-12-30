@@ -68,7 +68,7 @@ function motsAMontrer(pro, changer, saisie) {
     const resultats = h('div', { class: 'row wrap esp-mots-resultats' });
     const chercher = h('input', { type: 'search', autocomplete: 'off', spellcheck: 'false', placeholder: 'Chercher un mot…', 'aria-label': 'Chercher un mot de Kalimati', value: saisie.mot || '' });
     const bouton = (id, oui) => h('button', {
-      type: 'button', class: 'esp-case', 'data-mot': id, 'aria-pressed': String(oui), disabled: !oui && choisis.length >= MAX_MOTS,
+      type: 'button', class: 'esp-case', 'data-mot': id, 'data-arabe': 'enfant', 'aria-pressed': String(oui), disabled: !oui && choisis.length >= MAX_MOTS,
       onclick: () => changer({ mots: oui ? choisis.filter((un) => un !== id) : [...choisis, id] }),
     }, nomDuMot(connus, id) || id);
     const montrer = () => {

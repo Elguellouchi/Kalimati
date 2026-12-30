@@ -269,7 +269,7 @@ const ou = (value) => (value === null || value === undefined ? '—' : value);
 function imprimerBilans(history) {
   const rows = [...history].reverse().map((e) => h('tr', {}, h('td', {}, e.day || '—'), h('td', {}, String(e.total)),
     ...ATEC_SECTIONS.map((sec) => h('td', {}, String(ou(e.scores[sec.id]))))));
-  return imprimerFeuille(h('div', { class: 'print-area atec-print' },
+  return imprimerFeuille(h('div', { class: 'print-area atec-print', 'data-arabe': 'ecole' },
     h('div', { class: 'print-sheet ortho-print' },
       h('h1', {}, `Bilan inspiré de l’ATEC (${dayKey()})`),
       h('p', {}, 'Prénom : ____________________'),

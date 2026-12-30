@@ -300,7 +300,7 @@ function printPeiReport(results, atecHistory, orthoLogs, abcLogs) {
   const doneCount = peiGoals.filter((g) => results.get(g.id)?.status === 'done').length;
   const progressCount = peiGoals.filter((g) => results.get(g.id)?.status === 'progress').length;
   const latestAtec = atecHistory.length ? atecHistory[atecHistory.length - 1] : null;
-  const area = h('div', { class: 'print-area pei-print' },
+  const area = h('div', { class: 'print-area pei-print', 'data-arabe': 'ecole' },
     h('div', { class: 'print-sheet ortho-print' },
       h('h1', {}, `Bilan de suivi PEI & ATEC (${dayKey()})`),
       h('p', {}, 'Prénom : ____________________'), // 11.07 (réponse 70) : à remplir à la main, jamais écrit par l'application

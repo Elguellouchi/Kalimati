@@ -1,9 +1,11 @@
 // ecran-arabe.js — Lot AE (v10.99) : applique texte-arabe.js à tout ce qui s'affiche, en darija et en arabe.
 // Dépendances : texte-arabe.js, word-lang.js, languages.js (écriture de la darija).
-// API exportée : wantsArabic, syncArabicScreen, arabicScreenReady, arabicText, sansHomonymes.
+// API exportée : wantsArabic, syncArabicScreen, arabicScreenReady, arabicText, arabicTextDans, sansHomonymes.
 // État partagé : un seul observateur de la page ; le texte d'origine de chaque morceau est gardé pour revenir en arrière.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-ae.mjs (moteur), tools/test-lot-al-a19.mjs, e2e « pas de français en darija ».
+// 11.19 : un élément marqué data-arabe="ecole" (page d'un professionnel) s'écrit en arabe de l'école seulement, même quand la famille a choisi la
+// darija : avant, la même page mélangeait les deux. Dedans, data-arabe="enfant" garde la langue de l'enfant (les mots qu'il a dits).
 // Un élément marqué translate="no" est laissé tel quel : lettres et syllabes qui SONT l'exercice, texte tapé par le parent.
 import { loadArabicTexts, toArabic, arabicTextsIncomplete, arabicTextsReady, hasFrench } from './texte-arabe.js';
 import { brancherTableArabe } from './locales.js';
@@ -26,6 +28,9 @@ export const wantsArabic = (lang) => lang === 'ar' || (lang === 'dr' && getDarij
 export const arabicText = (text, lang = current) => (wantsArabic(lang) ? toArabic(text, lang) : text);
 // Lot AL (A18-23) : cardWord (languages.js) sait ainsi si un mot de carte a sa traduction ici ; sinon l'écran montre le mot arabe de la carte.
 brancherTableArabe((fr) => arabicTextsReady() && hasFrench(toArabic(fr, 'ar')));
+// La langue écrite à cet endroit de la page, et un texte pour cet endroit.
+const langueIci = (el) => (current === 'dr' && el?.closest?.('[data-arabe]')?.getAttribute('data-arabe') === 'ecole' ? 'ar' : current);
+export const arabicTextDans = (el, text) => (wantsArabic(current) ? toArabic(text, langueIci(el)) : text);
 // Deux mots français peuvent n'en faire qu'un (balle et ballon : كورة). Dans un même jeu, l'enfant aurait
 // deux bonnes réponses : on n'en garde qu'un.
 // 11.07 (mot 13) : en darija c'est le mot DIT qui compte, aussi quand l'enfant lit des lettres latines (« guer3a » et « gar3a » : ڭرعة).
@@ -51,7 +56,7 @@ function paintText(node) {
   if (!value || !MOT_LATIN.test(value)) return;
   const parent = node.parentElement;
   if (skipped(parent)) return;
-  const to = toArabic(value, current);
+  const to = toArabic(value, langueIci(parent));
   if (to === value) { if (deja) { node.nodeValue = value; texts.delete(node); } return; }
   // Une option sans « value » vaut son texte : on garde la valeur d'origine pour le code qui la relit.
   if (parent.tagName === 'OPTION' && !parent.hasAttribute('value')) parent.setAttribute('value', parent.text);
@@ -67,7 +72,7 @@ function paintAttrs(el) {
     if (!ecrit || (deja && kept[name].lang === current)) continue;
     const value = deja ? kept[name].from : ecrit;
     if (el.closest('[translate="no"]')) continue;
-    const to = toArabic(value, current);
+    const to = toArabic(value, langueIci(el));
     if (to === ecrit) continue;
     kept[name] = { from: value, to, lang: current };
     attrs.set(el, kept);

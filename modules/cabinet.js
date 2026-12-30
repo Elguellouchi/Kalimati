@@ -86,7 +86,7 @@ function cabinetSkeleton() {
 }
 
 export function cabinetScreen({ parent = false, onClose = null } = {}) {
-  const root = h('div', { class: 'screen cabinet' });
+  const root = h('div', { class: 'screen cabinet', 'data-arabe': 'ecole' });
   if (!parent) {
     root.append(h('div', { class: 'screen locked' },
       h('p', { class: 'ask' }, '🔒 L’espace thérapeute est réservé aux adultes.'),
@@ -773,7 +773,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       ];
     })() : null;
 
-    const area = h('div', { class: 'print-area cabinet-print' },
+    const area = h('div', { class: 'print-area cabinet-print', 'data-arabe': 'ecole' },
       h('div', { class: 'print-sheet' },
         h('h1', {}, single ? `Fiche de suivi · ${single.code}` : `Bilan collectif du cabinet · ${dayKey()}`),
         single ? null : h('p', {}, `${records.length} dossier(s) · moyenne d’autonomie ${collectiveKpis(records).autonomy ?? '—'} % · objectifs atteints ${collectiveKpis(records).goalsDone}`),

@@ -7,9 +7,9 @@
 // API exportée : imprimerFeuille, imageEnDonnees.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-al-a08.mjs, tools/e2e/print.spec.mjs.
+// Tests : tools/test-lot-al-a08.mjs, tools/test-page-partagee.mjs, tools/e2e/print.spec.mjs.
 import { isNativeApp, nativeSaveFile } from './native-bridge.js';
-import { arabicText } from './ecran-arabe.js';
+import { arabicText, arabicTextDans } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { dayKey, escapeHtml } from './util.js';
 
@@ -52,7 +52,8 @@ table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #9
 .print-cell-word{font-weight:700}.print-cell-word-second,small,footer{font-size:12px;font-weight:400}
 .esp-ligne{border-top:1px solid #ccc;padding:5px 0;break-inside:avoid}.esp-ligne dd{margin:0}.esp-ligne dd>*{margin-inline-end:8px}.esp-ligne small{display:block}.esp-paire{display:block}td>*+*{margin-inline-start:6px}`; // 11.10 : page des deux espaces
 
-async function partager(area, titre) {
+async function partager(area, titreFr) {
+  const titre = arabicTextDans(area, titreFr); // 11.19 : le nom donné au fichier par WhatsApp est dans la langue de la feuille
   const copie = area.cloneNode(true);
   const originales = area.querySelectorAll('img');
   copie.querySelectorAll('img').forEach((img, i) => {
@@ -60,7 +61,8 @@ async function partager(area, titre) {
     img.removeAttribute('loading');
   });
   copie.removeAttribute('aria-hidden');
-  const page = `<!doctype html><html lang="${escapeHtml(document.documentElement.lang || 'fr')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(titre)}</title><style>${STYLE}</style></head><body>${copie.outerHTML}</body></html>`;
+  // 11.19 : la feuille partagée se lit de droite à gauche en arabe et en darija, comme l'écran. Sans « dir », le tableau et les phrases sortaient à l'envers.
+  const page = `<!doctype html><html lang="${escapeHtml(document.documentElement.lang || 'fr')}" dir="${document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(titre)}</title><style>${STYLE}</style></head><body>${copie.outerHTML}</body></html>`;
   const resultat = await nativeSaveFile(new File([page], `kalimati-feuille-${dayKey()}.html`, { type: 'text/html' }), { title: titre });
   if (resultat === 'failed') window.alert(arabicText('La feuille n’a pas pu être préparée. Réessayez dans un instant.'));
 }

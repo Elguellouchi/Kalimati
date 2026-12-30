@@ -2,7 +2,7 @@
 // Dépendances : util.js, impression.js, cabinet-psy.js, cabinet-ortho.js, cabinet-espaces.js, ex-abc.js.
 // API exportée : imprimerEspace.
 // État partagé : aucun. Journal erreurs : aucun (impression.js journalise ses refus).
-// Tests : tools/test-lot-am.mjs, tools/test-relecture-11.11.mjs.
+// Tests : tools/test-lot-am.mjs, tools/test-relecture-11.11.mjs, tools/test-page-partagee.mjs, tools/e2e/page-partagee.spec.mjs.
 // La feuille porte le code KALI, jamais le surnom local.
 import { h } from './util.js';
 import { imprimerFeuille } from './impression.js';
@@ -38,7 +38,7 @@ function pageOrtho(card) {
 
 export function imprimerEspace(role, record, card) {
   const titre = `${ESPACES[role].nom} · ${record.code}`;
-  void imprimerFeuille(h('div', { class: 'print-area cabinet-print esp-print' }, h('div', { class: 'print-sheet' },
+  void imprimerFeuille(h('div', { class: 'print-area cabinet-print esp-print', 'data-arabe': 'ecole' }, h('div', { class: 'print-sheet' },
     h('h1', {}, titre),
     h('p', {}, `Fiche du ${card.day.split('-').reverse().join('/')} · tranche d’âge ${card.ageBand || 'non renseignée'}`),
     ...(role === 'psy' ? pagePsy(record, card) : pageOrtho(card)),

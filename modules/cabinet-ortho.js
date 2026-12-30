@@ -49,7 +49,7 @@ const PAS_VU = 'pas encore observé';
 
 function motsBox(detail) {
   const { mots, types, maintenant: m } = detail;
-  const liste = h('div', {}, mots.top.length ? h('p', { class: 'note' }, 'Chargement des mots…') : h('p', { class: 'note' }, 'La famille n’a pas joint la liste des mots.'));
+  const liste = h('div', { 'data-arabe': 'enfant' }, mots.top.length ? h('p', { class: 'note' }, 'Chargement des mots…') : h('p', { class: 'note' }, 'La famille n’a pas joint la liste des mots.'));
   if (mots.top.length) {
     chargerMotsConnus().then((connus) => liste.replaceChildren(pastilles(mots.top.map(({ id, n }) => [nomDuMot(connus, id) || 'Mot d’une version plus récente', n]))))
       .catch((error) => {
@@ -95,7 +95,7 @@ export function communicationTab({ card }) {
       : `Par jour utilisé : ${parJour(m.enfant, m.jours)} messages de l’enfant.`) : null,
     h('p', { class: 'note' }, 'L’application ne voit pas la main qui touche. Un adulte qui aide sans ouvrir « Montrer » compte comme l’enfant.')) : null,
     h('section', { class: 'card-box' }, h('h3', {}, '💬 À quoi servent les mots'),
-      tableau(['', 'Enfant', 'Adulte qui montre'], FONCTIONS_MOTS.map((id) => [NOMS_FONCTIONS[id], fonctions[id]?.enfant || PAS_VU, fonctions[id]?.adulte || PAS_VU])),
+      tableau(['', 'Messages de l’enfant', 'Adulte qui montre'], FONCTIONS_MOTS.map((id) => [NOMS_FONCTIONS[id], fonctions[id]?.enfant || PAS_VU, fonctions[id]?.adulte || PAS_VU])),
       h('p', { class: 'note' }, LIMITE_DES_MOTS)),
     motsBox(detail),
     h('section', { class: 'card-box' }, h('h3', {}, '🧱 Les phrases'),
