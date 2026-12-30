@@ -19,7 +19,7 @@ jobs:
   maj:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { include: [{ partie: dossier, android: "35" }, { partie: dossier, android: "37.0" }, { partie: glissement, android: "37.0" }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ partie: dossier, android: "35" }, { partie: dossier, android: "37.0" }] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4

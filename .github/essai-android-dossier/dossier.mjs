@@ -58,10 +58,13 @@ async function ouvrirJeu() {
   const rangee = page.locator('.dash-row').filter({ has: page.locator('strong', { hasText: /^B\.1$/ }) }).first(); await rangee.waitFor({ state: 'attached' }); await rangee.evaluate((el) => { el.closest('details')?.setAttribute('open', ''); el.click(); });
   await page.locator('.exercise-body .ask').first().waitFor(); await pause(1500);
 }
-const entendreLeJeu = async () => { await page.evaluate(() => { window.__sons = []; if (window.__ecoute) return; window.__ecoute = true;
-    const start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function jouer(...a) { if (this.buffer && this.buffer.length > 2) window.__sons.push(Number(this.buffer.duration.toFixed(2))); return start.apply(this, a); };
-    const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function jouer(...a) { this.addEventListener('ended', () => window.__sons.push(Number(this.currentTime.toFixed(2))), { once: true }); return play.apply(this, a); }; });
-  await page.locator('.exercise-body .ask').first().locator('button', { hasText: '🔊' }).evaluate((el) => el.click()); await pause(7000); return page.evaluate(() => window.__sons); };
+// Le jeu dit sa question tout seul en s'ouvrant. Pendant qu'elle est dite, toucher 🔊 ne la fait pas dire deux fois (file-voix.js, règle 4) : on écoute
+// donc avant d'ouvrir le jeu, on attend le silence, puis un vrai doigt touche 🔊.
+const ecouter = () => page.evaluate(() => { window.__sons = []; if (window.__ecoute) return; window.__ecoute = true;
+  const start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function jouer(...a) { if (this.buffer && this.buffer.length > 2) { const d = Number(this.buffer.duration.toFixed(2)); this.addEventListener('ended', () => window.__sons.push(d)); } return start.apply(this, a); };
+  const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function jouer(...a) { this.addEventListener('ended', () => window.__sons.push(Number(this.currentTime.toFixed(2))), { once: true }); return play.apply(this, a); }; });
+const silence = () => page.evaluate(async () => { const f = await import(new URL('modules/file-voix.js', location.href).href); await new Promise((r) => { setTimeout(r, 1500); }); return f.attendreSilence(25_000); });
+const entendreLeJeu = async () => { await silence(); await ecouter(); const b = page.locator('.exercise-body .ask').first().locator('button', { hasText: '🔊' }); await b.evaluate((el) => el.scrollIntoView({ block: 'center' })); await pause(700); await toucher(b); await silence(); return page.evaluate(() => window.__sons); };
 
 // Un vrai doigt d'Android, posé sur une carte, qui monte.
 async function glisser(nom, exige) {
@@ -124,7 +127,7 @@ try {
   note(avant.mots.length > 0, '11.15 : mots dits écrits dans le journal', `${avant.mots.length} lignes`);
 
   adb('shell', 'am', 'force-stop', PKG); note(/Success/.test(adb('install', '-r', process.env.APK_1119)), 'mise à jour 11.15 → 11.19 acceptée par Android');
-  await ouvrir(); await accueil(); const version = (await page.locator('.app-version').first().textContent()).trim(); note(/11\.18/.test(version), 'la 11.19 s’ouvre sur l’accueil', version);
+  await ouvrir(); await accueil(); const version = (await page.locator('.app-version').first().textContent()).trim(); note(/11\.19/.test(version), 'la 11.19 s’ouvre sur l’accueil', version);
   const comparer = (apres, quand) => { const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     note(pareil(avant.choisies, apres.choisies), `${quand} : photos et voix pareilles, octet par octet`, JSON.stringify(apres.choisies));
     const manquent = avant.mots.filter((m) => !apres.mots.some((x) => pareil(x, m))); note(manquent.length === 0, `${quand} : mots dits tous là`, `${avant.mots.length} avant, ${apres.mots.length} après, ${manquent.length} perdu`);
@@ -139,7 +142,7 @@ try {
   await boite.locator('textarea').fill('Mots inventés de la famille'); await pause(1500); await appuyer(boite.locator('button', { hasText: 'Terminé' })); await pause(1500); photo('11.19-jeu-mots');
   const jeuAvant = await lire(); const dansLeJeu = Object.values(jeuAvant.jeux); note(dansLeJeu.length === 1 && Boolean(dansLeJeu[0].voix) && dansLeJeu[0].texte === 'Mots inventés de la famille', '11.19 : la voix et les mots mis dans un jeu sont gardés', JSON.stringify(jeuAvant.jeux));
   const deFamille = await entendreLeJeu(); note(deFamille.length === 1 && JSON.stringify(deFamille) !== JSON.stringify(deKalimati), '11.19 : le jeu dit la voix de la famille', `Kalimati ${JSON.stringify(deKalimati)} s, famille ${JSON.stringify(deFamille)} s`);
-  const leJeu = async (quand) => { await parler(); await ouvrirJeu(); const mots = await page.locator('.exercise-body .ask').first().innerText(); const sons = await entendreLeJeu(); note(JSON.stringify((await lire()).jeux) === JSON.stringify(jeuAvant.jeux), `${quand} : voix et mots du jeu pareils, octet par octet`); note(JSON.stringify(sons) === JSON.stringify(deFamille) && mots.includes('Mots inventés de la famille'), `${quand} : le jeu dit et montre ceux de la famille`, `${JSON.stringify(sons)} s, « ${mots.replace(/\s+/g, ' ')} »`); };
+  const leJeu = async (quand) => { await parler(); await ecouter(); await ouvrirJeu(); await silence(); const seul = await page.evaluate(() => window.__sons); const mots = await page.locator('.exercise-body .ask').first().innerText(); const sons = await entendreLeJeu(); note(JSON.stringify((await lire()).jeux) === JSON.stringify(jeuAvant.jeux), `${quand} : voix et mots du jeu pareils, octet par octet`); note(JSON.stringify(sons) === JSON.stringify(deFamille) && JSON.stringify(seul) === JSON.stringify(deFamille) && mots.includes('Mots inventés de la famille'), `${quand} : le jeu dit et montre ceux de la famille`, `en s'ouvrant ${JSON.stringify(seul)} s, au doigt sur 🔊 ${JSON.stringify(sons)} s, « ${mots.replace(/\s+/g, ' ')} »`); };
   await ouvrir(); await accueil(); await leJeu('après une fermeture');
 
   adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable'); try { adb('shell', 'svc', 'wifi', 'disable'); adb('shell', 'svc', 'data', 'disable'); } catch { /* déjà coupé */ } await pause(5000);
