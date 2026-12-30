@@ -1,0 +1,16 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-ya",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  }
+ ]
+}
