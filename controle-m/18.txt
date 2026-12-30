@@ -1,0 +1,12 @@
+image 18 · 393x727 · téléphone 1
+geste : {"do": "toucher", "texte": "Carnet du jour"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Carnet du jour »
+texte « Carnet du jour » centre=(154,243)
+texte « Les 14 derniers jours, sur cet appareil. » centre=(154,266)
+bouton « Fermer » centre=(343,251)
+case « Filtrer par élément » (valeur : Tous) (choix : Tous | Changements | Bien dormi | Nuit difficile | Moment difficile | Nouveau mot | Bel échange | École | Repas | Santé | Changement santé (médicament, rythme) | Changement école (rentrée, nouvelle AVS) | Changement maison (déménagement, naissance, voyage) | Vacances | Autre changement) centre=(196,315)
+case « Période » (valeur : 14 jours) (choix : 14 jours | 120 jours | Tout le carnet) centre=(196,369)
+bouton « Exporter en CSV » centre=(101,423)
+bouton « Inclure les notes » (valeur : off) centre=(264,423)
+texte « Rien de noté sur ces 14 jours. » centre=(196,476)
