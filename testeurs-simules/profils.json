@@ -291,6 +291,16 @@
    "reglages": {
     "clics": true
    }
+  },
+  {
+   "id": "controle-v",
+   "telephone": "Galaxy A55",
+   "moteur": "chromium",
+   "locale": "fr-FR",
+   "depart": "téléphone vide",
+   "reglages": {
+    "clics": true
+   }
   }
  ]
 }
