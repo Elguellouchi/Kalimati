@@ -17,7 +17,7 @@ from pathlib import Path
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI / "outil"))
 from browser import Browser  # noqa: E402
-from page_js import ELEMENTS_JS  # noqa: E402
+from page_js import ELEMENTS_JS, PAN_JS  # noqa: E402
 import a11y  # noqa: E402
 import color_filter  # noqa: E402
 
@@ -235,6 +235,18 @@ class Telephone(Browser):
                     e = bons[rang]
                     return e["x"] + e["w"] / 2, e["y"] + e["h"] / 2, (e["name"], len(bons))
         raise Echec(f"« {voulu} » n'est pas visible sur cet écran")
+
+    def cmd_scroll(self, a):
+        """Un doigt qui fait monter la page d'environ 40 % de l'écran (l'outil faisait 60 % et sautait des morceaux)."""
+        t = self.page.viewport_size
+        dy = round(t["height"] * 0.4) * (-1 if a and a[0] == "up" else 1)
+        if self.engine != "chromium":
+            self.page.evaluate(PAN_JS, [t["width"] // 2, t["height"] // 2, 0, dy])
+            return
+        x, y = self.to_input(t["width"] // 2, t["height"] // 2)
+        cdp = self.context.new_cdp_session(self.page)
+        cdp.send("Input.synthesizeScrollGesture", {"x": x, "y": y, "yDistance": -dy, "gestureSourceType": "touch", "speed": 1200})
+        cdp.detach()
 
     def geste(self, g):
         quoi = g["do"]
