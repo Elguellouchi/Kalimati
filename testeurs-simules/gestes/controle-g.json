@@ -1,0 +1,78 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-g",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "toucher",
+   "texte": "Langue"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇪🇸 Español"
+  },
+  {
+   "do": "toucher",
+   "texte": "Commencer maintenant"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
+  },
+  {
+   "do": "toucher",
+   "texte": "🥤 Boire"
+  },
+  {
+   "do": "toucher",
+   "texte": "Suivant"
+  },
+  {
+   "do": "toucher",
+   "texte": "Un garçon"
+  },
+  {
+   "do": "toucher",
+   "texte": "Afficher ma grille"
+  },
+  {
+   "do": "mesurer"
+  },
+  {
+   "do": "toucher",
+   "texte": "Langue"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇪🇸 Español"
+  },
+  {
+   "do": "toucher",
+   "texte": "Inicio"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Progreso"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  }
+ ]
+}
