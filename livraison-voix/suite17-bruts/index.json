@@ -352,6 +352,17 @@
   "alertes": []
  },
  {
+  "cle": "j29",
+  "texte": "هيا كتعوم",
+  "ids": [
+   "dit-f334c785"
+  ],
+  "fichier": "j29__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "هيا كتعوم",
+  "parlee": 1.31,
+  "alertes": []
+ },
+ {
   "cle": "j31",
   "texte": "هوما كياكلو",
   "ids": [
@@ -360,6 +371,17 @@
   "fichier": "j31__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
   "transcription": "هوما كياكلو",
   "parlee": 1.33,
+  "alertes": []
+ },
+ {
+  "cle": "j31",
+  "texte": "هوما كياكلو",
+  "ids": [
+   "dit-43a05b07"
+  ],
+  "fichier": "j31__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "هوما كياكلو",
+  "parlee": 1.24,
   "alertes": []
  },
  {
@@ -418,6 +440,17 @@
   "alertes": []
  },
  {
+  "cle": "j32",
+  "texte": "هوما كيشربو",
+  "ids": [
+   "dit-65911701"
+  ],
+  "fichier": "j32__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "هوما كيشربو",
+  "parlee": 1.01,
+  "alertes": []
+ },
+ {
   "cle": "j33",
   "texte": "هوما كينعسو",
   "ids": [
@@ -437,6 +470,17 @@
   "fichier": "j34__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
   "transcription": "هوما كيعومو",
   "parlee": 1.59,
+  "alertes": []
+ },
+ {
+  "cle": "j33",
+  "texte": "هوما كينعسو",
+  "ids": [
+   "dit-1e2461fd"
+  ],
+  "fichier": "j33__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "هوما كينعسو",
+  "parlee": 1.44,
   "alertes": []
  },
  {
@@ -495,6 +539,17 @@
   "alertes": []
  },
  {
+  "cle": "j32",
+  "texte": "هوما كيشربو",
+  "ids": [
+   "dit-65911701"
+  ],
+  "fichier": "j32__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "هوما كيشربو",
+  "parlee": 0.93,
+  "alertes": []
+ },
+ {
   "cle": "j33",
   "texte": "هوما كينعسو",
   "ids": [
@@ -503,6 +558,17 @@
   "fichier": "j33__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
   "transcription": "هوما كينعسو",
   "parlee": 1.23,
+  "alertes": []
+ },
+ {
+  "cle": "j35",
+  "texte": "هوما كيلعبو",
+  "ids": [
+   "dit-40932889"
+  ],
+  "fichier": "j35__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "هوما كيلعبو",
+  "parlee": 1.35,
   "alertes": []
  },
  {
@@ -525,6 +591,17 @@
   "fichier": "j33__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
   "transcription": "هوما كينعسو",
   "parlee": 1.38,
+  "alertes": []
+ },
+ {
+  "cle": "j34",
+  "texte": "هوما كيعومو",
+  "ids": [
+   "dit-c184c8d0"
+  ],
+  "fichier": "j34__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "هوما كيعومو",
+  "parlee": 1.23,
   "alertes": []
  },
  {
@@ -569,6 +646,17 @@
   "fichier": "j37__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
   "transcription": "شنو هو الإحساس؟",
   "parlee": 1.48,
+  "alertes": []
+ },
+ {
+  "cle": "j36",
+  "texte": "هوما كيرسمو",
+  "ids": [
+   "dit-143f6d25"
+  ],
+  "fichier": "j36__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "هوما كيرسمو",
+  "parlee": 1.43,
   "alertes": []
  },
  {
@@ -1755,6 +1843,17 @@
   "alertes": []
  },
  {
+  "cle": "j01",
+  "texte": "كيبكي",
+  "ids": [
+   "dit-a08a6de9"
+  ],
+  "fichier": "j01__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيبكي",
+  "parlee": 0.49,
+  "alertes": []
+ },
+ {
   "cle": "j02",
   "texte": "كيعوم",
   "ids": [
@@ -1763,6 +1862,17 @@
   "fichier": "j02__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
   "transcription": "كيعوم",
   "parlee": 0.81,
+  "alertes": []
+ },
+ {
+  "cle": "j01",
+  "texte": "كيبكي",
+  "ids": [
+   "dit-a08a6de9"
+  ],
+  "fichier": "j01__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيبكي",
+  "parlee": 0.62,
   "alertes": []
  },
  {
@@ -1972,6 +2082,17 @@
   "fichier": "j04__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
   "transcription": "كيشطح",
   "parlee": 1.05,
+  "alertes": []
+ },
+ {
+  "cle": "j04",
+  "texte": "كيشطح",
+  "ids": [
+   "dit-0ac3bb68"
+  ],
+  "fichier": "j04__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيشطح",
+  "parlee": 0.83,
   "alertes": []
  },
  {
@@ -2421,6 +2542,17 @@
   "alertes": []
  },
  {
+  "cle": "j11",
+  "texte": "كيشد",
+  "ids": [
+   "dit-a96230aa"
+  ],
+  "fichier": "j11__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيشد",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
   "cle": "j12",
   "texte": "كيلصق",
   "ids": [
@@ -2830,6 +2962,17 @@
   "alertes": []
  },
  {
+  "cle": "j22",
+  "texte": "كيسد",
+  "ids": [
+   "dit-4182cb6b"
+  ],
+  "fichier": "j22__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيسد",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
   "cle": "j23",
   "texte": "كيهز",
   "ids": [
@@ -3017,6 +3160,17 @@
   "alertes": []
  },
  {
+  "cle": "j24",
+  "texte": "كيبوس",
+  "ids": [
+   "dit-8da3be5d"
+  ],
+  "fichier": "j24__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيبوس",
+  "parlee": 1.07,
+  "alertes": []
+ },
+ {
   "cle": "j25",
   "texte": "كيصفق",
   "ids": [
@@ -3102,6 +3256,17 @@
   "fichier": "j27__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
   "transcription": "كينفخ",
   "parlee": 0.85,
+  "alertes": []
+ },
+ {
+  "cle": "j55",
+  "texte": "ليمونية",
+  "ids": [
+   "dit-ffd109a2"
+  ],
+  "fichier": "j55__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ليمونية",
+  "parlee": 1.2,
   "alertes": []
  },
  {
@@ -3363,6 +3528,21 @@
   "alertes": []
  },
  {
+  "cle": "j26",
+  "texte": "كيهضر فالتيليفون",
+  "ids": [
+   "dit-8fe63cbe"
+  ],
+  "fichier": "j26__2.5-flash-na-latest_Achird_V8_tdef_g66_seul__e1.wav",
+  "transcription": "كيهضر ف تيليفون",
+  "parlee": 1.87,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: ف تيليفون",
+   "mots manquants: فالتيليفون"
+  ]
+ },
+ {
   "cle": "j19",
   "texte": "راكب فالبيكالا",
   "ids": [
@@ -3470,6 +3650,17 @@
   "fichier": "j45__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
   "transcription": "تعنيقة مع ماما فوق الكانابي",
   "parlee": 2.65,
+  "alertes": []
+ },
+ {
+  "cle": "j56",
+  "texte": "بيكالا",
+  "ids": [
+   "jeu-velo"
+  ],
+  "fichier": "j56__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "پيكالا",
+  "parlee": 0.73,
   "alertes": []
  },
  {
@@ -3607,6 +3798,17 @@
   "fichier": "j57__2.5-flash-na-latest_Achird_V8_tdef_g55_seul__e1.wav",
   "transcription": "پازل",
   "parlee": 0.49,
+  "alertes": []
+ },
+ {
+  "cle": "j57",
+  "texte": "پازل",
+  "ids": [
+   "jeu-puzzle"
+  ],
+  "fichier": "j57__2.5-flash-na-latest_Achird_V8_tdef_g66_seul__e1.wav",
+  "transcription": "پازل",
+  "parlee": 0.63,
   "alertes": []
  }
 ]
