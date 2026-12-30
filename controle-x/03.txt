@@ -2,7 +2,7 @@ image 03 · 390x664 · téléphone 1
 geste : {"do": "toucher", "texte": "Accueil"}
 la page elle-même ne défile pas (une partie peut défiler)
 À CÔTÉ : toucher reçu par : button « Accueil »
-bouton « Oui » centre=(48,44)
+bouton « J'ai mal » centre=(48,44)
 bouton « Dire la phrase » centre=(181,44)
 bouton « Effacer le dernier mot » centre=(237,44)
 bouton « Langue : Français. Changer de langue » centre=(291,44)

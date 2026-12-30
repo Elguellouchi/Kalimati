@@ -1,9 +1,9 @@
 image 02 · 390x664 · téléphone 1
-geste : {"do": "toucher", "texte": "Oui"}
+geste : {"do": "toucher", "texte": "J'ai mal"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : un son enregistré démarre : voix/fr/c-base-oui.mp3
-À CÔTÉ : toucher reçu par : button « Oui · اه »
-bouton « Oui » centre=(48,44)
+À CÔTÉ : un son enregistré démarre : voix/fr/c-base-j-ai-mal.mp3
+À CÔTÉ : toucher reçu par : button « J'ai mal · كيضرني »
+bouton « J'ai mal » centre=(48,44)
 bouton « Dire la phrase » centre=(181,44)
 bouton « Effacer le dernier mot » centre=(237,44)
 bouton « Langue : Français. Changer de langue » centre=(291,44)
@@ -17,13 +17,13 @@ bouton « ⭐ Mes mots » centre=(79,211)
 bouton « 🍽️ Manger » centre=(208,211)
 bouton « 🥤 Boire » centre=(318,211)
 bouton « Je veux · بغيت » centre=(55,298)
-bouton « Oui · اه » centre=(148,299)
+bouton « Oui · اه » centre=(148,298)
 bouton « Non · لا » centre=(242,298)
 bouton « Encore · زيد » centre=(335,298)
 bouton « Fini · صافي » centre=(55,404)
 bouton « Aide-moi · عاوني » centre=(148,404)
 bouton « Attends · تسنى » centre=(242,404)
-bouton « J'ai mal · كيضرني » centre=(335,404)
+bouton « J'ai mal · كيضرني » centre=(335,405)
 bouton « Bonjour · سلام » centre=(55,510)
 bouton « Au revoir · بسلامة » centre=(148,510)
 bouton « Viens jouer · أجي نلعبو » centre=(242,510)

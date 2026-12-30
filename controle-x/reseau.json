@@ -2,12 +2,12 @@
  "testeur_simule": "controle-x",
  "version": "v11.15",
  "navigateur": "webkit",
- "gestes_joues": 19,
- "arret": null,
+ "gestes_joues": 9,
+ "arret": "« Inizio » n'est pas visible sur cet écran",
  "essai_de_sortie": {
-  "https://example.com/": "refusée : Page.goto: Error resolving “example.com”: Temporary failure in name resolution",
-  "https://api.arasaac.org/": "refusée : Page.goto: Error resolving “api.arasaac.org”: Temporary failure in name resolution"
+  "https://example.com/": "refusée : Page.goto: Timeout 8000ms exceeded.",
+  "https://api.arasaac.org/": "refusée : Page.goto: Timeout 8000ms exceeded."
  },
  "adresses_exterieures_demandees": {},
- "secondes": 47
+ "secondes": 45
 }
