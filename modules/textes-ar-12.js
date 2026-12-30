@@ -180,7 +180,6 @@ export const TEXTES = [
   ['{0} objectifs', 'عدد الأهداف: {0}', 'عدد الأهداف: {0}'],
   ['Coller ici le texte reçu…', 'ألصقوا هنا النص الذي وصلكم…', 'لصقو هنا النص اللي وصلكم…'],
   ['Texte de la fiche reçue', 'نص الورقة التي وصلت', 'النص ديال الورقة اللي وصلات'],
-  ['Choisissez le fichier reçu, ou collez le texte si vous l’avez reçu par message.', 'اختاروا الملف الذي وصلكم، أو ألصقوا النص إذا وصلكم في رسالة.', 'ختارو الملف اللي وصلكم، ولا لصقو النص إلا وصلكم فرسالة.'],
   ['Simple ou chiffrée · état de la sauvegarde', 'عادية أو مشفرة · حالة النسخة الاحتياطية', 'عادية ولا مشفرة · الحالة ديال النسخة الاحتياطية'],
   ['Grille de mots : lien, QR, fichier', 'شبكة الكلمات: رابط، رمز QR، ملف', 'شبكة الكلمات: رابط، رمز QR، ملف'],
   ['📥 Exporter le rapport clinique pseudonymisé (fichier de données)', '📥 تصدير تقرير المتابعة بدون ذكر الاسم (ملف بيانات)'],

@@ -353,7 +353,7 @@ const appareils = async () => (await db.getSetting('betaInvites')).map((invite) 
 setActiveLang('fr');
 await ouvrir('?team=KALI-001-ORT-X1Y2');
 assert.deepEqual(await appareils(), [1, 2], 'A06-54 : l’invitation de cette famille, reconnue en entier');
-assert.match(fenetre().textContent, /réglé ce téléphone sur « Orthophoniste »/, 'A06-50 : l’étiquette dite est celle des bilans');
+assert.match(fenetre().textContent, /réglé ce téléphone sur «\sOrthophoniste\s»/, 'A06-50 : l’étiquette dite est celle des bilans');
 assert.match(fenetre().textContent, /ne contient pas de progrès/, 'lot 1 (1.a) : l’ancien lien dit ce qu’il ne fait pas');
 finis = 0;
 fenetre().close();

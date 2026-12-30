@@ -119,7 +119,7 @@ await partie('1.a', 'plus de case « code Bêta » ni de lien d’équipe ; un a
   vrai(/Sauvegarde et restauration/.test(texteDe(await suivre('KALI-7Q4M-AVS-X9B4'))), 'école ou second parent : le chemin de la sauvegarde');
   for (const [lang, script, nom] of LANGUES.slice(1)) {
     await langue(lang, script); const t = texteDe(await suivre('KALI-7Q4M-ORT-X9B4'));
-    vrai(script === 'latin' ? /Had l-lien/.test(t) : /هاد الرابط|هذا الرابط/.test(t) && !/[a-zà-ÿ]{4,}/i.test(t), `le lien parle en ${nom} : ${t.slice(0, 90)}`);
+    vrai(script === 'latin' ? /Had r-rabit/.test(t) : /هاد الرابط|هذا الرابط/.test(t) && !/[a-zà-ÿ]{4,}/i.test(t), `le lien parle en ${nom} : ${t.slice(0, 90)}`);
   }
   await langue('fr'); fermerTout(); Object.assign(location, { search: '' });
   const page = lire('modules/admin-beta.js') + lire('modules/admin-files.js'); vrai(!/buildWhatsAppTeamLink\(|buildTeamUrl\(/.test(page), 'plus aucun code ne fabrique ce lien');
@@ -293,8 +293,33 @@ await partie('phrases', 'chaque phrase neuve existe en quatre écritures, sans r
   for (const [cle, m] of Object.entries(MESSAGES_ADULTES)) {
     for (const e of ['fr', 'dr', 'dr-ar', 'ar']) { vrai(m[e]?.trim() && m[e] === m[e].trim(), `${cle} : ${e} manque`); egal(trous(m[e] || ''), trous(m.fr), `${cle} : les trous de ${e}`); vrai(!/diagnosti|thérapie|soigne|guéri|traitement|تشخيص|علاج/i.test(m[e]), `${cle} : mot médical en ${e}`); }
     for (const e of ['dr-ar', 'ar']) { vrai(/[\u0600-\u06ff]/.test(m[e]), `${cle} : ${e} pas en arabe`); vrai(!/[a-zà-ÿ]{3,}/i.test(m[e].replace(/\{\w+\}|(?:kalimati|plan-KALI|voix-du-douar)-[\w-]*|\.ob[fz]|WhatsApp/g, '')), `${cle} : du français dans ${e} : ${m[e]}`); }
-    vrai(!/[\u0600-\u06ff]/.test(m.dr), `${cle} : de l’arabe dans la darija latine`); vrai(!/الأرطوفونيست/.test(m['dr-ar'] + m.ar), `${cle} : jamais الأرطوفونيست (Aziz, 24/12)`);
+    vrai(!/[\u0600-\u06ff]/.test(m.dr.replace(/« مشاركة الشبكة »|› دخّلو شبكة/, '')), `${cle} : de l’arabe dans la darija latine`); vrai(!/الأرطوفونيست/.test(m['dr-ar'] + m.ar), `${cle} : jamais الأرطوفونيست (Aziz, 24/12)`);
   }
+});
+
+// Une phrase qui dit « touchez ce bouton » doit donner le nom écrit sur le bouton, dans chaque langue. Le nom est relu dans le code de l'écran.
+await partie('noms', 'chaque bouton cité porte le nom que l’écran montre', async () => {
+  const { MESSAGES_ADULTES } = await mod('modules/messages-adultes.js').catch(() => ({})); if (!vrai(MESSAGES_ADULTES, 'la table existe')) return;
+  await loadArabicTexts(); const { toArabic } = await mod('modules/texte-arabe.js'); const { obfText } = await mod('modules/obf.js'); const { briefT } = await mod('modules/brief-i18n.js');
+  const net = (x) => x.replace(/^(?:[^\p{L}«]|\p{Script=Tifinagh})+/u, '').replace(/\s*(\(.*| · .*|& «.*|و« .*)$/, '').trim(); const lire = (f) => fs.readFileSync(path.join(RACINE, f), 'utf8');
+  const code = ['index.html', 'modules/parent-hub.js', 'modules/followup.js', 'modules/cabinet.js', 'modules/spaces.js', 'modules/dashboard-voix.js', 'modules/section-i18n.js', 'modules/home.js', 'modules/home-adulte.js'].filter((f) => fs.existsSync(path.join(RACINE, f))).map(lire).join('\n') + fs.readdirSync(path.join(RACINE, 'modules')).filter((f) => /home|accueil/.test(f)).map((f) => lire(`modules/${f}`)).join('\n');
+  const ecran = (fr) => { vrai(code.includes(fr), `« ${fr} » est bien écrit dans un écran`); return { fr: net(fr), dr: net(fr), 'dr-ar': net(toArabic(fr, 'dr')), ar: net(toArabic(fr, 'ar')) }; };
+  const { LOCALES } = await mod('modules/locales-data.js'); const onglet = (code, latin) => (latin ? LOCALES[code].uiLatin : LOCALES[code]?.ui) || {};
+  const partage = [...lire('modules/share-ui.js').matchAll(/ share: '([^']+)'/g)].map((m) => net(m[1])); const table = (f) => ({ fr: f('fr'), dr: f('dr'), 'dr-ar': f('dr'), ar: f('ar') });
+  const NOMS = {
+    'Espace thérapeute': ecran('Espace thérapeute · cabinet de plusieurs enfants'), 'Partage avec le thérapeute': ecran('🩺 Partage avec le thérapeute (fiche pseudonymisée)'), 'Réglages parent': ecran('Réglages parent'),
+    'Sauvegarde et restauration': ecran('Sauvegarde et restauration'), Sauvegarder: ecran('💾 Sauvegarder'), Restaurer: ecran('📂 Restaurer'), 'Choisir un fichier': ecran('📂 Choisir un fichier'), 'Enfant et profil': ecran('Enfant et profil'), Partage: ecran('Partage'),
+    'Voix amazighes': ecran('ⵣ Voix amazighes & « Voix du Douar »'), 'J’ai reçu un plan': Object.fromEntries(['fr', 'dr', 'dr-ar', 'ar'].map((e) => [e, briefT('planReceive', e === 'dr-ar' ? 'dr' : e, e === 'dr' ? 'latin' : 'arabe')])),
+    Accueil: { fr: onglet('fr').home, dr: onglet('dr', true).home, 'dr-ar': onglet('dr').home, ar: onglet('ar').home }, Progrès: { fr: onglet('fr').progress, dr: onglet('dr', true).progress, 'dr-ar': onglet('dr').progress, ar: onglet('ar').progress },
+    'Partager la grille': { fr: partage[0], dr: partage[1], 'dr-ar': partage[1], ar: partage[2] }, 'Importer une grille': table((l) => net(obfText(l).importLabel)),
+  };
+  let vus = 0; vrai(Object.values(NOMS.Accueil).every(Boolean) && Object.values(NOMS.Progrès).every(Boolean), 'les onglets sont lus');
+  for (const [cle, m] of Object.entries(MESSAGES_ADULTES)) {
+    const cites = [...m.fr.matchAll(/« ([^»{]+) »/g)].map((x) => x[1]); for (const chemin of m.fr.matchAll(/(?:ouvre|: )\s*((?:Progrès|Réglages parent) › [^,.]+)/g)) cites.push(...chemin[1].split(' › ').map((x) => x.trim()));
+    if (/l’Accueil/.test(m.fr)) cites.push('Accueil');
+    for (const nom of cites) { if (['Téléchargements', 'Fichiers', 'Voix du Douar'].includes(nom)) continue; if (!vrai(NOMS[nom], `${cle} : « ${nom} » est un bouton connu`)) continue; vus += 1; for (const e of ['fr', 'dr', 'dr-ar', 'ar']) vrai(m[e].includes(NOMS[nom][e]), `${cle} (${e}) : l’écran montre « ${NOMS[nom][e]} »`); }
+  }
+  vrai(vus >= 18, `assez de boutons relus (${vus})`);
 });
 
 if (erreurs.length) { console.error(`❌ ${erreurs.length} défaut(s) sur ${controles} contrôles :\n   ${erreurs.slice(0, 60).join('\n   ')}`); process.exit(1); }

@@ -56,7 +56,7 @@ export function questionAuRetour(lang = 'fr') {
   globalThis.KalimatiStorage.removeItem(A_DEMANDER);
   const question = questionGenre(lang);
   if (!question) return null;
-  const dialog = h('dialog', { class: 'lang-dialog question-retour', 'aria-label': 'Votre enfant est une fille ou un garçon ?' });
+  const dialog = h('dialog', { class: 'lang-dialog question-retour', tabindex: '-1', 'aria-label': 'Votre enfant est une fille ou un garçon ?' });
   let ferme = false;
   const fermer = () => {
     if (ferme) return;
@@ -69,5 +69,6 @@ export function questionAuRetour(lang = 'fr') {
   dialog.append(h('div', { class: 'stack pad' }, question, h('button', { type: 'button', class: 'btn ghost', onclick: fermer }, 'Fermer')));
   document.body.append(dialog);
   dialog.showModal();
+  dialog.focus?.(); // sinon « Une fille » est entourée, comme si la réponse était déjà choisie
   return dialog;
 }

@@ -50,3 +50,4 @@
 .fichier-nom { font-weight: 700; overflow-wrap: anywhere; }
 .lien-chemin { margin: 8px 0 0; padding-inline-start: 22px; display: grid; gap: 8px; }
 .code-deja-la:empty, .resultat-sauvegarde:empty { display: none; }
+.question-retour:focus { outline: none; }
