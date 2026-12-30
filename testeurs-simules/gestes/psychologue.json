@@ -1,11 +1,15 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "psychologue",
- "depuis": 1,
+ "depuis": 2,
  "gestes": [
   {
    "do": "toucher",
    "texte": "Pédopsychiatre ou psychologue"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇫🇷 Français"
   }
  ]
 }
