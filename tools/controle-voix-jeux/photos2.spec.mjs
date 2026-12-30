@@ -43,6 +43,7 @@ vue(39, [360, 739], 'petit', 'cabinet-fiche-recue', async (page) => {
 });
 vue(40, [320, 568], 'petit', 'oups', async (page) => { await openTalkGrid(page); await troisMots(page); await regler(page); await parler(page); await page.locator('.talk-cat[data-cat="obf-essai3"]').click(); });
 vue(41, P, 'petit', 'bande-vide', async (page) => { await regler(page); await parler(page); await page.locator('.talk-cat[data-cat="manger"]').click(); await visibleCards(page).first().click(); await page.locator('#spaces [data-space="home"]').click(); await page.locator('#btn-lang').click(); await page.locator('.lang-dialog .lang-choice[lang^="it"]').first().click(); });
+vue(50, [390, 664], 'petit', 'petites', async (page) => { await regler(page, { cols: 5 }); await parler(page); });
 for (const [n, cols] of [[42, 4], [43, 3], [44, 2]]) vue(n, [390, 664], 'grand', `taille-${cols}`, async (page) => { await regler(page, { cols }); await parler(page); });
 vue(45, [844, 390], 'grand', 'couche-tres-grandes', async (page) => { await regler(page, { cols: 2 }); await parler(page); });
 vue(46, P, 'petit', 'journal-ouverture', async (page) => { await journal(page); await centre(page.locator('.abc-chip').filter({ hasText: '1 · Léger' })); });

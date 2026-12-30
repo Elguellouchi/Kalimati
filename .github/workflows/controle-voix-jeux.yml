@@ -14,6 +14,7 @@ jobs:
       matrix:
         version: [apres]
         profil: [iphone-13-webkit, pixel-5-chromium]
+        include: [{ version: avant, profil: pixel-5-chromium }, { version: avant, profil: iphone-13-webkit }]
     name: ${{ matrix.version }} ${{ matrix.profil }}
     steps:
       - uses: actions/checkout@v4
@@ -58,7 +59,7 @@ jobs:
       - name: Photos avant
         continue-on-error: true
         env: { VERSION_PHOTO: avant, DOSSIER_PHOTOS: /tmp/out/photos }
-        run: cd ../avant && npx playwright test -c tools/controle-voix-jeux/playwright2.config.mjs 2>&1 | tee /tmp/out/journal-avant.txt; npx playwright test -c tools/controle-voix-jeux/playwright3.config.mjs 2>&1 | tail -30
+        run: cd ../avant && npx playwright test -c tools/controle-voix-jeux/playwright2.config.mjs 2>&1 | tee /tmp/out/journal-avant.txt
       - name: Ranger
         run: |
           set -e

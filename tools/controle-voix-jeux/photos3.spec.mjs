@@ -3,8 +3,8 @@ import { mkdirSync, appendFileSync } from 'node:fs';
 import { test } from '@playwright/test';
 import { HOME_TILE_TALK, openTalkGrid, visibleCards } from '../e2e/support.mjs';
 const V = process.env.VERSION_PHOTO || 'apres'; const D = process.env.DOSSIER_PHOTOS || 'photos';
-const LANGUES = [['fr', { lang: 'fr', twinLang: null }], ['dr', { lang: 'dr', twinLang: null }], ['drlatin', { lang: 'dr', twinLang: null, darijaScript: 'latin' }], ['ar', { lang: 'ar', twinLang: null }], ['frdrgrand', { lang: 'fr', twinLang: { a: 'fr', b: 'dr' } }, true], ['tzm', { lang: 'zgh', twinLang: null }]];
-for (const [nom, reglages, grand] of LANGUES) for (const cols of [5, 4, 3, 2]) test(`${nom} ${cols}`, async ({ page }, info) => {
+const LANGUES = [['fr', { lang: 'fr', twinLang: null }], ['dr', { lang: 'dr', twinLang: null }], ['drlatin', { lang: 'dr', twinLang: null, darijaScript: 'latin' }], ['ar', { lang: 'ar', twinLang: null }], ['frdrgrand', { lang: 'fr', twinLang: { a: 'fr', b: 'dr' } }, true]];
+for (const [nom, reglages, grand] of LANGUES) for (const cols of [5, 4]) test(`${nom} ${cols}`, async ({ page }, info) => {
   test.skip(info.project.name === 'tablette'); test.setTimeout(240_000); mkdirSync(`${D}/mesure`, { recursive: true });
   await openTalkGrid(page); if (grand) await page.evaluate(() => globalThis.KalimatiStorage.setItem('kalimati-large-text', '1'));
   await page.evaluate(async (l) => { const db = await import(new URL('db.js', location.href).href); for (const [k, v] of Object.entries(l)) await db.setSetting(k, v); }, { onboardingDone: true, ...reglages, cols });
