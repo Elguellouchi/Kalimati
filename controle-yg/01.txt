@@ -1,0 +1,20 @@
+image 01 · 412x839 · téléphone 1
+geste : {"do": "internet", "etat": "coupe"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : internet est coupé
+bouton « Langue : Français. Changer de langue » centre=(365,44)
+bouton « Toilettes, 0 sur 4 » centre=(64,116)
+bouton « Pause » centre=(175,116)
+bouton « Aide » centre=(286,116)
+bouton « Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir » centre=(372,116)
+bouton « Bonjour Mon enfant ! Qu’est-ce qu’on fait aujourd’hui ? » centre=(206,333)
+bouton « Parler Mes cartes et ma voix » centre=(106,440)
+bouton « Jeux Les jeux pour apprendre » centre=(306,440)
+bouton « Ma journée Ma routine du matin et du soir » centre=(106,585)
+bouton « Émotions Content, triste, fâché… » centre=(306,585)
+bouton « Maintenant : Faire ses devoirs 8 étapes · puis jouer / ranger sa chambre › » centre=(206,700)
+bouton « Accueil » centre=(38,802)
+bouton « Parler » centre=(105,802)
+bouton « Jeux » centre=(172,802)
+bouton « Ma journée » centre=(240,802)
+bouton « Émotions » centre=(307,802)
