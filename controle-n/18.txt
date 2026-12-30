@@ -1,0 +1,16 @@
+image 18 · 393x727 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+texte « note de la famille à ne jamais envoyer » centre=(187,97)
+bouton « Modifier le mot » centre=(118,138)
+bouton « Retirer » centre=(232,138)
+texte « 2026-12-25 » centre=(196,211)
+bouton « Modifier le mot » centre=(118,308)
+bouton « Retirer » centre=(232,308)
+texte « 2026-12-21 » centre=(196,382)
+texte « note de la famille à ne jamais envoyer » centre=(187,464)
+bouton « Modifier le mot » centre=(118,505)
+bouton « Retirer » centre=(232,505)
+texte « 2026-12-20 » centre=(196,578)
+bouton « Modifier le mot » centre=(118,675)
+bouton « Retirer » centre=(232,675)

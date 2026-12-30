@@ -1,0 +1,21 @@
+image 08 · 393x727 · téléphone 1
+geste : {"do": "toucher", "texte": "Fermer"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : button « Fermer »
+bouton « Réglages parent » centre=(84,30)
+bouton « Toilettes, 0 sur 4 » centre=(70,80)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(157,80)
+bouton « Sauvegarde · jamais » centre=(244,30)
+texte « Mode parent ouvert · l’enfant peut voir cet écran » centre=(196,136)
+bouton « Noter un moment du jour » centre=(68,295)
+bouton « Bonjour Mon enfant ! Qu’est-ce qu’on fait aujourd’hui ? » centre=(196,381)
+bouton « Parler Mes cartes et ma voix » centre=(101,488)
+bouton « Jeux Les jeux pour apprendre » centre=(292,488)
+bouton « Ma journée Ma routine du matin et du soir » centre=(101,633)
+bouton « Émotions Content, triste, fâché… » centre=(292,633)
+bouton « Accueil » centre=(36,690)
+bouton « Parler » centre=(100,690)
+bouton « Jeux » centre=(164,690)
+bouton « Ma journée » centre=(229,690)
+bouton « Émotions » centre=(293,690)
+bouton « Progrès » centre=(357,690)
