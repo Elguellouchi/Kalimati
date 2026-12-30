@@ -1,0 +1,14 @@
+image 35 · 428x746 · téléphone 2
+geste : {"do": "toucher", "texte": "🇲🇦 Darija"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « رجوع » centre=(38,54)
+texte « اختارو من 1 حتى 3 كلمات باش تبداو » centre=(214,165)
+bouton « 👩 ماما ماما » centre=(353,268)
+bouton « 🍽️ ناكل ناكل » centre=(214,268)
+bouton « 🥤 نشرب نشرب » centre=(75,268)
+bouton « 🚽 طواليط طواليط » centre=(353,377)
+bouton « 🧸 نلعب نلعب » centre=(214,377)
+bouton « ✋ صافي صافي » centre=(75,377)
+texte « 0 كلمة من 3 » centre=(362,472)
+bouton « التالي » centre=(214,532)
+texte « اختارو كلمة وحدة على الأقل، وثلاثة فالأقصى. » centre=(214,583)

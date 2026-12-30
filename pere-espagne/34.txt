@@ -1,0 +1,9 @@
+image 34 · 428x746 · téléphone 2
+geste : {"do": "toucher", "texte": "Commencer maintenant"}
+la page elle-même ne défile pas (une partie peut défiler)
+bouton « Plus tard » centre=(378,54)
+texte « Quelle langue parlez-vous à la maison ? » centre=(214,165)
+texte « Vous pourrez changer plus tard. » centre=(214,224)
+bouton « 🇫🇷 Français La grille en français » centre=(214,287)
+bouton « 🇲🇦 Darija بالعربية · écriture arabe » centre=(214,359)
+bouton « 🌙 العربية Arabe littéraire » centre=(214,431)
