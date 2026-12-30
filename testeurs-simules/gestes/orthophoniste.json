@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "orthophoniste",
- "depuis": 36,
+ "depuis": 39,
  "gestes": [
   {
    "do": "toucher",
@@ -157,6 +157,18 @@
   {
    "do": "toucher",
    "texte": "Envoyer un plan à la famille"
+  },
+  {
+   "do": "toucher",
+   "texte": "Mode parent ouvert"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent verrouillé",
+   "s": 3.5
   }
  ]
 }
