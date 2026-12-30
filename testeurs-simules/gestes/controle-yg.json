@@ -1,0 +1,30 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-yg",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "internet",
+   "etat": "coupe"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "attendre",
+   "s": 2
+  },
+  {
+   "do": "toucher",
+   "texte": "Parler"
+  }
+ ]
+}
