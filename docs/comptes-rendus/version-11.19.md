@@ -45,6 +45,7 @@ Une deuxième lecture du code a rejoué chaque cas. Chacun a maintenant son essa
 - **L'espace du professionnel** gardait un peu de darija : le résumé, le plan et les boutons d'accueil. Les 12 écrans ont été comparés, un par un.
 - **La page partagée en français** dépassait un peu d'un petit téléphone. En arabe, des mots étaient coupés en deux dans les cases étroites.
 - **« Qui fait quoi ? » en lettres latines** pouvait demander « Chkoun bab ? » (la porte, au lieu de « il porte »), ou une question en lettres arabes. Le jeu ne prend plus que les verbes qui ont leur son.
+- **« Répondre oui ou non » (L.6)** : une question dont le son manque n'est plus posée. Elle revenait dans une autre langue, au milieu des autres.
 
 ## Exigences non faites et pourquoi
 - **55 sons** sont fabriqués (17e passage), pas encore dans l'application. Un texte est à refaire : « ماما كتسول: نخرجو؟ ». Aucun n'entre sans l'écoute d'Aziz.
@@ -57,10 +58,11 @@ Une deuxième lecture du code a rejoué chaque cas. Chacun a maintenant son essa
 3. Hors du cabinet, les écrans d'adulte mélangent encore la darija et l'arabe de l'école. C'était déjà là.
 4. L'objectif D.3 demande 3 chansons différentes. En arabe et en darija, il n'y en a que 2 : il ne peut pas être atteint. C'était déjà là en lettres arabes. En lettres latines, les 3 chansons étaient en français. Il faut écrire une troisième chanson, avec les mots d'Aziz.
 5. Un mot changé après « le » ou « la » en français, ou collé à un autre mot en darija, ne change pas dans la phrase. C'est voulu : la phrase serait fausse. L'adulte peut changer la phrase entière.
+6. En darija écrite en lettres latines, 87 jeux sur 134 gardent au moins une phrase en français, surtout les boutons de l'adulte (« Avec aide », « Non réussi »). C'était déjà là, au même nombre. L'écriture par défaut, en lettres arabes, n'est pas touchée.
 
 ## Tests lancés et résultat
 - `npm test` : 165 contrôles, 165 bons.
-- `tools/test-voix-famille.mjs` : 24 essais. `tools/test-cabinet-un-arabe.mjs` : 12 écrans du professionnel, rouges avant. `tools/test-darija-des-jeux.mjs` : 20 essais, sans et avec les nouveaux sons, dans les deux écritures. `tools/test-page-partagee.mjs` : 6 essais, rouges sur la 11.18.
+- `tools/test-voix-famille.mjs` : 24 essais. `tools/test-cabinet-un-arabe.mjs` : 12 écrans du professionnel, rouges avant. `tools/test-darija-des-jeux.mjs` : 23 essais, sans et avec les nouveaux sons, dans les deux écritures. `tools/test-page-partagee.mjs` : 6 essais, rouges sur la 11.18.
 - 1 794 suites de gestes tirées au hasard dans la fenêtre (écrire, enregistrer, écouter, refuser le micro, fermer le cadenas, quitter) : aucun défaut. Le même essai, sur le code d'avant la relecture, en trouvait 15 sur 199.
 - Avant et après comparés sur les 134 jeux, 3 réglages et 5 langues : sans enregistrement, seuls B.12, B.15 et C.9 changent, en darija.
 - Navigateurs, sur les machines de GitHub : NAVIGATEURS_A_REMPLIR
