@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "controle-v",
- "depuis": 0,
+ "depuis": 13,
  "gestes": [
   {
    "do": "toucher",
@@ -54,7 +54,7 @@
   },
   {
    "do": "toucher",
-   "texte": "Aperçu"
+   "texte": "Annuler"
   },
   {
    "do": "toucher",
