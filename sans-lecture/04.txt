@@ -1,4 +1,4 @@
 image 04 · 353x745 · téléphone 1
-geste : {"do": "internet", "etat": "coupe"}
+geste : {"do": "toucher", "x": 50, "y": 277}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : internet est coupé
+À CÔTÉ : un son enregistré démarre : durée 1.9 s
