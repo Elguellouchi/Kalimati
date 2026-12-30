@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "famille-partage",
- "depuis": 37,
+ "depuis": 39,
  "gestes": [
   {
    "do": "toucher",
@@ -187,6 +187,14 @@
   {
    "do": "toucher",
    "texte": "طباعة حصيلة"
+  },
+  {
+   "do": "toucher",
+   "texte": "إعدادات الوالدين"
+  },
+  {
+   "do": "toucher",
+   "texte": "🪄 مساعد الملف"
   }
  ]
 }
