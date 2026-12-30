@@ -1,0 +1,22 @@
+image 30 · 428x746 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+page descendue de 0 sur 37 points
+bouton « Langue : Español. Changer de langue » centre=(329,44)
+bouton « Réglages parent » centre=(85,111)
+bouton « Baño, 0 sur 4 » centre=(59,161)
+bouton « Mode parent ouvert : toucher pour verrouiller » centre=(133,161)
+bouton « Sauvegarde · jamais » centre=(246,111)
+bouton « Carnet du jour » centre=(89,221)
+bouton « Régler les objectifs de la période » centre=(154,273)
+bouton « Fiches conseils » centre=(93,325)
+bouton « J’ai reçu un plan » centre=(84,385)
+bouton « Grille et cartes Taille, ordre, mots, photos, voix, impression » centre=(214,471)
+case « Taille des cartes dans la grille » (valeur : Moyennes) (choix : Très grandes | Grandes | Moyennes | Petites) centre=(131,530)
+bouton « Remettre en ordre automatique » centre=(214,584)
+bouton « ⏸ Pause » centre=(214,636)
+bouton « Inicio » centre=(39,710)
+bouton « Hablar » centre=(109,710)
+bouton « Juegos » centre=(179,710)
+bouton « Mi día » centre=(249,710)
+bouton « Emociones » centre=(319,710)
+bouton « Progreso » centre=(389,710)
