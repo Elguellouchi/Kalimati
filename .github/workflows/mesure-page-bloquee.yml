@@ -1,0 +1,25 @@
+name: Page bloquée après une mise à jour (mesure)
+# Branche de mesure, à ne jamais fusionner. Ne publie rien, n'écrit rien : le journal suffit. N'ouvre jamais le vrai site.
+on:
+  push:
+    branches: [controle-page-bloquee]
+permissions:
+  contents: read
+jobs:
+  mesure:
+    name: ${{ matrix.cas }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cas: [12-0-trace-1, 12-0-trace-2, 12-0-trace-3, 12-0-nu-1, 12-0-nu-2, 12-3000-trace-1, 15-0-trace-1, 15-0-trace-2, mini-0-trace-1]
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test tools/e2e/page-bloquee.spec.mjs --project=iphone-13-webkit --trace off
+        env: { CAS: "${{ matrix.cas }}", MINUTES: "28" }
