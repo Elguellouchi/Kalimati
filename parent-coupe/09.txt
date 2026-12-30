@@ -1,0 +1,11 @@
+image 09 · 393x727 · téléphone 1
+geste : {"do": "fichier", "nom": "photo-doudou-invente.png"}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : fichier donné : photo-doudou-invente.png
+texte « Modifier la carte » centre=(196,61)
+texte « Aperçu et image » centre=(108,93)
+bouton « 🔍 Pictogramme (ARASAAC) » centre=(161,406)
+bouton « Retirer l'image de la carte » centre=(115,478)
+texte « Mots et lecture » centre=(104,539)
+case « Mot en français » (valeur : Doudoublanc) centre=(196,597)
+case « Petit texte sous le mot (ex. « Ma sœur ») » centre=(196,672)
