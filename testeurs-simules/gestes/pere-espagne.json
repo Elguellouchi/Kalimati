@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "pere-espagne",
- "depuis": 8,
+ "depuis": 10,
  "gestes": [
   {
    "do": "toucher",
@@ -38,6 +38,24 @@
   {
    "do": "toucher",
    "texte": "Afficher ma grille"
+  },
+  {
+   "do": "toucher",
+   "texte": "Langue"
+  },
+  {
+   "do": "toucher",
+   "texte": "🇪🇸 Español"
+  },
+  {
+   "do": "toucher",
+   "x": 60,
+   "y": 303
+  },
+  {
+   "do": "toucher",
+   "x": 270,
+   "y": 44
   }
  ]
 }
