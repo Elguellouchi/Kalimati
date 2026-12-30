@@ -112,7 +112,14 @@ export const mirrorArrows = (text) => (typeof text === 'string' && typeof docume
 // Sens d'écriture d'un mot : les lettres arabes se posent de droite à gauche, même dans une page française.
 export const wordDir = (word) => (/[\u0600-\u06FF]/.test(String(word)) ? 'rtl' : 'ltr');
 // Lot 1 (11.18) : amène un message sous les yeux. Un aperçu qui se referme le laissait caché sous la barre du haut.
-export const mettreEnVue = (el) => { if (el?.isConnected && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center' }); };
+// Plus haut que la place (petit téléphone) : on montre son début, pas son milieu.
+export const mettreEnVue = (el) => {
+  if (!el?.isConnected || typeof el.scrollIntoView !== 'function') return;
+  el.scrollIntoView({ block: 'center' });
+  let cadre = el.parentElement;
+  while (cadre && !(cadre.scrollHeight > cadre.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(cadre).overflowY))) cadre = cadre.parentElement;
+  if (cadre && el.offsetHeight > cadre.clientHeight) el.scrollIntoView({ block: 'start' });
+};
 export function btn(label, onclick, cls = '') {
   return h('button', { type: 'button', class: `btn ${cls}`.trim(), onclick }, mirrorArrows(label));
 }
