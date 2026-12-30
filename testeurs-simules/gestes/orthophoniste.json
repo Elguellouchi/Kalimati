@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "orthophoniste",
- "depuis": 12,
+ "depuis": 14,
  "gestes": [
   {
    "do": "toucher",
@@ -55,6 +55,14 @@
   {
    "do": "toucher",
    "texte": "📥 J’ai reçu la fiche"
+  },
+  {
+   "do": "toucher",
+   "texte": "📂 Choisir un fichier"
+  },
+  {
+   "do": "fichier",
+   "nom": "Fiche-exemple-KALI-7Q4M-complete.json"
   }
  ]
 }
