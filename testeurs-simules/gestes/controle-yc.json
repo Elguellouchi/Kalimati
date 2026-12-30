@@ -1,0 +1,137 @@
+{
+ "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
+ "profil": "controle-yc",
+ "depuis": 0,
+ "gestes": [
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "toucher",
+   "texte": "📸 Nos vraies photos"
+  },
+  {
+   "do": "chercher",
+   "texte": "Le compagnon"
+  },
+  {
+   "do": "toucher",
+   "texte": "Le compagnon"
+  },
+  {
+   "do": "toucher",
+   "x": 196,
+   "y": 454
+  },
+  {
+   "do": "fichier",
+   "nom": "photo-doudou-invente.png"
+  },
+  {
+   "do": "attendre",
+   "s": 2
+  },
+  {
+   "do": "toucher",
+   "texte": "Sauvegarde · jamais"
+  },
+  {
+   "do": "toucher",
+   "texte": "💾 Sauvegarder"
+  },
+  {
+   "do": "chercher",
+   "texte": "Enregistrer le fichier"
+  },
+  {
+   "do": "toucher",
+   "texte": "Enregistrer le fichier"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Je l’ai trouvé"
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Progrès"
+  },
+  {
+   "do": "horloge",
+   "date": "2026-12-31T15:00:00+01:00"
+  },
+  {
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "defiler",
+   "sens": "bas"
+  },
+  {
+   "do": "toucher",
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "toucher",
+   "texte": "Ajouter et sauvegarder"
+  },
+  {
+   "do": "chercher",
+   "texte": "Enregistrer le fichier"
+  },
+  {
+   "do": "toucher",
+   "texte": "Enregistrer le fichier"
+  },
+  {
+   "do": "attendre",
+   "s": 1
+  },
+  {
+   "do": "toucher",
+   "texte": "Je l’ai trouvé"
+  },
+  {
+   "do": "toucher",
+   "texte": "Accueil"
+  },
+  {
+   "do": "toucher",
+   "texte": "Progrès"
+  }
+ ]
+}
