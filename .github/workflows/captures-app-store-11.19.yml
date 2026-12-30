@@ -1,9 +1,9 @@
-name: Images App Store de la 11.18
+name: Images App Store de la 11.19
 
 # Contrôle seulement, à ne jamais fusionner. Fabrique les images de la fiche App Store depuis une
-# copie locale de l'application (127.0.0.1), pour la 11.18 et pour la 11.12 publique, le même jour.
+# copie locale de l'application (127.0.0.1), pour la 11.19 et pour la 11.12 publique, le même jour.
 # Aucun envoi à Apple, aucune ouverture du site en ligne.
-on: { push: { branches: [captures-app-store-11.18] } }
+on: { push: { branches: [captures-app-store-11.19] } }
 
 permissions:
   contents: write
@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nom: '11.18', ref: 51bfe802 }
+          - { nom: '11.19', ref: a32ea90 }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -40,7 +40,7 @@ jobs:
           set -e
           mkdir -p /tmp/out && cp -r store-shots /tmp/out/
           cd /tmp/out
-          b="images-app-store-11.18-${GITHUB_RUN_NUMBER}-v${{ matrix.nom }}" && git init -q -b "$b"
+          b="images-app-store-11.19-${GITHUB_RUN_NUMBER}-v${{ matrix.nom }}" && git init -q -b "$b"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           printf "Images de contrôle de Kalimati %s, copie locale (%s).\n" "${{ matrix.nom }}" "$(date -u +%F)" > LISEZMOI.txt
