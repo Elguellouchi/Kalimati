@@ -1,0 +1,14 @@
+image 12 · 393x727 · téléphone 1
+geste : {"do": "defiler", "sens": "bas"}
+la page elle-même ne défile pas (une partie peut défiler)
+case « Ligne » (valeur : 1) centre=(121,75)
+case « Colonne » (valeur : 1) centre=(272,75)
+bouton « Masquer (la place reste vide) » (valeur : off) centre=(196,127)
+texte « Vidéo courte (3 à 5 s, pour un verbe ou un geste) » centre=(196,187)
+bouton « Retirer la vidéo de la carte » centre=(88,313)
+texte « Votre voix » centre=(87,375)
+bouton « ▶ Voix par défaut » centre=(125,447)
+bouton « 🎙️ Remplacer par ma voix » centre=(154,517)
+bouton « ▶ Ma voix » centre=(99,587)
+bouton « ✕ » centre=(176,587)
+bouton « ▶ Voix par défaut » centre=(125,687)
