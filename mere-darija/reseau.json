@@ -2,12 +2,12 @@
  "testeur_simule": "mere-darija",
  "version": "v11.15",
  "navigateur": "webkit",
- "gestes_joues": 11,
+ "gestes_joues": 12,
  "arret": null,
  "essai_de_sortie": {
-  "https://example.com/": "refusée : Page.goto: Timeout 8000ms exceeded.",
-  "https://api.arasaac.org/": "refusée : Page.goto: Timeout 8000ms exceeded."
+  "https://example.com/": "refusée : Page.goto: Error resolving “example.com”: Temporary failure in name resolution",
+  "https://api.arasaac.org/": "refusée : Page.goto: Error resolving “api.arasaac.org”: Temporary failure in name resolution"
  },
  "adresses_exterieures_demandees": {},
- "secondes": 36
+ "secondes": 22
 }
