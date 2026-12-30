@@ -1,0 +1,11 @@
+image 12 · 393x727 · téléphone 1
+geste : {"do": "toucher", "x": 196, "y": 595}
+la page elle-même ne défile pas (une partie peut défiler)
+À CÔTÉ : toucher reçu par : input#ed-fr «  »
+texte « Nouvelle carte » centre=(196,61)
+texte « Aperçu et image » centre=(108,93)
+bouton « 🔍 Pictogramme (ARASAAC) » centre=(161,406)
+bouton « Retirer l'image de la carte » centre=(115,478)
+texte « Mots et lecture » centre=(104,539)
+case « Mot en français » centre=(196,597)
+case « Petit texte sous le mot (ex. « Ma sœur ») » centre=(196,672)

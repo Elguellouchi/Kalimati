@@ -1,16 +1,12 @@
 image 09 · 393x727 · téléphone 1
-geste : {"do": "toucher", "texte": "Mot en français"}
+geste : {"do": "defiler", "sens": "haut"}
 la page elle-même ne défile pas (une partie peut défiler)
-À CÔTÉ : toucher reçu par : p#ed-error « Écrivez au moins le mot en français. »
-texte « Votre voix » centre=(87,87)
-bouton « ▶ Voix par défaut » centre=(125,159)
-bouton « 🎙️ Remplacer par ma voix » centre=(154,229)
-bouton « ▶ Ma voix » centre=(99,299)
-bouton « ✕ » centre=(176,299)
-bouton « ▶ Voix par défaut » centre=(125,399)
-bouton « 🎙️ Remplacer par ma voix » centre=(154,469)
-bouton « ▶ Ma voix » centre=(99,539)
-bouton « ✕ » centre=(176,539)
-texte « Écrivez au moins le mot en français. » centre=(196,602)
-bouton « Annuler les modifications » centre=(192,654)
-bouton « Enregistrer la carte » centre=(298,654)
+bouton « 🔍 Pictogramme (ARASAAC) » centre=(161,65)
+bouton « Retirer l'image de la carte » centre=(115,137)
+texte « Mots et lecture » centre=(104,198)
+case « Mot en français » centre=(196,256)
+case « Petit texte sous le mot (ex. « Ma sœur ») » centre=(196,331)
+case « Mot en darija (lettres latines) » centre=(196,406)
+case « Mot en darija (lettres arabes, pour la voix arabe) » centre=(196,500)
+case « Emoji (si pas d'image) » centre=(196,583)
+texte « Place et couleur » centre=(106,634)
