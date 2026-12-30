@@ -1,5 +1,5 @@
 // page-bloquee.spec.mjs — MESURE, branche à part, jamais fusionnée. Une famille ferme Kalimati puis le rouvre juste après l'arrivée d'une nouvelle
-// version : la page reste-t-elle bloquée ? CAS = ancienne version - attente avant de rouvrir (ms) - trace ou nu - numéro de machine.
+// version : la page reste-t-elle bloquée ? CAS = ancienne version - attente avant de rouvrir (ms) - trace ou nu - complet ou rien - numéro de machine.
 // Tout se passe sur un petit site local. L'enfant est inventé. Rien n'est jamais demandé au vrai site.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -7,7 +7,9 @@ import path from 'node:path';
 import { test } from '@playwright/test';
 import { ancienneVersion, ouvrirSite, publier } from './site-compteur.mjs';
 
-const [DEPUIS, ATTENTE, TRACE] = (process.env.CAS || '12-0-trace-1').split('-');
+const [DEPUIS, ATTENTE, TRACE, INSTALLE] = (process.env.CAS || '12-0-trace-1').split('-');
+// « complet » : à chaque tour, la famille installe l'ancienne version (4 400 fichiers) dans ce même navigateur, comme les deux essais qui se sont arrêtés.
+const COMPLET = INSTALLE === 'complet';
 const FIN = Date.now() + Number(process.env.MINUTES || 2) * 60_000;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'bloquee-'));
 const attendre = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -61,16 +63,21 @@ test('fermer puis rouvrir juste après l’arrivée d’une nouvelle version', a
   const pret = () => page.evaluate(async (depuis) => { const r = await navigator.serviceWorker.getRegistration(); if (!r?.active) return false; if (depuis === 'mini') return true;
     if (depuis === '12') return (await (await caches.open('kalimati-v11-12')).keys()).length > 4400; return Boolean(await (await caches.open('kalimati-medias')).match('./paquets/complet')); }, DEPUIS).catch(() => false);
   for (let i = 0; i < 240 && !(await pret()); i += 1) await attendre(1000);
-  if (!petit) await page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); const [m] = await db.getAllCards(); await db.putCard({ ...m, id: 'essai-famille', fr: 'Carte de la famille', photo: null, audios: {}, hidden: false }); });
+  const poserCarte = (p) => p.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); const [m] = await db.getAllCards(); await db.putCard({ ...m, id: 'essai-famille', fr: 'Carte de la famille', photo: null, audios: {}, hidden: false }); });
+  if (!petit) await poserCarte(page);
   await page.close(); await site.compte({ calme: 2500 }); await contexte.close();
   console.log(`CAS ${process.env.CAS} : famille prête, playwright ${browserName}`);
 
   let tours = 0; let bloques = 0; let premiers = 0; const durees = [];
   while (Date.now() < FIN) {
     tours += 1;
-    const memoire = path.join(TMP, `t${tours}`); fs.cpSync(modele, memoire, { recursive: true });
-    site.dossier = nouvelle; site.zero();
-    contexte = await lancer(memoire); const journal = []; const t0 = Date.now(); const note = (quoi) => journal.push(`${Date.now() - t0} ${quoi}`);
+    const memoire = path.join(TMP, `t${tours}`);
+    if (COMPLET) {
+      site.dossier = ancienne; contexte = await lancer(memoire); const installer = await contexte.newPage(); await installer.goto(site.url, { timeout: 60_000 }); page = installer;
+      for (let i = 0; i < 400 && !(await pret()); i += 1) await attendre(500);
+      await poserCarte(installer); await installer.close(); await site.compte({ calme: 2000 }); site.dossier = nouvelle; site.zero();
+    } else { fs.cpSync(modele, memoire, { recursive: true }); site.dossier = nouvelle; site.zero(); contexte = await lancer(memoire); }
+    const journal = []; const t0 = Date.now(); const note = (quoi) => journal.push(`${Date.now() - t0} ${quoi}`);
     const suivre = (p, nom) => { p.on('framenavigated', (f) => note(`${nom} page arrivée ${f.url().replace(site.url, '')}`)); p.on('domcontentloaded', () => note(`${nom} lue`)); p.on('load', () => note(`${nom} chargée`)); p.on('crash', () => note(`${nom} PLANTÉE`));
       const enCours = new Map(); p.on('request', (r) => enCours.set(r, Date.now())); p.on('requestfinished', (r) => enCours.delete(r)); p.on('requestfailed', (r) => { note(`${nom} ratée ${r.url().replace(site.url, '')} ${r.failure()?.errorText}`); enCours.delete(r); }); return enCours; };
     const ouvrir = async (nom, patience) => { const p = await contexte.newPage(); const enCours = suivre(p, nom); note(`${nom} ouverture`); const debut = Date.now(); const dit = await p.goto(site.url, { timeout: patience }).then(() => '', (e) => String(e.message).split('\n')[0]); return { p, enCours, dit, ms: Date.now() - debut }; };
@@ -100,7 +107,7 @@ test('fermer puis rouvrir juste après l’arrivée d’une nouvelle version', a
       console.log('  site :', site.demandes.slice(avant).map(({ chemin, recherche, code, quand }) => `${quand - t0} ${chemin === '_trace' ? `» ${decodeURIComponent(recherche.slice(1))}` : `${chemin} ${code}`}`).slice(0, 60).join(' | '));
     }
     await auPlus(contexte.close(), 15_000); fs.rmSync(memoire, { recursive: true, force: true });
-    if (tours % 25 === 0) console.log(`… ${tours} tours, ${bloques} bloqués`);
+    if (tours % (COMPLET ? 5 : 25) === 0) console.log(`… ${tours} tours, ${bloques} bloqués`);
   }
   const tri = durees.sort((a, b) => a - b);
   console.log(`RÉSULTAT ${process.env.CAS} : ${bloques} bloquées sur ${tours} ; première ouverture bloquée ${premiers} fois ; réouverture au milieu ${tri[tri.length >> 1]} ms, la plus lente ${tri.at(-1)} ms`);

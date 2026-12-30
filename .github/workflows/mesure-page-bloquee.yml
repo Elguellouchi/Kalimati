@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cas: [12-0-trace-1, 12-0-trace-2, 12-0-trace-3, 12-0-nu-1, 12-0-nu-2, 12-3000-trace-1, 15-0-trace-1, 15-0-trace-2, mini-0-trace-1]
+        cas: [12-0-trace-complet-1, 12-0-trace-complet-2, 12-0-trace-complet-3, 12-0-nu-complet-1, 12-0-nu-complet-2, 15-0-trace-complet-1, 15-0-trace-complet-2]
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
