@@ -34,6 +34,9 @@ jobs:
         continue-on-error: true
         env: { VERSION_PHOTO: avant, DOSSIER_PHOTOS: /tmp/out/photos }
         run: cd ../avant && npx playwright test -c tools/controle-lot-1/playwright.config.mjs 2>&1 | tee /tmp/out/journal-avant.txt
+      - name: Les essais neufs, sur le lot 1 (ils doivent passer)
+        continue-on-error: true
+        run: npx playwright test tools/e2e/lot-1-reparations.spec.mjs --trace off 2>&1 | tee /tmp/out/essais-neufs-sur-le-lot-1.txt
       - name: Les essais neufs, sur la 11.15 (ils doivent échouer)
         continue-on-error: true
         run: cd ../avant && npx playwright test tools/e2e/lot-1-reparations.spec.mjs --project=pixel-5-chromium --project=iphone-13-webkit --trace off 2>&1 | tee /tmp/out/essais-neufs-sur-11.15.txt
