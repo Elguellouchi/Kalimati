@@ -1,7 +1,7 @@
 {
  "a_lire": "TESTEUR SIMULÉ, gestes joués par un programme",
  "profil": "controle-tc",
- "depuis": 7,
+ "depuis": 0,
  "gestes": [
   {
    "do": "toucher",
@@ -13,10 +13,6 @@
   },
   {
    "do": "toucher",
-   "texte": "🍽️ Manger"
-  },
-  {
-   "do": "toucher",
    "texte": "🥤 Boire"
   },
   {
@@ -24,82 +20,72 @@
    "texte": "Suivant"
   },
   {
+   "do": "chercher",
+   "texte": "Afficher ma grille"
+  },
+  {
    "do": "toucher",
    "texte": "Afficher ma grille"
   },
   {
    "do": "toucher",
-   "texte": "Manger · "
-  },
-  {
-   "do": "toucher",
-   "texte": "Boire · "
-  },
-  {
-   "do": "toucher",
-   "texte": "Effacer le dernier mot"
-  },
-  {
-   "do": "toucher",
-   "texte": "Effacer le dernier mot"
-  },
-  {
-   "do": "quitter_revenir"
+   "texte": "Accueil"
   },
   {
    "do": "toucher",
    "texte": "Parler"
   },
   {
-   "do": "toucher",
-   "texte": "Oui"
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
   },
   {
    "do": "toucher",
-   "texte": "Encore"
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "chercher",
+   "texte": "Taille"
+  },
+  {
+   "do": "choisir",
+   "texte": "Taille des cartes dans la grille",
+   "option": "Grandes"
   },
   {
    "do": "toucher",
-   "texte": "Effacer le dernier mot"
+   "texte": "Mode parent ouvert"
   },
   {
    "do": "toucher",
-   "texte": "Effacer le dernier mot"
+   "texte": "Parler"
+  },
+  {
+   "do": "tenir",
+   "texte": "Mode parent",
+   "s": 3.5
   },
   {
    "do": "toucher",
-   "texte": "🥤 Boire"
+   "texte": "Réglages parent"
+  },
+  {
+   "do": "chercher",
+   "texte": "Taille"
+  },
+  {
+   "do": "choisir",
+   "texte": "Taille des cartes dans la grille",
+   "option": "Très grandes"
   },
   {
    "do": "toucher",
-   "texte": "Eau"
+   "texte": "Mode parent ouvert"
   },
   {
    "do": "toucher",
-   "texte": "Effacer le dernier mot"
-  },
-  {
-   "do": "tourner"
-  },
-  {
-   "do": "toucher",
-   "texte": "Eau"
-  },
-  {
-   "do": "toucher",
-   "texte": "Effacer le dernier mot"
-  },
-  {
-   "do": "toucher",
-   "texte": "⭐ Mes mots"
-  },
-  {
-   "do": "toucher",
-   "texte": "Je veux"
-  },
-  {
-   "do": "toucher",
-   "texte": "Dire la phrase"
+   "texte": "Parler"
   }
  ]
 }
