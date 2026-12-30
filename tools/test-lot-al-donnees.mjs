@@ -267,7 +267,7 @@ const MUETS = new Exceptions('mots sans son', ['ختي / خويا', ...TEXTES_AT
   for (const k of Object.keys(attendu)) if (!GAME_WORDS_DR[k]) fautes.push(`« ${k} » manque`);
   const { mots } = json('scripts/voix-openai/jeux-dr.json');
   if (new Set(mots.map((m) => m.id)).size !== mots.length) fautes.push('jeux-dr.json : numéro en double');
-  for (const m of mots) if (voix.dr[m.id] !== m.texte && !(anciensSons.a(m.id) && (!muet(m.texte) || TEXTES_ATTENDUS.includes(m.texte)))) fautes.push(`jeux-dr.json ${m.id} : « ${m.texte} », le son dit « ${voix.dr[m.id]} »`);
+  for (const m of mots) if (voix.dr[m.id] !== m.texte && !(!voix.dr[m.id] && TEXTES_ATTENDUS.includes(m.texte)) && !(anciensSons.a(m.id) && (!muet(m.texte) || TEXTES_ATTENDUS.includes(m.texte)))) fautes.push(`jeux-dr.json ${m.id} : « ${m.texte} », le son dit « ${voix.dr[m.id]} »`);
   for (const c of CATALOG) for (const langue of ['ar', 'dr']) if (hasFrench(toArabic(c.fr, langue))) fautes.push(`catalogue : « ${c.fr} » reste en français (${langue})`);
   regle('Mots des jeux : clés retrouvables, égaux à leur source, chacun a un son ; catalogue traduit', Object.keys(GAME_WORDS_DR).length + mots.length + CATALOG.length, [...fautes, ...muetsJeux.fin(), ...anciensSons.fin()]);
 }

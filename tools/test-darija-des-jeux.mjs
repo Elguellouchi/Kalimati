@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const ICI = fileURLToPath(import.meta.url);
 const F = await import('./fausse-page-j.mjs');
+const { TEXTES_ATTENDUS } = await import('./attendent-leur-son.mjs');
 const { ROOT, journal, attendre, jusque, index, rejets } = F;
 const M = (f) => import(path.join(ROOT, f));
 const speech = await M('speech.js'); const S = await M('modules/section-i18n.js'); const E = await M('modules/ecran-arabe.js');
@@ -95,7 +96,8 @@ if (passage === 'avec') {
   await essai(`${ecriture} : B.12 et B.15 nomment la forme, sa couleur et sa taille en darija, accordées`, async () => {
     const orange = D.formeDarija('étoile', 'orange', '', false, 'avant'); assert.equal(orange, latin ? 'nejma limouniya' : 'نجمة ليمونية');
     assert.equal(D.formeDarija('rond', 'rouge', 'grand', true, 'avant'), latin ? 'dewwara 7mra kbira me9louba' : 'دوّارة حمرا كبيرة مقلوبة');
-    assert.equal(D.formeDarija('triangle', 'bleu', 'petit', true, 'avant'), latin ? 'motllat zre9 sghir me9loub' : 'موتلّات زرق صغير مقلوب');
+    // « Triangle » attend son nouveau son (18e passage) : d'ici là, l'ancienne phrase reste entière. Le jour où il arrive, sa ligne part de la liste.
+    const attend = TEXTES_ATTENDUS.includes('موتلّات'); assert.equal(D.formeDarija('triangle', 'bleu', 'petit', true, 'avant'), attend ? 'avant' : latin ? 'motllat zre9 sghir me9loub' : 'موتلّات زرق صغير مقلوب');
     const vues = await toutes('B.15', 'dr', 150, question, { niveau: 900 }); assert.ok(vues.length > 5); assert.ok(vues.every((v) => (latin ? !ARABE.test(v) : !LATIN.test(v))), String(vues.find((v) => (latin ? ARABE : LATIN).test(v))));
     const r = await entendre('B.15', 'dr'); assert.ok(r.dits.length && r.dits.every((x) => x.voix === 'dr'), JSON.stringify(r));
   });

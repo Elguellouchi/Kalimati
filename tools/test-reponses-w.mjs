@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const { ROOT, journal, attendre, jusque, index } = await import('./fausse-page-j.mjs');
+const { ATTENDENT_LEUR_SON } = await import('./attendent-leur-son.mjs');
 const M = (f) => import(path.join(ROOT, f)); const lire = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const speech = await M('speech.js'); const { setActiveLang } = await M('modules/section-i18n.js'); const ecran = await M('modules/ecran-arabe.js');
 const { setDarijaScript } = await M('modules/languages.js'); const W = await M('modules/widgets.js'); const { defaultCards } = await M('data.js');
@@ -201,7 +202,8 @@ await partie(`Réponse 7 — ${RETIRES.length} anciens sons retirés ; Gomme, R�
   for (const id of ['w-ecole-gomme', 'w-ecole-regle', 'w-lieux-gare', 'w-manger-poulet']) vrai(index.dr[id] && fs.existsSync(path.join(ROOT, `voix/dr/${id}.mp3`)), `${id} a disparu`);
   // Chaque carte dont l'ancien son est parti parle toujours avec la voix enregistrée, pour son mot d'aujourd'hui.
   await langue('dr'); speech.setCardCatalog([]);
-  for (const id of RETIRES.filter((x) => lexique.has(x))) { const c = carte(id); const dit = await ecouter(() => speech.sayCard(c, 'dr')); vrai(!/téléphone/.test(dit) && dit, `la carte ${c.fr} (${c.ar}) : « ${dit} »`); }
+  for (const id of RETIRES.filter((x) => lexique.has(x) && !ATTENDENT_LEUR_SON[x])) { // un mot de la liste fermée attend encore son nouveau son
+    const c = carte(id); const dit = await ecouter(() => speech.sayCard(c, 'dr')); vrai(!/téléphone/.test(dit) && dit, `la carte ${c.fr} (${c.ar}) : « ${dit} »`); }
   vrai(!/بيت الما(?!ء)/.test(Object.values(index.dr).join('\n')), 'un son dit encore « بيت الما »');
 });
 
