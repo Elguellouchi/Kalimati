@@ -4,107 +4,27 @@
  "depuis": 0,
  "gestes": [
   {
-   "do": "toucher",
-   "texte": "Parler"
+   "do": "internet",
+   "etat": "coupe"
   },
   {
-   "do": "toucher",
-   "texte": "Oui"
-  },
-  {
-   "do": "toucher",
-   "texte": "Non"
-  },
-  {
-   "do": "toucher",
-   "texte": "Encore"
-  },
-  {
-   "do": "toucher",
-   "texte": "Fini"
-  },
-  {
-   "do": "toucher",
-   "texte": "Effacer le dernier mot"
-  },
-  {
-   "do": "toucher",
-   "texte": "Effacer le dernier mot"
-  },
-  {
-   "do": "toucher",
-   "texte": "Effacer le dernier mot"
-  },
-  {
-   "do": "toucher",
-   "texte": "Effacer le dernier mot"
-  },
-  {
-   "do": "double",
-   "texte": "Oui",
-   "ms": 300
-  },
-  {
-   "do": "double",
-   "texte": "🍽️ Manger",
-   "ms": 150
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "toucher",
-   "texte": "Accueil"
-  },
-  {
-   "do": "double",
-   "texte": "Jeux",
-   "ms": 150
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
+   "do": "attendre",
+   "s": 1
   },
   {
    "do": "toucher",
    "texte": "Parler"
   },
   {
-   "do": "toucher",
-   "texte": "⭐ Mes mots"
+   "do": "quitter_revenir"
+  },
+  {
+   "do": "attendre",
+   "s": 2
   },
   {
    "do": "toucher",
-   "texte": "Accueil"
-  },
-  {
-   "do": "toucher",
-   "texte": "Émotions"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "toucher",
-   "texte": "Ma journée"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
-  },
-  {
-   "do": "toucher",
-   "texte": "Accueil"
-  },
-  {
-   "do": "defiler",
-   "sens": "bas"
+   "texte": "Parler"
   }
  ]
 }
