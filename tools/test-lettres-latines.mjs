@@ -182,6 +182,20 @@ ok('La même page passe du latin à l’arabe et au français, sans rien perdre'
   ok(`${CATALOG.length} mots de jeux glissés dans quatre phrases : jamais le mot français`);
 }
 
+// 5 ter. Une copie de ce que l'écran a écrit ne se retraduit pas (« La choukran » devenait « Choukran », « Fin 7erf ح… » devenait « R9i9 7erf ح… »).
+{
+  const sources = new Set((await M('modules/filet-arabe.js')).toutesLesPhrases().map(([fr]) => fr));
+  for (const f of readdirSync(new URL('../modules/', import.meta.url)).filter((x) => /^textes-ar-\d+\.js$/.test(x))) for (const [fr] of (await M(`modules/${f}`)).TEXTES) sources.add(fr);
+  const change = []; let relus = 0; const francais = [];
+  for (const fr of [...sources, 'فين حرف ح في لول الكلمة؟'].filter((x) => !/\{\w+\}/.test(x) && /[\p{L}\d]\S*\s+\S*[\p{L}\d]/u.test(x))) {
+    const vu = ecran.texteEcran(fr); if (vu === fr || !/[\p{L}\d]\S*\s+\S*[\p{L}\d]/u.test(vu)) continue; // un mot seul (« fil ») peut aussi être un mot français
+    relus += 1; if (ecran.texteEcran(vu) !== vu || ecran.texteEcran(vu.replace(/ /g, '\u00a0')) !== vu.replace(/ /g, '\u00a0')) change.push(vu);
+    if (ecran.texteEcran(fr) !== vu) francais.push(fr); // et le français, lui, se traduit toujours
+  }
+  assert.ok(relus > 4500, String(relus)); assert.deepEqual(change, []); assert.deepEqual(francais, []);
+  ok(`${relus} phrases écrites, puis relues : aucune ne change`);
+}
+
 // 6. Hors ligne : les deux fichiers neufs sont dans la liste gardée par le téléphone.
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 for (const f of ['ecriture-latine.js', 'section-i18n-dr-latin.js']) assert.ok(sw.includes(`./modules/${f}`), `${f} manque dans sw.js`);

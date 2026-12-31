@@ -1,6 +1,6 @@
 // ecran-arabe.js — Lot AE (v10.99) : applique texte-arabe.js à tout ce qui s'affiche, en darija et en arabe.
 // Dépendances : texte-arabe.js, word-lang.js, languages.js (écriture de la darija), ecriture-latine.js, texte-dit.js.
-// API exportée : wantsArabic, ditEnArabe, syncArabicScreen, arabicScreenReady, arabicText, texteEcran, syllabeEcran, consigneALire, arabicTextDans, langueDans, sansHomonymes.
+// API exportée : wantsArabic, ditEnArabe, syncArabicScreen, arabicScreenReady, arabicText, texteEcran, ecritParLEcran, syllabeEcran, consigneALire, arabicTextDans, langueDans, sansHomonymes.
 // État partagé : un seul observateur de la page ; le texte d'origine de chaque morceau est gardé pour revenir en arrière.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-ae.mjs (moteur), tools/test-lot-al-a19.mjs, tools/test-lettres-latines.mjs, e2e « pas de français en darija ».
@@ -43,7 +43,16 @@ const COEUR = /[\p{L}\p{N}](?:[\s\S]*[\p{L}\p{N}])?/u;
 const DEBUT = /^([^\p{L}\p{N}]*)(\p{Ll})|([.!?] [^\p{L}\p{N}]*)(\p{Ll})/gu; // le début du texte, et celui de chaque phrase
 const apresUnPoint = (tout, avant, lettre, point, suite) => (lettre ? tout : point + suite.toUpperCase());
 const capitale = (_, avant, lettre, point, suite) => (lettre ? avant + lettre.toUpperCase() : point + suite.toUpperCase());
+// Ce que l'écran a déjà écrit, une copie comprise (une page à imprimer, un texte repris d'un bouton) : la lire comme du français changerait la phrase
+// (« La choukran » deviendrait « Choukran »). Un mot seul peut aussi être un mot français (« fil », « montre ») : il n'est pas reconnu ainsi.
+const ECRITS_MAX = 4000;
+const ecrits = new Set();
+const cleEcrit = (value) => String(value ?? '').replace(/\u2060/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const DEUX_MOTS = /[\p{L}\p{N}][^\s]*\s+[^]*[\p{L}\p{N}]/u;
+const retenir = (latin) => { const cle = cleEcrit(latin); ecrits.delete(cle); ecrits.add(cle); if (ecrits.size > ECRITS_MAX) ecrits.delete(ecrits.values().next().value); return latin; };
+export const ecritParLEcran = (value) => ecrits.has(cleEcrit(value));
 function ecrireLatin(value, milieu = false) {
+  if (DEUX_MOTS.test(value) && ecritParLEcran(value)) return value;
   const arabe = LETTRE_ARABE.test(value);
   const note = noteEcran(value);
   if (!arabe && (note?.lang === 'dr' || !MOT_LATIN.test(value))) return value;
@@ -57,7 +66,7 @@ function ecrireLatin(value, milieu = false) {
   if (latin === null) return value;
   // Une phrase commence par une majuscule, comme les textes déjà écrits ; un mot seul garde l'écriture de la table.
   const grande = arabe ? /[ \u00a0]/.test(value.trim()) || /[?!.…؟]\s*$/.test(value) : MAJUSCULE.test(value);
-  return grande ? latin.replace(DEBUT, milieu ? apresUnPoint : capitale) : latin;
+  return retenir(grande ? latin.replace(DEBUT, milieu ? apresUnPoint : capitale) : latin);
 }
 // Le même texte, comme l'écran l'écrit : titre d'une feuille, fenêtre du téléphone.
 export const texteEcran = (text, lang = current) => (wantsArabic(lang) ? toArabic(text, lang) : lang === 'dr' ? ecrireLatin(String(text ?? '')) : text);

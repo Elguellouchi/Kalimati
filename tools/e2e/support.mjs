@@ -201,7 +201,7 @@ export async function trialsOf(page, goalId) {
 // En lettres latines, l'écran colle « l- » à son mot (signe invisible U+2060) pour qu'il ne finisse jamais une ligne. Le reste du texte est comparé tel quel.
 export const texteColle = (texte) => new RegExp(`^\\s*${texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/-/g, '-\u2060?').replace(/\s+/g, '\\s+')}\\s*$`);
 export const poserLecteurLatin = (page, { arabeAdmis = false } = {}) => page.evaluate(async (admis) => {
-  const [{ texteEcran }, { chargerEcritureLatine }] = [await import('/modules/ecran-arabe.js'), await import('/modules/ecriture-latine.js')];
+  const [{ texteEcran, ecritParLEcran }, { chargerEcritureLatine }] = [await import('/modules/ecran-arabe.js'), await import('/modules/ecriture-latine.js')];
   await chargerEcritureLatine();
   const PETITS = /(?<![\p{L}\d’'])(?:des|du|une?|est|sont|pour|avec|sans|dans|sur|sous|vous|votre|vos|nous|notre|nos|je|tu|il|elle|ils|elles|aux?|et|ou|pas|ne|qui|que|quoi|cette|cet?|mon|ton|son|mes|tes|ses|très|bien|mots?|voix|images?|enfant|jour|jouer|dire|parler|toucher|touchez|choisir|choisissez|écoutez|regardez|fermer|ouvrir|terminé|encore|suivant|retour)(?![\p{L}\d’'])/iu;
   const [{ GAME_WORDS_DR }, { MOTS_LATINS }] = [await import('/modules/game-words-dr.js'), await import('/modules/section-i18n-dr-latin.js')];
@@ -211,7 +211,7 @@ export const poserLecteurLatin = (page, { arabeAdmis = false } = {}) => page.eva
   const connus = new Map();
   window.pasEncoreDarija = (texte) => {
     const t = String(texte ?? '').trim(); if (!/\p{L}{2}/u.test(t)) return false;
-    if (!connus.has(t)) connus.set(t, texteEcran(t) !== t || (!admis && /[\u0621-\u064A]{3,}/.test(t)) || PETITS.test(t) || mots(t).some((m) => noms.has(m)));
+    if (!connus.has(t)) connus.set(t, (!ecritParLEcran(t) && texteEcran(t) !== t) || (!admis && /[\u0621-\u064A]{3,}/.test(t)) || PETITS.test(t) || mots(t).some((m) => noms.has(m)));
     return connus.get(t);
   };
 }, arabeAdmis);
