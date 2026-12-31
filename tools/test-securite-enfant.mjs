@@ -159,6 +159,22 @@ await essai('A', 'un jeu futur ne peut pas ressortir un ordre retiré sans le vo
   }
 });
 
+// ==================== C. La fiche « Auto-agression ou mise en danger » ====================
+await essai('C', 'la fiche est cachée partout, les quatre autres sont là, mot pour mot, et son texte reste dans le code', async () => {
+  const { abcScreen } = await M('modules/ex-abc.js'); const TITRE = '🛡️ Auto-agression ou mise en danger';
+  const code = fs.readFileSync(path.join(ROOT, 'modules/ex-abc.js'), 'utf8'); assert.ok(code.includes(TITRE) && code.includes('Protéger physiquement sans parler ni gronder'), 'texte gardé dans le code');
+  const AUTRES = ['🔀 Crise lors d’un changement / transition', '🔊 Surcharge sensorielle (bruit, foule, lumière)', '💅 Refus des soins (ongles, douche, dents)', '⏳ Impatience / crise d’attente'];
+  const cachees = [TITRE, 'Protéger physiquement sans parler ni gronder (coussin, écarter les objets durs), rester calme et présent.'].flatMap((t) => [t, E.arabicText(t, 'ar'), E.arabicText(t, 'dr')]).map(nu).filter(Boolean);
+  const textes = new Set();
+  for (const [l, ecriture] of LANGUES) for (const enLigne of [false, true]) {
+    await langue(l, ecriture); navigator.onLine = enLigne; const ecran = abcScreen({ back() {} }); vue.replaceChildren(ecran); await attendre(1);
+    const boite = vue.querySelector('.tsara-box'); assert.ok(boite, l); const cartes = boite.querySelectorAll('.tsara-card'); assert.deepEqual(cartes.map((c) => c.querySelector('strong').textContent), AUTRES, l);
+    const page = nu(vue.textContent); for (const t of cachees) assert.ok(!page.includes(t), `${l} : ${t}`); textes.add(boite.textContent);
+    assert.ok(cartes.every((c) => c.querySelectorAll('p').length === 3), 'à chaud, à éviter, prévention');
+  }
+  assert.equal(textes.size, 1); assert.match([...textes][0], /Repères rapides relus pour les parents et l’AVS/, 'la phrase du haut ne change pas');
+});
+
 nav.leave();
 assert.deepEqual(rejets.map(String), [], 'aucune erreur cachée');
 console.log(`BONS ${bons} RATES ${rates.length}`);
