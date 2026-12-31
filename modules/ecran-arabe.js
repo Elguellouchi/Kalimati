@@ -116,14 +116,15 @@ const skipped = (el) => !el || Boolean(el.closest && el.closest(SKIP));
 const aEcrire = (value) => MOT_LATIN.test(value) || (enLatin() && LETTRE_ARABE.test(value));
 // À l'écran seulement : « l- » ne reste pas seul en fin de ligne, « ? » et « » » ne passent pas seuls à la ligne ; une phrase et un titre ont leur majuscule.
 const COLLE = '\u2060'; // invisible, de largeur nulle ; texte-dit.js ne compte que les lettres : la voix retrouve la même phrase
-const ARTICLE = /(?<![\p{L}\p{N}_./-])((?:ch|[ltdrzsn])-)(?=[\p{L}\d])/giu; // un code (« KALI-… »), une adresse : jamais touchés, on peut les copier
+// Le signe d'avant est pris puis remis ($1) : un iPhone d'avant iOS 16.4 ne sait pas « regarder derrière », et tout ce fichier lui était illisible.
+const ARTICLE = /(^|[^\p{L}\p{N}_./-])((?:ch|[ltdrzsn])-)(?=[\p{L}\d])/giu; // un code (« KALI-… »), une adresse : jamais touchés, on peut les copier
 const PHRASE = /[ \u00a0][^]*[.?!…][ \u00a0]*»?\s*$/;
 const poser = (latin, node, el) => {
   if (/@|:\/\//.test(latin)) return latin;
   const debut = !node.previousSibling && !LETTRE_ARABE.test(latin) && (PHRASE.test(latin) || Boolean(el.closest('h1,h2,h3,h4,button,summary') && !el.closest('.choice')));
   const texte = debut ? latin.replace(DEBUT, capitale) : latin;
   return el.tagName === 'OPTION' || el.closest('table') ? texte : // une colonne étroite a besoin de toutes ses coupures
-    texte.replace(ARTICLE, `$1${COLLE}`).replace(/« /g, '«\u00a0').replace(/(?<=\S) (?=[»?!:;…])/g, '\u00a0');
+    texte.replace(ARTICLE, `$1$2${COLLE}`).replace(/« /g, '«\u00a0').replace(/(\S) (?=[»?!:;…])/g, '$1\u00a0');
 };
 // Un morceau de phrase dans du gras (« … kelma dyalo <b>had l-layla</b> ») ne prend pas de majuscule.
 const auMilieu = (node) => {

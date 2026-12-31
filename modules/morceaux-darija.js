@@ -12,6 +12,8 @@ import { numbersInDarija } from './word-lang.js';
 
 const SONS_MAX = 8; // Lot AG : une longue phrase composée par l’enfant garde la vraie voix (avant : 4)
 const PAROLE = /[\p{L}\p{N}]/u;
+// Jusqu'au signe et aux espaces qui le suivent, ou jusqu'au bout. Écrit sans « regarder derrière », qu'un iPhone d'avant iOS 16.4 ne sait pas lire.
+const PHRASES = /[^]*?(?:[.!?؟،؛:…]\s+|$)/g;
 
 // Coupe `words` en sons connus, les plus longs d'abord. Renvoie null si un seul mot n'est pas couvert.
 function couvrir(words, find, left) {
@@ -52,7 +54,7 @@ export function morceauxDarija(text, find, noms = nomsProfil()) {
   const whole = find(text) || find(said);
   if (whole) return [{ said: text, file: whole }];
   // 11.07 : « نغسل وجهي 3 مرات » a son propre son. Au milieu d'une phrase aussi, le morceau garde ce son-là, sinon le chiffre est dit en darija.
-  const couper = (t) => t.split(/(?<=[.!?؟،؛:…])\s+|\s*[«»"]\s*|\s+[—–/-]\s+/).map((x) => x.trim()).filter((x) => PAROLE.test(x));
+  const couper = (t) => t.match(PHRASES).flatMap((p) => p.split(/\s*[«»"]\s*|\s+[—–/-]\s+/)).map((x) => x.trim()).filter((x) => PAROLE.test(x));
   const ecrits = couper(String(text || ''));
   const parts = couper(said).map((x, i, tous) => (ecrits.length === tous.length && find(ecrits[i]) ? ecrits[i] : x)).flatMap((x) => (find(x) ? [x] : sansNoms(x, noms)));
   const out = [];

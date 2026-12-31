@@ -23,7 +23,7 @@ class Noeud {
   get nextSibling() { const l = this.parentNode?.childNodes || []; return l[l.indexOf(this) + 1] || null; }
   get nextElementSibling() { const l = this.parentNode?.children || []; return l[l.indexOf(this) + 1] || null; }
   get firstElementChild() { return this.children[0] || null; }
-  get lastElementChild() { return this.children.at(-1) || null; }
+  get lastElementChild() { const l = this.children; return l[l.length - 1] || null; }
   get childElementCount() { return this.children.length; }
   replaceChildren(...l) { for (const n of [...this.childNodes]) n.remove(); this.append(...l); }
   replaceWith(n) { const p = this.parentNode; if (!p) return; const i = p.childNodes.indexOf(this); this.parentNode = null; n.remove?.(); n.parentNode = p; p.childNodes[i] = n; }
@@ -156,11 +156,11 @@ function monter(html, racine) {
   const pile = [racine]; const seules = new Set(['br', 'img', 'input', 'meta', 'link', 'hr', 'source']);
   for (const m of html.matchAll(/<!--[\s\S]*?-->|<\/([\w-]+)>|<([\w-]+)((?:\s+[\w:-]+(?:="[^"]*")?)*)\s*\/?>|([^<]+)/g)) {
     if (m[1]) { if (pile.length > 1) pile.pop(); continue; }
-    if (m[4]?.trim()) pile.at(-1).append(document.createTextNode(clair(m[4])));
+    if (m[4]?.trim()) pile[pile.length - 1].append(document.createTextNode(clair(m[4])));
     if (!m[2]) continue;
     const el = document.createElement(m[2]);
     for (const a of (m[3] || '').matchAll(/([\w:-]+)(?:="([^"]*)")?/g)) if (a[1] === 'class') el.className = a[2] || ''; else el.setAttribute(a[1], clair(a[2] ?? ''));
-    pile.at(-1).append(el);
+    pile[pile.length - 1].append(el);
     if (!seules.has(m[2]) && !m[0].endsWith('/>')) pile.push(el);
   }
 }

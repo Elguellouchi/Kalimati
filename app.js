@@ -1,4 +1,5 @@
 // Kalimati v10.27 (darija en lettres arabes par défaut ; arabe standard sur les écrans enfant ; thèmes cahier d’école, simple, noir et blanc).
+import './modules/vieux-iphone.js'; // en tout premier : ce qui manque à un iPhone resté à iOS 15.0-15.3
 import { markStartupStart, recordFirstRender } from './modules/startup-timing.js'; // Lot 1, L1-04 : chronomètre de démarrage, le plus tôt possible
 import './modules/util.js'; // en premier : garde-fou contre les textes « null »
 import './modules/storage.js'; import { startInstallCount } from './modules/install-count.js'; // Lot T (v10.90) : compteur anonyme d'installations
