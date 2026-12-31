@@ -32,7 +32,7 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_${code}:${error?.name || 'error'}`, { module: 'modules/ex-autonomy.js', sev: 'warn' });
 
 // ---------- V : « À table en famille » ----------
-// 31/12/2026, sécurité de l'enfant : V.1, V.2 et V.3 ne comptent rien et ne font rien gagner (essais-comptes.js, JEUX_DU_REPAS). L'enfant touche s'il
+// 31/12/2026, sécurité de l'enfant : V.1, V.2 et V.3 ne comptent rien et ne font rien gagner (essais-comptes.js, faitMonter). L'enfant touche s'il
 // veut ; l'assiette, les morceaux et le verre répondent doucement, sans son. Rien ne se remplit tout seul : c'est lui qui en redemande.
 export const mealTitle = () => `À table en famille (avec Papa, Maman et ${midSister()})`;
 
@@ -196,7 +196,7 @@ function toiletPlan(ctx) {
   const log = (kind, label, cls) => {
     let avant = null;
     return boutonObservation(label, cls, statut, () => { avant = rappel; return logToilet(kind); }, async (etat) => {
-      if (etat === 'note') speak(kind === 'accident' ? 'Ce n’est pas grave.' : 'Bravo !');
+      if (etat === 'note' && kind === 'accident') speak('Ce n’est pas grave.'); // 31/12/2026 : ni bravo ni fête aux toilettes, un besoin n'est pas un jeu
       // Note annulée : le rappel reprend l'heure qu'il avait avant.
       if (etat === 'annule' && avant?.next && rappel?.next && rappel.interval === avant.interval) await db.setSetting('toiletReminder', avant).catch((error) => noter('rappel_toilettes_non_relance', error));
       drawStats(); lire();
