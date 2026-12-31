@@ -118,7 +118,8 @@ const poser = (latin, node, el) => {
 const auMilieu = (node) => {
   let n = node;
   while (n && !n.previousSibling && /^(?:B|STRONG|I|EM|SMALL)$/.test(n.parentElement?.tagName || '')) n = n.parentElement;
-  const avant = n?.previousSibling;
+  let avant = n?.previousSibling;
+  if (avant?.tagName === 'BR' && /^H\d$/.test(n.parentElement?.tagName || '')) avant = avant.previousSibling; // un titre sur deux lignes (« Mer7ba / f Kalimati »)
   return Boolean(avant && avant.nodeType === 3 && /\p{L}/u.test(avant.nodeValue) && !/[.?!…:]\s*$/.test(avant.nodeValue));
 };
 const ecrire = (value, el, node = null) => (enLatin() ? ecrireLatin(value, node ? auMilieu(node) : false) : toArabic(value, langueIci(el)));

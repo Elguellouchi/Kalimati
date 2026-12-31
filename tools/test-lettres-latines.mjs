@@ -161,6 +161,13 @@ ok('La même page passe du latin à l’arabe et au français, sans rien perdre'
     document.body.replaceChildren(x); await ecran.syncArabicScreen('fr'); await ecran.syncArabicScreen('dr');
     assert.equal(gras.childNodes[0].texte, 'had l-\u2060layla'); assert.ok(!ARABE.test(x.getAttribute('data-invite')), x.getAttribute('data-invite'));
   }
+  { // Un titre sur deux lignes : « Mer7ba », puis « f Kalimati », sans majuscule au milieu. Deux lignes qui ne sont pas un titre gardent la leur.
+    for (const [balise, suite] of [['h1', 'f Kalimati'], ['div', 'F Kalimati']]) {
+      const x = document.createElement(balise); x.append('مرحبا', document.createElement('br'), 'ف كلماتي');
+      x.childNodes.forEach((c, i) => Object.defineProperty(c, 'previousSibling', { value: x.childNodes[i - 1] || null, configurable: true }));
+      document.body.replaceChildren(x); await ecran.syncArabicScreen('fr'); await ecran.syncArabicScreen('dr'); assert.equal(x.childNodes[2].texte, suite, balise);
+    }
+  }
   assert.equal((await M('modules/texte-dit.js')).noteEcran('n9iyed l-\u2060ghlet')?.lang, 'dr');
   ok('Aucun petit mot ni signe seul en fin de ligne ; phrases et titres ont leur majuscule');
 }
