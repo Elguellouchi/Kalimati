@@ -4,7 +4,7 @@
 //   - anglais, espagnol… : « Choose a sticker. » partait à la voix française, et une consigne restée en français à la voix anglaise.
 // Les fonctions de traduction (tx, exTx, clinicT…) notent ici ce qu'elles viennent de rendre ; speech.js le relit pour choisir la voix.
 // Dépendances : languages.js (écriture de la darija).
-// API exportée : noter, noteDe, noteEcran, noterDejaEnDarija, enLettresArabes, sansDessins.
+// API exportée : noter, noteDe, noteEcran, noterDejaEnDarija, brancherBout, bout, enLettresArabes, sansDessins.
 // État partagé : les 1 500 derniers textes traduits (en mémoire seulement, jamais enregistrés).
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a03.mjs, tools/test-dessins-non-dits.mjs.
@@ -58,6 +58,18 @@ export const noterDejaEnDarija = (textes) => textes.forEach((t) => ecritsEnDarij
 export function noteEcran(texte) {
   if (ecritsEnDarija.has(cle(texte))) return { lang: 'dr', jumeau: '' };
   return noteDe(texte) || (CHIFFRE_LETTRE.test(String(texte ?? '')) && !FRANCAIS.test(String(texte)) ? { lang: 'dr', jumeau: '' } : null);
+}
+
+// 11.21 : un bout glissé dans une phrase (« {species} », « {place} ») arrive souvent en français. En lettres arabes, l'écran relit la phrase entière et le
+// traduit. En lettres latines, rien ne distingue plus ce bout du reste : il est écrit en darija ici, au moment où la phrase se fait. Un nom propre reste.
+let ecrireBout = null;
+export const brancherBout = (fn) => { ecrireBout = fn; }; // ecran-arabe.js, qui a les tables
+const NOM_PROPRE = /^(?:name|nom|sister|own|code)$/;
+export function bout(valeur, lang, trou = '', auDebut = false) {
+  const texte = String(valeur);
+  if (lang !== 'dr' || !ecrireBout || getDarijaScript() !== 'latin' || NOM_PROPRE.test(trou) || !/\p{L}{2}/u.test(texte)) return texte;
+  const ecrit = ecrireBout(texte);
+  return ecrit === texte || auDebut ? ecrit : ecrit.replace(/^(\P{L}*)(\p{Lu})(?=\p{Ll})/u, (_, avant, lettre) => avant + lettre.toLowerCase());
 }
 
 // Un dessin ne se dit pas. Collé au texte (« آه غلطت 🙈 »), il empêchait de trouver le son enregistré, et la voix du téléphone

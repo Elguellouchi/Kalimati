@@ -96,10 +96,18 @@ for (const [latin, arabe] of [['section-i18n-dr', 'section-i18n-dr-ar'], ['clini
   const [L, A] = [await M(`modules/${latin}.js`), await M(`modules/${arabe}.js`)];
   for (const [nom, table] of Object.entries(L)) for (const [cle, texte] of Object.entries(typeof table === 'object' ? table : {})) {
     const twin = (A[nom.replace(/DR$/, 'DRA')] || {})[cle];
-    if (typeof texte === 'string' && typeof twin === 'string' && ARABE.test(twin) && ecart(twin, texte) >= 0.25) differents.push(`${nom}.${cle} : écran « ${texte} », voix « ${ecrit(twin)} »`);
+    if (typeof texte === 'string' && typeof twin === 'string' && ARABE.test(twin) && ecart(twin, texte) >= (/^(?:SITUATION|STORY|EMOTION)_/.test(nom) ? 0.12 : 0.25)) differents.push(`${nom}.${cle} : écran « ${texte} », voix « ${ecrit(twin)} »`);
   }
 }
 assert.deepEqual(differents.filter((x) => ![...DONNE_A_LIRE].some((k) => x.includes(`.${k} `))), []);
+// Et aucun ne garde un nom français que les jeux savent écrire autrement (« La glace ta7 f l-ard »).
+{
+  const { GAME_WORDS_DR } = await M('modules/game-words-dr.js'); const { MOTS_LATINS } = await M('modules/section-i18n-dr-latin.js'); const mots = (t) => t.toLowerCase().match(/[\p{L}\d’']+/gu) || [];
+  const darija = new Set([...MOTS_LATINS.split('|').flatMap((x) => mots(x.slice(x.indexOf(' ')))), ...Object.values(GAME_WORDS_DR).flatMap((x) => mots(x[1]))]);
+  const noms = new Set(Object.keys(GAME_WORDS_DR).filter((x) => /^\p{L}{4,}$/u.test(x) && !darija.has(x))); const restes = [];
+  for (const f of ['section-i18n-dr', 'clinic-i18n-dr']) for (const table of Object.values(await M(`modules/${f}.js`))) for (const t of Object.values(typeof table === 'object' ? table : {})) if (typeof t === 'string' && mots(t.replace(/\{\w+\}/g, '')).some((m) => noms.has(m))) restes.push(t);
+  assert.ok(noms.size > 300, String(noms.size)); assert.deepEqual(restes, []);
+}
 ok('Les textes écrits à la main disent les mots de la voix (jeux, ateliers, boutons de Parler)');
 
 // 4. Les jeux : avec le même tirage au sort, l'enfant entend exactement la même chose dans les deux écritures, jamais la voix du téléphone.
@@ -201,6 +209,25 @@ ok('La même page passe du latin à l’arabe et au français, sans rien perdre'
   }
   assert.ok(relus > 4500, String(relus)); assert.deepEqual(change, []); assert.deepEqual(francais, []);
   ok(`${relus} phrases écrites, puis relues : aucune ne change`);
+}
+
+// 5 quater. Un bout de français glissé dans une phrase à trou (« Rbe7ti molsa9 dyal Fennou le petit fennec ») : écrit en darija, dans chaque table de textes.
+// Un nom propre reste tel quel (« Fennou », pas « f nou »).
+{
+  setDarijaScript('latin'); const S = await M('modules/section-i18n.js'); S.setActiveLang('dr'); await ecran.syncArabicScreen('dr');
+  const X = await M('modules/ex-i18n.js'); const C = await M('modules/clinic-i18n.js'); const B = await M('modules/brief-i18n.js'); const J = await M('modules/carnet-i18n.js'); const A = await M('modules/messages-adultes.js'); const P = await M('modules/plan-pro.js');
+  const familles = [[Object.keys((await M('modules/section-i18n-dr.js')).TX_DR), (k, v) => S.tx(k, 'dr', v)], [Object.keys(C.CLINIC_FR), (k, v) => C.clinicT(k, 'dr', v)], [Object.keys(B.BRIEF_TEXT), (k, v) => B.briefT(k, 'dr', 'latin', v)],
+    [Object.keys(J.CARNET_TEXT), (k, v) => J.carnetT(k, 'dr', 'latin', v)], [Object.keys(A.MESSAGES_ADULTES), (k, v) => A.msg(k, v, 'dr')], [Object.keys(P.PLAN_PRO_TEXT), (k, v) => P.planProT(k, 'dr', 'latin', v)]];
+  const restes = []; let trous = 0;
+  for (const [cles, ecrire] of familles) for (const k of cles) {
+    const noms = [...String(ecrire(k)).matchAll(/\{(\w+)\}/g)].map((x) => x[1]).filter((x) => !['n', 's', 'name', 'nom', 'sister', 'own', 'code'].includes(x));
+    for (const nom of noms) { trous += 1; const vu = ecran.texteEcran(ecrire(k, { [nom]: 'le petit fennec' })); if (/fennec|petit/.test(vu)) restes.push(vu); }
+  }
+  assert.ok(trous > 60, String(trous)); assert.deepEqual(restes, []);
+  assert.ok(!/fennec|petit/.test(X.exTx('Écris le mot : {word}', 'dr', { word: 'le petit fennec' })));
+  const { FRIENDS } = await M('modules/friends.js');
+  for (const ami of FRIENDS) { assert.equal(ecran.texteEcran(ami.name), ami.name); const vu = ecran.texteEcran(S.tx('friendWon', 'dr', { name: ami.name, species: ami.species })); assert.ok(vu.includes(`dyal ${ami.name} `) && !vu.includes(ami.species) && !ARABE.test(vu), vu); }
+  ok(`${trous} trous dans les phrases : jamais un bout de français ; les ${FRIENDS.length} amis gardent leur nom`);
 }
 
 // 6. Hors ligne : les deux fichiers neufs sont dans la liste gardée par le téléphone.

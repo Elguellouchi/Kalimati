@@ -13,7 +13,7 @@
 // silencieuse plutôt que de casser l'ouverture de l'application.
 import { getDarijaScript } from './languages.js';
 import { displayWord } from './word-lang.js';
-import { noter } from './texte-dit.js'; // Lot AL (A03-30, A03-31) : la voix saura dans quelle langue est le texte rendu
+import { bout, noter } from './texte-dit.js'; // Lot AL (A03-30, A03-31) : la voix saura dans quelle langue est le texte rendu
 import * as DR_LATIN from './section-i18n-dr.js';
 import * as DR_ARABE from './section-i18n-dr-ar.js';
 import * as ARABE from './section-i18n-ar.js';
@@ -460,7 +460,7 @@ export const getActiveLang = () => activeLang;
 export const langueEcran = (lang) => ((!lang || lang === 'fr') && (activeLang === 'ar' || activeLang === 'dr') ? activeLang : lang); // 11.21 : dans les deux écritures
 
 // 11.21 : un mot glissé dans une phrase de darija en lettres latines s'y écrit en darija (« … m3a ndadr », plus « … m3a lunettes »). Un prénom ({name}) reste.
-const motGlisse = (nom, mot, lang) => (nom === 'word' && lang === 'dr' && getDarijaScript() === 'latin' ? displayWord(mot, 'dr', 'latin').replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase()) : mot);
+const motGlisse = (nom, mot, lang, auDebut) => (nom === 'word' && lang === 'dr' && getDarijaScript() === 'latin' ? displayWord(mot, 'dr', 'latin').replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase()) : bout(mot, lang, nom, auDebut));
 
 export function tx(key, langue, vars) {
   const lang = langueEcran(langue);
@@ -473,7 +473,7 @@ export function tx(key, langue, vars) {
   const raw = accord || arabe || ((extra && extra[key]) || (t && t.ui[key]) || EX_UI_FR[key] || TX.fr[key] || key);
   const useVars = vars ? { ...vars } : {};
   const out = Object.keys(useVars).length
-    ? raw.replace(/\{(\w+)\}/g, (match, name) => (useVars[name] === undefined ? match : motGlisse(name, String(useVars[name]), lang)))
+    ? raw.replace(/\{(\w+)\}/g, (match, name, place) => (useVars[name] === undefined ? match : motGlisse(name, String(useVars[name]), lang, !place)))
     : raw;
   return noter(out, lang, { traduit: Boolean(accord || (extra && extra[key]) || (t && t.ui[key])), refaire: () => tx(key, lang, vars) });
 }

@@ -48,6 +48,7 @@ import { feelingsChoices } from './feelings.js';
 import { aboutMeOpenButton } from './about-me.js';
 import { LOT_L_TEXT } from './lot-l-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { bout } from './texte-dit.js';
 import { attendreSilence } from './file-voix.js';
 import { enPause, minuteurJeu } from './temps-pause.js';
 import { arabicScreenReady, ditEnArabe } from './ecran-arabe.js';
@@ -146,7 +147,7 @@ const KID_COPY = {
 function kidText(key, lang, vars) {
   const table = KID_COPY[lang] || TEXTES_JEUX_MONDE[lang] || KID_COPY.fr; // l'amazigh attend un relecteur : français
   const raw = accordFrancais(table[key] ?? KID_COPY.fr[key] ?? key); // 11.07 (réponse 25)
-  return String(raw).replace(/\{(\w+)\}/g, (match, name) => (vars && vars[name] !== undefined ? String(vars[name]) : match));
+  return String(raw).replace(/\{(\w+)\}/g, (match, name, place) => (vars && vars[name] !== undefined ? bout(vars[name], lang, name, !place) : match));
 }
 
 // Les six activités de l'écran « Jeux » : chaque activité regroupe les sections ABA

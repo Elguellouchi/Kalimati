@@ -9,6 +9,7 @@
 // Règle : une traduction manquante affiche le français (jamais de vide) ; tools/test-lot-ag-francais.mjs refuse une ligne sans arabe.
 
 import { langueEcran } from './section-i18n.js';
+import { bout } from './texte-dit.js';
 
 export function variantFor(lang, script = 'arabe') {
   if (lang === 'dr-latin') return 'dr';
@@ -18,10 +19,10 @@ export function variantFor(lang, script = 'arabe') {
   return 'fr';
 }
 
-export function formatVars(text, vars = {}) {
+export function formatVars(text, vars = {}, lang = 'fr') {
   if (typeof text !== 'string') return '';
   if (!vars || typeof vars !== 'object') return text;
-  return text.replace(/\{(\w+)\}/g, (whole, key) => (vars[key] === undefined || vars[key] === null ? whole : String(vars[key])));
+  return text.replace(/\{(\w+)\}/g, (whole, key, place) => (vars[key] === undefined || vars[key] === null ? whole : bout(vars[key], lang, key, !place)));
 }
 
 // Fabrique une fonction t(key, lang, script, vars) branchée sur une table à quatre langues.
@@ -39,6 +40,6 @@ export function makeText(table, moduleName = 'modules/lot-x-i18n.js') {
     }
     const variant = variantFor(langueEcran(lang), script); // Lot AG : jamais de français par défaut en darija ou en arabe
     const value = row[variant] ?? row.fr ?? key;
-    return formatVars(value, vars);
+    return formatVars(value, vars, variant);
   };
 }

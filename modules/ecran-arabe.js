@@ -14,7 +14,7 @@ import { brancherTableArabe } from './locales.js';
 import { getDarijaScript } from './languages.js';
 import { LETTRES_LATINES, motDitDarija } from './word-lang.js';
 import { chargerEcritureLatine, ecritureLatinePrete, enLettresLatines, syllabeLatine } from './ecriture-latine.js';
-import { noteEcran } from './texte-dit.js';
+import { brancherBout, noteDe, noteEcran } from './texte-dit.js';
 
 const MOT_LATIN = new RegExp(`[${LETTRES_LATINES}]{2}`);
 const LETTRE_ARABE = /[\u0621-\u06D3\u06D5-\u06FF]/;
@@ -51,11 +51,22 @@ const cleEcrit = (value) => String(value ?? '').replace(/\u2060/g, '').replace(/
 const DEUX_MOTS = /[\p{L}\p{N}][^\s]*\s+[^]*[\p{L}\p{N}]/u;
 const retenir = (latin) => { const cle = cleEcrit(latin); ecrits.delete(cle); ecrits.add(cle); if (ecrits.size > ECRITS_MAX) ecrits.delete(ecrits.values().next().value); return latin; };
 export const ecritParLEcran = (value) => ecrits.has(cleEcrit(value));
+// Un bout de français glissé dans une phrase de darija (« … dyal Fennou le petit fennec ») : seul ce bout est réécrit. « bout » (texte-dit.js) s'en charge
+// quand la phrase se fait ; ici, pour une phrase faite avant l'arrivée des tables.
+const BOUT_FRANCAIS = new RegExp(`[${LETTRES_LATINES}][${LETTRES_LATINES}’' -]+[${LETTRES_LATINES}]`, 'g');
+const ecrireBout = (texte) => {
+  if (noteEcran(texte)?.lang === 'dr') return texte;
+  const arabe = toArabic(texte, 'dr');
+  return (LETTRE_ARABE.test(arabe) && enLettresLatines(arabe, { entier: true })) || texte;
+};
+brancherBout(ecrireBout);
+const sansGlissement = (value) => ((noteDe(value)?.jumeau || '').match(BOUT_FRANCAIS) || []).reduce((texte, morceau) => (texte.includes(morceau) ? texte.replace(morceau, () => ecrireBout(morceau)) : texte), value);
 function ecrireLatin(value, milieu = false) {
   if (DEUX_MOTS.test(value) && ecritParLEcran(value)) return value;
   const arabe = LETTRE_ARABE.test(value);
   const note = noteEcran(value);
-  if (!arabe && (note?.lang === 'dr' || !MOT_LATIN.test(value))) return value;
+  if (!arabe && note?.lang === 'dr') return sansGlissement(value);
+  if (!arabe && !MOT_LATIN.test(value)) return value;
   let source = toArabic(value, 'dr');
   if (!arabe && note?.jumeau && (source === value || hasFrench(source))) { // les dessins et les signes autour restent
     const jumeau = toArabic(note.jumeau, 'dr'); // un mot français peut rester dans le jumeau : « نكتبو الكلمة: tête »

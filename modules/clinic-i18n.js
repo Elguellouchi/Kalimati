@@ -23,7 +23,7 @@ import { CLINIC_TR } from './i18n-tr.js';
 import { CLINIC_ZH } from './i18n-zh.js';
 import { getDarijaScript } from './languages.js';
 import { localeUi } from './locales.js';
-import { noter } from './texte-dit.js'; // Lot AL (A03-30, A03-31)
+import { bout, noter } from './texte-dit.js'; // Lot AL (A03-30, A03-31)
 import { langueEcran } from './section-i18n.js';
 
 // v10.24 : l'atelier se lit dans l'écriture choisie au réglage parent, et l'arabe ne tombe plus en français.
@@ -165,7 +165,7 @@ export function clinicT(key, langue = 'fr', vars) {
   const values = key === 'clinicMoreInGames'
     ? { ...nomsDesPortes(lang), ...(vars || {}) }
     : vars;
-  const out = values ? raw.replace(/\{(\w+)\}/g, (m, name) => (values[name] === undefined ? m : String(values[name]))) : raw;
+  const out = values ? raw.replace(/\{(\w+)\}/g, (m, name, place) => (values[name] === undefined ? m : bout(values[name], lang, name, !place))) : raw;
   return noter(out, lang, { traduit: Boolean(TABLES[lang]) && table[key] !== undefined, refaire: () => clinicT(key, lang, vars) });
 }
 

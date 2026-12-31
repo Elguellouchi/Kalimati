@@ -31,6 +31,7 @@ import { momentDuJour, routineDuMoment, avecDefauts, motsFratrie, titreWeekend, 
 import { creerEditeur, imprimerRoutines } from './schedule-editor.js';
 import { etapeDans, phraseJournee, texteEtape } from './schedule-langues.js';
 import { STEP_REPLACEMENTS, creerChangements } from './schedule-changements.js';
+import { bout } from './texte-dit.js';
 
 const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_${code}:${error?.name || 'error'}`, { module: 'modules/ex-schedule.js', sev: 'warn' });
 
@@ -49,7 +50,7 @@ const SCHED_WORDS = {
 function schedWord(key, lang, vars = {}) {
   const table = SCHED_WORDS[key] || SCHED_WORDS.done;
   const raw = (lang === 'dr' ? formatDarijaText({ ar: table.dr, dr: table.drLat }) : table[lang]) || table.fr;
-  return String(raw).replace(/\{(\w+)\}/g, (match, name) => (vars[name] !== undefined ? String(vars[name]) : match));
+  return String(raw).replace(/\{(\w+)\}/g, (match, name, place) => (vars[name] !== undefined ? bout(vars[name], lang, name, !place) : match));
 }
 // Fin d'une routine : la même phrase est écrite et dite. « Ta journée est finie » seulement après la routine du soir.
 const motFin = (routine) => (routine.id === 'soir' ? 'dayDone' : 'partDone');

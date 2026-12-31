@@ -14,7 +14,7 @@ import { displayWord, darijaOf } from './word-lang.js';
 import { enArabeDe } from './darija-des-jeux.js';
 import { hasLatinWords, arabicFallback, arabicPart } from './arabe-repli.js';
 import { partieDarija } from './consignes-darija.js';
-import { noter, enLettresArabes } from './texte-dit.js';
+import { bout, noter, enLettresArabes } from './texte-dit.js';
 import { phraseDarija } from './phrases-darija.js';
 import { arabicText } from './ecran-arabe.js';
 import { loadArabicTexts } from './texte-arabe.js';
@@ -133,7 +133,7 @@ function withVars(text, lang, vars) {
   let out = String(text === undefined || text === null ? '' : text);
   const use = vars ? { ...vars } : {};
   if (!Object.keys(use).length) return out;
-  return out.replace(/\{(\w+)\}/g, (match, name) => (use[name] === undefined ? match : String(use[name])));
+  return out.replace(/\{(\w+)\}/g, (match, name, place) => (use[name] === undefined ? match : bout(use[name], lang, name, !place)));
 }
 
 function pickLang(obj, lang) {

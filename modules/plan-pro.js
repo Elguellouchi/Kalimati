@@ -8,6 +8,7 @@
 // Tests : tools/test-lot-am.mjs, tools/test-relecture-11.11.mjs.
 // Aucun texte libre : des identifiants connus seulement. Les jours sans réponse ne sont jamais montrés comme un manque.
 import { COMPORTEMENTS, PLACES_SON, REPONSES_PLAN, ROLES_PRO, SONS, decaler } from './fiche-detail.js';
+import { bout } from './texte-dit.js';
 
 export const PRO_PLANS_KEY = 'proPlans';
 export const PRO_ANSWERS_KEY = 'proPlanAnswers';
@@ -85,7 +86,7 @@ export function planProT(cle, lang = 'fr', script = 'arabe', vars = {}) {
   const row = PLAN_PRO_TEXT[cle];
   if (!row) return '';
   const colonne = lang === 'ar' ? 'ar' : (lang === 'dr' ? (script === 'latin' ? 'dr' : 'dr-ar') : 'fr');
-  return row[colonne].replace(/\{(\w+)\}/g, (tout, nom) => (vars[nom] === undefined ? tout : String(vars[nom])));
+  return row[colonne].replace(/\{(\w+)\}/g, (tout, nom, place) => (vars[nom] === undefined ? tout : bout(vars[nom], colonne, nom, !place)));
 }
 
 // ---------- Contrôle ----------
