@@ -235,6 +235,13 @@ vue('32-puzzle', async (page, info) => {
   await puzzle.click(); await page.waitForTimeout(700); await amener(page, r, 250); await cap(page, info, '32b-remplacee', { rang: r });
 });
 
+vue('33-grand-eau', async (page, info) => { await pret(page); await aller(page, 'Parler'); await page.locator('.talk-cat[data-cat="boire"]').click(); await page.waitForTimeout(600); await cap(page, info, '33-eau', { eau: visibleCards(page).filter({ hasText: 'Eau' }).first() }); });
+vue('34-grand-promenade', async (page, info) => {
+  await pret(page); await aller(page, 'Ma journée'); await page.waitForTimeout(700); await page.locator('.sched-tab').last().click(); await page.waitForTimeout(500);
+  const rangs = page.locator('.sched-row'); const i = (await rangs.allInnerTexts()).findIndex((t) => /Promenade/.test(t)); const r = rangs.nth(i); await r.getByRole('button', { name: /Pas aujourd/ }).click(); await page.waitForTimeout(600);
+  await page.locator('#lock').click(); await page.waitForTimeout(900); await aller(page, 'Ma journée'); await page.waitForTimeout(600); const t = page.locator('.sched-tab').last(); if (await t.isVisible()) { await t.click(); await page.waitForTimeout(500); } await amener(page, r, 250); await cap(page, info, '34-promenade-barree', { rang: r });
+});
+
 for (const [nom, faire] of vues) {
   test(nom, async ({ page }, info) => {
     page.setDefaultTimeout(8_000); mkdirSync(DOSSIER, { recursive: true }); await page.addInitScript(micro); await page.emulateMedia({ reducedMotion: 'reduce' });
