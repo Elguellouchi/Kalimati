@@ -7,9 +7,9 @@ export default defineConfig({
   testDir: '.', testMatch: 'ecrans.spec.mjs', timeout: 120_000, expect: { timeout: 8_000 }, workers: 4, fullyParallel: true, retries: 0, reporter: 'list', outputDir: '/tmp/sortie-tests',
   use: { baseURL: `http://127.0.0.1:${PORT}`, actionTimeout: 8_000 },
   projects: [
-    { name: 'webkit', grepInvert: /grand/, use: { ...base, browserName: 'webkit' } },
+    { name: 'webkit', grepInvert: /-grand-/, use: { ...base, browserName: 'webkit' } },
     // Les mêmes vrais écrans, plus fins : pour une carte montrée en grand.
-    { name: 'grand', grep: /grand/, use: { ...base, browserName: 'webkit', deviceScaleFactor: 8 } },
+    { name: 'grand', grep: /-grand-/, use: { ...base, browserName: 'webkit', deviceScaleFactor: 8 } },
   ],
   webServer: { command: 'node tools/serve.mjs --artifact', cwd: process.cwd(), url: `http://127.0.0.1:${PORT}`, reuseExistingServer: false, timeout: 60_000, stdout: 'ignore', stderr: 'pipe' },
 });
