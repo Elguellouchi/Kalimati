@@ -15,6 +15,7 @@ import { friendCompanionBanner, friendCalmRewardCard, unlockFriendSticker } from
 import { SECTIONS, GOALS, goalById, goalsOf } from './goals.js';
 import { evaluate } from './progress.js';
 import { avecDates } from './objectifs-atteints.js';
+import { donneUneEtoile, faitMonter } from './essais-comptes.js';
 import { formatDate } from './intl-format.js';
 import { starBar } from './rewards-kids.js';
 import { renderVisual } from './visuals.js';
@@ -435,14 +436,18 @@ export function createNavigator(app) {
         h('span', { class: 'track' }, h('i', { style: { width: `${Math.round((done / TRIALS_PER_LEVEL) * 100)}%` } })),
         h('span', { class: 'kid-level-count' }, `${done}/${TRIALS_PER_LEVEL}`)];
     };
+    // 31/12/2026, sécurité de l'enfant : rien à gagner à table, et pas de niveau pour un son (essais-comptes.js). Ces jeux n'ont donc ni barre
+    // d'étoiles, ni ligne de niveau, ni pastille, ni ami à gagner, même en mode adulte : l'enfant est à côté.
+    const etoiles = donneUneEtoile(goalId) && !isStudyMode();
+    const niveau = faitMonter(goalId);
     const levelLine = h('div', { class: 'kid-level' }, paintLevel());
     const levelText = () => kidText('level', app.state.lang, { n: levelOf(goalId).currentLevel });
-    const levelChip = kid ? h('span', { class: 'level-chip' }, levelText()) : null;
-    const bar = kid ? null : levelHeader(goalId, remount, { fixedChoices: getFixedChoiceCount() });
+    const levelChip = kid && niveau ? h('span', { class: 'level-chip' }, levelText()) : null;
+    const bar = kid || !niveau ? null : levelHeader(goalId, remount, { fixedChoices: getFixedChoiceCount() });
     // Montée de niveau automatique : tout jeu qui suit le niveau repart avec les nouveaux paramètres.
     // Le retour à un niveau précédent reste silencieux : la barre adulte et la ligne enfant se mettent à jour seules.
     const offLevel = onLevelChange((id, state, reason) => {
-      if (id !== goalId) return;
+      if (id !== goalId || !niveau) return;
       if (kid) { levelLine.replaceChildren(...paintLevel()); levelChip.textContent = levelText(); }
       const online = typeof navigator === 'undefined' ? true : navigator.onLine;
       if (reason === 'levelup' && followsLevel(goalId, online)) relancerApresBravo();
@@ -460,7 +465,7 @@ export function createNavigator(app) {
     const headTitle = kid && group ? kidText(group.title, app.state.lang) : title;
     return h('div', { class: `screen${kid ? ' kid-screen screen-exercise' : ''}` },
       header(app.state.parent ? `${goal.id} · ${title}` : headTitle, app.state.parent ? tx('criterion', app.state.lang, { text: goal.criterion }) : title, levelChip),
-      isStudyMode() ? null : starBar(app.state.lang), kid ? levelLine : bar, adultClinicBar(), indice, holder, missionReward(friendOfGoal(goalId), (trial) => trial.goalId === goalId));
+      etoiles ? starBar(app.state.lang) : null, kid && niveau ? levelLine : bar, adultClinicBar(), indice, holder, niveau ? missionReward(friendOfGoal(goalId), (trial) => trial.goalId === goalId) : null);
   }
 
   // Liste d'objectifs d'une activité enfant (I5, maquette E06).
@@ -485,9 +490,9 @@ export function createNavigator(app) {
         app.state.parent ? h('strong', {}, g.id) : null,
         h('div', { class: 'goal-main' },
           h('b', { class: 'goal-title' }, goalTitle(g, L)),
-          h('div', { class: 'goal-sub' }, app.state.parent && level.currentLevel > 1
+          !faitMonter(g.id) ? null : h('div', { class: 'goal-sub' }, app.state.parent && level.currentLevel > 1
             ? `${sub} · ${tx('levelBadge', L, { n: level.currentLevel })}` : sub)),
-        statusChip(result, L, { kid: true }));
+        donneUneEtoile(g.id) || app.state.parent ? statusChip(result, L, { kid: true }) : null); // à table, « En cours » et « Atteint » sont pour l'adulte
     };
     const renderList = () => {
       if (!cached) return;

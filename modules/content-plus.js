@@ -10,7 +10,8 @@
 import { CATALOG } from './catalog.js';
 import { sisterName } from './aba.js';
 
-// C.1 : 40 consignes de plus (50 au total)
+// C.1 : 40 consignes de plus (50 au total). Listes brutes : onze consignes et un geste sont retirés des jeux dans content.js. Un jeu prend
+// COMMANDS et GESTURE_SEQUENCE dans content.js, jamais ces listes-ci. Ne jamais effacer ni déplacer une ligne : sa place donne son numéro.
 export const MORE_COMMANDS = [
   'Lève les bras', 'Touche tes pieds', 'Tape sur la table', 'Ferme les yeux', 'Ouvre la bouche', 'Montre tes mains', 'Touche ton ventre',
   'Saute', 'Tourne-toi', 'Assieds-toi par terre', 'Donne-moi la balle', 'Donne-moi le livre', 'Prends le verre', 'Ferme la porte', 'Allume la lumière',

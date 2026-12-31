@@ -26,7 +26,7 @@ import {
   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, levelParams,
   previousStageStart, nextStageStart, followsLevel, LEVEL_STEPS_IDS, normalizeLevelState, applyLevelTrial, jumpLevelState, stageOf,
 } from './level-engine.js';
-import { compteAuBut } from './essais-comptes.js';
+import { compteAuBut, faitMonter } from './essais-comptes.js';
 import { levelGate, stageGate, stepDown, countDistinctTargets, stageReviewSuggestion } from './trial-engine.js';
 import { getTrialState, trialSwitchesFor, loadTrialState, rebuildTarget, clearStageReviewSuggestion, HORS_JEU } from './choice-trial.js';
 
@@ -49,7 +49,8 @@ const noter = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'mod
 // Lot S (L S-08) : échauffement, transfert, révision et sonde ne comptent jamais pour les étoiles,
 // les portes de niveau/palier ni la descente. Ils restent enregistrés dans la base.
 // 11.07 (réponse 50) : la même règle que les objectifs et les courbes (essais-comptes.js).
-const countsForLevel = (trial) => compteAuBut(trial) && !(trial && trial.meta && HORS_JEU.has(trial.meta.source));
+// 31/12/2026 : les jeux du repas et F.3 n'ont pas de niveau (faitMonter). Le niveau déjà atteint reste rangé, il ne bouge plus.
+const countsForLevel = (trial) => compteAuBut(trial) && faitMonter(trial?.goalId) && !(trial && trial.meta && HORS_JEU.has(trial.meta.source));
 const gatesEnabledFor = (goalId) => {
   try { return trialSwitchesFor(goalId).gates !== false; } catch (e) {
     noter('caught_portes_reussite_illisibles');

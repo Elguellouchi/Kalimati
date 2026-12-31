@@ -45,7 +45,9 @@ function c1(ctx) {
   let choisie = false; // l'adulte a déjà écouté ou choisi : on ne change pas la consigne sous ses doigts
   const text = h('p', { class: 'adult-text', hidden: true });
   // Le numéro et la phrase sont deux textes : la phrase entière est alors reconnue et traduite (A12-28).
-  const select = h('select', { 'aria-label': L('exInstruction') }, COMMANDS.map((c, i) => h('option', { value: c.id }, `${i + 1}. `, c.fr)));
+  // Le numéro est celui de la consigne, pas sa place dans la liste : le fichier des essais (dashboard.js) écrit « cmd16 », et cette liste est la seule
+  // clé pour le lire. Il manque donc les numéros des consignes retirées.
+  const select = h('select', { 'aria-label': L('exInstruction') }, COMMANDS.map((c) => h('option', { value: c.id }, `${c.id.slice(3)}. `, c.fr)));
   const show = () => { select.value = current.id; text.textContent = current.fr; };
   const say = () => { choisie = true; speak(current.fr); };
   select.onchange = () => { current = COMMANDS.find((c) => c.id === select.value); show(); say(); };

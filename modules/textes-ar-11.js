@@ -249,6 +249,8 @@ export const TEXTES = [
   ['5 compétences réussies dans deux lieux, sur 4 semaines', '5 مهارات ناجحة في مكانين، خلال 4 أسابيع'],
   ['{0}/{1} jours différents', '{0}/{1} أيام مختلفة'],
   ['{0}/{1} réussis (but {2}/{3})', '{0}/{1} ناجحة (الهدف {2}/{3})'],
+  // 31/12/2026 (F.3, sécurité de l'enfant) : phrase neuve pour l'adulte, à lire par Aziz
+  ['Meilleure suite : {0}/{1} échanges avec un son (but {2}/{3})', 'أفضل سلسلة: {0}/{1} فيها صوت (الهدف {2}/{3})', 'أحسن سلسلة: {0}/{1} فيها الصوت (الهدف {2}/{3})'],
   ['{0}/{1} lieux', '{0}/{1} أماكن'],
   ['{0}/{1} compétences réussies dans deux lieux', '{0}/{1} مهارات ناجحة في مكانين'],
   ['{0} à réussir aussi ailleurs', '{0} يجب أن تنجح أيضا في مكان آخر'],

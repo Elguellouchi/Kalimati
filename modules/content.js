@@ -2,9 +2,11 @@
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : catalog.js, content-plus.js.
 // API exportée : REINFORCERS, ACTIVITIES, DISTRACTORS, FUNCTION_BASKETS, CATEGORY_BOXES, FUNCTION_QUESTIONS, TWO_STEP_OBJECTS, TWO_STEP_REAL, SONGS…
+//   Sécurité de l'enfant : COMMANDS, GESTURE_SEQUENCE et TWO_STEP_REAL sont les listes sûres, les seules pour un jeu. TOUTES_LES_CONSIGNES,
+//   TOUS_LES_GESTES et TOUTES_LES_CONSIGNES_DOUBLES gardent aussi les ordres retirés, pour lire d'anciennes notes ou photos, jamais pour un jeu.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-securite-enfant.mjs (ordres retirés) et les e2e généraux.
 // Contenus des exercices du PEI (images = emojis par défaut ; le parent peut filmer des modèles).
 import { CATALOG, syllables, syllabesEntendues } from './catalog.js';
 import { MORE_COMMANDS, MORE_GESTURES, MORE_FINE_GESTURES, MORE_VERBS, MORE_RHYMES, MORE_ASSOCIATIONS, MORE_PAIRS, MORE_PHRASES } from './content-plus.js';
@@ -66,7 +68,7 @@ export const CATEGORY_BOXES = [
   { id: 'vehicules', fr: 'Véhicules', emoji: '🚗', items: [{ emoji: '🚌', fr: 'bus' }, { emoji: '🚲', fr: 'vélo' }, { emoji: '✈️', fr: 'avion' }, { emoji: '🚂', fr: 'train' }] },
 ];
 
-// C.1 : 10 consignes en audio pur
+// C.1 : 10 consignes en audio pur. Le numéro vient de la place dans la liste : ne jamais effacer ni déplacer une ligne (voir CONSIGNES_RETIREES).
 const BASE_COMMANDS = [
   'Tape des mains', 'Touche ta tête', 'Donne-moi le crayon', 'Assieds-toi', 'Lève-toi',
   'Viens ici', 'Ouvre la porte', 'Range le jouet', 'Montre ton nez', 'Fais coucou',
@@ -90,10 +92,12 @@ export const TWO_STEP_OBJECTS = [
   { id: 'livre', emoji: '📘', fr: 'le livre' }, { id: 'chat', emoji: '🐱', fr: 'le chat' },
   { id: 'pomme', emoji: '🍎', fr: 'la pomme' }, { id: 'voiture', emoji: '🚗', fr: 'la voiture' },
 ];
-export const TWO_STEP_REAL = [
+export const TOUTES_LES_CONSIGNES_DOUBLES = [
   'Donne-moi la balle et assieds-toi', 'Prends le crayon et viens ici', 'Touche ta tête et tape des mains',
   'Ferme la porte et assieds-toi', 'Range le jouet et lève les bras',
 ];
+// 31/12/2026, sécurité de l'enfant : une séance se fait porte ouverte.
+export const TWO_STEP_REAL = TOUTES_LES_CONSIGNES_DOUBLES.filter((texte) => texte !== 'Ferme la porte et assieds-toi');
 
 // D : gestes
 const BASE_GESTURE_SEQUENCE = [
@@ -274,8 +278,19 @@ const PAIR_FAMILIES = {
   p77: 'metiers', p78: 'metiers', p79: 'metiers', p80: 'metiers',
 };
 export const PAIRS = [...BASE_PAIRS, ...MORE_PAIRS].map((p) => ({ ...p, fam: p.fam || PAIR_FAMILIES[p.id] || 'quotidien' }));
-export const COMMANDS = [...BASE_COMMANDS, ...MORE_COMMANDS.map((fr, i) => ({ id: `cmd${i + 11}`, fr }))];
-export const GESTURE_SEQUENCE = [...BASE_GESTURE_SEQUENCE, ...MORE_GESTURES];
+// 31/12/2026, sécurité de l'enfant : dans ces jeux, une voix ordonne et l'enfant obéit. Aucun ordre ne lui apprend à donner son corps ou son
+// affection, à se déshabiller, à s'allonger, à ne plus voir, à ouvrir la bouche, à se taire, à venir tout contre un adulte, à ouvrir la porte
+// ou à la fermer sur lui et un adulte.
+// Les lignes retirées sont masquées, pas effacées : les autres gardent leur numéro, donc les notes des familles restent sur la bonne consigne.
+// Une phrase qui remplacera l'une d'elles prendra un numéro neuf (cmd51…).
+const CONSIGNES_RETIREES = new Set([
+  'cmd7', 'cmd19', // « Ouvre la porte », « Tourne-toi » : en attendant leur nouvelle phrase et son son
+  'cmd14', 'cmd15', 'cmd24', 'cmd28', 'cmd33', 'cmd34', 'cmd44', 'cmd47', 'cmd50',
+]);
+export const TOUTES_LES_CONSIGNES = [...BASE_COMMANDS, ...MORE_COMMANDS.map((fr, i) => ({ id: `cmd${i + 11}`, fr }))];
+export const COMMANDS = TOUTES_LES_CONSIGNES.filter((c) => !CONSIGNES_RETIREES.has(c.id));
+export const TOUS_LES_GESTES = [...BASE_GESTURE_SEQUENCE, ...MORE_GESTURES];
+export const GESTURE_SEQUENCE = TOUS_LES_GESTES.filter((g) => g.id !== 'bisou'); // un bisou ne se demande pas
 export const FINE_GESTURES = [...BASE_FINE_GESTURES, ...MORE_FINE_GESTURES];
 export const VERBS = [...BASE_VERBS, ...MORE_VERBS];
 export const RHYMES = [...BASE_RHYMES, ...MORE_RHYMES];

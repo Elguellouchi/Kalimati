@@ -4,7 +4,7 @@
 // API exportée : logToilet, mealTitle, toiletReminder, EXERCISES.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-al-a13.mjs et e2e généraux.
+// Tests : tools/test-lot-al-a13.mjs, tools/test-securite-enfant.mjs (repas) et e2e généraux.
 // Sections U à Z : habillage, repas en famille, hygiène, toilettes, motricité globale et fine.
 import * as db from '../db.js';
 import { h, btn, sleep, formatTime, shuffle } from './util.js';
@@ -13,6 +13,7 @@ import { playBeep, playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, ofName, sisterName, midName, midSister } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { bigCard, praise, videoModel, choiceBoard, modeTabs, autoNext } from './widgets.js';
+import { sansDoubleToucher } from './deux-touchers.js';
 import { draggable, hitTest } from './drag.js';
 import { levelOf } from './levels.js';
 import { sequenceExercise, boutonObservation, ligneStatut, ECRITURE_REFUSEE } from './ex-social.js';
@@ -31,34 +32,13 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_${code}:${error?.name || 'error'}`, { module: 'modules/ex-autonomy.js', sev: 'warn' });
 
 // ---------- V : « À table en famille » ----------
+// 31/12/2026, sécurité de l'enfant : V.1, V.2 et V.3 ne comptent rien et ne font rien gagner (essais-comptes.js, JEUX_DU_REPAS). L'enfant touche s'il
+// veut ; l'assiette, les morceaux et le verre répondent doucement, sans son. Rien ne se remplit tout seul : c'est lui qui en redemande.
 export const mealTitle = () => `À table en famille (avec Papa, Maman et ${midSister()})`;
-const BITES_PER_TOKEN = 5;
 
 const familyTable = () => h('div', { class: 'family-table' },
   [['person:child', firstName()], ['person:sibling', sisterName()], ['person:papa', 'Papa'], ['person:maman', 'Maman']].map(([vkey, label]) =>
     h('div', { class: 'family-seat' }, renderVisual({ vkey, label }), h('span', {}, label))));
-
-// Étoiles qui s'allument une à une ; pleines = 1 jeton gagné.
-function starRow(total, onFull) {
-  let lit = 0;
-  let tokens = 0;
-  const stars = h('div', { class: 'tokens' });
-  const tokenOut = h('p', { class: 'ask' }, '');
-  const draw = () => {
-    stars.replaceChildren(...Array.from({ length: total }, (_, i) => h('span', { class: `token${i < lit ? ' on' : ''}` }, '⭐')));
-    tokenOut.textContent = tokens ? `Jetons gagnés : ${'🏅'.repeat(tokens)}` : '';
-  };
-  draw();
-  return {
-    element: h('div', { class: 'token-board' }, stars, tokenOut),
-    add() {
-      lit += 1;
-      if (lit >= total) { lit = 0; tokens += 1; playClap(); speak('Bravo, un jeton !'); if (onFull) onFull(tokens); } else playBeep();
-      draw();
-    },
-    reset() { lit = 0; draw(); },
-  };
-}
 
 function mealShell(game, goalId, ratingOptions, ctx) {
   const timer = visualTimer({ minutes: 15, choices: [5, 10, 15, 20], color: '#FFB74D', onEnd: () => speak('Le repas est fini.') });
@@ -71,53 +51,51 @@ function mealShell(game, goalId, ratingOptions, ctx) {
     // === [FIN MODIF v10.5 : 4.18 · G-03 & 4.21 · F07] ===
 }
 
-// V.1 : l'assiette (photo du vrai plat possible) ; chaque bouchée à la cuillère allume une étoile.
+// V.1 : l'assiette (photo du vrai plat possible) bouge à chaque bouchée.
 function mealSpoon(ctx) {
-  const stars = starRow(BITES_PER_TOKEN);
   const plate = h('button', { type: 'button', class: 'plate', 'aria-label': 'Une bouchée' },
     renderVisual({ vkey: 'meal:plat', emoji: '🍛', label: 'Mon plat' }), h('span', { class: 'cutlery' }, '🥄'));
-  plate.onclick = () => { plate.classList.remove('pressed'); void plate.offsetWidth; plate.classList.add('pressed'); stars.add(); };
-  return mealShell(h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Une bouchée avec ma cuillère : je touche mon assiette !'), plate, stars.element),
+  plate.onclick = () => { plate.classList.remove('pressed'); void plate.offsetWidth; plate.classList.add('pressed'); };
+  return mealShell(h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Une bouchée avec ma cuillère : je touche mon assiette !'), plate),
     'V.1', { item: 'cuillere', labels: { plus: 'Repas à la cuillère, sans les doigts ✅' } }, ctx);
 }
 
-// V.2 : piquer chaque morceau avec la fourchette.
+// V.2 : piquer chaque morceau avec la fourchette. L'assiette vide reste vide ; un toucher (au doigt, au clavier, au contacteur) remet les morceaux.
 const PIECES = [['🥕', 'carotte'], ['🥦', 'brocoli'], ['🍗', 'poulet'], ['🥔', 'pomme de terre'], ['🍅', 'tomate']];
 function mealFork(ctx) {
-  const stars = starRow(PIECES.length);
   const plate = h('div', { class: 'fork-plate' });
+  // Un double toucher sur le dernier morceau ne remplit pas l'assiette.
+  const vide = sansDoubleToucher(h('button', { type: 'button', class: 'plate-vide', 'aria-label': 'Assiette' }));
   const fill = () => plate.replaceChildren(...PIECES.map(([emoji, fr]) => {
     const piece = h('button', { type: 'button', class: 'piece' }, renderVisual({ emoji, fr }, { button: false }));
     piece.onclick = () => {
-      if (piece.classList.contains('eaten')) return;
       piece.classList.add('eaten');
-      stars.add();
-      if (!plate.querySelector('.piece:not(.eaten)')) setTimeout(fill, 1200);
+      piece.disabled = true; // parti : ni le clavier ni le contacteur ne s'y arrêtent
+      if ([...plate.children].every((x) => x.disabled)) plate.append(vide);
     };
     return piece;
   }));
+  vide.onclick = fill;
   fill();
-  return mealShell(h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Je pique avec ma fourchette 🍴'), plate, stars.element),
+  return mealShell(h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Je pique avec ma fourchette 🍴'), plate),
     'V.2', { item: 'fourchette', labels: { plus: 'A piqué et porté à la bouche ✅' } }, ctx);
 }
 
 // V.3 : le verre se vide à chaque gorgée bue sans renverser.
-const SIPS = 5; // Lot AL (A13-46) : verre renversé = verre rempli et étoiles à zéro, les deux ensemble
+const SIPS = 5;
 function mealGlass(ctx) {
   let level = SIPS;
-  const stars = starRow(SIPS);
   const water = h('div', { class: 'water' }, h('i'), h('i'), h('i'));
   const glass = h('button', { type: 'button', class: 'glass', 'aria-label': 'Une gorgée' }, water);
   const draw = () => { water.style.height = `${(level / SIPS) * 100}%`; };
   glass.onclick = () => {
-    if (level === 0) { level = SIPS; stars.reset(); draw(); return; } // verre rempli : la rangée d'étoiles repart aussi
+    if (level === 0) { level = SIPS; draw(); return; }
     level -= 1; draw();
     glass.classList.remove('bubbling'); void glass.offsetWidth; glass.classList.add('bubbling');
-    stars.add();
   };
   draw();
   return mealShell(h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Une gorgée : je touche mon verre !'),
-    h('div', { class: 'row center' }, glass, btn('💦 Renversé', () => { level = SIPS; draw(); stars.reset(); speak('Ce n’est pas grave. On essuie.'); }, 'ghost')), stars.element),
+    h('div', { class: 'row center' }, glass, btn('💦 Renversé', () => { level = SIPS; draw(); speak('Ce n’est pas grave. On essuie.'); }, 'ghost'))),
   'V.3', { item: 'verre', labels: { plus: 'A bu sans aide, sans renverser ✅' } }, ctx);
 }
 

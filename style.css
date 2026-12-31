@@ -443,10 +443,11 @@ body:not(.parent) .rating-adult { display: none !important; }
 .plate .visual > img { border-radius: 50%; }
 .plate .cutlery { position: absolute; right: -34px; bottom: 10px; font-size: 54px; }
 .plate.pressed { transform: var(--press-transform); }
-.fork-plate { align-self: center; width: min(92vw, 360px); min-height: 150px; border-radius: 90px; border: 10px solid #E6E0D4; background: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 16px; }
+.fork-plate { position: relative; align-self: center; width: min(92vw, 360px); min-height: 150px; border-radius: 90px; border: 10px solid #E6E0D4; background: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 16px; }
 .piece { border: 0; background: transparent; padding: 4px; transition: opacity .6s ease, transform .6s ease; }
 .piece .visual { --vs: 52px; }
 .piece.eaten { opacity: 0; transform: translateY(-24px) scale(.6); pointer-events: none; }
+.plate-vide { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 0; border-radius: inherit; background: transparent; } /* toute l'assiette vide se touche */
 .glass { position: relative; width: 120px; height: 190px; border: 6px solid #9CC9E8; border-top: 0; border-radius: 0 0 26px 26px; background: rgb(255 255 255 / .6); overflow: hidden; padding: 0; }
 .water { position: absolute; left: 0; right: 0; bottom: 0; background: #7FC8E8; transition: height .8s ease; }
 .water i { position: absolute; bottom: 8px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; opacity: 0; }

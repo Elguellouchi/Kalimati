@@ -4,7 +4,8 @@
 // API exportée : accidentStats, accidentSentence, reinforcerStats, matrix, competencesParLieu, evaluate.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-al-a16.mjs (un essai chiffré par règle), tools/test-reponses-m.mjs (réponses d'Aziz 44, 46, 47 et 50).
+// Tests : tools/test-lot-al-a16.mjs (un essai chiffré par règle), tools/test-reponses-m.mjs (réponses d'Aziz 44, 46, 47 et 50),
+//   tools/test-securite-enfant.mjs (F.3).
 // Calcule l'état de chaque objectif du PEI à partir des essais notés (critères de réussite du PEI).
 import { REINFORCERS } from './content.js';
 import { INTERVENANTS, ENVIRONMENTS } from './aba.js';
@@ -82,6 +83,12 @@ const RULES = {
     return { done: run >= rule.sessions && distinctOk, pct: least(run / rule.sessions, rule.minDistinct ? distinct / rule.minDistinct : 1), detail };
   },
   ratio(rule, trials) {
+    // 31/12/2026, sécurité de l'enfant (F.3) : cinq sons dans dix échanges de suite, ou moins. Les échanges sans son sont dans la suite, mais ajouter un
+    // silence ne peut ni faire baisser le chiffre, ni enlever « atteint ». Les anciens silences, écrits « non réussi », sont lus comme les nouveaux.
+    if (rule.meilleureSuite) {
+      const mieux = trials.reduce((max, _, i) => Math.max(max, trials.slice(Math.max(0, i + 1 - rule.of), i + 1).filter(isPlus).length), 0);
+      return { done: mieux >= rule.need, pct: least(mieux / rule.need), detail: `Meilleure suite : ${mieux}/${Math.min(trials.length, rule.of)} échanges avec un son (but ${rule.need}/${rule.of})` };
+    }
     if (rule.minDays) {
       const { last, jours } = derniersJours(trials, rule.minDays, rule.of);
       const plus = last.filter(isPlus).length;
@@ -304,7 +311,7 @@ export function evaluate(goal, goalTrials, allTrials, { day = dayKey() } = {}) {
     result = { done: ok >= goal.rule.people, pct: least(ok / goal.rule.people), detail: rows.map((r, i) => `${INTERVENANTS[i].label.split(' ')[0]} ${r.n ? `${Math.round(r.ratio * 100)} % (${r.n})` : '—'}`).join(' · ') }; // le nombre d'essais est dit ; sans essai « — », jamais « 0 % »
   } else {
     // 11.07 (réponse 50) : ni échauffement, ni révision, ni contrôle. Réponse 44 : l'enfant seul devant le miroir ne valide pas D.1.
-    const notes = goal.rule.type === 'reduction' ? trials : trials.filter(isScored);
+    const notes = goal.rule.type === 'reduction' || goal.rule.meilleureSuite ? trials : trials.filter(isScored);
     const seul = goal.rule.noteur === 'adulte' ? notes.filter((t) => !noteParAdulte(t)) : [];
     const comptes = goal.rule.type === 'reduction' ? notes : notes.filter((t) => compteAuBut(t) && !seul.includes(t));
     result = RULES[goal.rule.type](goal.rule, comptes, notes);

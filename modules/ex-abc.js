@@ -4,7 +4,7 @@
 // API exportée : suggestFunction, csvCell, exportAbcCsv, abcSummaryCard, abcScreen, SETTING_EVENTS, ANTECEDENTS, BEHAVIORS, CONSEQUENCES, FUNCTIONS_SEAT, REPLACEMENTS…
 // État partagé : aucun (l'état du formulaire est propre à chaque ouverture de l'écran).
 // Journal erreurs : caught_abc_* (enregistrement, lecture, suppression, export).
-// Tests : tools/test-lot-al-a14.mjs et les e2e généraux.
+// Tests : tools/test-lot-al-a14.mjs, tools/test-securite-enfant.mjs (fiche cachée) et les e2e généraux.
 // Journal scientifique des comportements à problème (méthode ABA / FBA : ABC + SEAT + Scatterplot).
 // Conçu pour les parents et la psychologue de la famille, dans l'espace adulte, 100 % hors ligne.
 import * as db from '../db.js';
@@ -255,7 +255,9 @@ const TSARA_CARDS = [
     now: 'Ouvrir « ⏳ J’attends / Calme » avec un sablier court (1 ou 2 min) et une activité d’attente choisie.',
     avoid: 'Dire « Attends » sans repère temporel visible.',
     prevent: 'Enseigner la carte CAA « Attends » et renforcer chaque attente réussie.' },
-  { id: 'sib', title: '🛡️ Auto-agression ou mise en danger',
+  // 31/12/2026 : cachée partout, dans toutes les langues, jusqu'à ce qu'une professionnelle l'ait relue. Elle dit quoi faire quand un enfant se blesse,
+  // et elle conseille de ne pas arrêter la demande. Le texte reste ici pour cette relecture ; enlever « cachee » la remontre.
+  { id: 'sib', cachee: true, title: '🛡️ Auto-agression ou mise en danger',
     now: 'Protéger physiquement sans parler ni gronder (coussin, écarter les objets durs), rester calme et présent.',
     avoid: 'Donner immédiatement l’objet ou arrêter définitivement la demande si la fonction est Tangible/Échappement.',
     prevent: 'Analyser les facteurs contextuels (douleur, fatigue, faim) dans le journal ABC et enseigner « Aide-moi ».' },
@@ -265,7 +267,7 @@ function tsaraReflexBox() {
   return h('details', { class: 'card-box tsara-box' },
     h('summary', {}, '🛟 Fiches réflexes : Que faire à chaud ? (méthode TSARA)'),
     h('p', { class: 'note' }, 'Repères rapides relus pour les parents et l’AVS face aux situations sensibles :'),
-    h('div', { class: 'stack' }, TSARA_CARDS.map((c) => h('div', { class: 'tsara-card' },
+    h('div', { class: 'stack' }, TSARA_CARDS.filter((c) => !c.cachee).map((c) => h('div', { class: 'tsara-card' },
       h('strong', {}, c.title),
       h('p', { class: 'note' }, h('b', {}, '1. À chaud : '), c.now),
       h('p', { class: 'note' }, h('b', {}, '2. À éviter : '), c.avoid),

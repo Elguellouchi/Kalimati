@@ -16,6 +16,7 @@ import { pickContent } from './contenu-arabe.js'; // Lot AE
 // v10.9 (lot A) : mode calme, délai d'aide et nombre de choix rangés dans le profil ; réussite « avec aide » notée.
 import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from './widgets.js';
 import { LOG_TYPES, logDiagnostic, setDiagnosticForbiddenNames } from './error-log.js';
+import { donneUneEtoile } from './essais-comptes.js';
 import { consumeBoardMeta, observeRecordedTrial, sessionMeta, cleanTargetId, refreshTrialSwitches, syncSessionLength, rebuildTarget } from './choice-trial.js';
 // Lot X (L X-05) : cotation détaillée par défaut pour les profils professionnels de l'appareil.
 import { readUsageProfile } from './profile-data.js';
@@ -118,13 +119,14 @@ export async function removeTrial(trial) {
   removalListeners.forEach((listener) => listener(trial));
 }
 // Lot AL (A16-23) : un essai corrigé ne garde pas des détails qui disent le contraire (« après erreur, score 0 » pour une réussite).
-// Ce que le jeu avait noté reste lisible dans meta.avant ; les mesures (temps, touchers) ne bougent pas.
+// Ce que le jeu avait noté reste lisible dans meta.avant ; les mesures (temps, touchers) ne bougent pas. Un simple passage (« log ») n'a pas de score.
+const SCORES = { plus: 1, prompt: 0.5, minus: 0 };
 function metaCorrigee(meta, trial, result) {
   const { status, aide, helped, erred, errors, score, avant, ...mesures } = meta || {};
   const jeu = Object.fromEntries(Object.entries({ result: trial.result, prompt: trial.prompt, status, aide, helped, erred, errors, score })
     .filter(([, value]) => value !== undefined && value !== null));
   return {
-    ...mesures, score: { plus: 1, prompt: 0.5, minus: 0 }[result], ...(result === 'prompt' ? { aide: 'avec_aide' } : {}),
+    ...mesures, ...(result in SCORES ? { score: SCORES[result] } : {}), ...(result === 'prompt' ? { aide: 'avec_aide' } : {}),
     avant: avant || jeu, corrige: true, corrigeLe: Date.now(),
   };
 }
@@ -313,8 +315,8 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
     notes.push(essai);
     undo.disabled = false;
     await refresh();
-    // v9.9 : réussite autonome = une étoile pour l'enfant.
-    if (finalResult === 'plus') addStar();
+    // v9.9 : réussite autonome = une étoile pour l'enfant. 31/12/2026 : sauf dans les jeux du repas.
+    if (finalResult === 'plus' && donneUneEtoile(goalId)) addStar();
     // Lot AL (A14-05) : le jeu a déjà quitté l'écran (montée de niveau, retour) : il ne pose pas une autre question.
     if (onRated && panneau.isConnected !== false) onRated(finalResult, essai);
   });
