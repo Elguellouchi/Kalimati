@@ -52,9 +52,23 @@ export function cleDe(texte) {
   return /[\p{L}\p{N}]/u.test(mots) ? `${getActiveLang()}|${mots}` : '';
 }
 
+// 11.21 : en 11.19, en darija écrite en lettres latines, une phrase pas encore traduite était rangée sous son texte français (« dr|pomme »). La voix
+// dit maintenant « تفاح » : la même phrase est retrouvée sous son nouveau nom, avec la voix et les mots de la famille.
+const remettreCles = (toutes) => {
+  if (getActiveLang() !== 'dr') return toutes;
+  const out = {};
+  for (const [cle, p] of Object.entries(toutes)) {
+    const ancienne = p.lang === 'dr' && !/[\u0600-\u06FF]/.test(cle);
+    const neuve = ancienne ? cleDe(p.dit) : cle;
+    if (!ancienne || !/[\u0600-\u06FF]/.test(neuve)) out[cle] = p;
+    else if (!toutes[neuve] && !(out[neuve]?.at > p.at)) out[neuve] = { ...p, dit: enDit(p.dit) }; // deux anciens noms : le plus récent
+  }
+  return out;
+};
+
 // ---------- Le jeu à l'écran ----------
 export async function chargerPhrases() {
-  try { phrases = phrasesPropres(await db.getSetting(REGLAGE)); } catch {
+  try { phrases = remettreCles(phrasesPropres(await db.getSetting(REGLAGE))); } catch {
     phrases = {}; // la mémoire ne répond pas : la voix de Kalimati reste
     logDiagnostic(LOG_TYPES.JS_RUNTIME, 'family_phrases_read_failed', { module: 'modules/voix-famille.js', sev: 'warn' });
   }
@@ -189,7 +203,7 @@ export async function garderPhrase({ dit, affiche = '', mot = false }, change) {
   const original = [simplifier(dit), simplifier(enDit(dit)), simplifier(affiche)];
   const son = 'audio' in change ? await rangerSon(change.audio) : null; // avant d'ouvrir la mémoire : elle n'attend pas
   const suivantes = await db.updateSetting(REGLAGE, (avant) => {
-    const toutes = phrasesPropres(avant);
+    const toutes = remettreCles(phrasesPropres(avant));
     const p = { ...(toutes[cle] || { lang, dit: String(dit), affiche: String(affiche || ''), texte: '', audio: null, mot: false }), at: Date.now() };
     if ('texte' in change) {
       const texte = String(change.texte || '').replace(/\s+/g, ' ').trim();
@@ -201,7 +215,7 @@ export async function garderPhrase({ dit, affiche = '', mot = false }, change) {
     if (p.texte || p.audio) toutes[cle] = p; else delete toutes[cle];
     return toutes;
   });
-  phrases = phrasesPropres(suivantes);
+  phrases = remettreCles(phrasesPropres(suivantes));
   prevenir();
   return true;
 }

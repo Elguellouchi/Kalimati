@@ -194,6 +194,15 @@ await essai('Darija en lettres latines : un mot change, le reste de la phrase ga
   assert.equal((await M('modules/langue-dite.js')).arabeDuLatin('zrafa dyali'), '', 'un mot inconnu reste tel quel');
 });
 
+await essai('Une voix mise en 11.19, en lettres latines, sur un texte encore français : elle est retrouvée, et s’efface', async () => {
+  await langue('dr', 'latin'); await (await M('modules/texte-arabe.js')).loadArabicTexts();
+  await db.setSetting(V.REGLAGE, { 'dr|pomme': { lang: 'dr', dit: 'pomme', affiche: 'Teffah', texte: '', audio: range('papa'), mot: true, at: 1 },
+    'dr|quelle image manque': { lang: 'dr', dit: 'Quelle image manque ?', affiche: 'Quelle image manque ?', texte: '', audio: range('mama'), mot: false, at: 1 } });
+  question = 'شنو التصويرة الناقصة؟'; await ouvrir(); assert.ok((await dire('Quelle image manque ?')).includes('famille:mama')); assert.ok((await dire(question)).includes('famille:mama'));
+  assert.ok((await dire('وري «تفاح»')).includes('famille:papa'), 'le mot aussi, dans une phrase');
+  await V.oublierPhrase({ dit: question }); assert.deepEqual(Object.keys(await db.getSetting(V.REGLAGE)), ['dr|تفاح'], 'effacée pour de bon, sans revenir sous son ancien nom');
+});
+
 await essai('Deux mots changés dans la même question : les deux changent, à l’écran et dans la voix', async () => {
   question = 'وري «زرافة»، من بعد «فيل»'; await ouvrir(); await V.garderPhrase({ dit: 'زرافة', mot: true }, { texte: 'زريفة' }); await V.garderPhrase({ dit: 'فيل', mot: true }, { audio: son('papa'), texte: 'فيلو' });
   assert.equal(V.texteAffiche(question), 'وري «زريفة»، من بعد «فيلو»'); const dit = (await dire(question)).join(' '); assert.match(dit, /زريفة.*famille:papa/); assert.doesNotMatch(dit, /زرافة|فيل/);
