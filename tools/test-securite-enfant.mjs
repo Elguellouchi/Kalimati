@@ -3,6 +3,7 @@
 // manger pour gagner. Se taire n'est pas une erreur.
 //   A : les ordres sortis des jeux ;  B : manger ne fait rien gagner ;  C : la fiche de crise cachée ;  D : F.3, se taire est un simple passage.
 // Les vrais jeux sont ouverts dans la fausse page. Node seul, sans dépendance. Enfant inventé, aucune donnée de famille.
+// Aucune attente n'est une durée : chacune regarde un état (« fini », « repos », « voir »). Une machine chargée va moins vite, c'est tout.
 // RACINE=/autre/copie essaie une autre version de l'application (l'ancienne doit être rouge). PARTIE=A,C n'essaie que ces parties.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,6 +11,18 @@ import path from 'node:path';
 const F = await import('./fausse-page-j.mjs');
 const { ROOT, journal, attendre, jusque, tables, rejets } = F;
 const M = (f) => import(path.join(ROOT, f));
+// Les minuteurs de l'application sont comptés, pour savoir quand tout est fini au lieu de deviner une durée.
+const minuteurs = new Map(); const reveils = new Set(); const vrais = { setTimeout, clearTimeout, setInterval, clearInterval };
+globalThis.setTimeout = (f, ms = 0, ...a) => { const id = vrais.setTimeout(() => { minuteurs.delete(id); f(...a); }, ms); minuteurs.set(id, ms); return id; };
+globalThis.setInterval = (...a) => { const id = vrais.setInterval(...a); reveils.add(id); return id; };
+globalThis.clearTimeout = (id) => { minuteurs.delete(id); reveils.delete(id); vrais.clearTimeout(id); }; globalThis.clearInterval = globalThis.clearTimeout;
+const LIMITE = 60000; // sert seulement à dire « jamais »
+const voir = async (test, quoi) => { assert.ok(await jusque(test, LIMITE), quoi); };
+// Fini : la mémoire du téléphone, les sons et les fichiers ont tous répondu. Il ne reste que les minuteurs posés par l'application.
+const enRoute = () => { const n = process.getActiveResourcesInfo().filter((x) => !/Wrap$/.test(x)); return n.some((x) => x !== 'Timeout') || n.length > [...minuteurs.keys(), ...reveils].filter((t) => t.hasRef()).length; };
+const fini = async () => { do await attendre(0); while (enRoute()); };
+// Repos : plus aucun minuteur non plus. Rien ne peut encore arriver tout seul (les réveils qui se répètent, eux, ne comptent pas).
+const repos = async () => { for (const fin = Date.now() + LIMITE; ;) { await fini(); if (!minuteurs.size) return; assert.ok(Date.now() < fin, `des minuteurs sans fin : ${[...minuteurs.values()].join()}`); } };
 // Un vieil iPhone : ses voix passent par le lecteur ordinaire (le journal les entend), et le faux micro par le contexte audio.
 // faux micro : { voix: l'enfant fait un son, refus: l'adulte n'a pas permis le micro }
 const micro = { voix: false, refus: false }; navigator.userAgent = 'iPhone (essai)';
@@ -35,9 +48,10 @@ const LANGUES = langues.LANGS.flatMap((l) => (l.code === 'dr' ? [['dr', 'arabe']
 const langue = async (l, ecriture = 'arabe') => { langues.setDarijaScript(ecriture); S.setActiveLang(l); state.lang = l; await E.syncArabicScreen(l); await speech.loadDefaultVoices(); };
 const ouvrir = async (id, { parent = false, enLigne = false } = {}) => {
   nav.leave(); state.parent = parent; navigator.onLine = enLigne; nav.openGoal(id);
-  assert.ok(await jusque(() => vue.querySelector('.exercise-body')), `${id} s’ouvre`); await attendre(3); journal.length = 0;
+  await voir(() => vue.querySelector('.exercise-body'), `${id} s’ouvre`); await fini(); journal.length = 0;
 };
-const toucher = async (b, ms = 3) => { assert.ok(b, 'le bouton existe'); F.avancerHeure(2000); b.click(); await attendre(ms); };
+// Un vrai toucher : le bouton existe, il n'est pas éteint, et on attend que tout ce qu'il a lancé soit fini.
+const toucher = async (b) => { assert.ok(b, 'le bouton existe'); await voir(() => !b.disabled, 'le bouton se touche'); F.avancerHeure(2000); b.click(); await fini(); };
 const bouton = (re, ou = vue) => ou.querySelectorAll('button').find((b) => re.test(b.textContent));
 const nu = (t) => String(t ?? '').replace(/[\u064B-\u0652\u0640.!?؟،؛:«»"“”'’,]/g, '').replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '').replace(/\s+/g, ' ').trim().toLowerCase();
 const essaisDe = async (id) => (await db.getAllTrials()).filter((t) => t.goalId === id).sort((a, b) => a.ts - b.ts);
@@ -46,7 +60,7 @@ const jourDe = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
 let numero = 0;
 const note = (goalId, result, { item = null, meta = {}, ts = Date.now() - 40 * JOUR } = {}) => { numero += 1; const quand = ts + numero; return { id: `n${numero}`, goalId, result, item, prompt: null, ts: quand, day: jourDe(quand), week: '2026-W01', meta, intervenant: 'parents', environment: 'home', reinforcer: null }; };
 const garder = async (liste) => { for (const t of liste) await db.addTrial(t); };
-const vider = async () => { nav.leave(); W.stopAllChoiceTimers(); for (const t of tables.values()) t.clear(); state.parent = false; await visuals.loadVisuals(); await niveaux.loadLevels(); await langue('fr'); journal.length = 0; };
+const vider = async () => { nav.leave(); W.stopAllChoiceTimers(); await repos(); for (const t of tables.values()) t.clear(); state.parent = false; await visuals.loadVisuals(); await niveaux.loadLevels(); await langue('fr'); journal.length = 0; };
 
 const parties = (process.env.PARTIE || 'A,B,C,D').split(',');
 let bons = 0; const rates = [];
@@ -92,7 +106,7 @@ await essai('A', 'C.1 : dans toutes les langues, aucune consigne retirée n’es
     for (let tour = 0; tour < 4; tour += 1) {
       await ouvrir('C.1', { parent: true, enLigne }); const select = vue.querySelector('.exercise-body select'); const liste = options(select);
       assert.equal(liste.length, 39, `${l} : ${liste.length} consignes dans la liste`); assert.deepEqual(liste.filter((o) => interdites.has(o.id) || INTERDITS.has(nu(o.fr))), [], l);
-      proposees.add(select.value); await toucher(vue.querySelector('.audio-only'), 6);
+      proposees.add(select.value); await toucher(vue.querySelector('.audio-only'));
       assert.ok(journal.length || !['fr', 'dr', 'ar'].includes(l), `${l} : la consigne est dite`); assert.deepEqual(journal.map((x) => nu(x.texte)).filter((t) => INTERDITS.has(t)), [], `${l} : dit`);
     }
   }
@@ -131,7 +145,7 @@ await essai('A', 'D.1 et D.4 : le bisou n’est jamais tiré, dans aucune langue
 await essai('A', 'C.3 en vrai : quatre consignes doubles, jamais « Ferme la porte et assieds-toi »', async () => {
   for (const [l, ecriture] of LANGUES) {
     await langue(l, ecriture); await ouvrir('C.3', { parent: true }); let select = null;
-    for (const b of vue.querySelectorAll('.exercise-body .seg button')) { b.click(); await attendre(1); select ||= vue.querySelectorAll('.exercise-body select').find((s) => s.querySelectorAll('option').some((o) => contenu.TWO_STEP_REAL.includes(o.value))) || null; if (select) break; }
+    for (const b of vue.querySelectorAll('.exercise-body .seg button')) { await toucher(b); select ||= vue.querySelectorAll('.exercise-body select').find((s) => s.querySelectorAll('option').some((o) => contenu.TWO_STEP_REAL.includes(o.value))) || null; if (select) break; }
     assert.ok(select, `${l} : l’onglet « en vrai »`); const liste = select.querySelectorAll('option').map((o) => o.value); assert.equal(liste.length, 4, l); assert.ok(!liste.includes(DOUBLE_RETIREE));
   }
 });
@@ -142,14 +156,14 @@ await essai('A', '« Nos vraies photos » : sans photo, pas de case bisou ; avec
   const photo = Object.assign(new Blob(['x'], { type: 'image/jpeg' }), { nom: 'bisou' }); await visuals.setVisual(CLE_BISOU, photo, { label: GESTE_RETIRE });
   assert.ok(caseBisou(), 'la photo de la famille reste visible'); await visuals.loadVisuals(); assert.ok(caseBisou(), 'après un redémarrage aussi');
   await ouvrir('D.1', { parent: true }); nav.leave(); assert.ok(await db.getAllVisualOverrides().then((l) => l.some((o) => o.key === CLE_BISOU && o.blob)), 'toujours dans la mémoire');
-  await toucher(caseBisou(), 6); const enlever = document.body.querySelector('dialog'); assert.ok(enlever, 'la fenêtre de la photo s’ouvre'); enlever.remove();
+  await toucher(caseBisou()); const enlever = document.body.querySelector('dialog'); assert.ok(enlever, 'la fenêtre de la photo s’ouvre'); enlever.remove();
   // Enlevée par l'adulte, la case ne revient pas, même s'il touche ensuite les boutons « pictogrammes » de cette page restée ouverte.
   const page = photoGallery(); vue.replaceChildren(page); await visuals.clearVisual(CLE_BISOU); const cherches = []; const vraiFetch = globalThis.fetch; navigator.onLine = true; const reseau = await M('modules/network-policy.js'); await reseau.setTeamMode(true);
   globalThis.fetch = async (url) => { cherches.push(decodeURIComponent(String(url))); return new Response('[]', { status: 200 }); };
   try {
     const titre = page.querySelectorAll('h3').find((x) => /Consignes et gestes/.test(x.textContent)); const groupe = titre.closest('.card-box'); groupe.querySelectorAll('button').find((b) => /ARASAAC ici/.test(b.textContent)).click();
-    assert.ok(await jusque(() => cherches.length >= 20, 4000), `les autres gestes sont cherchés (${cherches.length})`); await attendre(10); page.querySelectorAll('button').find((b) => /en 1 clic/.test(b.textContent)).click(); assert.ok(await jusque(() => cherches.length > 60, 6000), `tout est cherché (${cherches.length})`);
-    await jusque(() => cherches.some((u) => /genoux/i.test(u)), 2000); assert.deepEqual(cherches.filter((u) => /bisou/i.test(u)), [], 'jamais « Envoyer un bisou »');
+    await fini(); assert.ok(cherches.length >= 20 && cherches.some((u) => /genoux/i.test(u)), `les autres gestes sont cherchés (${cherches.length})`); page.querySelectorAll('button').find((b) => /en 1 clic/.test(b.textContent)).click(); await fini(); assert.ok(cherches.length > 60, `tout est cherché (${cherches.length})`);
+    assert.deepEqual(cherches.filter((u) => /bisou/i.test(u)), [], 'jamais « Envoyer un bisou »');
   } finally { globalThis.fetch = vraiFetch; await reseau.setTeamMode(false); }
   assert.ok(!caseBisou(), 'la case ne revient pas');
 });
@@ -176,12 +190,12 @@ const gains = async () => ({ etoiles: recompenses.rewardState(), amis: (await db
   fetes: document.body.querySelectorAll('.level-toast, dialog, .kid-overlay, .friend-reward-slot > *, .praise, .session-end-card').length, dits: journal.filter((x) => /bravo|jeton|برافو|أحسنت|gagn/i.test(x.texte)).map((x) => x.texte) });
 const manger = async (id, fois) => {
   for (let i = 0; i < fois; i += 1) {
-    if (id === 'V.1') await toucher(vue.querySelector('.plate'), 0);
-    else if (id === 'V.3') { await toucher(vue.querySelector('.glass'), 0); if (vue.querySelector('.water').style.height === '0%') await toucher(vue.querySelector('.glass'), 0); }
+    if (id === 'V.1') await toucher(vue.querySelector('.plate'));
+    else if (id === 'V.3') { await toucher(vue.querySelector('.glass')); if (vue.querySelector('.water').style.height === '0%') await toucher(vue.querySelector('.glass')); }
     else {
       let morceau = vue.querySelector('.piece:not(.eaten)'); // l'assiette vide : l'ancien code la remplit tout seul après 1,2 s, le nouveau attend un toucher
-      if (!morceau) { await attendre(70); if (!vue.querySelector('.piece:not(.eaten)')) await toucher(vue.querySelectorAll('.fork-plate button').find((b) => !b.disabled), 0); morceau = vue.querySelector('.piece:not(.eaten)'); }
-      await toucher(morceau, 0);
+      if (!morceau) { await repos(); if (!vue.querySelector('.piece:not(.eaten)')) await toucher(vue.querySelectorAll('.fork-plate button').find((b) => !b.disabled)); morceau = vue.querySelector('.piece:not(.eaten)'); }
+      await toucher(morceau);
     }
   }
 };
@@ -190,7 +204,7 @@ await essai('B', '30 bouchées, 30 morceaux, 30 gorgées, puis 6 notes « réuss
   await db.setSetting('levels', { 'V.1': { currentLevel: 3, starsInLevel: 4, maxUnlocked: 3 } }); await niveaux.loadLevels(); // une famille qui a déjà joué
   for (const parent of [false, true]) for (const id of REPAS) {
     await ouvrir(id, { parent }); const avant = await gains();
-    await manger(id, 30); for (let i = 0; i < 6; i += 1) await toucher(vue.querySelector(`.rating-adult ${NOTE_REUSSI}`), 6); await attendre(60);
+    await manger(id, 30); for (let i = 0; i < 6; i += 1) await toucher(vue.querySelector(`.rating-adult ${NOTE_REUSSI}`)); await repos();
     assert.deepEqual(await gains(), avant, `${id}, cadenas ${parent ? 'ouvert' : 'fermé'}`);
   }
   for (const id of REPAS) assert.equal((await essaisDe(id)).filter((t) => t.result === 'plus').length, 12, `${id} : les notes de l’adulte restent`);
@@ -212,7 +226,7 @@ await essai('B', 'V.2 : l’assiette vide reste vide ; un toucher de l’enfant 
   await ouvrir('V.2'); const assiette = vue.querySelector('.fork-plate'); const morceaux = () => assiette.querySelectorAll('.piece:not(.eaten)').length; const actifs = () => assiette.querySelectorAll('button').filter((b) => !b.disabled);
   assert.equal(morceaux(), 5);
   for (let i = 4; i >= 0; i -= 1) { await toucher(assiette.querySelector('.piece:not(.eaten)')); assert.equal(morceaux(), i); if (i) assert.equal(actifs().length, i, 'un morceau mangé ne se touche plus, même au clavier'); }
-  await attendre(300); assert.equal(morceaux(), 0, 'six secondes après, toujours vide'); // le temps passe 20 fois plus vite
+  await repos(); assert.equal(morceaux(), 0, 'plus rien ne peut arriver tout seul : toujours vide');
   assert.equal(actifs().length, 1, 'un seul bouton : l’assiette vide'); const vide = actifs()[0]; assert.equal(vide.tagName, 'BUTTON'); const nom = vide.getAttribute('aria-label'); assert.ok(nom, 'il a un nom');
   for (const l of ['ar', 'dr']) assert.doesNotMatch(E.arabicText(nom, l), /[A-Za-zÀ-ÿ]/, `son nom existe déjà en ${l}`);
   await toucher(vide); assert.equal(morceaux(), 5, 'un toucher la remplit'); assert.equal(actifs().length, 5);
@@ -221,8 +235,8 @@ await essai('B', 'V.2 : l’assiette vide reste vide ; un toucher de l’enfant 
 await essai('B', 'corriger ou annuler une note du repas ne fait ni montée de niveau, ni bravo', async () => {
   for (const id of REPAS) {
     await ouvrir(id, { parent: true }); const avant = await gains();
-    for (let i = 0; i < 6; i += 1) { await toucher(vue.querySelector('.rating-adult .rate-minus'), 6); await toucher(vue.querySelector('.n1-fix-plus'), 8); }
-    await toucher(bouton(/Annuler la dernière note/), 8); await attendre(40);
+    for (let i = 0; i < 6; i += 1) { await toucher(vue.querySelector('.rating-adult .rate-minus')); await toucher(vue.querySelector('.n1-fix-plus')); }
+    await toucher(bouton(/Annuler la dernière note/)); await repos();
     assert.deepEqual((await essaisDe(id)).map((t) => t.result), Array(5).fill('plus'), `${id} : cinq notes corrigées, une annulée`); assert.deepEqual(await gains(), avant, id);
   }
 });
@@ -230,7 +244,7 @@ await essai('B', 'corriger ou annuler une note du repas ne fait ni montée de ni
 await essai('B', 'la liste « Je fais seul » ne montre à l’enfant ni réussites ni pastille pour les trois jeux du repas, et les montre pour les autres', async () => {
   await garder(REPAS.concat('U.1').flatMap((id) => Array.from({ length: 10 }, () => note(id, 'plus', { ts: Date.now() - 3 * JOUR })))); await db.setSetting('levels', { 'V.1': { currentLevel: 2, starsInLevel: 3, maxUnlocked: 2 }, 'U.1': { currentLevel: 2, starsInLevel: 3, maxUnlocked: 2 } }); await niveaux.loadLevels();
   for (const [l, ecriture] of LANGUES) for (const parent of [false, true]) {
-    await langue(l, ecriture); nav.leave(); state.parent = parent; nav.openSession(); await attendre(1); const tuile = vue.querySelectorAll('.kid-tile').find((b) => b.textContent.includes('🍽️')); await toucher(tuile); assert.ok(await jusque(() => vue.querySelectorAll('.kid-goal').length > 5), 'la liste s’ouvre');
+    await langue(l, ecriture); nav.leave(); state.parent = parent; nav.openSession(); await fini(); const tuile = vue.querySelectorAll('.kid-tile').find((b) => b.textContent.includes('🍽️')); await toucher(tuile); await voir(() => vue.querySelectorAll('.kid-goal').length > 5, 'la liste s’ouvre');
     const { goalTitle } = S; const ligne = (id) => vue.querySelectorAll('.kid-goal').find((r) => r.querySelector('.goal-title').textContent === goalTitle(goalById(id), l));
     for (const id of REPAS) { const r = ligne(id); assert.ok(r, `${id} en ${l}`); assert.ok(!r.querySelector('.goal-sub')?.textContent, `${id} en ${l} : « ${r.querySelector('.goal-sub')?.textContent} »`); assert.equal(Boolean(r.querySelector('.chip')), parent, `${id} en ${l} : la pastille est pour l’adulte`); }
     assert.ok(ligne('U.1').querySelector('.goal-sub').textContent && ligne('U.1').querySelector('.chip'), `U.1 en ${l} garde les siens`);
@@ -240,7 +254,7 @@ await essai('B', 'la liste « Je fais seul » ne montre à l’enfant ni réussi
 await essai('B', 'demander les toilettes n’est pas un jeu : 12 demandes, par le bouton du haut, le journal ou l’adulte, ne font ni niveau, ni bravo, ni ami ; le compteur de l’adulte avance comme avant', async () => {
   const { logToilet } = await M('modules/ex-autonomy.js');
   for (const parent of [false, true]) {
-    await vider(); await ouvrir('X.1', { parent }); const avant = await gains(); for (let i = 0; i < 12; i += 1) { if (i % 3 === 0) await aba.recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'bouton' } }); else if (i % 3 === 1) await logToilet('request'); else await toucher(bouton(/Demande spontanée observée/), 45); } await attendre(60); // un double toucher ne note qu’une fois : attendre que le bouton revienne
+    await vider(); await ouvrir('X.1', { parent }); const avant = await gains(); for (let i = 0; i < 12; i += 1) { if (i % 3 === 0) await aba.recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'bouton' } }); else if (i % 3 === 1) await logToilet('request'); else await toucher(bouton(/Demande spontanée observée/)); } await repos();
     assert.deepEqual(await gains(), avant, `cadenas ${parent ? 'ouvert' : 'fermé'}`); const notes = await essaisDe('X.1'); assert.equal(notes.filter((t) => t.result === 'plus').length, 12);
     assert.match(evaluate(goalById('X.1'), notes, notes).detail, /12/, 'les douze demandes restent comptées pour l’adulte');
     for (const c of ['.kid-level', '.level-chip', '.level-bar', '.friend-reward-slot']) assert.equal(vue.querySelectorAll(c).length, 0, `cadenas ${parent ? 'ouvert' : 'fermé'} : ${c}`);
@@ -248,12 +262,12 @@ await essai('B', 'demander les toilettes n’est pas un jeu : 12 demandes, par l
 });
 
 // L'enfant choisit son autocollant : la fenêtre se ferme, et les étoiles repartent.
-const choisirAutocollant = async () => { await attendre(45); const f = document.body.querySelector('.kid-overlay'); if (!f) return; for (const c of ['.theme-tile', '.sticker-pick']) await toucher(f.querySelector(c)); await toucher(f.querySelectorAll('.picker-body button').at(-1), 25); };
+const choisirAutocollant = async () => { await repos(); const f = document.body.querySelector('.kid-overlay'); if (!f) return; for (const c of ['.theme-tile', '.sticker-pick']) await toucher(f.querySelector(c)); await toucher(f.querySelectorAll('.picker-body button').at(-1)); await repos(); };
 await essai('B', 'les autres jeux gagnent toujours : une note « réussi » donne une étoile, cinq un ami, dix un niveau avec son bravo', async () => {
   for (const id of ['Z.1', 'V.4']) {
     await ouvrir(id); const avant = await gains(); for (const c of ['.star-bar', '.kid-level', '.level-chip']) assert.ok(vue.querySelector(c), `${id} : ${c}`);
-    let etoiles = 0; for (let i = 0; i < 11; i += 1) { await toucher(vue.querySelector(`.rating-adult ${NOTE_REUSSI}`), 10); etoiles = Math.max(etoiles, recompenses.rewardState().total); await choisirAutocollant(); }
-    await attendre(60); const apres = await gains(); assert.ok(etoiles > avant.etoiles.total, `${id} : étoiles`); assert.ok(apres.sons > avant.sons, `${id} : le petit son`); assert.ok(niveaux.levelOf(id).currentLevel > 1 && journal.some((x) => /Bravo ! Niveau 1 terminé/.test(x.texte)), `${id} : le niveau et son bravo`); assert.ok(apres.amis?.unlocked?.length > 1 || vue.querySelector('.friend-reward-slot > *'), `${id} : l’ami`);
+    let etoiles = 0; for (let i = 0; i < 11; i += 1) { await toucher(vue.querySelector(`.rating-adult ${NOTE_REUSSI}`)); etoiles = Math.max(etoiles, recompenses.rewardState().total); await choisirAutocollant(); }
+    await repos(); const apres = await gains(); assert.ok(etoiles > avant.etoiles.total, `${id} : étoiles`); assert.ok(apres.sons > avant.sons, `${id} : le petit son`); assert.ok(niveaux.levelOf(id).currentLevel > 1 && journal.some((x) => /Bravo ! Niveau 1 terminé/.test(x.texte)), `${id} : le niveau et son bravo`); assert.ok(apres.amis?.unlocked?.length > 1 || vue.querySelector('.friend-reward-slot > *'), `${id} : l’ami`);
     await choisirAutocollant(); document.body.querySelectorAll('.level-toast').forEach((d) => d.remove());
   }
 });
@@ -266,7 +280,7 @@ await essai('C', 'la fiche est cachée partout, les quatre autres sont là, mot 
   const cachees = [TITRE, 'Protéger physiquement sans parler ni gronder (coussin, écarter les objets durs), rester calme et présent.'].flatMap((t) => [t, E.arabicText(t, 'ar'), E.arabicText(t, 'dr')]).map(nu).filter(Boolean);
   const textes = new Set();
   for (const [l, ecriture] of LANGUES) for (const enLigne of [false, true]) {
-    await langue(l, ecriture); navigator.onLine = enLigne; const ecran = abcScreen({ back() {} }); vue.replaceChildren(ecran); await attendre(1);
+    await langue(l, ecriture); navigator.onLine = enLigne; const ecran = abcScreen({ back() {} }); vue.replaceChildren(ecran); await fini();
     const boite = vue.querySelector('.tsara-box'); assert.ok(boite, l); const cartes = boite.querySelectorAll('.tsara-card'); assert.deepEqual(cartes.map((c) => c.querySelector('strong').textContent), AUTRES, l);
     const page = nu(vue.textContent); for (const t of cachees) assert.ok(!page.includes(t), `${l} : ${t}`); textes.add(boite.textContent);
     assert.ok(cartes.every((c) => c.querySelectorAll('p').length === 3), 'à chaud, à éviter, prévention');
@@ -281,8 +295,8 @@ const echange = async ({ son, avecMicro = true }) => {
   micro.voix = son; micro.refus = !avecMicro; const avant = (await essaisDe('F.3')).length;
   if (!vue.querySelector('.pecs-card') || vue.querySelector('.pecs-card').style.visibility === 'hidden') await toucher(vue.querySelectorAll('.exercise-body button').at(-1));
   F.avancerHeure(2000); const carte = vue.querySelector('.pecs-card'); doigt(carte, 'pointerdown'); doigt(carte, 'pointerup');
-  if (!avecMicro) { assert.ok(await jusque(() => vue.querySelector('.exercise-body .rating-adult .rate-plus'), 6000), 'l’adulte peut dire ce qu’il a entendu'); await attendre(20); await toucher(vue.querySelector(son ? '.exercise-body .rating-adult .rate-plus' : '.exercise-body .rating-adult .rate-minus'), 8); }
-  assert.ok(await jusque(async () => (await essaisDe('F.3')).length === avant + 1 && vue.querySelectorAll('.exercise-body button').some((b) => b.closest('.row') && !b.closest('.rating-adult')), 6000), 'l’échange est noté et l’enfant peut recommencer'); await attendre(20);
+  if (!avecMicro) { await voir(() => vue.querySelector('.exercise-body .rating-adult .rate-plus'), 'l’adulte peut dire ce qu’il a entendu'); await toucher(vue.querySelector(son ? '.exercise-body .rating-adult .rate-plus' : '.exercise-body .rating-adult .rate-minus')); }
+  await voir(async () => (await essaisDe('F.3')).length === avant + 1 && vue.querySelectorAll('.exercise-body button').some((b) => b.closest('.row') && !b.closest('.rating-adult')), 'l’échange est noté et l’enfant peut recommencer'); await repos();
   return (await essaisDe('F.3')).at(-1);
 };
 const F3 = goalById('F.3'); const juger = (liste) => evaluate(F3, liste, liste);
@@ -309,7 +323,7 @@ await essai('D', 'cadenas fermé : l’enfant voit et entend exactement la même
   // Ce qui reste visible quand le cadenas est fermé : tout, sauf la zone de l'adulte (.rating-adult, cachée par le style).
   const visible = (n) => (n.classList?.contains('rating-adult') || n.hidden ? '' : n.childNodes.length ? `<${n.tagName} ${n.className}>${n.childNodes.map(visible).join('')}` : `${n.textContent}|`);
   const vu = {}; for (const [l, avecMicro] of [['fr', true], ['fr', false], ['dr', true]]) for (const son of [false, true]) {
-    await vider(); await langue(l); await ouvrir('F.3'); const ecrans = []; for (let i = 0; i < 6; i += 1) { journal.length = 0; await echange({ son, avecMicro }); await attendre(20); ecrans.push([visible(document.body), journal.map((x) => x.texte)]); }
+    await vider(); await langue(l); await ouvrir('F.3'); const ecrans = []; for (let i = 0; i < 6; i += 1) { journal.length = 0; await echange({ son, avecMicro }); ecrans.push([visible(document.body), journal.map((x) => x.texte)]); }
     const cle = `${l} ${avecMicro}`; if (!son) { vu[cle] = ecrans; assert.ok(ecrans[0][1].length >= 2, `${cle} : « Je veux », puis le mot`); assert.doesNotMatch(ecrans.join(), /ocalisation/); } else assert.deepEqual(ecrans, vu[cle], cle);
   }
   // Cadenas ouvert : l'adulte lit ce que le micro a entendu.
@@ -320,7 +334,7 @@ await essai('D', '« Corriger » marche dans les deux sens, et deux fois rend l�
   const TRACES = ['avant', 'corrige', 'corrigeLe', 'corrected']; const mesure = (t) => ({ ...t, updatedAt: undefined, meta: Object.fromEntries(Object.entries(t.meta).filter(([c]) => !TRACES.includes(c) && !['score', 'status'].includes(c))) });
   await ouvrir('F.3', { parent: true });
   for (const son of [false, true]) {
-    const depart = await echange({ son }); const corriger = () => toucher(bouton(/^Corriger$/), 10); const lire = async () => (await essaisDe('F.3')).at(-1); const n = (await essaisDe('F.3')).length;
+    const depart = await echange({ son }); const corriger = () => toucher(bouton(/^Corriger$/)); const lire = async () => (await essaisDe('F.3')).at(-1); const n = (await essaisDe('F.3')).length;
     await corriger(); let t = await lire(); assert.deepEqual([t.id, t.result, t.meta.vocalized], [depart.id, son ? 'log' : 'plus', !son]); if (son) sansTraceErreur(t, 'son corrigé en silence'); else assert.equal(t.meta.score, 1);
     await corriger(); t = await lire(); assert.deepEqual(mesure(t), mesure(depart), 'retour exact'); if (!son) sansTraceErreur(t, 'silence corrigé deux fois'); else assert.equal(t.meta.score, 1); assert.equal((await essaisDe('F.3')).length, n, 'toujours un seul essai');
     await corriger(); await corriger(); t = await lire(); if (!son) sansTraceErreur(t, 'quatre fois'); assert.equal(t.result, depart.result);
@@ -355,7 +369,7 @@ await essai('D', 'la phrase de l’adulte est vraie, et existe en français, en 
 
 await essai('D', 'un silence, corrigé ou non, passe par la sauvegarde et par la synchronisation sans changer', async () => {
   const { buildBackupFile, readBackup } = await M('backup.js'); const { fusionnerJournal } = await M('modules/sync-fusion.js');
-  await ouvrir('F.3', { parent: true }); const depart = await echange({ son: false }); await toucher(bouton(/^Corriger$/), 10); await toucher(bouton(/^Corriger$/), 10); const corrige = (await essaisDe('F.3')).at(-1); const deuxieme = await echange({ son: false }); nav.leave();
+  await ouvrir('F.3', { parent: true }); const depart = await echange({ son: false }); await toucher(bouton(/^Corriger$/)); await toucher(bouton(/^Corriger$/)); const corrige = (await essaisDe('F.3')).at(-1); const deuxieme = await echange({ son: false }); nav.leave();
   for (const t of [corrige, deuxieme]) { assert.equal(t.result, 'log'); assert.ok(!Object.values(t.meta).includes(undefined)); }
   const lus = (await readBackup(await buildBackupFile({ cards: [], trials: [corrige, deuxieme] }))).trials; assert.deepEqual(lus.map((t) => [t.id, t.result, t.meta]), [corrige, deuxieme].map((t) => [t.id, t.result, t.meta]));
   const recus = fusionnerJournal('trials', [depart], [corrige, deuxieme]).puts; assert.deepEqual(recus.map((t) => [t.id, t.result, t.meta.vocalized]).sort(), [[corrige.id, 'log', false], [deuxieme.id, 'log', false]].sort()); assert.equal(fusionnerJournal('trials', [corrige], [depart]).puts.length, 0, 'l’ancienne version ne revient pas');
