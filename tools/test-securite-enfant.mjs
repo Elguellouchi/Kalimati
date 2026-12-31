@@ -179,6 +179,32 @@ await essai('A', 'la voix que la famille a mise sur une consigne retirée n’es
   const gardees = await db.getSetting(V.REGLAGE); assert.deepEqual(Object.values(gardees).map((p) => [p.dit, p.texte, Boolean(p.audio)]), [['Fais un bisou', 'Un bisou !', true]]);
 });
 
+// Un ordre retiré, ou une phrase qui le contient (« Couche-toi et ferme les yeux »). Un ordre d'un seul mot arabe (« نعس ») est aussi un mot ordinaire : lui, il
+// doit être toute la phrase. « On ouvre la porte avec une… » raconte, il n'ordonne pas.
+const morceaux = (n) => (n.childNodes.length ? n.childNodes.flatMap(morceaux) : [n.textContent]);
+const contientUnInterdit = (t) => { const n = nu(t); return INTERDITS.has(n) || [...INTERDITS].some((x) => /[ -]/.test(x) && ` ${n.replace(/(^| )on /g, '$1on_')} `.includes(` ${x} `)); };
+await essai('A', 'aucune liste de contenu, sous aucun nom, ne donne à un jeu un ordre retiré ou un ordre bâti dessus : gestes fins, actions avec un objet, chansons, phrases à répéter…', async () => {
+  // Les seules listes où ils restent : complètes, pour relire d'anciennes notes ou photos.
+  const COMPLETES = { 'content.js': ['TOUTES_LES_CONSIGNES', 'TOUS_LES_GESTES', 'TOUTES_LES_CONSIGNES_DOUBLES'], 'content-plus.js': ['MORE_COMMANDS', 'MORE_GESTURES'], 'contenu-niveaux.js': [] };
+  const mots = (x, vus = new Set()) => (typeof x === 'string' ? [x] : !x || typeof x !== 'object' || vus.has(x) ? [] : (vus.add(x), (x instanceof Map || x instanceof Set ? [...x] : Object.values(x)).flatMap((y) => mots(y, vus))));
+  for (const [f, completes] of Object.entries(COMPLETES)) { const listes = Object.entries(await M(`modules/${f}`)); assert.ok(listes.length >= 5, f); let lus = 0; for (const [nom, liste] of listes) { const tous = mots(liste); lus += tous.length; const ordres = tous.filter(contientUnInterdit); if (completes.includes(nom)) assert.ok(ordres.length, `${nom} garde les anciens`); else assert.deepEqual(ordres, [], `${f}, ${nom}`); } assert.ok(lus > 150, `${f} : ${lus} textes lus`); }
+  // Et écrit à la main dans un jeu ? Un texte du code qui commence par un de ces ordres n'existe, en français, que dans ces deux listes et dans les dictionnaires.
+  const ordres = [...RETIREES.map((c) => c.fr), DOUBLE_RETIREE, GESTE_RETIRE].map((t) => t.toLowerCase()); const servis = ['.', 'modules'].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith('.js')).map((f) => path.join(d, f)));
+  const ecrits = servis.filter((f) => { const code = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\/.*$/gm, '').replace(/\\?'/g, '’').toLowerCase(); return ordres.some((o) => ['’', '"', '`', '« ', '«\u00a0'].some((debut) => code.includes(debut + o))); }).map((f) => path.basename(f)); assert.ok(servis.length > 200, `${servis.length} fichiers lus`);
+  assert.deepEqual(ecrits.filter((f) => !/^textes-ar-\d+\.js$/.test(f)).sort(), ['content-plus.js', 'content.js'], 'aucun autre fichier ne les écrit');
+});
+
+await essai('A', 'C.1 : après la note de l’adulte, la voix passe à une autre consigne sûre, jamais à un ordre retiré', async () => {
+  for (const [l, ecriture] of [['fr', 'arabe'], ['dr', 'arabe'], ['dr', 'latin'], ['ar', 'arabe']]) {
+    await langue(l, ecriture); await ouvrir('C.1', { parent: true });
+    for (const quoi of ['.rate-plus', '.rate-minus', '.rate-plus', '.rate-minus', '.rate-plus', '.rate-plus']) { journal.length = 0; await toucher(vue.querySelector(`.rating-adult ${quoi}`)); await repos(); assert.ok(journal.length, `${l} : la consigne suivante est dite`); assert.deepEqual(journal.map((x) => x.texte).filter(contientUnInterdit), [], l); assert.ok(contenu.COMMANDS.some((c) => c.id === vue.querySelector('.exercise-body select').value), l); }
+  }
+});
+
+await essai('A', 'tous les jeux, ouverts un par un en français, en darija et en arabe : aucun ne montre ni ne dit un ordre retiré', async () => {
+  for (const [l, ecriture] of [['fr', 'arabe'], ['dr', 'arabe'], ['dr', 'latin'], ['ar', 'arabe']]) { await langue(l, ecriture); for (const g of GOALS) { await ouvrir(g.id, { parent: true }); const lus = [...morceaux(vue), ...journal.map((x) => x.texte)]; assert.deepEqual(lus.filter(contientUnInterdit), [], `${g.id} en ${l}`); } }
+});
+
 await essai('A', 'un jeu futur ne peut pas ressortir un ordre retiré sans le vouloir : les listes complètes ne servent qu’aux fichiers nommés ici', async () => {
   const PERMIS = { TOUTES_LES_CONSIGNES: [], TOUS_LES_GESTES: ['ex-emotions.js'], TOUTES_LES_CONSIGNES_DOUBLES: [], MORE_COMMANDS: ['content-plus.js'], MORE_GESTURES: ['content-plus.js'] };
   for (const [nom, permis] of Object.entries(PERMIS)) {
@@ -206,15 +232,27 @@ const manger = async (id, fois) => {
   }
 };
 
-await essai('B', '30 bouchées, 30 morceaux, 30 gorgées, puis 6 notes « réussi » : ni étoile, ni autocollant, ni ami, ni niveau, ni son de réussite, ni bravo', async () => {
+await essai('B', '30 bouchées, 30 morceaux, 30 gorgées, puis 6 notes « réussi » : ni étoile, ni autocollant, ni ami, ni niveau, ni jardin, ni son de réussite, ni bravo, et pas un mot pour pousser à manger', async () => {
   await db.setSetting('levels', { 'V.1': { currentLevel: 3, starsInLevel: 4, maxUnlocked: 3 } }); await niveaux.loadLevels(); // une famille qui a déjà joué
   for (const parent of [false, true]) for (const id of REPAS) {
-    await ouvrir(id, { parent }); const avant = await gains();
-    await manger(id, 30); for (let i = 0; i < 6; i += 1) await toucher(vue.querySelector(`.rating-adult ${NOTE_REUSSI}`)); await repos();
+    nav.leave(); const avant = await gains(); await ouvrir(id, { parent }); // l'écran ouvert ne fait rien gagner non plus
+    await manger(id, 30); await repos(); assert.deepEqual(journal.map((x) => x.texte), [], `${id} : pas une parole pendant 30 touchers`); for (let i = 0; i < 6; i += 1) await toucher(vue.querySelector(`.rating-adult ${NOTE_REUSSI}`)); await repos();
     assert.deepEqual(await gains(), avant, `${id}, cadenas ${parent ? 'ouvert' : 'fermé'}`);
   }
   for (const id of REPAS) assert.equal((await essaisDe(id)).filter((t) => t.result === 'plus').length, 12, `${id} : les notes de l’adulte restent`);
   const lus = await essaisDe('V.3'); assert.equal(evaluate(goalById('V.3'), lus, lus).status, 'done', 'la note de l’adulte avance l’objectif comme avant');
+});
+
+await essai('B', 'la cotation détaillée, celle d’un professionnel, ne fait rien gagner non plus', async () => {
+  await aba.setRatingDetail(true); // le réglage d'un téléphone de professionnel
+  for (const id of REPAS) { nav.leave(); const avant = await gains(); await ouvrir(id, { parent: true }); await voir(() => vue.querySelector('.rating-detail-row'), `${id} : la rangée détaillée est là`); for (const b of vue.querySelectorAll('.rating-detail-row button')) for (let i = 0; i < 2; i += 1) await toucher(b); await repos(); assert.deepEqual(await gains(), avant, id); assert.deepEqual(journal.map((x) => x.texte), [], `${id} : pas une parole`); const notes = await essaisDe(id); assert.equal(notes.length, 12, `${id} : douze notes écrites`); assert.equal(notes.filter((t) => t.result === 'plus').length, 2); }
+});
+
+await essai('B', 'le sablier du repas va jusqu’au bout : une phrase calme, sans applaudissement, ni jeton, ni étoile', async () => {
+  for (const [l, ecriture, fin] of [['fr', 'arabe', /^Le repas est fini\.$/], ['dr', 'arabe', /سالا/], ['ar', 'arabe', /[\u0600-\u06FF]/]]) for (const id of REPAS) {
+    await langue(l, ecriture); nav.leave(); const avant = await gains(); await ouvrir(id); const demarrer = vue.querySelector('.timer .btn.primary'); assert.ok(demarrer, `${id} : le sablier`); demarrer.click(); F.avancerHeure(15 * 60000 + 1000); await voir(() => journal.length, `${id} en ${l} : la fin est dite`); await repos();
+    assert.equal(journal.length, 1, `${id} en ${l} : ${journal.map((x) => x.texte).join(' / ')}`); assert.match(journal[0].texte, fin); assert.deepEqual(await gains(), avant, `${id} en ${l}`);
+  }
 });
 
 await essai('B', 'à l’écran du repas : aucune étoile, aucun jeton, aucun niveau, cadenas fermé ou ouvert ; le verre répond encore', async () => {
@@ -325,15 +363,24 @@ await essai('D', 'dix silences de suite, en vrai : dix simples passages, aucun �
   assert.deepEqual(await mesures(), avant);
 });
 
+await essai('D', 'sans micro, si l’adulte ne répond pas, rien ne s’écrit jamais tout seul ; il répond plus tard, et une seule note s’écrit', async () => {
+  for (const [son, attendu] of [[false, 'log'], [true, 'plus']]) {
+    await vider(); await ouvrir('F.3'); micro.refus = true; F.avancerHeure(2000); const carte = vue.querySelector('.pecs-card'); doigt(carte, 'pointerdown'); doigt(carte, 'pointerup'); await voir(() => vue.querySelector('.exercise-body .rating-adult .rate-plus'), 'l’adulte peut répondre');
+    F.avancerHeure(3600000); await repos(); assert.deepEqual(await db.getAllTrials(), [], 'une heure après, toujours rien'); await toucher(vue.querySelector(`.exercise-body .rating-adult ${son ? '.rate-plus' : '.rate-minus'}`)); await repos(); assert.deepEqual((await essaisDe('F.3')).map((t) => t.result), [attendu]);
+  }
+});
+
 await essai('D', 'un son est noté « réussi » comme avant, avec le micro ou par l’adulte', async () => {
   await ouvrir('F.3'); for (const avecMicro of [true, false]) { const t = await echange({ son: true, avecMicro }); assert.equal(t.result, 'plus'); assert.equal(t.meta.vocalized, true); assert.equal(t.meta.micro, avecMicro); }
 });
 
 await essai('D', 'cadenas fermé : l’enfant voit et entend exactement la même chose, qu’il ait fait un son ou non, même au cinquième son', async () => {
   // Ce qui reste visible quand le cadenas est fermé : tout, sauf la zone de l'adulte (.rating-adult, cachée par le style).
-  const visible = (n) => (n.classList?.contains('rating-adult') || n.hidden ? '' : n.childNodes.length ? `<${n.tagName} ${n.className}>${n.childNodes.map(visible).join('')}` : `${n.textContent}|`);
+  // Les classes, les attributs et le style comptent aussi : une fête peut être une image ou une couleur.
+  const signes = (n) => (n.tagName === '#TEXT' ? '' : JSON.stringify([n.tagName, n.className, n.attributes, n.dataset, Object.entries(n.style).filter(([, v]) => typeof v !== 'function')]));
+  const visible = (n) => (n.classList?.contains('rating-adult') || n.hidden ? '' : `${signes(n)}${n.childNodes.length ? n.childNodes.map(visible).join('') : n.textContent}|`);
   const vu = {}; for (const [l, avecMicro] of [['fr', true], ['fr', false], ['dr', true]]) for (const son of [false, true]) {
-    await vider(); await langue(l); await ouvrir('F.3'); const ecrans = []; for (let i = 0; i < 6; i += 1) { journal.length = 0; await echange({ son, avecMicro }); ecrans.push([visible(document.body), journal.map((x) => x.texte)]); }
+    await vider(); await langue(l); await ouvrir('F.3'); const ecrans = []; for (let i = 0; i < 6; i += 1) { journal.length = 0; const sons = media.getSoundPlayedCount(); await echange({ son, avecMicro }); ecrans.push([visible(document.documentElement), journal.map((x) => x.texte), media.getSoundPlayedCount() - sons]); }
     const cle = `${l} ${avecMicro}`; if (!son) { vu[cle] = ecrans; assert.ok(ecrans[0][1].length >= 2, `${cle} : « Je veux », puis le mot`); assert.doesNotMatch(ecrans.join(), /ocalisation/); } else assert.deepEqual(ecrans, vu[cle], cle);
   }
   // Cadenas ouvert : l'adulte lit ce que le micro a entendu.
@@ -364,6 +411,8 @@ await essai('D', 'l’objectif : cinq sons dans dix échanges de suite ou moins,
   for (let tour = 0; tour < 60; tour += 1) { const ordre = [1, 1, 1, 1, 1, 0, 0, 0, 0, 0].map((x) => [hasard(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => (x ? unSon() : silence())); assert.equal(juger(ordre).status, 'done', ordre.map((t) => t.result).join()); ordre.push(...Array.from({ length: 20 }, () => silence())); assert.equal(juger(ordre).status, 'done', 'vingt silences après : toujours atteint'); }
   for (let tour = 0; tour < 40; tour += 1) { const liste = []; let mieux = 0; for (let i = 0; i < 40; i += 1) { liste.push(hasard() < 0.3 ? unSon() : silence()); const r = juger(liste); assert.ok(r.pct >= mieux, 'le chiffre ne descend jamais'); mieux = r.pct; } }
   const rares = Array.from({ length: 6 }, () => [unSon(), ...Array.from({ length: 10 }, () => silence())]).flat(); const r = juger(rares); assert.equal(r.status, 'progress', 'six sons en soixante-six échanges : pas atteint'); assert.equal(r.pct, 20);
+  const bord = (n) => [unSon(), unSon(), ...Array.from({ length: n - 5 }, () => silence()), unSon(), unSon(), unSon()]; // cinq sons, le premier et le dernier aux deux bouts
+  assert.deepEqual([juger(bord(9)).status, juger(bord(10)).status, juger(bord(11)).status, juger(bord(11)).pct], ['done', 'done', 'progress', 80], 'cinq sons en dix échanges : oui ; en onze : pas encore');
   assert.equal(juger([]).status, 'todo'); assert.deepEqual([juger([silence()]).status, juger([silence()]).pct], ['progress', 0]);
   // Les silences d'avant, écrits « non réussi », sont lus comme des silences, et ne sont pas réécrits.
   const anciens = [unSon(), ancienSilence(), unSon(), ancienSilence(), unSon(), silence(), unSon(), ancienSilence(), unSon(), ...Array.from({ length: 20 }, () => ancienSilence())]; const copie = JSON.stringify(anciens); assert.equal(juger(anciens).status, 'done'); assert.equal(JSON.stringify(anciens), copie);
@@ -428,6 +477,12 @@ await essai('D', 'la phrase de l’adulte est vraie, et existe en français, en 
   const L = Array.from({ length: 3 }, () => [silence(), unSon(), silence()]).flat(); const { detail } = juger(L); assert.equal(detail, 'Meilleure suite : 3/9 échanges avec un son (but 5/10)');
   assert.equal(juger([...Array.from({ length: 30 }, () => silence()), ...L]).detail, 'Meilleure suite : 3/10 échanges avec un son (but 5/10)');
   for (const [l, ecriture] of [['ar', 'arabe'], ['dr', 'arabe'], ['dr', 'latin']]) { await langue(l, ecriture); const lu = E.texteEcran(detail); assert.ok(lu.includes('3/9') && lu.includes('5/10'), lu); if (ecriture === 'latin') assert.doesNotMatch(lu, /[\u0600-\u06FF]|Meilleure/, lu); else assert.doesNotMatch(lu, /[A-Za-zÀ-ÿ]/, lu); }
+});
+
+await essai('D', 'deux téléphones, la vraie synchronisation chiffrée : un silence, un ancien silence et un son arrivent tels quels, dans les deux sens', async () => {
+  const { fauxServeur, fauxTelephone } = await M('tools/sync-contexte.mjs'); const serveur = fauxServeur(); const [papa, maman] = [await fauxTelephone(serveur, { chiffre: true }), await fauxTelephone(serveur, { role: 'psy', chiffre: true })]; const dit = (l) => l.map((t) => JSON.stringify([t.id, t.goalId, t.result, t.meta])).sort();
+  const envoyes = [silence(), ancienSilence(), unSon(), note('L.1', 'minus', { item: 'papa', meta: { mode: 'simulateur' } })]; for (const t of envoyes) await papa.db.putTrials(t); await papa.syncNowWithTeam(); await maman.syncNowWithTeam(); assert.deepEqual(dit(await maman.db.getAllTrials()), dit(envoyes), 'reçus par le deuxième téléphone');
+  const suite = [silence(), unSon()]; for (const t of suite) await maman.db.putTrials(t); await maman.syncNowWithTeam(); await papa.syncNowWithTeam(); for (const t of [papa, maman]) assert.deepEqual(dit(await t.db.getAllTrials()), dit([...envoyes, ...suite]), 'et dans l’autre sens');
 });
 
 await essai('D', 'un silence, corrigé ou non, passe par la sauvegarde et par la synchronisation sans changer', async () => {
