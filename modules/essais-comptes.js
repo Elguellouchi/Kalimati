@@ -18,5 +18,7 @@ export const noteParAdulte = (trial) => trial?.meta?.auto !== true || trial.meta
 // est pas : on n'y mange pas.
 export const JEUX_DU_REPAS = Object.freeze(['V.1', 'V.2', 'V.3']);
 export const donneUneEtoile = (goalId) => !JEUX_DU_REPAS.includes(goalId);
-// F.3 (un son pendant l'échange) : se taire n'est pas une erreur. Une ligne de niveau qui monte seulement quand il parle le lui dirait quand même.
-export const faitMonter = (goalId) => donneUneEtoile(goalId) && goalId !== 'F.3';
+// Sans niveau non plus. F.3 (un son pendant l'échange) : se taire n'est pas une erreur ; une ligne de niveau qui monte seulement quand il parle le lui
+// dirait quand même. X.1 (demander les toilettes) : à la dixième demande, la voix disait « Bravo ! Niveau 1 terminé ». Un besoin n'est pas un jeu.
+const SANS_NIVEAU = ['F.3', 'X.1'];
+export const faitMonter = (goalId) => donneUneEtoile(goalId) && !SANS_NIVEAU.includes(goalId);

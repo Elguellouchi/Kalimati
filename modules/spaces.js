@@ -436,7 +436,7 @@ export function createNavigator(app) {
         h('span', { class: 'track' }, h('i', { style: { width: `${Math.round((done / TRIALS_PER_LEVEL) * 100)}%` } })),
         h('span', { class: 'kid-level-count' }, `${done}/${TRIALS_PER_LEVEL}`)];
     };
-    // 31/12/2026, sécurité de l'enfant : rien à gagner à table, et pas de niveau pour un son (essais-comptes.js). Ces jeux n'ont donc ni barre
+    // 31/12/2026, sécurité de l'enfant : rien à gagner à table, et pas de niveau pour un son ni pour les toilettes (essais-comptes.js). Ces jeux n'ont donc ni barre
     // d'étoiles, ni ligne de niveau, ni pastille, ni ami à gagner, même en mode adulte : l'enfant est à côté.
     const etoiles = donneUneEtoile(goalId) && !isStudyMode();
     const niveau = faitMonter(goalId);

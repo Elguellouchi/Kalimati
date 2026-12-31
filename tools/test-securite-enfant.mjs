@@ -237,6 +237,16 @@ await essai('B', 'la liste « Je fais seul » ne montre à l’enfant ni réussi
   }
 });
 
+await essai('B', 'demander les toilettes n’est pas un jeu : 12 demandes, par le bouton du haut, le journal ou l’adulte, ne font ni niveau, ni bravo, ni ami ; le compteur de l’adulte avance comme avant', async () => {
+  const { logToilet } = await M('modules/ex-autonomy.js');
+  for (const parent of [false, true]) {
+    await vider(); await ouvrir('X.1', { parent }); const avant = await gains(); for (let i = 0; i < 12; i += 1) { if (i % 3 === 0) await aba.recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'bouton' } }); else if (i % 3 === 1) await logToilet('request'); else await toucher(bouton(/Demande spontanée observée/), 45); } await attendre(60); // un double toucher ne note qu’une fois : attendre que le bouton revienne
+    assert.deepEqual(await gains(), avant, `cadenas ${parent ? 'ouvert' : 'fermé'}`); const notes = await essaisDe('X.1'); assert.equal(notes.filter((t) => t.result === 'plus').length, 12);
+    assert.match(evaluate(goalById('X.1'), notes, notes).detail, /12/, 'les douze demandes restent comptées pour l’adulte');
+    for (const c of ['.kid-level', '.level-chip', '.level-bar', '.friend-reward-slot']) assert.equal(vue.querySelectorAll(c).length, 0, `cadenas ${parent ? 'ouvert' : 'fermé'} : ${c}`);
+  }
+});
+
 // L'enfant choisit son autocollant : la fenêtre se ferme, et les étoiles repartent.
 const choisirAutocollant = async () => { await attendre(45); const f = document.body.querySelector('.kid-overlay'); if (!f) return; for (const c of ['.theme-tile', '.sticker-pick']) await toucher(f.querySelector(c)); await toucher(f.querySelectorAll('.picker-body button').at(-1), 25); };
 await essai('B', 'les autres jeux gagnent toujours : une note « réussi » donne une étoile, cinq un ami, dix un niveau avec son bravo', async () => {
