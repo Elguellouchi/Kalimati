@@ -51,7 +51,7 @@ export function noteDe(texte) {
 // 11.21 : pour l'écran. Un texte noté en darija y est déjà écrit en lettres latines. Resté en français, son texte en lettres arabes est celui que la voix dit.
 // Sans note, un chiffre au milieu d'un mot (« ma3joun », « 7lib ») dit la même chose : le français n'en a pas (« Réponse attendue : « kayn3ess » » est du français).
 const FRANCAIS = /[éèêëàâçùûîïôœ]|\b(?:les?|des?|du|une?|et|est|pour|avec|sans|dans|sur|vous|votre|viens|je|tu)\b/i;
-const CHIFFRE_LETTRE = /\p{L}[379]\p{L}|(?!mp3)\p{L}\p{Ll}[379](?![\p{L}\d])|(?<![\p{L}\d])[379](?!i?[èe]me)\p{L}{2,}/u;
+const CHIFFRE_LETTRE = /\p{L}[379]\p{L}|(?!mp3)\p{L}\p{Ll}[379](?![\p{L}\d])|(?:^|[^\p{L}\d])[379](?!i?[èe]me)\p{L}{2,}/u; // sans « regarder derrière » : iOS 16.4
 // Les textes de darija écrits à la main avant la 11.21, sans chiffre (« Nakoul », « Nsedd robini ») : rien ne les distinguait du français, et l'écran
 // les remplaçait par l'arabe de l'école (« Aakol »). Leur liste est à la fin de section-i18n-dr-latin.js.
 export const noterDejaEnDarija = (textes) => textes.forEach((t) => ecritsEnDarija.add(cle(t)));
