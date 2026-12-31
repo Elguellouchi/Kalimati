@@ -211,15 +211,27 @@ await essai('B', '30 bouchées, 30 morceaux, 30 gorgées, puis 6 notes « réuss
   const lus = await essaisDe('V.3'); assert.equal(evaluate(goalById('V.3'), lus, lus).status, 'done', 'la note de l’adulte avance l’objectif comme avant');
 });
 
-await essai('B', 'à l’écran du repas : aucune étoile, aucun jeton, aucun niveau, cadenas fermé ou ouvert ; l’assiette et le verre répondent encore', async () => {
+await essai('B', 'à l’écran du repas : aucune étoile, aucun jeton, aucun niveau, cadenas fermé ou ouvert ; le verre répond encore', async () => {
   for (const [l, ecriture] of [['fr', 'arabe'], ['dr', 'arabe'], ['dr', 'latin'], ['ar', 'arabe'], ['en', 'arabe']]) for (const parent of [false, true]) for (const id of REPAS) {
     await langue(l, ecriture); await ouvrir(id, { parent }); const dire = `${id} en ${l}, cadenas ${parent ? 'ouvert' : 'fermé'}`;
     for (const c of ['.tokens', '.token', '.token-board', '.star-bar', '.kid-star', '.kid-level', '.level-chip', '.level-bar', '.friend-reward-slot']) assert.equal(vue.querySelectorAll(c).length, 0, `${dire} : ${c}`);
     assert.doesNotMatch(vue.textContent, /⭐|★|☆|🏅|🌟/u, dire);
   }
-  await langue('fr'); await ouvrir('V.1'); await toucher(vue.querySelector('.plate')); assert.ok(vue.querySelector('.plate').classList.contains('pressed'), 'l’assiette bouge');
-  await ouvrir('V.3'); const eau = () => vue.querySelector('.water').style.height; assert.equal(eau(), '100%'); for (const h of ['80%', '60%', '40%', '20%', '0%', '100%']) { await toucher(vue.querySelector('.glass')); assert.equal(eau(), h); }
+  await langue('fr'); await ouvrir('V.3'); const eau = () => vue.querySelector('.water').style.height; assert.equal(eau(), '100%'); for (const h of ['80%', '60%', '40%', '20%', '0%', '100%']) { await toucher(vue.querySelector('.glass')); assert.equal(eau(), h); }
   await toucher(vue.querySelector('.glass')); await toucher(bouton(/Renversé/)); assert.equal(eau(), '100%', 'renversé : le verre se remplit'); assert.ok(journal.some((x) => /pas grave/.test(x.texte)), 'et c’est dit gentiment');
+});
+
+// La feuille de style, sans ses commentaires : les règles écrites pour ce sélecteur exact, celles d'un @media à part.
+const STYLE = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8').replace(/\/\*[^]*?\*\//g, '');
+const reglesDe = (selecteur, feuille = STYLE) => [...feuille.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].trim() === selecteur).map((m) => m[2]).join(';');
+const enMedia = (condition) => [...STYLE.matchAll(/@media ([^{]+)\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)].filter((m) => m[1].trim() === condition).map((m) => m[2]).join('\n'); const HORS_MEDIA = STYLE.replace(/@media [^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+await essai('B', 'V.1 : chaque toucher se voit, le trentième comme le premier : la marque revient à chaque fois, part toute seule, et le style en fait un mouvement', async () => {
+  await ouvrir('V.1'); const assiette = vue.querySelector('.plate'); const marquee = () => assiette.classList.contains('pressed'); const touche = () => { F.avancerHeure(2000); assiette.click(); }; assert.ok(!marquee());
+  for (let i = 1; i <= 30; i += 1) { touche(); assert.ok(marquee(), `toucher n° ${i} : la marque est là`); await repos(); assert.ok(!marquee(), `toucher n° ${i} : la marque part toute seule, sinon le toucher suivant ne se voit pas`); }
+  touche(); touche(); assert.ok(marquee()); assert.equal(minuteurs.size, 1, 'deux touchers rapprochés : le deuxième tient l’assiette serrée aussi longtemps que le premier'); await repos(); assert.ok(!marquee());
+  // Visible sans animation : le thème de départ (« doux ») coupe toutes les transitions. Et sans mouvement pour qui n'en veut pas : là, c'est le bord qui change.
+  const appui = reglesDe('.plate.pressed', HORS_MEDIA); const taille = Number(/transform:\s*scale\(([\d.]+)\)/.exec(appui)?.[1]); assert.ok(taille >= 0.85 && taille <= 0.96, `l’assiette se serre pour de vrai (« ${appui.trim()} »)`); assert.doesNotMatch(appui, /animation/, 'rien qui clignote');
+  for (const [dire, regle] of [['réglage « Mouvement réduit »', reglesDe('html.motion-reduced .plate.pressed', HORS_MEDIA)], ['téléphone en mouvement réduit', reglesDe('.plate.pressed', enMedia('(prefers-reduced-motion: reduce)'))]]) { assert.match(regle, /transform:\s*none/, `${dire} : rien ne bouge`); assert.match(regle, /border-color:\s*(?!#E6E0D4)[^;]+/i, `${dire} : le bord répond`); }
 });
 
 await essai('B', 'V.2 : l’assiette vide reste vide ; un toucher de l’enfant remet les cinq morceaux, au doigt, au clavier et au contacteur', async () => {

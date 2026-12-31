@@ -51,11 +51,13 @@ function mealShell(game, goalId, ratingOptions, ctx) {
     // === [FIN MODIF v10.5 : 4.18 · G-03 & 4.21 · F07] ===
 }
 
-// V.1 : l'assiette (photo du vrai plat possible) bouge à chaque bouchée.
+// V.1 : l'assiette (photo du vrai plat possible) se serre sous le doigt à chaque bouchée, puis revient toute seule.
+const APPUI_MS = 200; // court : un enfant qui touche vite voit chaque toucher
 function mealSpoon(ctx) {
   const plate = h('button', { type: 'button', class: 'plate', 'aria-label': 'Une bouchée' },
     renderVisual({ vkey: 'meal:plat', emoji: '🍛', label: 'Mon plat' }), h('span', { class: 'cutlery' }, '🥄'));
-  plate.onclick = () => { plate.classList.remove('pressed'); void plate.offsetWidth; plate.classList.add('pressed'); };
+  let relacher = 0;
+  plate.onclick = () => { clearTimeout(relacher); plate.classList.add('pressed'); relacher = setTimeout(() => plate.classList.remove('pressed'), APPUI_MS); };
   return mealShell(h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Une bouchée avec ma cuillère : je touche mon assiette !'), plate),
     'V.1', { item: 'cuillere', labels: { plus: 'Repas à la cuillère, sans les doigts ✅' } }, ctx);
 }
