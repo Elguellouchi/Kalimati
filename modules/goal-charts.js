@@ -7,7 +7,7 @@
 // État partagé : aucun.
 
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { compteAuBut } from './essais-comptes.js';
+import { compteAuBut, dansUnTaux } from './essais-comptes.js';
 
 // Ajoute des jours à une clé AAAA-MM-JJ (même calcul local que util.js, sans dépendre du DOM).
 function addDays(key, delta) {
@@ -17,8 +17,6 @@ function addDays(key, delta) {
   const dd = String(dt.getDate()).padStart(2, '0');
   return `${dt.getFullYear()}-${mm}-${dd}`;
 }
-
-const scored = (t) => t && ['plus', 'prompt', 'minus'].includes(t.result);
 
 // L S-08 : les sondes (maintien, généralisation) restent séparées des essais normaux.
 const PROBE_KINDS = ['probe-maintien', 'probe-generalisation'];
@@ -82,7 +80,7 @@ function escapeXml(value) {
 export function goalChartData(trials, goalId, { days = 14, environment = null, intervenant = null, today = null, switchLog: changes = [], switches = [], decisionSwitchLog = null, log = null, marks = [] } = {}) {
   const end = today || (trials.reduce((m, t) => (t && t.day && t.day > m ? t.day : m), '')) || '';
   // Filtrage local unique avant la boucle des jours (pas de requête, pas de N+1).
-  const pool = trials.filter((t) => scored(t) && (!goalId || t.goalId === goalId)
+  const pool = trials.filter((t) => dansUnTaux(t) && (!goalId || t.goalId === goalId)
     && (!environment || t.environment === environment) && (!intervenant || t.intervenant === intervenant));
   const list = Array.from({ length: days }, (_, i) => {
     const day = end ? addDays(end, i - (days - 1)) : '';
@@ -238,7 +236,7 @@ export function goalChartSvg(data, { width = 560, height = 170 } = {}) {
 export function decisionTips(trials, { goalId = null, hardDay = false } = {}) {
   const tips = [];
   if (hardDay) tips.push('Journée difficile : on garde le même niveau et les mêmes images aujourd’hui.');
-  const own = trials.filter((t) => scored(t) && (!goalId || t.goalId === goalId));
+  const own = trials.filter((t) => dansUnTaux(t) && (!goalId || t.goalId === goalId));
   // Les sondes et les images déjà vues restent hors du calcul de tendance (L S-08 ; 11.07, réponse 50 : la règle des étoiles).
   // Lot AL (A16-44) : les 10 derniers dans l'ordre du temps, même quand la liste arrive mélangée (sauvegarde, synchro).
   const list = own.filter((t) => compteAuBut(t) && !(t.meta && t.meta.hardDay === true))

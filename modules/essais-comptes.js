@@ -1,6 +1,6 @@
-// essais-comptes.js — Quels essais comptent pour les étoiles, les niveaux, les objectifs et les courbes : une seule règle pour tous (11.07).
+// essais-comptes.js — Quels essais comptent pour les étoiles, les niveaux, les objectifs, les courbes et les pourcentages : une seule règle pour tous (11.07).
 // Dépendances : aucune.
-// API exportée : GENRES_NON_COMPTES, compteAuBut, noteParAdulte, faitMonter.
+// API exportée : GENRES_NON_COMPTES, compteAuBut, noteParAdulte, faitMonter, aUnTaux, dansUnTaux.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (repas, toilettes et silence).
@@ -20,3 +20,11 @@ export const noteParAdulte = (trial) => trial?.meta?.auto !== true || trial.meta
 //   F.3 : se taire n'est pas une erreur ; ce qui monte seulement quand il fait un son le lui dirait quand même.
 const RIEN_A_GAGNER = ['V.1', 'V.2', 'V.3', 'X.1', 'X.3', 'X.4', 'F.3'];
 export const faitMonter = (goalId) => !RIEN_A_GAGNER.includes(goalId);
+
+// F.3 n'a pas de pourcentage non plus, pour l'adulte. Un silence n'est pas un essai : il ne resterait que les sons, et un son en vingt échanges se lirait
+// « 100 % ». Ses échanges, anciens silences compris, n'entrent donc dans aucun taux, aucune courbe, aucun total d'essais notés. Il reste la phrase
+// « Meilleure suite » et le nombre d'échanges.
+const SANS_TAUX = ['F.3'];
+export const aUnTaux = (goalId) => !SANS_TAUX.includes(goalId);
+// Un essai noté (seul, avec aide, non réussi) qui entre dans un pourcentage ou un total. Un simple passage (« log ») n'en est pas un.
+export const dansUnTaux = (trial) => ['plus', 'prompt', 'minus'].includes(trial?.result) && aUnTaux(trial.goalId);

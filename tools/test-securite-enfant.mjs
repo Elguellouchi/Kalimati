@@ -43,6 +43,7 @@ const { evaluate } = await M('modules/progress.js'); const { goalById, GOALS } =
 const recompenses = await M('modules/rewards-kids.js'); const media = await M('media.js');
 
 // ---------- Outils ----------
+globalThis.print = () => { dispatchEvent(new Event('afterprint')); }; // la feuille imprimée est retirée de la page tout de suite
 const cards = defaultCards(); speech.setCardCatalog(cards); await aba.loadContext(); await niveaux.loadLevels();
 const vue = h('main', {}); document.body.append(vue);
 const state = { lang: 'fr', parent: false, cards, onlyReviewed: false, space: 'session' };
@@ -388,6 +389,39 @@ await essai('D', 'la date de F.3 est le vrai premier jour, d’où que vienne la
     assert.deepEqual(buildBrief({ trials: all, day: jourA(0), goalResults: results, evaluate }).milestones, [{ goalId: 'F.3', day: jourA(40) }], `${dire} : le résumé dit la même date`);
     await garder(le(50, oui, oui, oui, oui, oui)); assert.equal((await evaluateAll()).results.get('F.3').day, jourA(40), `${dire} : une date écrite ne change pas, même si des échanges plus vieux arrivent`);
   }
+});
+
+// Ce que lit l'adulte et le professionnel. Un enfant qui a fait un son en vingt échanges, à côté d'un autre jeu qui, lui, garde ses pourcentages.
+const VINGT = () => [unSon({ ts: Date.now() - 2 * JOUR, prompt: null }), ...Array.from({ length: 13 }, () => silence({ ts: Date.now() - 2 * JOUR })), ...Array.from({ length: 6 }, () => ancienSilence({ ts: Date.now() - 2 * JOUR }))]; const PHRASE = 'Meilleure suite : 1/10 échanges avec un son (but 5/10)';
+const TEMOIN = () => ['plus', 'minus', 'prompt', 'plus', 'plus', 'minus', 'plus', 'plus', 'plus', 'minus'].map((r) => ({ ...note('B.1', r, { item: 'pomme', ts: Date.now() - 2 * JOUR }), reinforcer: 'bulles', prompt: r === 'prompt' ? 'verbal' : null }));
+await essai('D', 'F.3 n’entre dans aucun pourcentage ni aucun total, ni ses sons, ni ses silences, ni les anciens : les chiffres sont exactement ceux des autres jeux', async () => {
+  const { goalChartData, decisionTips } = await M('modules/goal-charts.js'); const { septJours } = await M('modules/progres-chiffres.js'); const { buildBrief, helpWeeksFor } = await M('modules/brief-data.js'); const { buildFollowupCard } = await M('modules/followup.js'); const { evaluateAll } = await M('modules/spaces.js'); const { topGoals } = await M('modules/goal-report.js');
+  const { matrix, reinforcerStats } = await M('modules/progress.js'); const { computeClinicalCohortMetrics } = await M('modules/cloud-cohort.js'); const { sectionAverages } = await M('modules/followup-schema.js'); const jour = jourDe(Date.now());
+  const chiffres = async () => { const { all, results } = await evaluateAll(); const fiche = await buildFollowupCard(); const etude = await computeClinicalCohortMetrics(); const { scored, plus, prompt, minus } = fiche.totals;
+    return { courbe: goalChartData(all, 'F.3', { today: jour }).days.map((d) => [d.total, d.accuracy]), toutes: goalChartData(all, null, { today: jour }).days, conseils: decisionTips(all), sept: septJours(all, jour), suivis: topGoals(all, jour), aides: helpWeeksFor(all, null, { day: jour }), semaines: buildBrief({ trials: all, day: jour, evaluate }).weeks.map(({ activeDays, ...w }) => w), fiche: [fiche.autonomy, fiche.days, fiche.intervenants, fiche.environments, fiche.prompts, scored, plus, prompt, minus],
+      etude: [etude.totalAbaTrials, etude.autonomyRatePct], lieux: matrix(all).map((r) => r.cells.map((c) => [c.n, c.pct])), plaisirs: reinforcerStats(all).map((r) => [r.trials, r.rate]), autres: ['P.3', 'A.2', 'B.1'].map((id) => { const { pct, detail, status } = results.get(id); return [id, pct, detail, status]; }) }; };
+  for (const temoin of [TEMOIN, () => []]) {
+    await vider(); await garder(temoin()); const sans = await chiffres(); await garder(VINGT().map((t) => ({ ...t, reinforcer: 'bulles' }))); assert.deepEqual(await chiffres(), sans, temoin === TEMOIN ? 'avec un autre jeu' : 'F.3 seul : aucun chiffre, jamais « 100 % »');
+    const fiche = await buildFollowupCard(); const but = fiche.goals.find((g) => g.id === 'F.3'); assert.deepEqual([but.status, but.count], ['progress', 20], 'la fiche garde l’objectif et le nombre d’échanges'); if (temoin !== TEMOIN) assert.equal(fiche.autonomy, null); assert.equal(sectionAverages(fiche).get('F').scored, 0, 'la moyenne de la section, chez le professionnel');
+  }
+});
+
+await essai('D', 'à l’écran, F.3 se lit sans aucun « % » ni barre : Progrès, bilan imprimé, espace et feuille du professionnel ; il reste sa phrase et le nombre d’échanges', async () => {
+  const { dashboardScreen } = await M('modules/dashboard.js'); const { cabinetScreen } = await M('modules/cabinet.js'); const { buildFollowupCard } = await M('modules/followup.js'); const { ouvrirEspace } = await M('modules/cabinet-espaces.js'); await garder([...TEMOIN(), ...VINGT()]); nav.leave(); state.parent = true; document.body.className = 'parent';
+  try {
+    vue.replaceChildren(dashboardScreen(nav)); await voir(() => vue.querySelector('.dash-row'), 'Progrès s’ouvre'); await fini(); const ligne = (id) => vue.querySelectorAll('.dash-row').find((r) => r.textContent.startsWith(id)); const bloc = (id) => vue.querySelectorAll('[data-goal]').find((b) => b.dataset.goal === id && b.classList.contains('stack'));
+    const { textContent: lu } = ligne('F.3'); assert.ok(lu.includes(PHRASE) && lu.includes('20 essai'), lu); assert.doesNotMatch(lu, /%/, lu); assert.match(lu, /En cours/); assert.ok(!ligne('F.3').querySelector('.progress-bar'), 'pas de barre'); assert.match(ligne('B.1').textContent, /%/, 'les autres jeux gardent leur pourcentage'); assert.ok(ligne('B.1').querySelector('.progress-bar'));
+    assert.ok(bloc('F.3'), 'F.3 reste dans « Progrès par objectif »'); assert.equal(bloc('F.3').textContent, `Objectif F.3${PHRASE} · 20 essais`); assert.ok(!bloc('F.3').querySelector('.goal-chart-card'), 'sans courbe'); assert.ok(bloc('B.1').querySelector('.goal-chart-card'));
+    for (const [l, ecriture] of [['ar', 'arabe'], ['dr', 'arabe'], ['dr', 'latin']]) { await langue(l, ecriture); const t = E.texteEcran(`${PHRASE} · 20 essais`); if (ecriture === 'latin') assert.doesNotMatch(t, /[\u0600-\u06FF]|essai|Meilleure/, t); else assert.doesNotMatch(t, /[A-Za-zÀ-ÿ]/, t); } await langue('fr');
+    const feuilles = []; const suivre = document.body.append; document.body.append = function garderLaFeuille(...n) { n.forEach((x) => { if (x?.classList?.contains('print-area')) feuilles.push(x); }); return suivre.apply(this, n); };
+    try { await toucher(bouton(/Imprimer le bilan PEI/)); await voir(() => feuilles.length === 1, 'la feuille du bilan'); const cases = (f, id) => f.querySelectorAll('tr').find((r) => r.querySelector('td')?.textContent === id)?.querySelectorAll('td').map((c) => c.textContent); const bilan = cases(feuilles[0], 'F.3'); assert.equal(bilan[2], 'En cours'); assert.ok(bilan[3].startsWith(PHRASE) && bilan[3].includes('20 essais'), bilan[3]); assert.doesNotMatch(bilan.join(), /%/); assert.match(cases(feuilles[0], 'B.1')[2], /%/);
+      // Chez le professionnel : la vraie fiche de cette famille, dans le vrai cabinet.
+      const fiche = await buildFollowupCard(); await db.putFollowup({ code: fiche.code, label: 'Lune', createdDay: fiche.day, updatedAt: Date.now(), snapshots: [fiche] }); ouvrirEspace('psy'); const cab = cabinetScreen({ parent: true, onClose() {} }); vue.replaceChildren(cab); await voir(() => cab.querySelector('.cab-patient'), 'le dossier est là'); await toucher(cab.querySelector('.cab-patient')); await voir(() => cab.querySelector('[role="tab"]'), 'le dossier s’ouvre');
+      const but = (id) => cab.querySelectorAll('.cab-goal-row').find((r) => r.querySelector('strong').textContent === id); const onglet = async (quoi) => { for (let i = 0; i < cab.querySelectorAll('[role="tab"]').length && !quoi(); i += 1) await toucher(cab.querySelectorAll('[role="tab"]')[i]); assert.ok(quoi(), String(quoi)); return quoi(); };
+      await onglet(() => but('F.3')); assert.doesNotMatch(but('F.3').textContent, /%/); assert.match(but('F.3').textContent, /En cours/); assert.ok(!but('F.3').querySelector('.progress-bar')); assert.match(but('B.1').textContent, /%/); assert.ok(but('B.1').querySelector('.progress-bar'));
+      await toucher(await onglet(() => bouton(/Fiche de suivi/, cab))); await voir(() => feuilles.length === 2, 'la feuille du professionnel'); const papier = cases(feuilles[1], 'F.3'); assert.match(papier[1], /En cours/); assert.deepEqual(papier.slice(2), ['—', '20']); assert.match(cases(feuilles[1], 'B.1')[2], /%/);
+    } finally { document.body.append = suivre; await repos(); }
+  } finally { document.body.className = ''; state.parent = false; }
 });
 
 await essai('D', 'la phrase de l’adulte est vraie, et existe en français, en arabe et en darija dans les deux écritures', async () => {

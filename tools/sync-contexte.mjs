@@ -18,7 +18,7 @@ if (typeof globalThis.FileReader === 'undefined') {
 }
 
 async function briques() {
-  const modules = await Promise.all(['data.js', 'modules/donnees-famille.js', 'modules/sync-chiffre.js', 'modules/sync-fusion.js', 'modules/sync-lien.js', 'modules/lexique-core.js', 'modules/followup-schema.js', 'modules/error-log.js']
+  const modules = await Promise.all(['data.js', 'modules/donnees-famille.js', 'modules/sync-chiffre.js', 'modules/sync-fusion.js', 'modules/sync-lien.js', 'modules/lexique-core.js', 'modules/followup-schema.js', 'modules/essais-comptes.js', 'modules/error-log.js']
     .map((rel) => import(new URL(rel, ROOT).href)));
   const reste = Object.assign({}, ...modules);
   delete reste.logDiagnostic; // le journal vient du test

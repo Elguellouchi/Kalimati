@@ -1,6 +1,6 @@
 // followup-schema.js — Fiche de suivi pseudonymisée : schéma pur, sans DOM ni réseau.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : brief-data.js (Lot X : résumé facultatif de la fiche), fiche-detail.js (Lot AM : détail facultatif pour le psychologue et l'orthophoniste).
+// Dépendances : essais-comptes.js, brief-data.js (Lot X : résumé facultatif de la fiche), fiche-detail.js (Lot AM : détail facultatif pour le psychologue et l'orthophoniste).
 // API exportée : newFollowupCode, ageYearsOf, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, weatherBetween, recentAutonomy, latestCard, previousCard, cardDeLEspace, completerDetails, isFutureDay, goalStateText, sectionAverages…
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -11,6 +11,7 @@
 
 import { normalizeBrief } from './brief-data.js';
 import { lireDetailPsy, lireDetailOrtho } from './fiche-detail.js';
+import { aUnTaux } from './essais-comptes.js';
 
 export { normalizeBrief };
 
@@ -279,17 +280,18 @@ export function weatherOf(summary, previousAutonomy = null) {
   return { id: 'ok', emoji: '🌤️', label: 'En progression', tone: 'good' };
 }
 
-// Moyenne par section ABLLS-R (graphique collectif), calculée sur les objectifs travaillés.
+// Moyenne par section ABLLS-R (graphique collectif), calculée sur les objectifs travaillés. F.3 n'a pas de pourcentage : il n'entre pas dans la moyenne.
 export function sectionAverages(card) {
   const map = new Map();
   for (const goal of card?.goals || []) {
     const section = goal.id.split('.')[0];
     if (!map.has(section)) map.set(section, { worked: 0, scored: 0, done: 0 });
     const entry = map.get(section);
+    const compte = aUnTaux(goal.id) && (goal.count > 0 || goal.pct > 0);
     entry.worked += 1;
-    entry.scored += goal.count > 0 || goal.pct > 0 ? 1 : 0;
+    entry.scored += compte ? 1 : 0;
     entry.done += goal.status === 'done' ? 1 : 0;
-    entry.pct = (entry.pct || 0) + (goal.count > 0 || goal.pct > 0 ? goal.pct : 0);
+    entry.pct = (entry.pct || 0) + (compte ? goal.pct : 0);
   }
   for (const entry of map.values()) entry.pct = entry.scored ? Math.round(entry.pct / entry.scored) : 0;
   return map;

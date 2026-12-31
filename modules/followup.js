@@ -1,6 +1,6 @@
 // followup.js — Fiche de suivi pour le thérapeute : construite uniquement sur ce téléphone, sur toucher explicite.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17). v11.09 (Lot AM) : la famille choisit pour qui est la fiche ; chacun reçoit le détail utile à son métier.
-// Dépendances : db.js, util.js, aba.js, progress.js, spaces.js, atec.js, backup.js, brief-data.js, followup-schema.js, fiche-famille.js, mots-connus.js, error-log.js.
+// Dépendances : db.js, util.js, aba.js, progress.js, spaces.js, atec.js, backup.js, brief-data.js, followup-schema.js, essais-comptes.js, fiche-famille.js, mots-connus.js, error-log.js.
 // API exportée : getFollowupCode, getTherapistCode, setTherapistCode, cardCode, buildFollowupCard, followupFileName, followupFile, readFollowupFile, codeProblem, CODE_INTERDIT, followupShareBox.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (un code par panne, jamais un code de dossier).
@@ -13,6 +13,7 @@ import * as db from '../db.js';
 import { h, btn, dayKey, addDays } from './util.js';
 import { profile } from './aba.js';
 import { evaluate } from './progress.js';
+import { dansUnTaux } from './essais-comptes.js';
 import { evaluateAll } from './spaces.js';
 import { getAtecHistory } from './atec.js';
 import { deliverBackup } from '../backup.js';
@@ -34,7 +35,6 @@ const warn = (code, error, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, 
 
 const CODE_KEY = 'followupCode';
 const THERAPIST_CODE_KEY = 'followupTherapistCode';
-const STATUSES = ['plus', 'prompt', 'minus'];
 
 export async function getFollowupCode() {
   const saved = await db.getSetting(CODE_KEY);
@@ -158,7 +158,7 @@ export async function buildFollowupCard({ pour = null, avecMots = true } = {}) {
   const cutoff30 = addDays(day, -29); // aujourd'hui compris : 30 jours
   const cutoff28 = addDays(day, -27);
   const all = evaluated?.all || [];
-  const scored = all.filter((t) => STATUSES.includes(t.result)).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  const scored = all.filter(dansUnTaux).sort((a, b) => (a.ts || 0) - (b.ts || 0));
   const days = autonomyDaysOf(scored, cutoff28);
   const activityDays = activityDaysOf(all, orthoLogs, abcLogs, scheduleLogs);
   const lastDay = [...activityDays].sort().pop() || null;

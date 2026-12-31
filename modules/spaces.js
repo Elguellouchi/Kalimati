@@ -220,7 +220,7 @@ export const routines = (lang = 'fr') => {
 // « ✅ Atteint le 24/10/2026 », puis « · à consolider » si la règle n'est plus remplie.
 export function statusText(result, lang = 'fr') {
   const { status } = result;
-  if (status !== 'done') return status === 'progress' ? `${tx('statusProgress', lang)} ${result.pct} %` : tx('statusTodo', lang);
+  if (status !== 'done') return status === 'progress' ? `${tx('statusProgress', lang)}${result.sansTaux ? '' : ` ${result.pct} %`}` : tx('statusTodo', lang);
   const base = result.day ? tx('statusDoneOn', lang, { date: formatDate(`${result.day}T12:00:00`, lang, { day: '2-digit', month: '2-digit', year: 'numeric' }) }) : tx('statusDone', lang);
   return result.aConsolider ? `${base} · ${tx('statusConsolidate', lang)}` : base;
 }

@@ -1,6 +1,6 @@
 // goal-report.js — Bloc « Progrès par objectif » et réglages du Lot R dans l'écran Progrès.
 // Dépendances : util.js, aba.js, goal-charts.js, session-plan.js, db.js, error-log.js.
-// Lot S : dépend aussi de goals.js, choice-trial.js, section-i18n.js.
+// Lot S : dépend aussi de goals.js, choice-trial.js, section-i18n.js. 31/12/2026 : progress.js et essais-comptes.js.
 // API exportée : goalReportsBox, lotRSettingsBox, topGoals, formatSwitchEntry.
 // État partagé : aucun.
 // Journal erreurs : réglage ou objectif de la période non enregistré, journal ou carnet illisible (JS_RUNTIME).
@@ -17,6 +17,8 @@ import {
   equalPraiseFor, setEqualPraise, refreshTrialSwitches,
 } from './choice-trial.js';
 import { GOALS } from './goals.js';
+import { evaluate } from './progress.js';
+import { aUnTaux, dansUnTaux } from './essais-comptes.js';
 import { tx, getActiveLang, goalTitle as titleIn } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 // Lot X (L X-03, L X-06, L X-07, L X-12) : repères du carnet, barres d'aide sur 8 semaines, objectifs de la période.
@@ -52,11 +54,21 @@ export function topGoals(trials, today, days = 14) {
   const start = addDays(today, 1 - days);
   const counts = new Map();
   for (const t of trials) {
-    if (!t || !t.goalId || !t.day || t.day < start || t.day > today || !['plus', 'prompt', 'minus'].includes(t.result)) continue;
+    if (!t || !t.goalId || !t.day || t.day < start || t.day > today || !dansUnTaux(t)) continue;
     counts.set(t.goalId, (counts.get(t.goalId) || 0) + 1);
   }
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
 }
+
+// 31/12/2026 (F.3) : un objectif sans pourcentage n'a pas de courbe. On montre sa phrase et son nombre d'échanges, les mêmes que dans la liste des objectifs.
+const sansCourbe = (trials, today, days = 14) => {
+  const start = addDays(today, 1 - days);
+  return GOALS.filter((g) => !aUnTaux(g.id) && trials.some((t) => t && t.goalId === g.id && t.day >= start && t.day <= today)).map((g) => g.id);
+};
+const phraseDuBut = (goalId, trials) => {
+  const { detail, count } = evaluate(GOALS.find((g) => g.id === goalId), trials.filter((t) => t && t.goalId === goalId), trials);
+  return `${detail} · ${count} essai${count > 1 ? 's' : ''}`;
+};
 
 // Petites barres empilées par semaine (8 semaines, de la plus ancienne à la plus récente).
 function helpWeeksSvg(weeks) {
@@ -217,7 +229,7 @@ export function goalReportsBox(allTrials = []) {
     const active = activeFocus(focusItems);
     const focusIds = active.map((item) => item.goalId);
     const worked = topGoals(filtered, today);
-    const goals = [...new Set([...focusIds, ...worked.slice(0, 8)])];
+    const goals = [...new Set([...focusIds, ...worked.slice(0, 8), ...sansCourbe(filtered, today)])];
     const hiddenGoals = worked.filter((id) => !goals.includes(id));
     const script = getDarijaScript();
     const localizedMarks = marksOf(carnetList).map((m) => ({
@@ -264,6 +276,14 @@ export function goalReportsBox(allTrials = []) {
     const blocks = goals.map((goalId) => {
       const isFocus = focusIds.includes(goalId);
       const focusItem = active.find((item) => item.goalId === goalId);
+      const titre = h('strong', {}, `Objectif ${goalId}`,
+        isFocus ? h('span', { class: 'period-marker' }, ` · ${briefLabel('periodMarker')}`) : null,
+        isFocus && focusItem ? h('span', { class: 'note' }, ` · ${briefLabel('periodSentence', {
+          goal: goalTitle(goalId),
+          freq: briefLabel(`freq_${focusItem.freq}`),
+          place: briefLabel(`place_${focusItem.place}`),
+        })}`) : null);
+      if (!aUnTaux(goalId)) return h('div', { class: 'stack', 'data-goal': goalId }, titre, h('p', { class: 'note' }, phraseDuBut(goalId, filtered)));
       const data = goalChartData(filtered, goalId, { days: 14, today, switchLog: changes, marks: localizedMarks });
       const tips = decisionTips(filtered, { goalId, hardDay: isHardDay() });
       const wrap = h('div', { class: 'goal-chart-card' });
@@ -304,13 +324,7 @@ export function goalReportsBox(allTrials = []) {
         trend ? h('p', { class: 'note goal-help-trend' }, trend) : null,
         h('p', { class: 'note goal-help-encourage' }, briefLabel('encouragement')));
       return h('div', { class: 'stack', 'data-goal': goalId },
-        h('strong', {}, `Objectif ${goalId}`,
-          isFocus ? h('span', { class: 'period-marker' }, ` · ${briefLabel('periodMarker')}`) : null,
-          isFocus && focusItem ? h('span', { class: 'note' }, ` · ${briefLabel('periodSentence', {
-            goal: goalTitle(goalId),
-            freq: briefLabel(`freq_${focusItem.freq}`),
-            place: briefLabel(`place_${focusItem.place}`),
-          })}`) : null),
+        titre,
         wrap,
         probeNote,
         revuesNote,
