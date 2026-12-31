@@ -1,8 +1,9 @@
 // vieux-iphone.mjs — lit le code servi comme un navigateur le lit, et dit ce qu'un vieil iPhone ne comprend pas. Outil de tools/test-vieux-iphone.mjs.
 // Pourquoi : une seule écriture trop récente rend un fichier illisible, donc toute l'application. « Regarder derrière » dans une recherche de texte,
 // (?<=…) ou (?<!…), n'existe que depuis iOS 16.4 : de la 11.01 à la 11.21, un iPhone plus ancien montrait une page vide.
-// Une recherche de texte ne suffit pas : un commentaire ou une phrase peuvent citer ces signes. Le lecteur sépare donc noms, textes, gabarits,
-// commentaires, expressions régulières et divisions. S'il se perd, il s'arrête avec une erreur : jamais un « rien trouvé » faux.
+// Une recherche dans le fichier brut ne suffit pas : un commentaire peut citer ces signes, un texte peut les cacher (« \x3c »). Le lecteur sépare donc
+// noms, textes, gabarits, commentaires, expressions régulières et divisions. S'il se perd, il s'arrête avec une erreur : jamais un « rien trouvé » faux.
+// « Regarder derrière » est refusé dans tout motif, tout texte et tout gabarit, même s'il ne sert pas de motif : le code servi n'en a aucun besoin.
 // Aucune dépendance. Numéros d'iOS relus le 31/12/2026 dans les notes de version d'Apple (Safari 14, 14.1 = iOS 14.5, 15, 15.4, 16, 16.2, 16.4) et de WebKit (15.5) ;
 // ceux de la 17 et d'après, « drapeau d » et ce que ces notes ne citent pas sont écrits de mémoire. 99 : sur aucun iPhone, ou pas vérifié.
 
@@ -30,7 +31,7 @@ const decoder = (brut) => brut.replace(/\\(?:u\{([\da-f]+)\}|u([\da-f]{4})|x([\d
 
 /**
  * Rend les morceaux du code : { sorte, texte, debut, ligne }. Sortes : nom, prive (#x), nombre, texte, gabarit (un bout de `…`), motif, signe.
- * `texte` d'une chaîne ou d'un gabarit : son contenu décodé. Un motif porte aussi `corps` et `drapeaux`.
+ * `texte` d'une chaîne ou d'un gabarit : son contenu décodé. Un bout de gabarit porte `tete` (le premier) et `suite` (un trou vient après). Un motif porte aussi `corps` et `drapeaux`.
  * Un signe « ( », « [ » ou « { » porte `fin`, le numéro du morceau qui le ferme ; un nom « await » porte `dehors` : vrai hors de toute fonction.
  */
 export function lireJs(code) {
@@ -54,6 +55,12 @@ export function lireJs(code) {
     if (m.sorte !== 'signe') return false;
     if (m.texte === ')' || m.texte === '}') return m.instruction === true;
     return ![']', '++', '--'].includes(m.texte);
+  };
+  const apresValeur = () => {
+    const k = out.length - 1; const m = out[k];
+    if (!m || m.suite) return false;
+    if (m.sorte === 'nom') return !MOTS_AVANT_MOTIF.has(m.texte) || propriete(k);
+    return m.sorte !== 'signe' || [')', ']', '}'].includes(m.texte);
   };
   // Une accolade ouvre-t-elle des instructions (corps, bloc) ou un objet ? Après un bloc, « / » commence un motif ; après un objet, une division.
   const ouvreBloc = () => {
@@ -87,12 +94,12 @@ export function lireJs(code) {
     if (p.place >= 0) out[p.place].fin = out.length;
     return p;
   };
-  const gabarit = () => { // du texte d'un gabarit jusqu'à son ` ou jusqu'au prochain ${
+  const gabarit = (tete) => { // du texte d'un gabarit jusqu'à son ` ou jusqu'au prochain ${
     const debut = i; let j = i;
     while (j < n && code[j] !== '`' && !(code[j] === '$' && code[j + 1] === '{')) j += code[j] === '\\' ? 2 : 1;
     if (j >= n) throw perdu('gabarit sans fin');
     const trou = code[j] === '$';
-    poser('gabarit', decoder(code.slice(debut, j)), debut, { suite: trou });
+    poser('gabarit', decoder(code.slice(debut, j)), debut, { suite: trou, tete });
     i = j + (trou ? 2 : 1);
     if (trou) pile.push({ signe: '${', place: -1, ternaires: 0, bloc: false });
   };
@@ -119,12 +126,14 @@ export function lireJs(code) {
       if (code[j] !== c) throw perdu('texte sans guillemet de fin');
       poser('texte', decoder(code.slice(i + 1, j)), i); i = j + 1; continue;
     }
-    if (c === '`') { i += 1; gabarit(); continue; }
+    if (c === '`') { i += 1; gabarit(true); continue; }
     if (c === '/' && motifPossible()) { motif(); continue; }
     if (c === '#') { i += 1; const nom = prendre(NOM); if (!nom) throw perdu('signe inconnu'); poser('prive', `#${nom}`, i - 1); i += nom.length; continue; }
     if (/\d/.test(c) || (c === '.' && /\d/.test(d || ''))) { const nombre = prendre(NOMBRE); poser('nombre', nombre, i); i += nombre.length; continue; }
     const nom = prendre(NOM);
     if (nom) {
+      // « async () => 1 », à la ligne, « await f() » : sans point-virgule, un nom juste après une valeur commence une autre instruction.
+      if (haut().fleche && apresValeur() && !['in', 'of', 'instanceof', 'as'].includes(nom)) haut().fleche = false;
       poser('nom', nom, i, nom === 'await' ? { dehors: ![fichier, ...pile].some((p) => p.async || p.fleche) } : undefined);
       i += nom.length; continue;
     }
@@ -136,7 +145,7 @@ export function lireJs(code) {
     if (signe === '[') { ouvrir('[', { bloc: false }); i += 1; continue; }
     if (signe === ')' || signe === ']') { const p = fermer(signe, signe === ')' ? '(' : '['); poser('signe', signe, i, { instruction: p.instruction === true, debutDe: p.place }); i += 1; continue; }
     if (signe === '}') {
-      if (ici.signe === '${') { pile.pop(); i += 1; gabarit(); continue; }
+      if (ici.signe === '${') { pile.pop(); i += 1; gabarit(false); continue; }
       const p = fermer('}', '{');
       poser('signe', '}', i, { instruction: p.bloc, debutDe: p.place }); i += 1; continue;
     }
@@ -173,6 +182,132 @@ export function formesDuMotif(corps, drapeaux = '') {
   return formes;
 }
 
+// ---------- Les textes écrits en morceaux ----------
+// Ce que le code servi n'a pas le droit d'écrire dans un texte. Un texte coupé juste avant ou juste après « (? » est un motif en morceaux : la suite
+// peut être n'importe quoi, il est refusé lui aussi. « \(? » (une parenthèse qui peut manquer) reste permis.
+export function signesInterdits(texte) {
+  if (/\(\?<[=!]/.test(texte)) return 'regarder derrière, (?<= ou (?<!, écrit dans un texte ou un motif';
+  if (/(?:^|[^\\])(?:\\\\)*\(\?<?$/.test(texte) || /^\?<[=!]/.test(texte)) return 'un motif coupé à « (? » : regarder derrière peut s\'y cacher, écrivez-le en entier';
+  return '';
+}
+const INCONNU = '\uE000'; // ce qui ne se lit pas sans lancer le code : un trou dans le texte
+const LARGEUR_MAX = 400; // une table de textes n'est pas un motif
+const CHOIX_MAX = 16; // « a ? '<' : '=' » donne deux textes ; au-delà de seize, le lecteur s'arrête là
+// Ce que Node calcule ici sur des textes déjà connus, sans lancer une ligne de l'application.
+const METHODES = new Set('concat join replace replaceAll slice substring substr trim trimStart trimEnd toString valueOf repeat split reverse flat at charAt padStart padEnd normalize toLowerCase toUpperCase'.split(' '));
+const DIRECTES = { String, atob, decodeURIComponent, decodeURI, unescape };
+const croiser = (a, b, f) => a.flatMap((x) => b.map((y) => f(x, y))).slice(0, CHOIX_MAX);
+const ajouter = (x, y) => ((x === INCONNU && typeof y === 'number') || (y === INCONNU && typeof x === 'number') ? INCONNU : x + y); // un nombre inconnu plus un : un nombre inconnu
+const calculer = (f) => { try { const v = f(); return v === undefined || (typeof v === 'string' && v.length > 1e5) ? INCONNU : v; } catch { return INCONNU; } };
+const appeler = (v, nom, args) => (!METHODES.has(nom) || args.some((a) => a > 1e4) ? INCONNU : calculer(() => v[nom](...args)));
+
+/**
+ * Réunit les textes d'un fichier écrits en plusieurs morceaux, quand tout est écrit dans ce fichier : « + », « += », `…${'<'}…`, .join('<'), .concat(…),
+ * .replace('#', '<'), String.fromCharCode(60), un nom, un champ d'objet, un choix « a ? b : c ».
+ * Rend `reunis()` → [{ m, texte }], un par texte fait d'au moins deux morceaux ; `chaine(k)` et `expression(k)` → { vals, apres }, ce que vaut le code écrit en k ;
+ * `valeurs(nom)`, tout ce qu'un nom ou un « .champ » a reçu dans le fichier.
+ */
+export function lireTextes(morceaux) {
+  const est = (k, texte) => morceaux[k]?.sorte === 'signe' && morceaux[k].texte === texte;
+  const point = (k) => est(k, '.') || est(k, '?.');
+  const ecrits = new Map(); const parametres = new Set(); // « nom » ou « .champ » → [[place de la valeur, vrai pour « += »]…] ; un paramètre (place -1) peut tout valoir
+  const noter = (cle, place, ajout) => { const liste = ecrits.get(cle); if (!liste) ecrits.set(cle, [[place, ajout]]); else if (liste.length <= CHOIX_MAX) liste.push([place, ajout]); };
+  morceaux.forEach((m, k) => {
+    if (m.sorte === 'nom' && (est(k + 1, '=') || est(k + 1, '+='))) noter(`${point(k - 1) ? '.' : ''}${m.texte}`, k + 2, est(k + 1, '+='));
+    else if ((m.sorte === 'nom' || m.sorte === 'texte') && est(k + 1, ':') && (est(k - 1, '{') || est(k - 1, ','))) noter(`.${m.texte}`, k + 2, false);
+    else if (est(k, '(') && (est(m.fin + 1, '=>') || est(m.fin + 1, '{'))) for (let j = k + 1; j < m.fin; j += 1) if (morceaux[j].sorte === 'nom' && !parametres.has(morceaux[j].texte)) { parametres.add(morceaux[j].texte); noter(morceaux[j].texte, -1, false); }
+  });
+
+  // Aller au morceau suivant du même niveau : une parenthèse et un gabarit se sautent d'un coup.
+  const finDuGabarit = (k) => { let j = k; while (morceaux[j]?.suite) { j += 1; while (morceaux[j] && (morceaux[j].sorte !== 'gabarit' || morceaux[j].tete)) j = sauter(j); } return j; };
+  const sauter = (k) => (morceaux[k].fin > 0 ? morceaux[k].fin : morceaux[k].tete ? finDuGabarit(k) : k) + 1;
+  const seSepare = (k) => morceaux[k]?.sorte === 'signe' && ['?', ':', '||', '&&', '??'].includes(morceaux[k].texte);
+  const sArrete = (k) => !morceaux[k] || (morceaux[k].sorte === 'signe' ? [',', ';', ')', ']', '}'].includes(morceaux[k].texte) : morceaux[k].sorte === 'gabarit' ? !morceaux[k].tete : morceaux[k].ligne > morceaux[k - 1].ligne);
+
+  const connus = new Map();
+  const valeurs = (cle) => { // tout ce qu'un nom a pu valoir, dans l'ordre du fichier
+    if (connus.has(cle)) return connus.get(cle);
+    const places = ecrits.get(cle) || []; const toutes = []; let derniere = [INCONNU];
+    connus.set(cle, derniere);
+    if (places.length <= CHOIX_MAX) for (const [place, ajout] of places) {
+      const vals = place < 0 ? [INCONNU] : expression(place).vals;
+      derniere = ajout ? croiser(derniere, vals, (x, y) => (typeof x === 'number' ? INCONNU : ajouter(x, y))) : vals; // un compteur (« i += 1 ») vaut n'importe quel nombre
+      toutes.push(...derniere); connus.set(cle, derniere);
+    }
+    connus.set(cle, toutes.length ? toutes.slice(-CHOIX_MAX) : [INCONNU]);
+    return connus.get(cle);
+  };
+  const elements = (k) => { // ce qu'il y a entre les parenthèses ou les crochets ouverts en k : toutes les listes possibles
+    const { fin } = morceaux[k]; let listes = [[]];
+    if (fin - k > LARGEUR_MAX) return [[INCONNU]];
+    for (let j = k + 1; j < fin;) { const { vals, apres } = expression(j); listes = croiser(listes, vals, (l, v) => [...l, v]); j = apres + 1; }
+    return listes;
+  };
+  const gabarit = (k) => { // `a${b}c`
+    let vals = [morceaux[k].texte]; let j = k;
+    while (morceaux[j].suite) {
+      const trou = expression(j + 1); j = trou.apres;
+      if (morceaux[j]?.sorte !== 'gabarit') return { vals: [INCONNU], apres: finDuGabarit(k) + 1 };
+      const bout = morceaux[j].texte; vals = croiser(vals, trou.vals, (x, y) => `${x}${y}${bout}`);
+    }
+    return { vals, apres: j + 1 };
+  };
+  const lus = new Map();
+  const operande = (k) => { if (!lus.has(k)) { lus.set(k, null); lus.set(k, lireOperande(k)); } return lus.get(k); };
+  const lireOperande = (k) => {
+    const m = morceaux[k]; let vals = [INCONNU]; let j = k + 1;
+    if (!m || m.sorte === 'prive' || (m.sorte === 'signe' && !['(', '['].includes(m.texte))) return null;
+    if (m.sorte === 'texte') vals = [m.texte];
+    else if (m.sorte === 'nombre') vals = [Number(m.texte)];
+    else if (m.sorte === 'motif') vals = [calculer(() => new RegExp(m.corps, m.drapeaux))];
+    else if (m.sorte === 'gabarit') { if (!m.tete) return null; ({ vals, apres: j } = gabarit(k)); }
+    else if (m.sorte === 'signe') { j = m.fin + 1; if (m.texte === '[') vals = elements(k); else { const dedans = expression(k + 1); if (dedans.apres === m.fin) vals = dedans.vals; } }
+    else if (m.texte === 'String' && point(j) && morceaux[j + 1]?.texte === 'raw' && morceaux[j + 2]?.tete) ({ vals, apres: j } = gabarit(j + 2));
+    else if (m.texte === 'String' && point(j) && /^fromC(?:harCode|odePoint)$/.test(morceaux[j + 1]?.texte) && est(j + 2, '(')) { vals = elements(j + 2).map((a) => (a.includes(INCONNU) ? INCONNU : calculer(() => String[morceaux[j + 1].texte](...a)))); j = morceaux[j + 2].fin + 1; }
+    else if (Object.hasOwn(DIRECTES, m.texte) && est(j, '(')) { vals = elements(j).map((a) => calculer(() => DIRECTES[m.texte](...a))); j = morceaux[j].fin + 1; }
+    else vals = valeurs(ecrits.has(m.texte) ? m.texte : `.${m.texte}`); // « const { debut } = { debut: '(' } »
+    for (;;) { // ce qui suit la valeur : .join('<'), .source, [0], (…)
+      if (point(j) && est(j + 2, '(')) {
+        const nom = morceaux[j + 1].texte; const utile = METHODES.has(nom) && (nom === 'concat' || vals.some((v) => v !== INCONNU));
+        vals = utile ? croiser(vals, elements(j + 2), (v, args) => appeler(v, nom, args)) : [INCONNU]; j = morceaux[j + 2].fin + 1;
+      } else if (point(j) && morceaux[j + 1]?.sorte === 'nom') { const nom = morceaux[j + 1].texte; vals = nom === 'source' ? vals.map((v) => v?.source ?? INCONNU) : valeurs(`.${nom}`); j += 2; }
+      else if (est(j, '[')) { vals = croiser(vals, elements(j), (v, [rang]) => (typeof rang === 'number' ? calculer(() => v[rang]) : INCONNU)); j = morceaux[j].fin + 1; }
+      else if (est(j, '(')) { vals = [INCONNU]; j = morceaux[j].fin + 1; }
+      else if (morceaux[j]?.tete) { vals = [INCONNU]; j = finDuGabarit(j) + 1; }
+      else return { vals, apres: j };
+    }
+  };
+  const suites = new Set(); // les morceaux déjà pris derrière un « + »
+  const chaine = (k) => {
+    const premier = operande(k); if (!premier) return null;
+    let { vals, apres } = premier;
+    while (est(apres, '+')) { const suivant = operande(apres + 1); suites.add(apres + 1); if (!suivant) break; vals = croiser(vals, suivant.vals, ajouter); apres = suivant.apres; }
+    return { vals, apres };
+  };
+  const expression = (k) => { // jusqu'à la virgule, au point-virgule ou à la parenthèse qui ferme ; « a ? b : c » : les valeurs de chaque côté
+    const vals = [];
+    for (let debut = k; ;) {
+      const c = chaine(debut); let j = c ? c.apres : debut;
+      vals.push(...(c && (sArrete(j) || seSepare(j)) ? c.vals : [INCONNU]));
+      while (!sArrete(j) && !seSepare(j)) j = sauter(j);
+      if (sArrete(j)) return { vals: vals.slice(-CHOIX_MAX), apres: j };
+      debut = j + 1;
+    }
+  };
+  const seProlonge = (k) => ['+', '.', '?.', '[', '('].some((signe) => est(k, signe)) || morceaux[k]?.tete;
+  const reunis = () => {
+    const trouves = [];
+    const garder = (m, vals) => { for (const v of new Set(vals.flat())) if (typeof v === 'string' && v !== INCONNU) trouves.push({ m, texte: v }); };
+    morceaux.forEach((m, k) => {
+      if (m.sorte === 'nom' && ecrits.has(m.texte) && (est(k + 1, '=') || est(k + 1, '+='))) { const vals = valeurs(m.texte); if (est(k + 1, '+=')) garder(m, vals); }
+      if (point(k - 1) || suites.has(k) || !(seProlonge(sauter(k)) || m.suite)) return;
+      const c = chaine(k); if (c) garder(m, c.vals);
+    });
+    return trouves;
+  };
+  return { expression, chaine, valeurs, reunis };
+}
+
 // ---------- Les formes du langage ----------
 const egal = (m, sorte, texte) => m !== undefined && m.sorte === sorte && m.texte === texte;
 
@@ -197,7 +332,6 @@ export function nomsDuFichier(morceaux) {
   });
   return { valeurs, imports };
 }
-const LARGEUR_MAX = 400; // une table de textes n'est pas un motif
 // Tout le texte que ces morceaux peuvent donner, noms suivis. Une expression régulière écrite telle quelle est déjà vue à sa place.
 function texteDe(morceaux, fichier, tables, vus = new Set()) {
   return morceaux.map((m) => {
@@ -214,21 +348,25 @@ const CHERCHENT = new Set(['match', 'matchAll', 'search']); // « texte.match('(
 
 /** Les formes du langage plus récentes que le plancher : [{ ligne, quoi, depuis }]. Un fichier qui en contient une ne s'ouvre pas du tout. */
 export function formesDuCode(morceaux, { fichier = 'essai.js', tables = new Map([[fichier, nomsDuFichier(morceaux)]]), plancher = PLANCHER_LANGAGE } = {}) {
-  const trouve = [];
-  const dire = (m, quoi, depuis) => { if (depuis > plancher) trouve.push({ ligne: m.ligne, quoi, depuis }); };
+  const trouve = []; const derriere = new Set(); // les lignes où « regarder derrière » est déjà dit
+  const dire = (m, quoi, depuis) => { if (depuis > plancher) trouve.push({ ligne: m.ligne, quoi, depuis }); if (quoi.includes('regarder derrière')) derriere.add(m.ligne); };
+  const direSignes = (m, texte) => { const quoi = signesInterdits(texte); if (quoi && !derriere.has(m.ligne)) dire(m, quoi, 16.4); };
   morceaux.forEach((m, k) => {
     const [avant, apres] = [morceaux[k - 1], morceaux[k + 1]]; const apresPoint = egal(avant, 'signe', '.') || egal(avant, 'signe', '?.');
-    if (m.sorte === 'motif') { for (const [quoi, depuis] of formesDuMotif(m.corps, m.drapeaux)) dire(m, quoi, depuis); return; }
+    if (m.sorte === 'motif') { for (const [quoi, depuis] of formesDuMotif(m.corps, m.drapeaux)) dire(m, quoi, depuis); direSignes(m, m.texte); return; }
+    if (m.sorte === 'texte' || m.sorte === 'gabarit') { direSignes(m, m.texte); return; }
     if (m.sorte === 'prive') { dire(m, `membre privé ${m.texte}`, egal(apres, 'signe', '(') || egal(apres, 'nom', 'in') ? 15 : 14.5); return; }
     if (m.sorte === 'signe' && ['??=', '||=', '&&='].includes(m.texte)) { dire(m, m.texte, 14); return; }
     if (m.sorte === 'nombre' && m.texte.includes('_')) { dire(m, 'nombre avec des tirets bas', 13); return; }
     if (m.sorte !== 'nom') return;
     const appel = egal(apres, 'signe', '(') ? morceaux.slice(k + 2, apres.fin) : null;
-    if (appel && ((m.texte === 'RegExp' && !apresPoint) || (CHERCHENT.has(m.texte) && apresPoint && !appel.some((x) => x.sorte === 'motif')))) {
+    const motifFabrique = m.texte === 'RegExp' && (!apresPoint || ['globalThis', 'window', 'self'].includes(morceaux[k - 2]?.texte));
+    if (appel && (motifFabrique || (CHERCHENT.has(m.texte) && apresPoint && !appel.some((x) => x.sorte === 'motif')))) {
       const texte = texteDe(appel, fichier, tables);
       for (const [quoi, depuis] of formesDuMotif(texte)) dire(m, `${quoi}, fabriqué par ${m.texte}()`, depuis);
-      const fin = appel[appel.length - 1]; const virgule = appel[appel.length - 2];
-      if (m.texte === 'RegExp' && fin?.sorte === 'texte' && egal(virgule, 'signe', ',')) for (const [quoi, depuis] of formesDuMotif('', fin.texte)) dire(m, `${quoi}, fabriqué par RegExp()`, depuis);
+      const virgule = appel.findIndex((x, j) => egal(x, 'signe', ',') && dehors(appel, j));
+      const drapeaux = motifFabrique && virgule >= 0 ? texteDe(appel.slice(virgule + 1), fichier, tables) : ''; // « const d = 'gv'; new RegExp('a', d) »
+      if (/^[dgimsuvy\u0001]*$/.test(drapeaux)) for (const [quoi, depuis] of formesDuMotif('', drapeaux)) dire(m, `${quoi}, fabriqué par RegExp()`, depuis);
     }
     if (apresPoint) { if (m.texte === 'resolve' && egal(morceaux[k - 2], 'nom', 'meta') && egal(morceaux[k - 4], 'nom', 'import')) dire(m, 'import.meta.resolve', 16.4); return; }
     if (m.texte === 'await' && m.dehors && !egal(apres, 'signe', ':')) dire(m, 'await hors de toute fonction', 15);
@@ -240,6 +378,7 @@ export function formesDuCode(morceaux, { fichier = 'essai.js', tables = new Map(
     if (m.texte === 'using' && apres?.sorte === 'nom' && !['in', 'of', 'instanceof'].includes(apres.texte)) dire(m, 'using', 99);
     if (m.texte === 'accessor' && apres?.sorte === 'nom') dire(m, 'accessor', 99);
   });
+  for (const { m, texte } of lireTextes(morceaux).reunis()) for (const bout of texte.split(INCONNU)) direSignes(m, bout);
   return trouve;
 }
 // Le morceau j est-il hors de toute parenthèse de cette liste ?
@@ -277,6 +416,101 @@ export function fonctionsRecentes(morceaux, plancher = PLANCHER_FONCTIONS) {
     if (depuis > plancher) trouve.push({ ligne: m.ligne, nom, depuis });
   });
   return trouve;
+}
+
+// ---------- Les fichiers lus avant que les deux fonctions soient comblées ----------
+// modules/vieux-iphone.js pose « .at » et « Object.hasOwn » pour l'application qu'app.js ouvre. Un script de la page, le travailleur hors ligne, ou un module
+// lu avant lui, n'en profitent pas. La liste se calcule : du premier fichier lu jusqu'au dernier, dans l'ordre où un navigateur les exécute.
+const LANCENT = new Set(['register', 'Worker', 'SharedWorker', 'addModule']); // un travailleur a son propre monde : rien n'y est comblé
+const EN_SCRIPT = /^[^?#]*\.m?js(?=$|[?#])/;
+
+/**
+ * scripts : Map fichier → morceaux. departs : [[fichier, qui le lit]…], dans la page. combleur : le fichier qui comble.
+ * Rend { sans, perdus } : `sans`, Map fichier → pourquoi il est lu sans le combleur ; `perdus`, les lancements dont l'adresse ne se lit pas.
+ * Un fichier que personne ne lit d'après ce calcul est rangé dans `sans` : dans le doute, il n'a droit à rien.
+ */
+export function lusSansFilet(scripts, departs, combleur) {
+  const perdus = []; const liens = new Map();
+  const trouver = (adresse, ...dossiers) => { // les fichiers servis que cette adresse peut désigner ; un trou vaut n'importe quel nom
+    const nette = adresse.split(/[?#]/)[0]; const chemins = dossiers.map((d) => path.posix.join(d, nette).replace(/^\//, ''));
+    if (!nette.includes(INCONNU)) return chemins.filter((c) => scripts.has(c));
+    const formes = chemins.map((c) => new RegExp(`^${c.split(INCONNU).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')}$`));
+    return [...scripts.keys()].filter((f) => formes.some((forme) => forme.test(f)));
+  };
+  const lire = (fichier) => { // ce que ce fichier fait lire : `avant` lui (import), `apres` (import(), balise ajoutée), et ses `ouvriers`
+    if (liens.has(fichier)) return liens.get(fichier);
+    const morceaux = scripts.get(fichier); const ici = path.posix.dirname(fichier); const lien = { avant: [], apres: [], ouvriers: [] };
+    liens.set(fichier, lien);
+    if (!morceaux) return lien;
+    const signe = (k, t) => egal(morceaux[k], 'signe', t); const textes = lireTextes(morceaux);
+    const adresses = (de, a, dossiers) => { // toutes les adresses de script écrites entre ces deux places ; sinon, celles que le fichier écrit ailleurs
+      const lues = []; for (let k = de; k < a; k += 1) { const c = textes.chaine(k); if (c) lues.push(...c.vals.flat().filter((v) => typeof v === 'string')); }
+      const claires = (liste) => [...new Set(liste.filter((v) => EN_SCRIPT.test(v) || (v.includes(INCONNU) && /[^\uE000./]/.test(v))).flatMap((v) => trouver(v, ...dossiers)))];
+      const directes = claires(lues); if (directes.length) return directes;
+      const partout = morceaux.flatMap((m, k) => (m.sorte === 'texte' || m.tete ? textes.chaine(k).vals.filter((v) => typeof v === 'string' && EN_SCRIPT.test(v)) : []));
+      return claires(partout);
+    };
+    const lancer = (sorte, quoi, k, de, a, dossiers) => { const f = adresses(de, a, dossiers); lien[sorte].push(...f); if (!f.length) perdus.push(`${fichier}:${morceaux[k].ligne} : ${quoi}, adresse illisible`); };
+    morceaux.forEach((m, k) => {
+      if (m.sorte !== 'nom') return;
+      const apresPoint = signe(k - 1, '.') || signe(k - 1, '?.'); const appel = signe(k + 1, '(') ? morceaux[k + 1].fin : 0;
+      if (!apresPoint && (m.texte === 'import' || m.texte === 'export') && !appel && !signe(k + 1, '.') && !signe(k + 1, ':')) {
+        let j = k + 1; if (morceaux[j]?.sorte !== 'texte') { if (m.texte === 'export' && !signe(j, '{') && !signe(j, '*')) return; while (morceaux[j] && !egal(morceaux[j], 'nom', 'from') && !signe(j, ';')) j = signe(j, '{') ? morceaux[j].fin + 1 : j + 1; j += egal(morceaux[j], 'nom', 'from') ? 1 : 0; }
+        if (morceaux[j]?.sorte === 'texte') { const f = trouver(morceaux[j].texte, ici); lien.avant.push(...f); if (!f.length) perdus.push(`${fichier}:${m.ligne} : import de « ${morceaux[j].texte} », fichier non servi`); }
+      } else if (m.texte === 'import' && !apresPoint && appel) lancer('apres', 'import()', k, k + 2, appel, [ici]);
+      else if (m.texte === 'importScripts' && appel) lancer('ouvriers', 'importScripts()', k, k + 2, appel, [ici, '']);
+      else if (LANCENT.has(m.texte) && appel && (m.texte !== 'register' || morceaux.some((x) => x.texte === 'serviceWorker'))) lancer('ouvriers', `${m.texte}()`, k, k + 2, appel, [ici, '']);
+      else if (m.texte === 'createElement' && appel && egal(morceaux[k + 2], 'texte', 'script')) { const f = textes.valeurs('.src').filter((v) => EN_SCRIPT.test(v)).flatMap((v) => trouver(v, '')); if (f.length) lien.apres.push(...f); else lancer('apres', 'balise <script> ajoutée', k, 0, 0, ['', ici]); }
+    });
+    return lien;
+  };
+  const ordre = (f, vus = new Set()) => { if (vus.has(f)) return []; vus.add(f); return [...lire(f).avant.flatMap((g) => ordre(g, vus)), f]; }; // un module s'exécute après tous ceux qu'il importe
+  const sans = new Map(); const couverts = new Set(); const partis = new Set();
+  const couvrir = (f) => { if (couverts.has(f)) return; couverts.add(f); for (const g of [...lire(f).avant, ...lire(f).apres]) couvrir(g); };
+  const partir = (f, raison) => {
+    if (partis.has(f)) return; partis.add(f);
+    const suite = ordre(f); const place = suite.indexOf(combleur);
+    for (const g of place < 0 ? suite : suite.slice(0, place)) if (!sans.has(g)) sans.set(g, g === f ? raison : place < 0 ? `importé par ${f}` : `importé par ${f}, avant ${combleur}`);
+    if (place < 0) for (const g of suite) for (const x of lire(g).apres) partir(x, `lu par ${g}`); else suite.forEach(couvrir);
+  };
+  for (const [f, page] of departs) partir(f, `lu par ${page}`);
+  for (const f of scripts.keys()) for (const x of lire(f).ouvriers) partir(x, `travailleur lancé par ${f}`);
+  for (const f of scripts.keys()) if (!couverts.has(f) && !sans.has(f)) sans.set(f, 'aucun fichier ne le lit, d\'après ce calcul');
+  sans.delete(combleur);
+  return { sans, perdus };
+}
+
+/** « at » et « hasOwn » sous toutes leurs écritures lisibles : x.at(…), x['at'], const { at } = …, 'a' + 't'. Un champ ou un nom à nous qui s'appelle « at » est vu aussi : dans ces quelques fichiers, choisissez un autre nom. */
+export function comblesUtilises(morceaux) {
+  const vus = [...morceaux.filter((m) => m.sorte !== 'signe' && m.sorte !== 'motif').map((m) => ({ m, texte: m.texte })), ...lireTextes(morceaux).reunis()];
+  return vus.filter(({ texte }) => texte === 'at' || texte === 'hasOwn').map(({ m, texte }) => ({ ligne: m.ligne, nom: texte }));
+}
+
+// ---------- Les pages et les images dessinées (HTML, SVG) ----------
+const ENTITES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'", lpar: '(', quest: '?', equals: '=', excl: '!', bsol: '\\', Tab: '\t', NewLine: '\n', colon: ':' };
+const sansEntites = (t) => t.replace(/&(?:#x([\da-f]+)|#(\d+)|(lt|gt|amp|quot|apos|lpar|quest|equals|excl|bsol|Tab|NewLine|colon));?/gi, (tout, hexa, nombre, nom) => (nom ? ENTITES[nom] ?? ENTITES[nom.toLowerCase()] : calculer(() => String.fromCodePoint(hexa ? parseInt(hexa, 16) : Number(nombre)))));
+
+/**
+ * Lit une page comme un navigateur : commentaires à part. Rend { derriere, code, scripts } : `derriere`, vrai si « regarder derrière » y est écrit ;
+ * `code`, [{ ligne, quoi }] : le code écrit dans la page elle-même (balise, onclick=…, javascript:…) ; `scripts`, les fichiers qu'elle demande, dans l'ordre.
+ */
+export function lirePage(source) {
+  const code = []; const scripts = []; let texte = ''; let i = 0;
+  for (const m of source.matchAll(/<!--(?:-?>|[^]*?(?:--!?>|$))|<([a-z][^\s/>]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi)) {
+    if (m.index < i) continue; // une balise écrite dans le contenu d'un script
+    texte += source.slice(i, m.index); i = m.index + m[0].length;
+    if (m[1] === undefined) continue; // un commentaire
+    texte += m[0];
+    const dire = (quoi) => code.push({ ligne: source.slice(0, m.index).split('\n').length, quoi });
+    const attributs = [...m[2].matchAll(/([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)].map(([, nom, a, b, c]) => [nom.toLowerCase(), sansEntites(a ?? b ?? c ?? '')]);
+    for (const [nom, valeur] of attributs) if (/^on/.test(nom) || nom === 'srcdoc' || /^javascript:/i.test(valeur.replace(/[\s\u0000-\u001f]/g, ''))) dire(`${nom}=…`);
+    if (m[1].toLowerCase() !== 'script') continue;
+    const src = attributs.find(([nom]) => nom === 'src')?.[1]; if (src) scripts.push(src);
+    const reste = source.slice(i).search(/<\/script/i); const contenu = reste < 0 ? source.slice(i) : source.slice(i, i + reste);
+    if (!src || contenu.trim()) dire('<script> avec du code dedans');
+    texte += contenu; i += contenu.length;
+  }
+  return { derriere: /\(\?<[=!]/.test(decoder(sansEntites(texte + source.slice(i)))), code, scripts };
 }
 
 // ---------- Les feuilles de style ----------
