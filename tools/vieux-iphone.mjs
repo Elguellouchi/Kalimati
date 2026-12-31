@@ -248,7 +248,7 @@ function dehors(liste, j) { let p = 0; for (let k = 0; k < j; k += 1) if (liste[
 // ---------- Les fonctions absentes ----------
 // Elles n'empêchent pas de lire le fichier : l'application s'arrête quand elle arrive dessus. [depuis, noms écrits « Objet.nom », ou « .nom » pour une méthode, ou « nom »]
 export const FONCTIONS = [
-  [15.4, 'Object.hasOwn .at .findLast .findLastIndex .showModal .randomUUID .throwIfAborted structuredClone BroadcastChannel'],
+  [15.4, 'Object.hasOwn .at .findLast .findLastIndex .showModal .randomUUID .throwIfAborted .locks structuredClone BroadcastChannel'],
   [15.5, '.inert'],
   [16, '.toSorted .toReversed .toSpliced .with AbortSignal.timeout .requestSubmit .roundRect .showPicker'],
   [16.4, 'Array.fromAsync .isWellFormed .toWellFormed CompressionStream DecompressionStream OffscreenCanvas .wakeLock Notification .setAppBadge Atomics.waitAsync'],
