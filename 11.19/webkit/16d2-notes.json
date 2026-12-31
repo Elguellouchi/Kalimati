@@ -1,0 +1,50 @@
+{
+ "boites": {
+  "notes": {
+   "x": 10,
+   "y": 514.0625,
+   "width": 370,
+   "height": 226
+  },
+  "carte": {
+   "x": 10,
+   "y": 96.28125,
+   "width": 370,
+   "height": 157.484375
+  },
+  "modele": {
+   "x": 81.6875,
+   "y": 333.765625,
+   "width": 102.546875,
+   "height": 64
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: ① Ensemble, lentement",
+  "button: ② Je répète tout de suite",
+  "button: ③ Je répète après 3 s",
+  "button: ④ Je dis sans aide",
+  "button: ▶ Modèle",
+  "button: ⏭ Autre mot",
+  "label: Enregistrer sa voix (reste dans le téléphone)",
+  "button: ✅ Exact",
+  "button: 〰️ Approximatif",
+  "button: 👉 Guidé",
+  "button: 🌱 Pas encore",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

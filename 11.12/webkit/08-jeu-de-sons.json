@@ -1,0 +1,40 @@
+{
+ "boites": {
+  "indice": {
+   "x": 10,
+   "y": 838.328125,
+   "width": 370,
+   "height": 51.09375
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: 🏠 Accueil",
+  "button: ← Retour",
+  "h2: Q.1 · Reconnaître et nommer 10 lettres",
+  "button: 🌱 0",
+  "button: ◀ Palier précédent",
+  "select: 🎚️ Palier",
+  "button: Palier suivant ▶",
+  "button: 👩‍⚕️ Psychologue / Thérapeute",
+  "button: 👨‍👧 Papa / Maman",
+  "button: 👩‍🏫 Enseignant(e)",
+  "button: 🗣️ Orthophoniste",
+  "button: 🧩 Cabinet",
+  "button: 🏠 Maison",
+  "button: 🏫 École",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

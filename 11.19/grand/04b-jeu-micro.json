@@ -1,0 +1,62 @@
+{
+ "boites": {
+  "micro": {
+   "x": 263.65625,
+   "y": 539.609375,
+   "width": 36.484375,
+   "height": 44
+  },
+  "hautparleur": {
+   "x": 219.171875,
+   "y": 539.609375,
+   "width": 36.484375,
+   "height": 44
+  },
+  "indice": {
+   "x": 22,
+   "y": 484.7890625,
+   "width": 338.398681640625,
+   "height": 34.546875
+  },
+  "question": {
+   "x": 10,
+   "y": 539.609375,
+   "width": 370,
+   "height": 44
+  },
+  "photo": null
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: 🌱 0",
+  "button: ◀ Palier précédent",
+  "select: 🎚️ Palier",
+  "button: Palier suivant ▶",
+  "button: 👩‍⚕️ Psychologue / Thérapeute",
+  "button: 👨‍👧 Papa / Maman",
+  "button: 👩‍🏫 Enseignant(e)",
+  "button: 🗣️ Orthophoniste",
+  "button: 🧩 Cabinet",
+  "button: 🏠 Maison",
+  "button: 🏫 École",
+  "button: 🔊",
+  "button: 🎙️",
+  "button: ?",
+  "button: ",
+  "button: 👆",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

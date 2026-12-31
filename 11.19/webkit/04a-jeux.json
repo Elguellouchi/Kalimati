@@ -1,0 +1,43 @@
+{
+ "boites": {
+  "regarde": {
+   "x": 16,
+   "y": 441.359375,
+   "width": 173,
+   "height": 97.046875
+  },
+  "parcours": {
+   "x": 16,
+   "y": 280.984375,
+   "width": 358,
+   "height": 88.375
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "h2: Jeux",
+  "button: 🗣️ Mon parcours de voix Le ballon qui gonfle quand je parle",
+  "button: 🌱 0",
+  "button: 👀 Je regarde Reconnaître les objets de la maison",
+  "button: 🙌 J’imite Faire pareil",
+  "button: 🗣️ Je parle Demander",
+  "button: 🍽️ Je fais seul Routines",
+  "button: 🤝 Avec les autres Social",
+  "button: 🔤 Lettres et nombres École",
+  "button: 🛠️ Ateliers Miroir, syllabes, écriture",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

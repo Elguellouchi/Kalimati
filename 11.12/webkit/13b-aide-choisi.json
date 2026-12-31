@@ -1,0 +1,58 @@
+{
+ "boites": {
+  "nombre": {
+   "x": 22,
+   "y": 409.796875,
+   "width": 346,
+   "height": 46
+  },
+  "enregistrer": {
+   "x": 22,
+   "y": 544.6875,
+   "width": 175.90625,
+   "height": 64
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: ",
+  "button: ",
+  "label: ",
+  "label: ",
+  "button: ",
+  "label: ",
+  "button: ",
+  "button: ",
+  "button: ",
+  "label: 👫 Sœur ou frère (pour la routine du week-end)",
+  "select: Les deux, ou pas précisé",
+  "label: 🌿 Mode calme (pas de petits sons, animations lentes ; la voix reste)",
+  "label: ⚡ Montée rapide (5 réussites sans aide d’affilée : +10 niveaux ; deux fois de suite : début de l’étape suivante)",
+  "label: 👆 Aide avant l’erreur dans les jeux (la bonne image grossit doucement)",
+  "select: 5 secondes (conseillé)",
+  "label: 🎯 Nombre d’images à choisir dans les jeux",
+  "select: Toujours 2",
+  "label: ⏳ Sablier (jeux et routines)",
+  "select: Silencieux : le disque se remplit doucement, sans chiffres",
+  "button: Enregistrer le profil",
+  "summary: 🧩 Exercices : séance, journée difficile et changements",
+  "label: ",
+  "label: ",
+  "select: 12 essais (par défaut)",
+  "h3: 🔄 Mise à jour de l’application",
+  "button: 🔎 Vérifier une mise à jour",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

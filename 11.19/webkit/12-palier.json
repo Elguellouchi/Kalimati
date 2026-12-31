@@ -1,0 +1,64 @@
+{
+ "boites": {
+  "barre": {
+   "x": 10,
+   "y": 200.140625,
+   "width": 370,
+   "height": 224.484375
+  },
+  "choix": {
+   "x": 22,
+   "y": 320.625,
+   "width": 248,
+   "height": 44
+  },
+  "suivant": {
+   "x": 22,
+   "y": 370.625,
+   "width": 114.3125,
+   "height": 44
+  },
+  "precedent": {
+   "x": 22,
+   "y": 270.625,
+   "width": 131.90625,
+   "height": 44
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: 🏠 Accueil",
+  "button: ← Retour",
+  "h2: C.9 · Trouver qui fait l’action (« qui dort ? »)",
+  "button: 🌱 0",
+  "button: ◀ Palier précédent",
+  "select: 🎚️ Palier",
+  "button: Palier suivant ▶",
+  "button: 👩‍⚕️ Psychologue / Thérapeute",
+  "button: 👨‍👧 Papa / Maman",
+  "button: 👩‍🏫 Enseignant(e)",
+  "button: 🗣️ Orthophoniste",
+  "button: 🧩 Cabinet",
+  "button: 🏠 Maison",
+  "button: 🏫 École",
+  "button: 🔊",
+  "button: 🎙️",
+  "button: ?",
+  "button: ",
+  "button: ",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

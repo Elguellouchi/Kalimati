@@ -1,0 +1,50 @@
+{
+ "boites": {
+  "modifier": {
+   "x": 28,
+   "y": 379.65625,
+   "width": 220.4375,
+   "height": 64
+  },
+  "surprise": null,
+  "imprimer": {
+   "x": 28,
+   "y": 451.65625,
+   "width": 292.96875,
+   "height": 64
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: Se coiffer Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: ✅ Sans aide",
+  "button: 👉 Avec rappel",
+  "h3: 🔓 Pour l’adulte (adaptation sans frustration)",
+  "button: 🔀 Ajouter un imprévu / Surprise",
+  "button: ✏️ Modifier toute la routine",
+  "button: 🖨️ Imprimer le tableau MATIN / SOIR",
+  "label: 📖 Je sais déjà lire :",
+  "select: 🖼️ Image + texte",
+  "summary: ⏳ Autres activités de la journée (sablier, repas, classe, toilettes)",
+  "button: ",
+  "button: ",
+  "button: ",
+  "button: ",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "boites": {
+  "aujourdhui": {
+   "x": 39,
+   "y": 164.03125,
+   "width": 312,
+   "height": 44
+  },
+  "toujours": {
+   "x": 39,
+   "y": 208.03125,
+   "width": 312,
+   "height": 44
+  },
+  "un": {
+   "x": 37,
+   "y": 338.15625,
+   "width": 153,
+   "height": 152.25
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: ⏳ J’attends / Calme",
+  "button: Petit-déjeuner en famille",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: S’habiller Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Ranger sa chambre Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Promenade au bord de la mer Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Jouer avec mon frère ou ma sœur Après",
+  "button: Cocher",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès",
+  "h3: 🔄 Remplacer « S’habiller »",
+  "button: 📅 Juste pour aujourd’hui",
+  "button: 📌 Toujours dans cette routine",
+  "h4: 1. Choisir une activité prête en 1 clic :",
+  "button: 🌳 Sortie au parc / jardin",
+  "button: 🧩 Jeu calme / Puzzle à la maison",
+  "button: 🎨 Dessin, peinture et coloriage",
+  "button: 👩‍🍳 Faire un gâteau / pâtisserie en famille",
+  "button: 🧕 Visite chez les grands-parents / famille",
+  "button: 🛒 Courses au supermarché (Marjane)",
+  "button: 🎬 Regarder un dessin animé / cinéma",
+  "button: 🤸‍♀️ Sauter au trampoline / bouger"
+ ]
+}

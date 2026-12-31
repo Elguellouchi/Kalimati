@@ -1,0 +1,38 @@
+{
+ "boites": {
+  "plan": {
+   "x": 10,
+   "y": 200,
+   "width": 370,
+   "height": 467.234375
+  },
+  "oui": {
+   "x": 22,
+   "y": 535.640625,
+   "width": 51.09375,
+   "height": 44
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: ＋ Noter",
+  "h3: 🗣️ Le plan de l’orthophoniste",
+  "button: Oui",
+  "button: Un peu",
+  "button: Pas aujourd’hui",
+  "button: Retirer ce plan",
+  "button: Bonjour Renard ! Qu’est-ce qu’on fait aujourd’hui ?",
+  "button: Parler Mes cartes et ma voix",
+  "button: Jeux Les jeux pour apprendre",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

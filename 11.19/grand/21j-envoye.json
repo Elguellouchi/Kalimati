@@ -1,0 +1,47 @@
+{
+ "boites": {
+  "envoyer": {
+   "x": 22,
+   "y": 451.78125,
+   "width": 346,
+   "height": 44
+  }
+ },
+ "codes": [
+  {
+   "x": 327,
+   "y": 591.78125,
+   "width": 39.484375,
+   "height": 18
+  },
+  {
+   "x": 22,
+   "y": 610.671875,
+   "width": 40,
+   "height": 18
+  }
+ ],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: Épingler",
+  "button: Épingler",
+  "button: Épingler",
+  "button: Épingler",
+  "button: Épingler",
+  "button: Garder ce plan",
+  "button: Envoyer un plan à la famille",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

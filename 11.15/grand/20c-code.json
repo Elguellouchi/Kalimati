@@ -1,0 +1,66 @@
+{
+ "boites": {
+  "copier": {
+   "x": 26.734375,
+   "y": 543.4375,
+   "width": 161.609375,
+   "height": 64
+  },
+  "recu": {
+   "x": 196.34375,
+   "y": 543.4375,
+   "width": 166.90625,
+   "height": 64
+  }
+ },
+ "codes": [
+  {
+   "x": 47,
+   "y": 127.4375,
+   "width": 74,
+   "height": 18
+  },
+  {
+   "x": 220,
+   "y": 156.328125,
+   "width": 75,
+   "height": 18
+  },
+  {
+   "x": 112.6754150390625,
+   "y": 449.875,
+   "width": 164.649169921875,
+   "height": 28
+  },
+  {
+   "x": 164,
+   "y": 225.671875,
+   "width": 62,
+   "height": 62,
+   "avatar": true
+  }
+ ],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: ← Cabinet",
+  "h2: Renard",
+  "h3: En attente de la première fiche",
+  "button: 📋 Copier le code",
+  "button: 📥 J’ai reçu la fiche",
+  "summary: ✏️ Surnom local",
+  "button: ",
+  "button: 🗑️ Retirer du cabinet",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

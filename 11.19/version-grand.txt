@@ -1,0 +1,1 @@
+P.note: Version v11.19 · une nouvelle version s'applique quand l'application passe en arrière-plan.

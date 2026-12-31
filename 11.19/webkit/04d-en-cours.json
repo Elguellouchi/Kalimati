@@ -1,0 +1,61 @@
+{
+ "boites": {
+  "fenetre": {
+   "x": 19,
+   "y": 214.78125,
+   "width": 352,
+   "height": 414.421875
+  },
+  "arreter": {
+   "x": 39,
+   "y": 414.109375,
+   "width": 150.953125,
+   "height": 64
+  },
+  "etat": {
+   "x": 39,
+   "y": 383.859375,
+   "width": 312,
+   "height": 20.25
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: 🌱 0",
+  "button: ◀ Palier précédent",
+  "select: 🎚️ Palier",
+  "button: Palier suivant ▶",
+  "button: 👩‍⚕️ Psychologue / Thérapeute",
+  "button: 👨‍👧 Papa / Maman",
+  "button: 👩‍🏫 Enseignant(e)",
+  "button: 🗣️ Orthophoniste",
+  "button: 🧩 Cabinet",
+  "button: 🏠 Maison",
+  "button: 🏫 École",
+  "button: 🔊",
+  "button: 🎙️",
+  "button: ?",
+  "button: ",
+  "button: ",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès",
+  "h2: 🎙️ Votre voix et vos mots",
+  "label: La phrase du jeu",
+  "textarea: La phrase du jeu",
+  "button: ⏹ Arrêter",
+  "button: ▶ Écouter",
+  "button: Terminé"
+ ]
+}

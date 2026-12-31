@@ -1,0 +1,38 @@
+{
+ "boites": {
+  "rang": {
+   "x": 46,
+   "y": 250.921875,
+   "width": 328,
+   "height": 123.890625
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Toilettes",
+  "button: ⏸️ Pause",
+  "button: 🤝 Aide",
+  "button: Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir",
+  "button: S’habiller Après",
+  "button: Cocher",
+  "button: Ranger sa chambre Après",
+  "button: Cocher",
+  "button: Promenade au bord de la mer Après Annulé",
+  "button: Jouer avec mon frère ou ma sœur Après",
+  "button: Cocher",
+  "button: Déjeuner en famille Après",
+  "button: Cocher",
+  "button: 💅 Couper ses ongles et soins Après",
+  "button: Cocher",
+  "button: Temps calme Après",
+  "button: Cocher",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions"
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "boites": {
+  "montre": null,
+  "imprimer": {
+   "x": 23,
+   "y": 1028.78125,
+   "width": 175.1875,
+   "height": 64
+  },
+  "ajouter": null
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: Merci شكرا",
+  "button: C'est quoi ? شنو هادا؟",
+  "button: Où est ? فين؟",
+  "button: Avec مع",
+  "button: ＋ Ajouter",
+  "button: S'il te plaît",
+  "button: Encore",
+  "button: Fini",
+  "summary: Options adultes",
+  "button: 🔎 Chercher un mot",
+  "button: 👁️ 👁️ Explorer 30 s",
+  "button: 🟢 Simple",
+  "button: 💡 Aide",
+  "button: 🧑‍🏫 Coach",
+  "summary: 🔤 Écrire une phrase en images",
+  "textarea: Phrase à montrer en images",
+  "summary: 📍 Tableau express (un lieu, une sortie)",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "boites": {
+  "remplacer": {
+   "x": 61.328125,
+   "y": 368.859375,
+   "width": 103.96875,
+   "height": 44
+  },
+  "pas": {
+   "x": 173.296875,
+   "y": 368.859375,
+   "width": 131.71875,
+   "height": 44
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: ⏳ J’attends / Calme",
+  "button: Petit-déjeuner en famille",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: S’habiller Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Ranger sa chambre Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Promenade au bord de la mer Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Jouer avec mon frère ou ma sœur Après",
+  "button: Cocher",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

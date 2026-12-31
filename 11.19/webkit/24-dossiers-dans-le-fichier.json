@@ -1,0 +1,32 @@
+{
+ "boites": {},
+ "codes": [],
+ "boutons": [
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "label: ",
+  "select: 1 contacteur — Espace ou Entrée choisit",
+  "label: ",
+  "select: Confort — 2,5 s",
+  "label: ",
+  "button: ",
+  "label: Ajouter aussi les photos et les voix",
+  "label: Chiffrer la sauvegarde par mot de passe",
+  "label: Inclure le journal des mots",
+  "button: 📤 Enregistrer le fichier",
+  "button: Fermer",
+  "label: 📂 Restaurer",
+  "summary: Partage Grille de mots : lien, QR, fichier",
+  "button: 🌍 Exporter la grille (.obf)",
+  "button: 🗂️ Exporter avec les images (.obz)",
+  "label: 📥 📥 Importer une grille (format ouvert)",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

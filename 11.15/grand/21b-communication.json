@@ -1,0 +1,31 @@
+{
+ "boites": {},
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: Retour au cabinet",
+  "h2: 7Q4M",
+  "button: Réglages du dossier",
+  "button: 🧠 Espace Psy",
+  "button: 🗣️ Espace orthophoniste",
+  "button: Aperçu",
+  "button: Communication",
+  "button: Sons",
+  "button: Objectifs",
+  "button: Séances",
+  "button: Notes",
+  "summary: Lire les nombres",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

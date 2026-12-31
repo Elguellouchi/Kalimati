@@ -1,0 +1,155 @@
+
+Running 74 tests using 4 workers
+
+ouverture : navigation 2305 ms, accueil 672 ms, toucher 244 ms, grille 27 ms
+ouverture : navigation 2079 ms, accueil 696 ms, toucher 457 ms, grille 37 ms
+ouverture : navigation 2244 ms, accueil 552 ms, toucher 481 ms, grille 227 ms
+ouverture : navigation 2457 ms, accueil 849 ms, toucher 434 ms, grille 72 ms
+  ✓   1 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 01-cadenas (16.1s)
+ouverture : navigation 784 ms, accueil 282 ms, toucher 254 ms, grille 26 ms
+  ✓   2 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 02-enfants (17.9s)
+  ✓   4 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 01-profil (18.1s)
+  ✓   3 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 03-version (20.5s)
+ouverture : navigation 1944 ms, accueil 527 ms, toucher 370 ms, grille 35 ms
+ouverture : navigation 1856 ms, accueil 1057 ms, toucher 505 ms, grille 71 ms
+ouverture : navigation 1496 ms, accueil 579 ms, toucher 413 ms, grille 72 ms
+  ✓   7 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 06-un-mot (15.0s)
+ouverture : navigation 1152 ms, accueil 316 ms, toucher 167 ms, grille 17 ms
+  ✓   8 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 07-photos (17.3s)
+  ✓   5 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 04-voix (22.1s)
+ouverture : navigation 1615 ms, accueil 437 ms, toucher 220 ms, grille 21 ms
+ouverture : navigation 1477 ms, accueil 373 ms, toucher 214 ms, grille 29 ms
+  ✓   6 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 05-mots (25.3s)
+  ✓   9 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 07-je-montre (11.0s)
+ouverture : navigation 1440 ms, accueil 802 ms, toucher 245 ms, grille 40 ms
+ouverture : navigation 1511 ms, accueil 434 ms, toucher 217 ms, grille 117 ms
+  ✓  10 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 08-jeu-de-sons (12.5s)
+  ✓  12 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 10-taille-2 (8.3s)
+  ✓  13 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 10-taille-3 (8.5s)
+ouverture : navigation 2002 ms, accueil 1369 ms, toucher 407 ms, grille 41 ms
+ouverture : navigation 1429 ms, accueil 1482 ms, toucher 229 ms, grille 31 ms
+ouverture : navigation 2036 ms, accueil 1384 ms, toucher 280 ms, grille 67 ms
+  ✓  14 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 10-taille-4 (10.8s)
+  ✓  15 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 10-taille-5 (10.0s)
+  ✓  11 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 09-parler (24.8s)
+ouverture : navigation 1766 ms, accueil 623 ms, toucher 397 ms, grille 42 ms
+ouverture : navigation 1785 ms, accueil 1240 ms, toucher 281 ms, grille 45 ms
+ouverture : navigation 1547 ms, accueil 809 ms, toucher 458 ms, grille 28 ms
+  ✓  16 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 11-grille (19.0s)
+ouverture : navigation 930 ms, accueil 362 ms, toucher 113 ms, grille 31 ms
+  ✓  17 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 12-palier (13.2s)
+ouverture : navigation 1117 ms, accueil 364 ms, toucher 182 ms, grille 37 ms
+  ✓  19 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 14-2-images (13.9s)
+ouverture : navigation 1253 ms, accueil 766 ms, toucher 226 ms, grille 29 ms
+  ✓  18 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 13-aide-images (19.0s)
+  ✓  20 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 14-4-images (11.4s)
+ouverture : navigation 1395 ms, accueil 429 ms, toucher 225 ms, grille 166 ms
+ouverture : navigation 1402 ms, accueil 529 ms, toucher 160 ms, grille 63 ms
+  ✓  21 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 15-seance (12.7s)
+ouverture : navigation 1204 ms, accueil 395 ms, toucher 307 ms, grille 67 ms
+  ✓  23 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 17-raccourcis (14.8s)
+ouverture : navigation 640 ms, accueil 337 ms, toucher 169 ms, grille 27 ms
+  ✓  22 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 16-atelier (22.0s)
+ouverture : navigation 788 ms, accueil 376 ms, toucher 123 ms, grille 38 ms
+  ✓  24 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 18-journee (18.4s)
+  ✓  25 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 19-routine (15.5s)
+ouverture : navigation 1963 ms, accueil 561 ms, toucher 276 ms, grille 138 ms
+ouverture : navigation 1379 ms, accueil 392 ms, toucher 307 ms, grille 131 ms
+  ✓  26 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 20-cabinet (15.1s)
+ouverture : navigation 786 ms, accueil 383 ms, toucher 151 ms, grille 14 ms
+  ✓  29 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 24-sauvegarde-cabinet (12.2s)
+ouverture : navigation 719 ms, accueil 408 ms, toucher 241 ms, grille 55 ms
+  ✓  28 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 23-sauvegarde (15.5s)
+ouverture : navigation 1220 ms, accueil 562 ms, toucher 333 ms, grille 33 ms
+  ✓  31 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 26-darija (6.9s)
+  ✓  30 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 25-langue (11.9s)
+ouverture : navigation 1448 ms, accueil 629 ms, toucher 167 ms, grille 27 ms
+ouverture : navigation 1239 ms, accueil 559 ms, toucher 217 ms, grille 88 ms
+ouverture : navigation 1609 ms, accueil 761 ms, toucher 257 ms, grille 31 ms
+  ✓  32 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 27-famille-partage (13.4s)
+  ✓  33 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 28-ecran-enfant (9.3s)
+ouverture : navigation 1583 ms, accueil 437 ms, toucher 123 ms, grille 65 ms
+ouverture : navigation 1808 ms, accueil 1344 ms, toucher 213 ms, grille 29 ms
+  ✓  27 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 21-plan (42.6s)
+  ✓  34 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 30-verre (19.1s)
+ouverture : navigation 1485 ms, accueil 498 ms, toucher 289 ms, grille 28 ms
+ouverture : navigation 1617 ms, accueil 619 ms, toucher 168 ms, grille 23 ms
+  ✓  36 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 32-puzzle (15.8s)
+  ✓  35 [webkit] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 31-promenade (19.5s)
+ouverture : navigation 1373 ms, accueil 441 ms, toucher 138 ms, grille 21 ms
+ouverture : navigation 2361 ms, accueil 405 ms, toucher 318 ms, grille 58 ms
+  ✓  37 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 01-cadenas (17.8s)
+ouverture : navigation 1625 ms, accueil 327 ms, toucher 226 ms, grille 48 ms
+  ✓  38 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 01-profil (24.5s)
+  ✓  39 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 02-enfants (18.5s)
+ouverture : navigation 1925 ms, accueil 502 ms, toucher 259 ms, grille 76 ms
+ouverture : navigation 1958 ms, accueil 925 ms, toucher 358 ms, grille 73 ms
+  ✓  40 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 03-version (24.2s)
+ouverture : navigation 1500 ms, accueil 567 ms, toucher 295 ms, grille 33 ms
+  ✓  43 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 06-un-mot (23.2s)
+ouverture : navigation 1414 ms, accueil 886 ms, toucher 206 ms, grille 25 ms
+  ✓  44 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 07-photos (28.9s)
+  ✓  45 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 07-je-montre (15.3s)
+ouverture : navigation 1823 ms, accueil 767 ms, toucher 493 ms, grille 59 ms
+ouverture : navigation 1724 ms, accueil 619 ms, toucher 479 ms, grille 61 ms
+  ✓  41 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 04-voix (58.2s)
+ouverture : navigation 1991 ms, accueil 681 ms, toucher 158 ms, grille 29 ms
+  ✓  42 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 05-mots (55.9s)
+  ✓  46 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 08-jeu-de-sons (20.7s)
+ouverture : navigation 1791 ms, accueil 966 ms, toucher 192 ms, grille 28 ms
+ouverture : navigation 2107 ms, accueil 912 ms, toucher 288 ms, grille 40 ms
+  ✓  48 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 10-taille-2 (13.2s)
+ouverture : navigation 3009 ms, accueil 1032 ms, toucher 379 ms, grille 47 ms
+  ✓  49 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 10-taille-3 (18.3s)
+  ✓  50 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 10-taille-4 (17.3s)
+ouverture : navigation 3106 ms, accueil 905 ms, toucher 439 ms, grille 45 ms
+ouverture : navigation 2170 ms, accueil 496 ms, toucher 485 ms, grille 194 ms
+  ✓  51 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 10-taille-5 (19.6s)
+ouverture : navigation 2118 ms, accueil 763 ms, toucher 395 ms, grille 129 ms
+  ✓  47 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 09-parler (56.6s)
+  ✓  53 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 12-palier (19.9s)
+ouverture : navigation 1912 ms, accueil 787 ms, toucher 242 ms, grille 89 ms
+ouverture : navigation 2216 ms, accueil 735 ms, toucher 248 ms, grille 34 ms
+  ✓  52 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 11-grille (33.2s)
+ouverture : navigation 1640 ms, accueil 508 ms, toucher 252 ms, grille 30 ms
+  ✓  54 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 13-aide-images (27.0s)
+  ✓  55 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 14-2-images (17.1s)
+ouverture : navigation 1528 ms, accueil 440 ms, toucher 227 ms, grille 40 ms
+  ✓  56 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 14-4-images (19.0s)
+ouverture : navigation 1790 ms, accueil 1189 ms, toucher 378 ms, grille 82 ms
+ouverture : navigation 2013 ms, accueil 872 ms, toucher 470 ms, grille 218 ms
+  ✓  57 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 15-seance (19.4s)
+ouverture : navigation 1548 ms, accueil 409 ms, toucher 253 ms, grille 108 ms
+  ✓  59 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 17-raccourcis (26.5s)
+ouverture : navigation 1834 ms, accueil 393 ms, toucher 275 ms, grille 39 ms
+  ✓  61 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 19-routine (25.0s)
+  ✓  60 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 18-journee (38.3s)
+ouverture : navigation 1312 ms, accueil 646 ms, toucher 345 ms, grille 19 ms
+ouverture : navigation 1260 ms, accueil 429 ms, toucher 328 ms, grille 122 ms
+  ✓  58 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 16-atelier (47.7s)
+ouverture : navigation 1675 ms, accueil 500 ms, toucher 432 ms, grille 146 ms
+  ✓  62 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 20-cabinet (26.6s)
+ouverture : navigation 1741 ms, accueil 453 ms, toucher 403 ms, grille 45 ms
+  ✓  65 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 24-sauvegarde-cabinet (16.8s)
+  ✓  64 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 23-sauvegarde (25.3s)
+ouverture : navigation 1533 ms, accueil 694 ms, toucher 430 ms, grille 36 ms
+ouverture : navigation 1501 ms, accueil 622 ms, toucher 397 ms, grille 48 ms
+  ✓  66 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 25-langue (21.9s)
+ouverture : navigation 2054 ms, accueil 545 ms, toucher 369 ms, grille 160 ms
+  ✓  67 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 26-darija (15.8s)
+ouverture : navigation 2411 ms, accueil 545 ms, toucher 584 ms, grille 176 ms
+  ✓  68 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 27-famille-partage (21.1s)
+ouverture : navigation 1688 ms, accueil 681 ms, toucher 253 ms, grille 32 ms
+  ✓  69 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 28-ecran-enfant (19.5s)
+ouverture : navigation 1714 ms, accueil 615 ms, toucher 484 ms, grille 151 ms
+ouverture : navigation 1845 ms, accueil 667 ms, toucher 508 ms, grille 66 ms
+  ✓  70 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 30-verre (36.9s)
+  ✓  71 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 31-promenade (29.0s)
+  ✓  72 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 32-puzzle (25.0s)
+ouverture : navigation 2136 ms, accueil 574 ms, toucher 264 ms, grille 24 ms
+ouverture : navigation 2148 ms, accueil 705 ms, toucher 365 ms, grille 83 ms
+  ✓  63 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 21-plan (1.5m)
+  ✓  73 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 33-grand-eau (15.6s)
+  ✓  74 [grand] › tools/controle-guide-ortho/ecrans.spec.mjs:246:3 › 34-grand-promenade (18.3s)
+
+  74 passed (7.0m)

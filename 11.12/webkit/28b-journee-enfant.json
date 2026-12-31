@@ -1,0 +1,29 @@
+{
+ "boites": {},
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Toilettes",
+  "button: ⏸️ Pause",
+  "button: 🤝 Aide",
+  "button: Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir",
+  "h2: Ma journée",
+  "button: Aller aux toilettes",
+  "button: Cocher",
+  "button: Faire les ablutions et la prière Après",
+  "button: Cocher",
+  "button: Faire le lit Après",
+  "button: Cocher",
+  "button: Prendre le petit-déjeuner Après",
+  "button: Cocher",
+  "button: S’habiller Après",
+  "button: Cocher",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions"
+ ]
+}

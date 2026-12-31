@@ -1,0 +1,43 @@
+{
+ "boites": {
+  "ajouter": {
+   "x": 34,
+   "y": 500.203125,
+   "width": 322,
+   "height": 64
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: 👁 Visible",
+  "button: 🗑",
+  "label: Image",
+  "label: Français",
+  "label: Darija (lettres latines)",
+  "label: Darija (lettres arabes)",
+  "label: Durée (min)",
+  "label: 👆 petites étapes",
+  "button: 🎙️ Voix FR",
+  "button: 🎙️ Voix Darija",
+  "button: ➕ Ajouter une étape",
+  "summary: ⏳ Autres activités de la journée (sablier, repas, classe, toilettes)",
+  "button: ",
+  "button: ",
+  "button: ",
+  "button: ",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

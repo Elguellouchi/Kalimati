@@ -1,0 +1,62 @@
+{
+ "boites": {
+  "son": {
+   "x": 22,
+   "y": 260.6875,
+   "width": 346,
+   "height": 49
+  },
+  "grille": {
+   "x": 22,
+   "y": 321.6875,
+   "width": 346,
+   "height": 231.671875
+  },
+  "revoir": {
+   "x": 22,
+   "y": 638.03125,
+   "width": 346,
+   "height": 49
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: ➕ Encore",
+  "button: 🤝 Aide-moi",
+  "button: 🚪 Ouvrir",
+  "button: ✋ Fini",
+  "button: 🙋 Je veux",
+  "button: 👎 Non",
+  "button: 👀 Regarder",
+  "button: 🫴 Donner",
+  "button: 🐘 Grand",
+  "button: 📥 Dans",
+  "label: Son à travailler",
+  "select: /p/",
+  "label: Place du son",
+  "select: Au début du mot",
+  "label: Fois par semaine",
+  "select: 3",
+  "label: Minutes",
+  "select: 5",
+  "label: Refaire le point",
+  "select: Fixé au 28/01",
+  "h4: Objectifs de la période",
+  "label: Choisir un objectif",
+  "label: À quelle fréquence ?",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

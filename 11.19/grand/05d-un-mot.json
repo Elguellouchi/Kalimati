@@ -1,0 +1,62 @@
+{
+ "boites": {
+  "fenetre": {
+   "x": 19,
+   "y": 139.796875,
+   "width": 352,
+   "height": 564.40625
+  },
+  "champ": {
+   "x": 39,
+   "y": 223.6875,
+   "width": 312,
+   "height": 75.1875
+  },
+  "nom": {
+   "x": 39,
+   "y": 200.796875,
+   "width": 312,
+   "height": 18.890625
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: 🌱 0",
+  "button: ◀ Palier précédent",
+  "select: 🎚️ Palier",
+  "button: Palier suivant ▶",
+  "button: 👩‍⚕️ Psychologue / Thérapeute",
+  "button: 👨‍👧 Papa / Maman",
+  "button: 👩‍🏫 Enseignant(e)",
+  "button: 🗣️ Orthophoniste",
+  "button: 🧩 Cabinet",
+  "button: 🏠 Maison",
+  "button: 🏫 École",
+  "button: 🔊",
+  "button: 🎙️",
+  "button: ?",
+  "button: ",
+  "button: 👆",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès",
+  "h2: 🎙️ Votre voix et vos mots",
+  "label: Le mot dit après la bonne réponse",
+  "textarea: Le mot dit après la bonne réponse",
+  "button: 🎙️ Enregistrer ma voix",
+  "button: ▶ Écouter",
+  "button: ✏️ Montre-moi qui écoute.",
+  "button: Terminé"
+ ]
+}

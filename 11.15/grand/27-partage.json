@@ -1,0 +1,57 @@
+{
+ "boites": {
+  "ortho": {
+   "x": 158.984375,
+   "y": 290.140625,
+   "width": 145.796875,
+   "height": 44
+  },
+  "preparer": {
+   "x": 22,
+   "y": 823.546875,
+   "width": 178.515625,
+   "height": 64
+  },
+  "code": {
+   "x": 22,
+   "y": 678.359375,
+   "width": 346,
+   "height": 44
+  }
+ },
+ "codes": [
+  {
+   "x": 22,
+   "y": 534.796875,
+   "width": 258.421875,
+   "height": 44,
+   "champ": true
+  }
+ ],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: ",
+  "button: Exporter les essais (CSV pour la psychologue)",
+  "h3: 🩺 Partage avec le thérapeute (fiche pseudonymisée)",
+  "button: 🧠 Psychologue",
+  "button: 🗣️ Orthophoniste",
+  "button: 👥 Les deux",
+  "label: Joindre la liste des mots les plus dits",
+  "button: 📋 Copier",
+  "label: Code du dossier de votre enfant (donné par le thérapeute)",
+  "summary: 🔒 Ce que contient la fiche — et ce qui ne part jamais",
+  "button: 📦 Préparer la fiche",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

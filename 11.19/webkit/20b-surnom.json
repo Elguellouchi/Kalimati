@@ -1,0 +1,55 @@
+{
+ "boites": {
+  "surnom": {
+   "x": 22,
+   "y": 340.203125,
+   "width": 225,
+   "height": 44
+  },
+  "creer": {
+   "x": 22,
+   "y": 444.203125,
+   "width": 148,
+   "height": 64
+  },
+  "code": {
+   "x": 22,
+   "y": 392.203125,
+   "width": 225,
+   "height": 44
+  }
+ },
+ "codes": [
+  {
+   "x": 78,
+   "y": 246.1875,
+   "width": 74,
+   "height": 18
+  }
+ ],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "h2: Espace orthophoniste",
+  "button: Fermer l’espace clinique",
+  "button: 🧠 Espace Psy",
+  "button: 🗣️ Espace orthophoniste",
+  "h3: ➕ Nouveau dossier",
+  "button: Créer le dossier",
+  "h3: Aucun dossier pour l’instant",
+  "button: + Créer un dossier KALI-…",
+  "button: Importer une fiche Kalimati",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

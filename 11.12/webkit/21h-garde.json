@@ -1,0 +1,41 @@
+{
+ "boites": {
+  "garder": {
+   "x": 22,
+   "y": 507.1875,
+   "width": 139.34375,
+   "height": 44.25
+  },
+  "statut": {
+   "x": 22,
+   "y": 478.296875,
+   "width": 346,
+   "height": 18.890625
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: Épingler",
+  "button: Épingler",
+  "button: Épingler",
+  "button: Épingler",
+  "button: Épingler",
+  "button: Épingler",
+  "button: Épingler",
+  "button: Garder ce plan",
+  "button: Envoyer un plan à la famille",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

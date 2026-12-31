@@ -1,0 +1,57 @@
+{
+ "boites": {
+  "fenetre": {
+   "x": 19,
+   "y": 126,
+   "width": 352,
+   "height": 592
+  },
+  "camera": {
+   "x": 39,
+   "y": 333,
+   "width": 312,
+   "height": 64
+  },
+  "galerie": {
+   "x": 39,
+   "y": 481,
+   "width": 312,
+   "height": 64
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: 🏠 Accueil",
+  "button: ← Retour",
+  "h2: 📸 Nos vraies photos",
+  "button: 🎨 Télécharger tous les pictogrammes ARASAAC manquants en 1 clic",
+  "h3: 😊 Les émotions",
+  "button: Content",
+  "button: Triste",
+  "button: En colère",
+  "button: J'ai peur",
+  "button: z z Fatigué",
+  "button: Calme",
+  "button: J'ai mal",
+  "button: ⭐ ⭐ Fier",
+  "h3: 🌟 Le compagnon de l’app",
+  "button: Le compagnon",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès",
+  "h2: 📷 Photo : Triste",
+  "label: 📸 Prendre une photo maintenant",
+  "label: 🤳 Photo du visage (caméra avant)",
+  "label: 🖼️ Choisir une photo dans la galerie",
+  "summary: 🎨 Chercher une image ARASAAC",
+  "button: ",
+  "button: Fermer"
+ ]
+}

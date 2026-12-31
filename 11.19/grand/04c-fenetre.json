@@ -1,0 +1,80 @@
+{
+ "boites": {
+  "fenetre": {
+   "x": 19,
+   "y": 162.34375,
+   "width": 352,
+   "height": 519.3125
+  },
+  "enregistrer": {
+   "x": 39,
+   "y": 361.671875,
+   "width": 202.1875,
+   "height": 64
+  },
+  "ecouter": {
+   "x": 249.1875,
+   "y": 361.671875,
+   "width": 101.8125,
+   "height": 64
+  },
+  "champ": {
+   "x": 39,
+   "y": 246.234375,
+   "width": 312,
+   "height": 75.1875
+  },
+  "autres": {
+   "x": 39,
+   "y": 439.671875,
+   "width": 312,
+   "height": 90.890625
+  },
+  "termine": {
+   "x": 39,
+   "y": 597.65625,
+   "width": 312,
+   "height": 64
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: 🌱 0",
+  "button: ◀ Palier précédent",
+  "select: 🎚️ Palier",
+  "button: Palier suivant ▶",
+  "button: 👩‍⚕️ Psychologue / Thérapeute",
+  "button: 👨‍👧 Papa / Maman",
+  "button: 👩‍🏫 Enseignant(e)",
+  "button: 🗣️ Orthophoniste",
+  "button: 🧩 Cabinet",
+  "button: 🏠 Maison",
+  "button: 🏫 École",
+  "button: 🔊",
+  "button: 🎙️",
+  "button: ?",
+  "button: ",
+  "button: 👆",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès",
+  "h2: 🎙️ Votre voix et vos mots",
+  "label: La phrase du jeu",
+  "textarea: La phrase du jeu",
+  "button: 🎙️ Enregistrer ma voix",
+  "button: ▶ Écouter",
+  "button: écoute",
+  "button: Terminé"
+ ]
+}

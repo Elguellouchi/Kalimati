@@ -1,0 +1,33 @@
+{
+ "boites": {
+  "ligne": {
+   "x": 10,
+   "y": 570.765625,
+   "width": 370,
+   "height": 61.890625
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: ＋ Noter",
+  "button: Bonjour Renard ! Qu’est-ce qu’on fait aujourd’hui ?",
+  "button: Parler Mes cartes et ma voix",
+  "button: Jeux Les jeux pour apprendre",
+  "button: Ma journée Ma routine du matin et du soir",
+  "button: Émotions Content, triste, fâché…",
+  "button: Réglages et suivi · Sauvegardé aujourd’hui",
+  "button: Espace thérapeute · cabinet de plusieurs enfants",
+  "button: Profil de cet appareil : Parent ou famille · Changer",
+  "button: Mes ateliers Ma séance de 15 minutes et des jeux calmes",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

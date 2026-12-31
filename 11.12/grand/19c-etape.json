@@ -1,0 +1,83 @@
+{
+ "boites": {
+  "haut": {
+   "x": 189.171875,
+   "y": 278.375,
+   "width": 31.15625,
+   "height": 44
+  },
+  "bas": {
+   "x": 228.328125,
+   "y": 278.375,
+   "width": 31.15625,
+   "height": 44
+  },
+  "visible": {
+   "x": 46,
+   "y": 330.375,
+   "width": 77.359375,
+   "height": 44
+  },
+  "voix": {
+   "x": 46,
+   "y": 808.828125,
+   "width": 84.90625,
+   "height": 44
+  },
+  "voixDr": {
+   "x": 138.90625,
+   "y": 808.828125,
+   "width": 104.53125,
+   "height": 44
+  },
+  "photo": {
+   "x": 81.28125,
+   "y": 230.375,
+   "width": 44,
+   "height": 44
+  },
+  "remplacer": {
+   "x": 46,
+   "y": 278.375,
+   "width": 135.171875,
+   "height": 44
+  },
+  "etape": {
+   "x": 34,
+   "y": 200.375,
+   "width": 322,
+   "height": 664.453125
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: 🎙️ Ma voix étape par étape (FR)",
+  "button: 🎙️ Étape par étape (darija)",
+  "button: 🔄 Remplacer par…",
+  "button: ↑",
+  "button: ↓",
+  "button: 👁 Visible",
+  "button: 🗑",
+  "label: Image",
+  "label: Français",
+  "label: Darija (lettres latines)",
+  "label: Darija (lettres arabes)",
+  "label: Durée (min)",
+  "label: 👆 petites étapes",
+  "button: 🎙️ Voix FR",
+  "button: 🎙️ Voix Darija",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

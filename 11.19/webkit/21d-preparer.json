@@ -1,0 +1,41 @@
+{
+ "boites": {
+  "preparer": {
+   "x": 22,
+   "y": 591.671875,
+   "width": 346,
+   "height": 44
+  },
+  "envoyer": {
+   "x": 22,
+   "y": 653.671875,
+   "width": 346,
+   "height": 44
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "h3: Derniers objectifs atteints",
+  "h3: À regarder ensemble",
+  "h3: Type d’aide",
+  "h3: Carnet des 28 derniers jours",
+  "h3: Autonomie",
+  "button: Exporter la fiche pseudonymisée",
+  "button: 📤 Préparer le plan pour la famille",
+  "button: Envoyer un plan à la famille",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

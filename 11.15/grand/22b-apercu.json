@@ -1,0 +1,40 @@
+{
+ "boites": {
+  "appliquer": {
+   "x": 38,
+   "y": 620.125,
+   "width": 103.28125,
+   "height": 44.25
+  },
+  "non": {
+   "x": 149.28125,
+   "y": 620.25,
+   "width": 100.703125,
+   "height": 44
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: Carnet du jour",
+  "button: Régler les objectifs de la période",
+  "button: Fiches conseils",
+  "button: J’ai reçu un plan",
+  "h4: Plan reçu",
+  "button: Appliquer",
+  "button: Non merci",
+  "summary: Grille et cartes Taille, ordre, mots, photos, voix",
+  "label: Taille Très grandes Grandes Moyennes Petites",
+  "select: Moyennes",
+  "button: Remettre en ordre automatique",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "boites": {
+  "cadenas": {
+   "x": 322,
+   "y": 89,
+   "width": 56,
+   "height": 56
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Toilettes",
+  "button: ⏸️ Pause",
+  "button: 🤝 Aide",
+  "button: Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir",
+  "button: Bonjour Renard ! Qu’est-ce qu’on fait aujourd’hui ?",
+  "button: Parler Mes cartes et ma voix",
+  "button: Jeux Les jeux pour apprendre",
+  "button: Ma journée Ma routine du matin et du soir",
+  "button: Émotions Content, triste, fâché…",
+  "button: Maintenant : Aller aux toilettes 7 étapes · puis faire les ablutions et la prière ›",
+  "button: Espace adulte · progrès et réglages",
+  "button: Mes ateliers Ma séance de 15 minutes et des jeux calmes",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions"
+ ]
+}

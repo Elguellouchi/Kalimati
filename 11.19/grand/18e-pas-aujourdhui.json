@@ -1,0 +1,46 @@
+{
+ "boites": {
+  "rang": {
+   "x": 46,
+   "y": 250.0625,
+   "width": 328,
+   "height": 173.890625
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Sortie au parc / jardin Après 🔄 Au lieu de : S’habiller",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Ranger sa chambre Après Annulé",
+  "button: ↩ Rétablir",
+  "button: ↩",
+  "button: Promenade au bord de la mer Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Jouer avec mon frère ou ma sœur Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Déjeuner en famille Après",
+  "button: Cocher",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

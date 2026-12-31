@@ -1,0 +1,44 @@
+{
+ "boites": {},
+ "codes": [
+  {
+   "x": 277,
+   "y": 599.5,
+   "width": 38.6875,
+   "height": 19
+  },
+  {
+   "x": 41,
+   "y": 618.921875,
+   "width": 39,
+   "height": 19
+  }
+ ],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Tout effacer",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "h2: Progrès de Renard",
+  "button: Exporter les essais en CSV",
+  "button: Résumé 60 s",
+  "button: Vue d’ensemble",
+  "button: Objectifs",
+  "button: Mots dits",
+  "button: Lexique",
+  "h3: Résumé pour le rendez-vous",
+  "label: Afficher le prénom sur la feuille",
+  "button: Imprimer ou enregistrer en PDF",
+  "h2: Résumé pour le rendez-vous",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

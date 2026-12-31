@@ -1,0 +1,52 @@
+{
+ "boites": {
+  "cadenas": {
+   "x": 131.15625,
+   "y": 58,
+   "width": 44,
+   "height": 44
+  },
+  "reglages": {
+   "x": 12,
+   "y": 8,
+   "width": 145.34375,
+   "height": 44
+  },
+  "progres": {
+   "x": 326.328125,
+   "y": 777.328125,
+   "width": 55.65625,
+   "height": 60.671875
+  },
+  "espaceOrtho": {
+   "x": 10,
+   "y": 985.4375,
+   "width": 370,
+   "height": 61.890625
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: ＋ Noter",
+  "h2: Espace orthophoniste",
+  "button: Mon cabinet · plusieurs enfants",
+  "button: Ateliers guidés",
+  "button: La grille de l’enfant",
+  "button: Résumé pour le rendez-vous",
+  "button: Bonjour Renard ! Qu’est-ce qu’on fait aujourd’hui ?",
+  "button: Parler Mes cartes et ma voix",
+  "button: Jeux Les jeux pour apprendre",
+  "button: Ma journée Ma routine du matin et du soir",
+  "button: Émotions Content, triste, fâché…",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

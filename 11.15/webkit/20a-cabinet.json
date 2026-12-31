@@ -1,0 +1,34 @@
+{
+ "boites": {
+  "creer": {
+   "x": 10,
+   "y": 555.578125,
+   "width": 370,
+   "height": 50
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "h2: Espace orthophoniste",
+  "button: Fermer l’espace clinique",
+  "button: 🧠 Espace Psy",
+  "button: 🗣️ Espace orthophoniste",
+  "h3: Aucun dossier pour l’instant",
+  "button: + Créer un dossier KALI-…",
+  "button: Importer une fiche Kalimati",
+  "h3: ☁️ Espace Pro Cloud (orthophonistes, pédopsychiatres, psychologues)",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

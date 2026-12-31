@@ -1,0 +1,60 @@
+{
+ "boites": {
+  "un": {
+   "x": 10,
+   "y": 360.28125,
+   "width": 81.234375,
+   "height": 44
+  },
+  "trois": {
+   "x": 199.53125,
+   "y": 360.28125,
+   "width": 132.28125,
+   "height": 44
+  },
+  "quatre": {
+   "x": 10,
+   "y": 412.28125,
+   "width": 120.84375,
+   "height": 44
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: Nour la petite loutre « Bonjour ! Montre-moi ce que tu veux. » Salam ! Werrini chnou bghiti. · 🔊 Touche Nour pour écouter",
+  "button: 👩‍⚕️ Psychologue / Thérapeute",
+  "button: 👨‍👧 Papa / Maman",
+  "button: 👩‍🏫 Enseignant(e)",
+  "button: 🗣️ Orthophoniste",
+  "button: 🧩 Cabinet",
+  "button: 🏠 Maison",
+  "button: 🏫 École",
+  "button: 🎈 Parcours",
+  "button: 🎭 Masque",
+  "button: 🗣️ Articulation",
+  "button: 🧱 Phrases",
+  "button: 🤝 Situations",
+  "button: 👂 Sons",
+  "button: ① Un mot",
+  "button: ② Qui + fait",
+  "button: ③ Qui + fait + quoi",
+  "button: ④ Phrase longue",
+  "button: 🔊",
+  "button: 😋 mange",
+  "button: 🧒 Renard",
+  "button: 🍎 la pomme",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

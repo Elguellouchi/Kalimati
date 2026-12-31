@@ -1,0 +1,56 @@
+{
+ "boites": {
+  "mots": {
+   "x": 22,
+   "y": 243.90625,
+   "width": 346,
+   "height": 276.890625
+  },
+  "choisis": {
+   "x": 22,
+   "y": 268.796875,
+   "width": 346,
+   "height": 44
+  },
+  "chercher": {
+   "x": 22,
+   "y": 320.796875,
+   "width": 346,
+   "height": 44
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: Exporter la fiche pseudonymisée",
+  "button: 📤 Préparer le plan pour la famille",
+  "h4: 🗣️ Exercice à la maison",
+  "button: ➕ Encore",
+  "button: 🤝 Aide-moi",
+  "button: 🚪 Ouvrir",
+  "button: ✋ Fini",
+  "button: 🙋 Je veux",
+  "button: 👎 Non",
+  "button: 👀 Regarder",
+  "button: 🫴 Donner",
+  "button: 🐘 Grand",
+  "button: 📥 Dans",
+  "label: Son à travailler",
+  "select: Aucun",
+  "label: Refaire le point",
+  "select: Sans date",
+  "h4: Objectifs de la période",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

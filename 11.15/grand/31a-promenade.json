@@ -1,0 +1,58 @@
+{
+ "boites": {
+  "rang": {
+   "x": 46,
+   "y": 250.765625,
+   "width": 328,
+   "height": 173.890625
+  },
+  "remplacer": {
+   "x": 61.5,
+   "y": 369.15625,
+   "width": 103.96875,
+   "height": 44
+  },
+  "pas": {
+   "x": 173.46875,
+   "y": 369.15625,
+   "width": 131.71875,
+   "height": 44
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Ranger sa chambre Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Promenade au bord de la mer Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Jouer avec mon frère ou ma sœur Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Déjeuner en famille Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: 💅 Couper ses ongles et soins Après",
+  "button: Cocher",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

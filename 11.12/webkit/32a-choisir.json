@@ -1,0 +1,74 @@
+{
+ "boites": {
+  "fenetre": {
+   "x": 19,
+   "y": 33.765625,
+   "width": 352,
+   "height": 776.46875
+  },
+  "aujourdhui": {
+   "x": 37,
+   "y": 183.625,
+   "width": 316,
+   "height": 44
+  },
+  "toujours": {
+   "x": 37,
+   "y": 227.625,
+   "width": 316,
+   "height": 44
+  },
+  "puzzle": {
+   "x": 200,
+   "y": 357.75,
+   "width": 155,
+   "height": 152.25
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: S’habiller Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Ranger sa chambre Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Promenade au bord de la mer Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Jouer avec mon frère ou ma sœur Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Déjeuner en famille Après",
+  "button: 🔄 Remplacer",
+  "button: 🙈 Pas aujourd’hui",
+  "button: Cocher",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès",
+  "h3: 🔄 Remplacer « Promenade au bord de la mer »",
+  "button: 📅 Juste pour aujourd’hui",
+  "button: 📌 Toujours dans cette routine",
+  "h4: 1. Choisir une activité prête en 1 clic :",
+  "button: 🌳 Sortie au parc / jardin",
+  "button: 🧩 Jeu calme / Puzzle à la maison",
+  "button: 🎨 Dessin, peinture et coloriage",
+  "button: 👩‍🍳 Faire un gâteau / pâtisserie en famille",
+  "button: 🧕 Visite chez les grands-parents / famille",
+  "button: 🛒 Courses au supermarché (Marjane)"
+ ]
+}

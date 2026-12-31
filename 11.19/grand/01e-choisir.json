@@ -1,0 +1,28 @@
+{
+ "boites": {
+  "ortho": {
+   "x": 10,
+   "y": 284.78125,
+   "width": 370,
+   "height": 62
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "h2: Changer le profil de cet appareil",
+  "button: Parent ou famille La grille de mon enfant, à la maison",
+  "button: Orthophoniste Ateliers guidés, cabinet de plusieurs enfants",
+  "button: Pédopsychiatre ou psychologue Fiches de suivi des familles, bilans",
+  "button: AVS, enseignant ou éducateur La grille de l’enfant en classe, la journée",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

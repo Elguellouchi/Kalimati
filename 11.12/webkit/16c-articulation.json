@@ -1,0 +1,74 @@
+{
+ "boites": {
+  "choix": {
+   "x": 10,
+   "y": 230.28125,
+   "width": 370,
+   "height": 256
+  },
+  "sons": {
+   "x": 10,
+   "y": 230.28125,
+   "width": 370,
+   "height": 96
+  },
+  "longueur": {
+   "x": 10,
+   "y": 336.28125,
+   "width": 370,
+   "height": 44
+  },
+  "aide": {
+   "x": 10,
+   "y": 390.28125,
+   "width": 370,
+   "height": 96
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Dire la phrase",
+  "button: Effacer le dernier mot",
+  "button: FR",
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: 👩‍🏫 Enseignant(e)",
+  "button: 🗣️ Orthophoniste",
+  "button: 🧩 Cabinet",
+  "button: 🏠 Maison",
+  "button: 🏫 École",
+  "button: 🎈 Parcours",
+  "button: 🎭 Masque",
+  "button: 🗣️ Articulation",
+  "button: 🧱 Phrases",
+  "button: 🤝 Situations",
+  "button: 👂 Sons",
+  "button: /p/",
+  "button: /b/",
+  "button: /m/",
+  "button: /t/",
+  "button: /k/",
+  "button: /ʃ/",
+  "button: /s/",
+  "button: /r/",
+  "button: /l/",
+  "button: Syllabe",
+  "button: Mot court",
+  "button: Mot long",
+  "button: ① Ensemble, lentement",
+  "button: ② Je répète tout de suite",
+  "button: ③ Je répète après 3 s",
+  "button: ④ Je dis sans aide",
+  "button: ▶ Modèle",
+  "button: ⏭ Autre mot",
+  "label: Enregistrer sa voix (reste dans le téléphone)",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "boites": {
+  "case": {
+   "x": 25,
+   "y": 347.265625,
+   "width": 340,
+   "height": 31.265625
+  },
+  "sauvegarder": {
+   "x": 25,
+   "y": 234.171875,
+   "width": 340,
+   "height": 44
+  }
+ },
+ "codes": [],
+ "boutons": [
+  "button: Réglages parent",
+  "button: Toilettes 0/4",
+  "button: Mode parent ouvert : toucher pour verrouiller",
+  "button: Sauvegarde · aujourd’hui",
+  "button: ⏸ Pause",
+  "button: 🖨️ Imprimer mes réglages",
+  "summary: ♿ Contacteurs : défilement automatique",
+  "label: ",
+  "label: ",
+  "select: 1 contacteur — Espace ou Entrée choisit",
+  "label: ",
+  "select: Confort — 2,5 s",
+  "label: ",
+  "button: ",
+  "summary: Sauvegarde et restauration Sauvegardé aujourd’hui.",
+  "button: 💾 Sauvegarder",
+  "label: Ajouter aussi les photos et les voix",
+  "label: Chiffrer la sauvegarde par mot de passe",
+  "label: Inclure le journal des mots",
+  "label: 📂 Restaurer",
+  "summary: Partage Grille de mots : lien, QR, fichier",
+  "button: 🌍 Exporter la grille (.obf)",
+  "button: 🗂️ Exporter avec les images (.obz)",
+  "label: 📥 📥 Importer une grille (format ouvert)",
+  "button: 🔗 Partager la grille",
+  "button: Accueil",
+  "button: Parler",
+  "button: Jeux",
+  "button: Ma journée",
+  "button: Émotions",
+  "button: Progrès"
+ ]
+}
