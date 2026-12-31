@@ -377,6 +377,19 @@ await essai('D', 'une famille qui avait atteint F.3 le garde, avec sa date, sans
   r = (await evaluateAll()).results.get('F.3'); assert.deepEqual([r.status, r.day, Boolean(r.aConsolider)], ['done', jourA(30), false], 'la date écrite ne change pas');
 });
 
+await essai('D', 'la date de F.3 est le vrai premier jour, d’où que vienne la famille, même si l’enfant s’est tu hier ; écrite, elle ne change plus', async () => {
+  const { evaluateAll } = await M('modules/spaces.js'); const { ATTEINTS_KEY } = await M('modules/objectifs-atteints.js'); const { buildBrief } = await M('modules/brief-data.js'); const jourA = (n) => jourDe(Date.now() - n * JOUR);
+  const oui = unSon; const non = ancienSilence; const le = (n, ...suite) => suite.map((f) => f({ ts: Date.now() - n * JOUR })); // cinq sons en huit échanges il y a 40 jours : la règle d'avant (dix échanges) disait non
+  const histoires = { 'puis dix silences': [...le(40, oui, non, oui, non, oui, non, oui, oui), ...le(39, ...Array(10).fill(non))], 'puis cinq sons sur dix, dix jours plus tard : la règle d’avant disait oui ce jour-là': [...le(40, oui, non, oui, non, oui, non, oui, oui), ...le(39, ...Array(8).fill(non)), ...le(30, ...Array(5).fill([oui, non]).flat())] };
+  for (const [nom, debut] of Object.entries(histoires)) for (const dernier of [null, 1, 0]) for (const [version, regle] of [['de la 11.12, sans aucune date', null], ['de la 11.19, jours déjà examinés jusqu’à avant-hier', 2], ['de la 11.19, jours déjà examinés jusqu’à hier', 1]]) {
+    await vider(); const notes = [...debut, ...(dernier === null ? [] : le(dernier, non))]; await garder(notes);
+    if (regle) await db.setSetting(ATTEINTS_KEY, { v: 1, depuis: Date.now() - 100 * JOUR, vus: 0, jour: jourA(regle), lus: notes.filter((t) => t.day < jourA(regle)).length, atteints: {} });
+    const { results, all } = await evaluateAll(); const dire = `${nom} ; ${dernier === null ? 'rien depuis' : `un silence il y a ${dernier} jour`} ; ${version}`; assert.deepEqual([results.get('F.3').status, results.get('F.3').day], ['done', jourA(40)], dire);
+    assert.deepEqual(buildBrief({ trials: all, day: jourA(0), goalResults: results, evaluate }).milestones, [{ goalId: 'F.3', day: jourA(40) }], `${dire} : le résumé dit la même date`);
+    await garder(le(50, oui, oui, oui, oui, oui)); assert.equal((await evaluateAll()).results.get('F.3').day, jourA(40), `${dire} : une date écrite ne change pas, même si des échanges plus vieux arrivent`);
+  }
+});
+
 await essai('D', 'la phrase de l’adulte est vraie, et existe en français, en arabe et en darija dans les deux écritures', async () => {
   const L = Array.from({ length: 3 }, () => [silence(), unSon(), silence()]).flat(); const { detail } = juger(L); assert.equal(detail, 'Meilleure suite : 3/9 échanges avec un son (but 5/10)');
   assert.equal(juger([...Array.from({ length: 30 }, () => silence()), ...L]).detail, 'Meilleure suite : 3/10 échanges avec un son (but 5/10)');
