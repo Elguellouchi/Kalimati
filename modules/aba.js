@@ -16,6 +16,7 @@ import { pickContent } from './contenu-arabe.js'; // Lot AE
 // v10.9 (lot A) : mode calme, délai d'aide et nombre de choix rangés dans le profil ; réussite « avec aide » notée.
 import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from './widgets.js';
 import { LOG_TYPES, logDiagnostic, setDiagnosticForbiddenNames } from './error-log.js';
+import { donneUneEtoile } from './essais-comptes.js';
 import { consumeBoardMeta, observeRecordedTrial, sessionMeta, cleanTargetId, refreshTrialSwitches, syncSessionLength, rebuildTarget } from './choice-trial.js';
 // Lot X (L X-05) : cotation détaillée par défaut pour les profils professionnels de l'appareil.
 import { readUsageProfile } from './profile-data.js';
@@ -313,8 +314,8 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
     notes.push(essai);
     undo.disabled = false;
     await refresh();
-    // v9.9 : réussite autonome = une étoile pour l'enfant.
-    if (finalResult === 'plus') addStar();
+    // v9.9 : réussite autonome = une étoile pour l'enfant. 31/12/2026 : sauf dans les jeux du repas.
+    if (finalResult === 'plus' && donneUneEtoile(goalId)) addStar();
     // Lot AL (A14-05) : le jeu a déjà quitté l'écran (montée de niveau, retour) : il ne pose pas une autre question.
     if (onRated && panneau.isConnected !== false) onRated(finalResult, essai);
   });

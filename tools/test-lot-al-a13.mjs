@@ -439,10 +439,11 @@ await langue('fr');
   o.bouton(/^⏹$/).click(); verifier(!bouche.querySelector('.lit') && !o.vue.querySelector('.timer-clock').textContent, 'minuteur des dents : ⏹ éteint la zone et l’heure');
   o.quitter();
 
-  // Verre renversé : le verre et les étoiles repartent ensemble.
+  // Verre renversé : le verre se remplit, puis se vide de nouveau. 31/12/2026 : boire ne gagne plus rien (avant, ce contrôle attendait un jeton).
   o = ouvrir(autonomie.EXERCISES['V.3'], 'fr');
-  const verre = o.vue.querySelector('.glass'); verre.click(); verre.click(); o.bouton(/Renversé/).click(); for (let i = 0; i < 5; i += 1) verre.click();
-  verifier(/🏅/.test(o.vue.textContent), 'verre renversé puis fini : le jeton est gagné'); o.quitter();
+  const verre = o.vue.querySelector('.glass'); verre.click(); verre.click(); o.bouton(/Renversé/).click(); const eau = () => o.vue.querySelector('.water').style.height;
+  verifier(eau() === '100%', 'verre renversé : il se remplit'); for (let i = 0; i < 5; i += 1) verre.click();
+  verifier(eau() === '0%', 'cinq gorgées après : il est vide'); verifier(!/🏅|⭐/u.test(o.vue.textContent) && !o.vue.querySelector('.token-board'), 'verre fini : ni jeton ni étoile'); o.quitter();
 
   // Une observation : un toucher = une note ; « Annuler » l'enlève.
   for (const [id, m, re, n] of [['L.2', social, /🌟/, 1], ['P.1', social, /Confirmer/, 1], ['X.1', autonomie, /🌟/, 1], ['X.3', autonomie, /🌟/, 2]]) {
