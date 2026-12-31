@@ -169,6 +169,9 @@ await essai('A', '« Nos vraies photos » : sans photo, pas de case bisou ; avec
     const titre = page.querySelectorAll('h3').find((x) => /Consignes et gestes/.test(x.textContent)); const groupe = titre.closest('.card-box'); groupe.querySelectorAll('button').find((b) => /ARASAAC ici/.test(b.textContent)).click();
     await fini(); assert.ok(cherches.length >= 20 && cherches.some((u) => /genoux/i.test(u)), `les autres gestes sont cherchés (${cherches.length})`); page.querySelectorAll('button').find((b) => /en 1 clic/.test(b.textContent)).click(); await fini(); assert.ok(cherches.length > 60, `tout est cherché (${cherches.length})`);
     assert.deepEqual(cherches.filter((u) => /bisou/i.test(u)), [], 'jamais « Envoyer un bisou »');
+    // La photo enlevée PENDANT « tout télécharger » : la liste était déjà faite, avec le bisou dedans.
+    await visuals.setVisual(CLE_BISOU, photo, { label: GESTE_RETIRE }); cherches.length = 0; const enCours = globalThis.fetch; globalThis.fetch = async (url) => { if (cherches.length === 3) await visuals.clearVisual(CLE_BISOU); return enCours(url); };
+    page.querySelectorAll('button').find((b) => /en 1 clic/.test(b.textContent)).click(); await fini(); assert.ok(cherches.length > 60, `tout est cherché (${cherches.length})`); assert.ok(!(await db.getAllVisualOverrides()).some((o) => o.key === CLE_BISOU), 'la photo est bien partie en route'); assert.deepEqual(cherches.filter((u) => /bisou/i.test(u)), [], 'la photo enlevée pendant le téléchargement : pas d’image cherchée à sa place');
   } finally { globalThis.fetch = vraiFetch; await reseau.setTeamMode(false); }
   assert.ok(!caseBisou(), 'la case ne revient pas');
 });

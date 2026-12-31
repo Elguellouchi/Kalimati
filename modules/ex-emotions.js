@@ -235,7 +235,7 @@ export function emotionStudio(ctx) {
 const uniqueByKey = (items) => [...new Map(items.map((i) => [keyFor(i), i])).values()];
 const caseGeste = (g) => ({ emoji: g.emoji, label: g.fr });
 // 31/12/2026, sécurité de l'enfant : un geste retiré des jeux n'a plus de case ici, sauf si la famille y a mis une photo. Elle la voit et peut l'enlever.
-// `retire` : le bouton « pictogrammes » du groupe ne va jamais lui chercher une image, sinon la case reviendrait toute seule.
+// `retire` : les boutons « pictogrammes » (du groupe, et « en 1 clic ») ne vont jamais lui chercher une image, sinon la case reviendrait toute seule.
 const gestesAvecPhoto = () => TOUS_LES_GESTES.filter((g) => !GESTURE_SEQUENCE.includes(g)).map((g) => ({ ...caseGeste(g), retire: true })).filter((x) => hasPhoto(keyFor(x)));
 const aChercher = (items) => items.filter((x) => !x.retire);
 
@@ -291,7 +291,7 @@ export function photoGallery() {
   const fillAll = async (e) => {
     if (reseauCoupe(allStatus)) return;
     e.target.disabled = true;
-    const items = uniqueByKey(groups().filter((g) => g.arasaac).flatMap((g) => g.items));
+    const items = aChercher(uniqueByKey(groups().filter((g) => g.arasaac).flatMap((g) => g.items)));
     allStatus.textContent = `Téléchargement… (${items.length} images à vérifier)`;
     const done = await fillWithArasaac(items, (n) => { allStatus.textContent = `${n} pictogramme(s) ajouté(s)…`; });
     allStatus.textContent = done ? `${done} pictogramme(s) ajouté(s). Ils marchent aussi sans internet.` : 'Aucune image ajoutée (déjà faites, ou pas d’internet).';
