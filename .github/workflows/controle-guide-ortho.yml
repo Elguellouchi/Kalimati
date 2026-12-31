@@ -16,7 +16,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps webkit chromium
+      - run: npx playwright install --with-deps webkit
       - name: Photographier
         continue-on-error: true
         env: { DOSSIER: /tmp/out }

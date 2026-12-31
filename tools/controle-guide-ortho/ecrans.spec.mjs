@@ -22,7 +22,7 @@ const pret = async (page, { profil = null, nom = 'Renard', adulte = true, reglag
   if (graine) await page.evaluate(semerEspaces, {});
   await page.evaluate(async ([p, n, r, e]) => {
     const at = (x) => import(new URL(x, location.href).href); const [db, aba, pro, kids] = await Promise.all([at('db.js'), at('modules/aba.js'), at('modules/profile-data.js'), at('modules/child-profiles.js')]);
-    for (const [k, v] of Object.entries({ onboardingDone: true, twinLang: null, lastBackupAt: Date.now(), lastBackupContent: { at: Date.now(), medias: true, mediasAt: Date.now() }, ...r })) await db.setSetting(k, v);
+    for (const [k, v] of Object.entries({ onboardingDone: true, lang: 'fr', twinLang: null, lastBackupAt: Date.now(), lastBackupContent: { at: Date.now(), medias: true, mediasAt: Date.now() }, ...r })) await db.setSetting(k, v);
     await aba.saveProfile({ name: n, ...e }); kids.renameChild('main', n, '🦊'); if (p) pro.writeUsageProfile(p);
   }, [profil, nom, reglages, enfant]);
   await page.reload(); await page.locator(HOME_TILE_TALK).waitFor(); await page.waitForTimeout(600);
@@ -82,6 +82,9 @@ vue('01-cadenas', async (page, info) => {
   await cadenas(page); await page.waitForTimeout(400); await cap(page, info, '01b-cadenas-ouvert', { cadenas: page.locator('#lock'), reglages: page.locator('#pb-toggle'), progres: espace(page, 'Progrès'), espaceOrtho: page.locator('.home-therapist') });
   await page.evaluate(() => scrollTo(0, 0)); await amener(page, page.locator('.home-therapist'), 300); await cap(page, info, '01c-accueil-ortho', { espaceOrtho: page.locator('.home-therapist') });
 });
+vue('01-profil', async (page, info) => {
+  await pret(page); const l = page.locator('.profile-line'); await amener(page, l, 450); await cap(page, info, '01d-profil', { ligne: l }); await l.click(); await page.waitForTimeout(500); const o = page.locator('.profile-picker .profile-dest[data-profile="ortho"]'); await amener(page, page.locator('.profile-picker'), 200); await cap(page, info, '01e-choisir', { ortho: o }); await o.click(); await page.waitForTimeout(700); await cap(page, info, '01f-choisi');
+});
 vue('02-enfants', async (page, info) => {
   await pret(page); await page.evaluate(async () => { const k = await import(new URL('modules/child-profiles.js', location.href).href); k.addChild('Étoile', '⭐'); });
   await aller(page, 'Progrès'); await page.waitForTimeout(1200); const d = page.locator('.card-box').filter({ hasText: 'Enfants sur ce téléphone' }).last(); await d.waitFor(); if (await d.evaluate((e) => e.tagName === 'DETAILS' && !e.open)) await d.locator('summary').first().click();
@@ -94,7 +97,7 @@ vue('03-version', async (page, info) => {
 });
 vue('04-voix', async (page, info) => {
   await pret(page); await aller(page, 'Jeux'); await cap(page, info, '04a-jeux', { regarde: page.locator('.kid-tile').filter({ hasText: 'Je regarde' }), parcours: page.locator('.voice-path') });
-  await jeu(page, 'Je regarde', 'C.9', 'dort'); await amener(page, question(page), 330); await cap(page, info, '04b-jeu-micro', { micro: question(page).locator('.voix-btn'), hautparleur: question(page).locator('button', { hasText: '🔊' }), indice: page.locator('.voix-indice'), question: question(page), photo: page.locator('.exercise-body .photo-btn') });
+  await jeu(page, 'Je regarde', 'C.9'); await amener(page, question(page), 330); await cap(page, info, '04b-jeu-micro', { micro: question(page).locator('.voix-btn'), hautparleur: question(page).locator('button', { hasText: '🔊' }), indice: page.locator('.voix-indice'), question: question(page), photo: page.locator('.exercise-body .photo-btn') });
   const f = await ouvrirVoix(page); await cap(page, info, '04c-fenetre', { fenetre: f, enregistrer: b(f, /Enregistrer ma voix/), ecouter: b(f, /Écouter/), champ: f.locator('textarea'), autres: f.locator('.voix-autres'), termine: b(f, 'Terminé') });
   await b(f, /Enregistrer ma voix/).click(); await page.waitForTimeout(500); await cap(page, info, '04d-en-cours', { fenetre: f, arreter: b(f, /Arrêter/), etat: f.locator('.voix-etat') });
   await b(f, /Arrêter/).click(); await page.waitForTimeout(700); await cap(page, info, '04e-garde', { fenetre: f, ecouter: b(f, /Écouter/), refaire: b(f, /Refaire/), revenir: b(f, /Revenir/), etat: f.locator('.voix-etat'), termine: b(f, 'Terminé'), autres: f.locator('.voix-autres') });
@@ -102,8 +105,8 @@ vue('04-voix', async (page, info) => {
   await page.waitForTimeout(700); await b(f, /Effacer ma voix|Revenir/).click(); await page.waitForTimeout(500); if (await b(f, /Effacer ma voix/).count()) await b(f, /Effacer ma voix/).click(); await page.waitForTimeout(500); await cap(page, info, '04g-revenue', { fenetre: f });
 });
 vue('05-mots', async (page, info) => {
-  await pret(page); await jeu(page, 'Je regarde', 'C.9', 'dort'); await amener(page, question(page), 330); let f = await ouvrirVoix(page);
-  await f.locator('textarea').fill('Qui fait dodo ?'); await page.waitForTimeout(1300); await f.locator('h2').click(); await page.waitForTimeout(400); await cap(page, info, '05a-mes-mots', { fenetre: f, champ: f.locator('textarea'), etat: f.locator('.voix-etat'), avant: f.locator('.voix-avant'), termine: b(f, 'Terminé') });
+  await pret(page); await jeu(page, 'Je regarde', 'C.9'); await amener(page, question(page), 330); let f = await ouvrirVoix(page);
+  const avant = await f.locator('textarea').inputValue(); await f.locator('textarea').fill(avant.replace(/^Qui (.+?) ?\?$/, 'Montre-moi qui $1.')); appendFileSync(`${DOSSIER}/textes-${info.project.name}.txt`, `QUESTION ${avant}\n`); await page.waitForTimeout(1300); await f.locator('h2').click(); await page.waitForTimeout(400); await cap(page, info, '05a-mes-mots', { fenetre: f, champ: f.locator('textarea'), etat: f.locator('.voix-etat'), avant: f.locator('.voix-avant'), termine: b(f, 'Terminé') });
   await b(f, 'Terminé').click(); await page.waitForTimeout(600); await amener(page, question(page), 330); await cap(page, info, '05b-dans-le-jeu', { question: question(page) });
   f = await ouvrirVoix(page); await cap(page, info, '05c-liste', { fenetre: f, autres: f.locator('.voix-autres'), un: f.locator('.voix-choix').first() });
   await f.locator('.voix-choix').first().click(); await page.waitForTimeout(500); await cap(page, info, '05d-un-mot', { fenetre: f, champ: f.locator('textarea'), nom: f.locator('.voix-nom') });
@@ -113,11 +116,12 @@ vue('06-un-mot', async (page, info) => {
   await pret(page); await jeu(page, 'Je regarde', 'C.2'); await amener(page, question(page), 300); await cap(page, info, '06a-c2', { question: question(page) });
   const f = await ouvrirVoix(page); await cap(page, info, '06b-c2-fenetre', { fenetre: f, un: f.locator('.voix-choix').first() });
 });
-vue('07-denomination', async (page, info) => {
-  await pret(page); await jeu(page, 'Je parle', 'G.1'); await cap(page, info, '07a-g1', { micro: page.locator('.voix-btn'), photo: page.locator('.exercise-body .photo-btn') });
-  if (await page.locator('.voix-btn').count()) { await page.locator('.voix-btn').first().click(); await fenetre(page).waitFor(); await page.waitForTimeout(400); await cap(page, info, '07b-g1-fenetre', { fenetre: fenetre(page) }); await b(fenetre(page), 'Terminé').click(); }
-  if (await page.locator('.exercise-body .photo-btn').count()) { await page.locator('.exercise-body .photo-btn').first().click(); await page.waitForTimeout(600); await cap(page, info, '07c-photo', { camera: page.getByText(/Prendre une photo/), galerie: page.getByText(/Galerie/) }); }
+vue('07-photos', async (page, info) => {
+  await pret(page); await reglagesParent(page); await cap(page, info, '07a-nos-photos', { bouton: page.locator('#photos') }); await page.locator('#photos').click(); await page.waitForTimeout(1500); await cap(page, info, '07b-galerie'); const t = page.locator('.gallery-tile'); await amener(page, t.first(), 300); await cap(page, info, '07c-galerie', { image: t.nth(1) });
+  appendFileSync(`${DOSSIER}/textes-${info.project.name}.txt`, `GALERIE ${(await page.locator('.gallery-tile').allInnerTexts()).join(' | ')}\n`);
+  await t.nth(1).click(); await page.waitForTimeout(500); const d = page.locator('#photo-picker'); await cap(page, info, '07d-photo', { fenetre: d, camera: d.locator('label.btn').nth(0), galerie: d.locator('label.btn').nth(2) });
 });
+vue('07-je-montre', async (page, info) => { await pret(page); await aller(page, 'Parler'); await page.waitForTimeout(400); const d = page.locator('.talk-adult'); await amener(page, d, 300); await cap(page, info, '07e-options-adultes', { montre: b(page, /Je montre/), imprimer: b(page, /Imprimer la grille/), ajouter: page.getByText('＋ Ajouter') }); });
 vue('08-jeu-de-sons', async (page, info) => { await pret(page); await jeu(page, 'Lettres', 'Q.1'); await cap(page, info, '08-jeu-de-sons', { indice: page.locator('.voix-indice, .photo-hint') }); });
 vue('09-parler', async (page, info) => {
   await pret(page); await aller(page, 'Parler'); await page.waitForTimeout(500); await cap(page, info, '09a-parler', { carte: visibleCards(page).first(), ajouter: page.getByText('＋ Ajouter'), montre: page.getByText(/Je montre/) });
@@ -132,13 +136,13 @@ vue('11-grille', async (page, info) => {
   const s = page.locator('details.hub-grille'); await amener(page, s, 170); await cap(page, info, '11b-grille', { taille: page.locator('#cols'), imprimer: page.locator('#setting-sheet-btn'), ordre: page.locator('#relayout') });
   const attente = page.waitForEvent('download', { timeout: 15_000 }).catch(() => null); await page.locator('#setting-sheet-btn').click(); const d = await attente; if (d) await d.saveAs(`${DOSSIER}/${info.project.name}/reglages.pdf`); await page.waitForTimeout(600); await cap(page, info, '11c-imprime', { statut: page.locator('#setting-sheet-status'), imprimer: page.locator('#setting-sheet-btn') });
 });
-vue('12-palier', async (page, info) => { await pret(page); await jeu(page, 'Je regarde', 'C.9', 'dort'); await amener(page, page.locator('.level-bar'), 200); await cap(page, info, '12-palier', { barre: page.locator('.level-bar'), choix: page.locator('.level-bar select[aria-label="Paliers"]'), suivant: b(page, /Palier suivant/), precedent: b(page, /Palier précédent/) }); });
+vue('12-palier', async (page, info) => { await pret(page); await jeu(page, 'Je regarde', 'C.9'); await amener(page, page.locator('.level-bar'), 200); appendFileSync(`${DOSSIER}/textes-${info.project.name}.txt`, `PALIERS ${(await page.locator('.level-bar select[aria-label="Paliers"] option').allInnerTexts()).join(' | ')}\n`); await cap(page, info, '12-palier', { barre: page.locator('.level-bar'), choix: page.locator('.level-bar select[aria-label="Paliers"]'), suivant: b(page, /Palier suivant/), precedent: b(page, /Palier précédent/) }); });
 vue('13-aide-images', async (page, info) => {
   await pret(page); await aller(page, 'Progrès'); await page.waitForTimeout(1200); const d = await ouvrirSection(page, 'Profil de l’enfant'); await amener(page, choix(d, 'Aide avant l’erreur'), 330); await cap(page, info, '13a-aide', { aide: choix(d, 'Aide avant l’erreur'), nombre: choix(d, 'Nombre d’images'), enregistrer: b(d, 'Enregistrer le profil'), titre: d.locator('summary') });
   await choix(d, 'Nombre d’images').selectOption('2'); await b(d, 'Enregistrer le profil').click(); await page.waitForTimeout(600); await cap(page, info, '13b-aide-choisi', { nombre: choix(d, 'Nombre d’images'), enregistrer: b(d, 'Enregistrer le profil') });
   await amener(page, d, 170); await cap(page, info, '13c-profil', { titre: d.locator('summary') });
 });
-for (const n of [2, 4]) vue(`14-${n}-images`, async (page, info) => { await pret(page, { enfant: { fixedChoiceCount: n } }); await jeu(page, 'Je regarde', 'C.9', 'dort'); await amener(page, question(page), 200); await cap(page, info, `14-${n}-images`, { question: question(page), corps: page.locator('.exercise-body') }); });
+for (const n of [2, 4]) vue(`14-${n}-images`, async (page, info) => { await pret(page, { enfant: { fixedChoiceCount: n } }); await jeu(page, 'Je regarde', 'C.9'); await amener(page, question(page), 200); await cap(page, info, `14-${n}-images`, { question: question(page), corps: page.locator('.exercise-body') }); });
 vue('15-seance', async (page, info) => {
   await pret(page); await aller(page, 'Progrès'); await page.waitForTimeout(1200); const d = await ouvrirSection(page, 'Exercices : séance'); await amener(page, d, 200); await cap(page, info, '15a-seance', { difficile: d.locator('label.row').first(), longueur: choix(d, 'Longueur d’une séance'), titre: d.locator('summary') });
   appendFileSync(`${DOSSIER}/textes-${info.project.name}.txt`, `SEANCE ${await choix(d, 'Longueur d’une séance').evaluate((s) => [...s.options].map((o) => o.textContent).join(' | '))}\n${await d.innerText()}\n\n`);
@@ -181,15 +185,15 @@ vue('21-plan', async (page, info) => {
   for (const [t, n] of [['Communication', '21b-communication'], ['Sons', '21c-sons']]) { await page.locator('.cab-tab').filter({ hasText: t }).click(); await page.waitForTimeout(500); await cap(page, info, n); }
   await page.locator('.cab-tab').first().click(); await page.waitForTimeout(400); const p = page.locator('.cab-plan-panel'); const t = p.locator('[data-lotaa="plan-toggle"]'); await amener(page, t, 300); await cap(page, info, '21d-preparer', { preparer: t, envoyer: p.locator('.cab-plan-send') });
   if (await t.getAttribute('aria-expanded') === 'false') await t.click(); await page.waitForTimeout(700); const a = p.locator('.esp-ajout'); for (const m of ['c-base-encore', 'c-base-aide-moi']) await p.locator(`.esp-case[data-mot="${m}"]`).click();
-  await p.getByLabel('Chercher un mot de Kalimati').fill('ouvrir'); await p.locator('.esp-case[data-mot="c-actions-ouvrir"]').click(); await page.waitForTimeout(300); await amener(page, a, 190); await cap(page, info, '21e-mots', { mots: p.locator('.esp-mots'), choisis: p.locator('.esp-mots-choisis'), chercher: p.getByLabel('Chercher un mot de Kalimati') });
+  await p.getByLabel('Chercher un mot de Kalimati').fill('ouvrir'); await p.locator('.esp-case[data-mot="c-actions-ouvrir"]').click(); await p.getByLabel('Chercher un mot de Kalimati').fill(''); await page.waitForTimeout(400); await amener(page, a, 190); await cap(page, info, '21e-mots', { mots: p.locator('.esp-mots'), choisis: p.locator('.esp-mots-choisis'), chercher: p.getByLabel('Chercher un mot de Kalimati') });
   await p.getByLabel('Son à travailler').selectOption({ index: 1 }); await page.waitForTimeout(400); await p.getByLabel('Refaire le point').selectOption({ label: 'Dans 4 semaines' }).catch(() => {}); await page.waitForTimeout(300); await amener(page, p.getByLabel('Son à travailler'), 260); await cap(page, info, '21f-son', { son: p.getByLabel('Son à travailler'), grille: p.locator('.esp-choix-grille'), revoir: p.getByLabel('Refaire le point') });
   const g = p.locator('.cab-plan-save'); await amener(page, g, 450); await cap(page, info, '21g-garder', { garder: g }); await g.click(); await page.waitForTimeout(700); await amener(page, g, 450); await cap(page, info, '21h-garde', { garder: g, statut: p.locator('.cab-plan-status') });
   const envoyer = p.locator('.cab-plan-send'); await amener(page, envoyer, 400); await cap(page, info, '21i-envoyer', { envoyer, version: p.locator('.cab-plan-version') });
-  const attente = page.waitForEvent('download', { timeout: 15_000 }).catch(() => null); await envoyer.click(); const d = await attente; let chemin = null; if (d) { chemin = `/tmp/plan-${info.project.name}.json`; await d.saveAs(chemin); appendFileSync(`${DOSSIER}/textes-${info.project.name}.txt`, `PLAN nom du fichier : ${d.suggestedFilename()}\n`); } await page.waitForTimeout(500); await cap(page, info, '21j-envoye', { envoyer });
+  const attente = page.waitForEvent('download', { timeout: 15_000 }).catch(() => null); await envoyer.click(); const d = await attente; let chemin = null; if (d) { chemin = `/tmp/plan-${info.project.name}/${d.suggestedFilename()}`; await d.saveAs(chemin); appendFileSync(`${DOSSIER}/textes-${info.project.name}.txt`, `PLAN nom du fichier : ${d.suggestedFilename()}\n`); } await page.waitForTimeout(500); await cap(page, info, '21j-envoye', { envoyer });
   if (!chemin) return;
   // Chez la famille : un autre téléphone, vide, avec un autre enfant inventé.
   const c = await page.context().browser().newContext({ ...info.project.use, baseURL: info.project.use.baseURL }); const f = await c.newPage(); f.setDefaultTimeout(8_000); await f.addInitScript(micro); await f.route((u) => !/^http:\/\/127\.0\.0\.1/.test(u.href) && !/^(blob|data):/.test(u.href), (r) => r.abort());
-  await pret(f, { nom: 'Renard' }); await reglagesParent(f); const s = f.locator('details.hub-profil'); await amener(f, s, 170); const r = s.locator('.plan-receive-btn'); await cap(f, info, '22a-famille-recu', { recu: r });
+  await pret(f, { nom: 'Renard', reglages: { followupTherapistCode: 'KALI-7Q4M' } }); await reglagesParent(f); const s = f.locator('details.hub-profil'); await amener(f, s, 170); const r = s.locator('.plan-receive-btn'); await cap(f, info, '22a-famille-recu', { recu: r });
   await s.locator('input[type="file"]').setInputFiles(chemin); await f.locator('.plan-apply').waitFor(); await amener(f, s.locator('.plan-import-box'), 170); await cap(f, info, '22b-apercu', { appliquer: f.locator('.plan-apply'), non: f.locator('.plan-cancel') });
   await f.locator('.plan-apply').click(); await f.waitForTimeout(700); await cap(f, info, '22c-applique'); await f.locator('#pb-toggle').click().catch(() => {}); await aller(f, 'Accueil'); await f.locator('.plan-pro').first().waitFor(); await amener(f, f.locator('.plan-pro').first(), 200); await cap(f, info, '22d-accueil-plan', { plan: f.locator('.plan-pro').first(), oui: f.locator('.plan-pro [data-reponse="oui"]') }); await c.close();
 });
