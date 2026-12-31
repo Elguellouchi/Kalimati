@@ -6,7 +6,7 @@ const EMPREINTE = '';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
-  './', './index.html', './boot-guard.js', './modules/demarrage.js', './modules/storage.js', './modules/voice-cache.js', './theme-boot.js', './style.css', './css/lot-i-coque.css', './css/lot-i-accueil-parler.css', './css/lot-i-enfant.css', './css/lot-i-parent-progres.css', './css/lot-i-pro-lancement.css', './css/lot-i-admin.css', './css/lot-i-mots-voix.css', './css/lot-i-reseau-parcours.css', './css/lot-l-coque.css', './css/lot-l-cartes.css', './css/lot-l-journee.css', './css/lot-l-parent.css', './app.js', './db.js', './data.js', './speech.js',
+  './', './index.html', './boot-guard.js', './modules/demarrage.js', './modules/vieux-iphone.js', './modules/storage.js', './modules/voice-cache.js', './theme-boot.js', './style.css', './css/lot-i-coque.css', './css/lot-i-accueil-parler.css', './css/lot-i-enfant.css', './css/lot-i-parent-progres.css', './css/lot-i-pro-lancement.css', './css/lot-i-admin.css', './css/lot-i-mots-voix.css', './css/lot-i-reseau-parcours.css', './css/lot-l-coque.css', './css/lot-l-cartes.css', './css/lot-l-journee.css', './css/lot-l-parent.css', './app.js', './db.js', './data.js', './speech.js',
   './media.js', './editor.js', './backup.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
   './modules/util.js', './modules/drag.js', './modules/goals.js', './modules/content.js', './modules/aba.js', './modules/accord-enfant.js',
