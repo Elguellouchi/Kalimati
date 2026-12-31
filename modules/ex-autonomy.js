@@ -65,9 +65,9 @@ function mealSpoon(ctx) {
 // V.2 : piquer chaque morceau avec la fourchette. L'assiette vide reste vide ; un toucher (au doigt, au clavier, au contacteur) remet les morceaux.
 const PIECES = [['🥕', 'carotte'], ['🥦', 'brocoli'], ['🍗', 'poulet'], ['🥔', 'pomme de terre'], ['🍅', 'tomate']];
 function mealFork(ctx) {
-  const plate = h('div', { class: 'fork-plate' });
-  // Un double toucher sur le dernier morceau ne remplit pas l'assiette.
-  const vide = sansDoubleToucher(h('button', { type: 'button', class: 'plate-vide', 'aria-label': 'Assiette' }));
+  // Un double toucher sur le dernier morceau ne remplit pas l'assiette ; sur l'assiette vide, il la remplit sans rien manger.
+  const plate = sansDoubleToucher(h('div', { class: 'fork-plate' }));
+  const vide = h('button', { type: 'button', class: 'plate-vide', 'aria-label': 'Assiette' });
   const fill = () => plate.replaceChildren(...PIECES.map(([emoji, fr]) => {
     const piece = h('button', { type: 'button', class: 'piece' }, renderVisual({ emoji, fr }, { button: false }));
     piece.onclick = () => {

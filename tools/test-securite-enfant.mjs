@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-if (process.argv[2] === 'application') { await vraieApplication(process.argv[3]); process.exit(0); }
+if (process.argv[2] === 'application') { await vraieApplication(process.argv[3], process.argv[4]); process.exit(0); }
 const F = await import('./fausse-page-j.mjs');
 const { ROOT, journal, attendre, jusque, tables, rejets } = F;
 const M = (f) => import(path.join(ROOT, f));
@@ -291,6 +291,11 @@ await essai('B', 'V.2 : l’assiette vide reste vide ; un toucher de l’enfant 
   await toucher(vide); assert.equal(morceaux(), 5, 'un toucher la remplit'); assert.equal(actifs().length, 5);
 });
 
+await essai('B', 'V.2 au doigt : un double toucher sur l’assiette vide la remplit et ne mange rien ; sur le dernier morceau, il ne la remplit pas ; deux morceaux touchés vite comptent tous les deux', () => {
+  const vu = lancerLApplication('fr', 'assiette');
+  for (const [quand, il] of Object.entries({ depart: 5, quatre: 1, dernierDeuxFois: 0, videDeuxFois: 5, unPeuApres: 4, deuxMorceauxVite: 2 })) assert.equal(vu[quand], il, `${quand} : morceaux dans l’assiette`);
+});
+
 await essai('B', 'corriger ou annuler une note du repas ne fait ni montée de niveau, ni bravo', async () => {
   for (const id of REPAS) {
     await ouvrir(id, { parent: true }); const avant = await gains();
@@ -528,19 +533,33 @@ await essai('E', 'Progrès et le bilan imprimé n’écrivent aucun niveau pour 
   } finally { document.body.className = ''; state.parent = false; await langue('fr'); }
 });
 
-// La vraie application, ouverte à part dans une autre fausse page (page-factice.mjs) : le bouton 🚽 du haut n'existe que là. Rend ce qui s'est passé.
-async function vraieApplication(lang) {
+// La vraie application, ouverte à part dans une autre fausse page (page-factice.mjs) : le bouton 🚽 du haut et un vrai doigt (sa place, son heure)
+// n'existent que là. Rend ce qui s'est passé.
+async function vraieApplication(lang, quoi) {
   const attente = new Map(); let vitesse = 1; const { setTimeout: poser, clearTimeout: oter } = globalThis;
   globalThis.setTimeout = (f, ms = 0, ...a) => { const id = poser(() => { attente.delete(id); f(...a); }, ms / vitesse); attente.set(id, ms); return id; }; globalThis.clearTimeout = (id) => { attente.delete(id); oter(id); };
   const calme = async () => { do await new Promise((ok) => { poser(ok, 0); }); while ([...attente.values()].some((ms) => ms <= 4000)); }; // plus rien n'arrivera dans les quatre secondes ; un bandeau en dure trois et demie
   const racine = process.env.RACINE || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); const P = await import(path.join(racine, 'tools/page-factice.mjs')); const app = await P.ouvrirLApplication({ lang, darijaScript: 'arabe' });
   const media = await import(path.join(racine, 'media.js')); const { levelOf } = await import(path.join(racine, 'modules/levels.js')); const heure = Date.now; let avance = 0; Date.now = () => heure() + avance; vitesse = 20;
-  app.state.parent = false; app.renderAll(); app.openSpace('talk'); await calme(); P.entendu.length = 0; const sons = media.getSoundPlayedCount();
+  app.state.parent = false; app.renderAll(); if (quoi === 'assiette') { console.log(`RENDU ${JSON.stringify(await assietteAuDoigt(P, app, calme))}`); return; }
+  app.openSpace('talk'); await calme(); P.entendu.length = 0; const sons = media.getSoundPlayedCount();
   const fetes = () => document.body.querySelectorAll('.level-toast, .praise, .kid-overlay, dialog, .friend-reward-slot'); const dejaLa = new Set(fetes()); const bandeaux = new Set(); // ce qui s'ajoute à la page pendant les douze demandes
   for (let i = 0; i < 12; i += 1) { avance += 61000; document.getElementById('toilet').click(); for (let fin = false; !fin;) { fin = ![...attente.values()].some((ms) => ms <= 4000); for (const n of fetes()) if (!dejaLa.has(n)) bandeaux.add(n.textContent); await new Promise((ok) => { poser(ok, 0); }); } }
   const essais = [...(P.magasins.trials?.values() || [])]; console.log(`RENDU ${JSON.stringify({ dits: P.entendu.map((x) => x.texte), sons: media.getSoundPlayedCount() - sons, bandeaux: [...bandeaux], niveau: levelOf('X.1').currentLevel, notes: essais.map((t) => [t.goalId, t.result, t.meta?.source]) })}`);
 }
-const lancerLApplication = (lang) => { const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'application', lang], { encoding: 'utf8', timeout: 120000 }); const m = /^RENDU (.*)$/m.exec(r.stdout); assert.ok(m, `l’application s’ouvre (${r.stderr.slice(-400)})`); return JSON.parse(m[1]); };
+// L'assiette de V.2 sous un vrai doigt : le toucher tombe sur ce qui est dessous À CE MOMENT, comme sur un téléphone.
+async function assietteAuDoigt(P, app, calme) {
+  const Lecteur = globalThis.DOMParser; globalThis.DOMParser = class { parseFromString(texte, type) { const d = new Lecteur().parseFromString(texte, type); if (type !== 'text/html') for (const [, balise, nom] of texte.matchAll(/<(\w+) class="([^"]+)"/g)) { const el = document.createElement(balise); el.className = nom; d.documentElement.append(el); } return d; } }; // cette page ne lit pas les dessins ; le sablier cherche son trait dedans
+  const premier = (sel, texte) => document.querySelectorAll(sel).find((b) => b.textContent.includes(texte)); app.openSpace('session'); await calme(); premier('.kid-tile', '🍽️').click(); await calme(); premier('.kid-goal', 'fourchette').click(); await calme();
+  const assiette = document.querySelector('.fork-plate'); const PAS = 70; const dessous = (x) => { const vide = assiette.querySelectorAll('button').find((b) => !b.classList.contains('piece')); const m = assiette.querySelectorAll('.piece')[Math.floor(x / PAS)]; return vide || (m && !m.disabled ? m : assiette); }; document.elementFromPoint = dessous;
+  let heure = 1000; const doigt = (x, apres) => { heure += apres; P.partir(dessous(x), 'click', { isTrusted: true, detail: 1, clientX: x, clientY: 100, timeStamp: heure }); }; const reste = () => assiette.querySelectorAll('.piece').filter((m) => !m.disabled).length; const place = (i) => i * PAS + 30;
+  const manger = (nombre) => { for (let i = 0; i < nombre; i += 1) doigt(place(i), 1000); return reste(); }; const vu = { depart: reste(), quatre: manger(4) };
+  doigt(place(4), 1000); doigt(place(4), 150); vu.dernierDeuxFois = reste(); // le 2e toucher du dernier morceau ne la remplit pas
+  doigt(place(2), 1000); doigt(place(2), 150); vu.videDeuxFois = reste(); // ni ne mange, dans l'assiette tout juste remplie
+  doigt(place(2), 1000); vu.unPeuApres = reste(); doigt(place(0), 1000); doigt(place(1), 150); vu.deuxMorceauxVite = reste(); // deux morceaux déjà là, l'un après l'autre : les deux comptent
+  return vu;
+}
+function lancerLApplication(lang, quoi = 'toilettes') { const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'application', lang, quoi], { encoding: 'utf8', timeout: 120000 }); const m = /^RENDU (.*)$/m.exec(r.stdout); assert.ok(m, `l’application s’ouvre (${r.stderr.slice(-400)})`); return JSON.parse(m[1]); }
 await essai('E', 'le bouton 🚽 du haut, dans la vraie application : douze demandes disent douze fois le mot, et rien d’autre : ni bravo, ni son, ni bandeau, ni niveau ; douze demandes sont notées', async () => {
   for (const [lang, mot] of [['fr', /^Toilettes$/], ['dr', /طواليط/]]) { const r = lancerLApplication(lang); assert.equal(r.dits.length, 12, `${lang} : ${r.dits.join(' / ')}`); for (const d of r.dits) assert.match(d, mot, lang); assert.deepEqual([r.sons, r.bandeaux, r.niveau], [0, [], 1], lang); assert.deepEqual(r.notes, Array.from({ length: 12 }, () => ['X.1', 'plus', 'bouton']), lang); }
 });
