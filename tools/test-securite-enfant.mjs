@@ -514,6 +514,20 @@ await essai('E', 'dans la liste, l’enfant ne lit ni « En cours » ni « Attei
   for (const [l, ecriture] of LANGUES) for (const parent of [false, true]) { await langue(l, ecriture); await ouvrirListe('🍽️', { parent }); for (const id of ['X.1', 'X.3', 'X.4']) { const r = ligneDe(id, l); assert.ok(r, `${id} en ${l}`); assert.equal(Boolean(r.querySelector('.chip')), parent, `${id} en ${l}, cadenas ${parent ? 'ouvert' : 'fermé'} : la pastille est pour l’adulte`); assert.ok(!r.querySelector('.goal-sub')?.textContent, `${id} en ${l}`); } }
 });
 
+await essai('E', 'Progrès et le bilan imprimé n’écrivent aucun niveau pour les sept jeux qui n’en ont plus, même s’il en reste un d’avant ; les autres jeux gardent le leur', async () => {
+  const SANS = ['V.1', 'V.2', 'V.3', 'X.1', 'X.3', 'X.4', 'F.3']; const NIVEAU = /niv|🌟|مستوى|mostawa/i; const { dashboardScreen } = await M('modules/dashboard.js');
+  await db.setSetting('levels', Object.fromEntries([...SANS, 'B.1'].map((id) => [id, { currentLevel: 11, maxUnlocked: 11, starsInLevel: 3, totalCompleted: 13 }]))); await niveaux.loadLevels(); await garder([...SANS, 'B.1'].flatMap((id) => Array.from({ length: id === 'V.1' ? 1 : 3 }, (_, i) => note(id, 'plus', { item: `n${i}`, meta: { vocalized: true } })))); nav.leave(); state.parent = true; document.body.className = 'parent';
+  try {
+    vue.replaceChildren(dashboardScreen(nav)); await voir(() => vue.querySelector('.dash-row'), 'Progrès s’ouvre'); await fini(); const petite = (id) => vue.querySelectorAll('.dash-row').find((r) => r.querySelector('strong').textContent === id).querySelector('small').textContent;
+    for (const id of SANS) { const t = petite(id); assert.doesNotMatch(t, NIVEAU, `Progrès, ${id} : ${t}`); assert.match(t, id === 'V.1' ? / · 1 essai$/ : / · 3 essais$/, t); }
+    assert.match(petite('B.1'), /3 essai\(s\) · 🌟 niveau 1[1-4]/); const { GOALS } = await M('modules/goals.js'); const avec = GOALS.filter((g) => !SANS.includes(g.id)); const moyen = vue.querySelectorAll('.kpi').find((k) => /niveau moyen/.test(k.textContent)).querySelector('strong').textContent; assert.equal(Number(moyen), Math.round(avec.reduce((n, g) => n + niveaux.levelOf(g.id).currentLevel, 0) / avec.length), 'le niveau moyen ne compte que les jeux qui en ont un');
+    const lignes = SANS.flatMap((id) => [petite(id)]); for (const [l, ecriture] of LANGUES) { await langue(l, ecriture); for (const t of [...lignes, 'Aujourd’hui : 0/4 · 0/14 jours de suite · 0 essai']) { const lu = E.texteEcran(t); assert.doesNotMatch(lu, NIVEAU, lu); if (['ar', 'dr'].includes(l)) assert.doesNotMatch(lu, ecriture === 'latin' ? /[\u0600-\u06FF]|essai/ : /[A-Za-zÀ-ÿ]/, lu); } } await langue('fr');
+    const feuilles = []; const suivre = document.body.append; document.body.append = function garderLaFeuille(...n) { n.forEach((x) => { if (x?.classList?.contains('print-area')) feuilles.push(x); }); return suivre.apply(this, n); };
+    try { await toucher(bouton(/Imprimer le bilan PEI/)); await voir(() => feuilles.length === 1, 'la feuille du bilan'); } finally { document.body.append = suivre; await repos(); }
+    const detail = (id) => feuilles[0].querySelectorAll('tr').find((r) => r.querySelector('td')?.textContent === id).querySelectorAll('td')[3].textContent; for (const id of SANS.filter((x) => goalById(x).phase !== 'next')) { assert.doesNotMatch(detail(id), NIVEAU, `bilan, ${id} : ${detail(id)}`); assert.match(detail(id), / \(\d essais\)$/); } assert.match(detail('B.1'), /\(3 essais, niv\. 1[1-4]\)$/);
+  } finally { document.body.className = ''; state.parent = false; await langue('fr'); }
+});
+
 // La vraie application, ouverte à part dans une autre fausse page (page-factice.mjs) : le bouton 🚽 du haut n'existe que là. Rend ce qui s'est passé.
 async function vraieApplication(lang) {
   const attente = new Map(); let vitesse = 1; const { setTimeout: poser, clearTimeout: oter } = globalThis;

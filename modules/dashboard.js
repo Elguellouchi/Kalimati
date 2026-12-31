@@ -21,7 +21,7 @@ import { SECTIONS, GOALS, goalsOf, sortedGoals } from './goals.js';
 import { formatNumber, formatTime, formatDate, localeFor } from './intl-format.js';
 import { calculateUtteranceStats } from './utterance-stats.js';
 import { reinforcerStats, accidentStats, accidentSentence } from './progress.js';
-import { dansUnTaux } from './essais-comptes.js';
+import { dansUnTaux, faitMonter } from './essais-comptes.js';
 import { evaluateAll, statusChip, statusText } from './spaces.js';
 import { matrixTable } from './ex-social.js';
 import { levelOf } from './levels.js';
@@ -281,7 +281,8 @@ function goalFilters(results, lang) {
 function kpiBlock(title, goals, results, today = null, lang = 'fr', period = '') {
   const done = goals.filter((g) => results.get(g.id).status === 'done').length;
   const started = goals.filter((g) => results.get(g.id).status === 'progress').length;
-  const meanLevel = Math.round(goals.reduce((sum, g) => sum + levelOf(g.id).currentLevel, 0) / goals.length);
+  const avecNiveau = goals.filter((g) => faitMonter(g.id)); // 31/12/2026 : le repas, les toilettes et F.3 n'ont pas de niveau, ici non plus
+  const meanLevel = Math.round(avecNiveau.reduce((sum, g) => sum + levelOf(g.id).currentLevel, 0) / avecNiveau.length);
   return h('section', { class: 'card-box kpi-block' }, h('h3', {}, title),
     period ? h('p', { class: 'kpi-period' }, period) : null,
     h('div', { class: 'kpis' },
@@ -314,7 +315,7 @@ function printPeiReport(results, atecHistory, orthoLogs, abcLogs) {
           const r = results.get(g.id);
           return h('tr', {}, h('td', {}, g.id), h('td', {}, g.title),
             h('td', {}, r.status === 'done' ? statusText(r).replace('✅ ', '') : r.status === 'progress' ? (r.sansTaux ? 'En cours' : `${r.pct} %`) : 'À commencer'),
-            h('td', {}, `${r.detail} (${r.count} essais, niv. ${levelOf(g.id).currentLevel})`));
+            h('td', {}, faitMonter(g.id) ? `${r.detail} (${r.count} essais, niv. ${levelOf(g.id).currentLevel})` : `${r.detail} (${r.count} essais)`));
         }))) : h('p', {}, 'Aucun essai noté pour le moment.'),
       h('p', { class: 'print-note' }, 'Rapport créé sur le téléphone avec Kalimati. Rien n’a été envoyé sur internet.')));
   return imprimerFeuille(area, { titre: `kalimati-bilan-${dayKey()}` }); // Lot AL (A08-61) : partagée en fichier dans l'application des stores
@@ -534,7 +535,8 @@ export function dashboardScreen(nav) {
             const divider = g.phase === 'next' && (i === 0 || list[i - 1].phase !== 'next') ? h('p', { class: 'phase-title small' }, '🚀 Prochains niveaux') : null;
             return [divider, h('button', { type: 'button', class: 'dash-row', 'data-status': r.status, 'data-phase': g.phase || 'pei', onclick: () => nav.openGoal(g.id, self) },
               h('strong', {}, g.id), h('span', { class: 'goal-title' }, g.title,
-                h('small', {}, `${r.detail} · ${formatNumber(r.count, lang)} essai(s) · 🌟 niveau ${formatNumber(levelOf(g.id).currentLevel, lang)}`),
+                h('small', {}, faitMonter(g.id) ? `${r.detail} · ${formatNumber(r.count, lang)} essai(s) · 🌟 niveau ${formatNumber(levelOf(g.id).currentLevel, lang)}`
+                  : `${r.detail} · ${formatNumber(r.count, lang)} essai${r.count > 1 ? 's' : ''}`),
                 autoByGoal.get(g.id)
                   ? h('small', { class: 'auto-mark', title: 'Essais remplis par un atelier, sans cotation de l’adulte' }, `auto ${formatNumber(autoByGoal.get(g.id), lang)}`)
                   : null),
