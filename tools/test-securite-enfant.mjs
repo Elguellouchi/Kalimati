@@ -264,6 +264,93 @@ await essai('C', 'la fiche est cachée partout, les quatre autres sont là, mot 
   assert.equal(textes.size, 1); assert.match([...textes][0], /Repères rapides relus pour les parents et l’AVS/, 'la phrase du haut ne change pas');
 });
 
+// ==================== D. F.3 : se taire n'est plus une erreur ====================
+// Un vrai échange : la carte est posée dans la main de l'adulte. son : l'enfant fait un son ; sans micro, l'adulte dit ce qu'il a entendu.
+const doigt = (el, type) => el.dispatchEvent(Object.assign(new Event(type), { pointerId: 1, button: 0, clientX: 50, clientY: 50 }));
+const echange = async ({ son, avecMicro = true }) => {
+  micro.voix = son; micro.refus = !avecMicro; const avant = (await essaisDe('F.3')).length;
+  if (!vue.querySelector('.pecs-card') || vue.querySelector('.pecs-card').style.visibility === 'hidden') await toucher(vue.querySelectorAll('.exercise-body button').at(-1));
+  F.avancerHeure(2000); const carte = vue.querySelector('.pecs-card'); doigt(carte, 'pointerdown'); doigt(carte, 'pointerup');
+  if (!avecMicro) { assert.ok(await jusque(() => vue.querySelector('.exercise-body .rating-adult .rate-plus'), 6000), 'l’adulte peut dire ce qu’il a entendu'); await attendre(20); await toucher(vue.querySelector(son ? '.exercise-body .rating-adult .rate-plus' : '.exercise-body .rating-adult .rate-minus'), 8); }
+  assert.ok(await jusque(async () => (await essaisDe('F.3')).length === avant + 1 && vue.querySelectorAll('.exercise-body button').some((b) => b.closest('.row') && !b.closest('.rating-adult')), 6000), 'l’échange est noté et l’enfant peut recommencer'); await attendre(20);
+  return (await essaisDe('F.3')).at(-1);
+};
+const F3 = goalById('F.3'); const juger = (liste) => evaluate(F3, liste, liste);
+const silence = (o = {}) => note('F.3', 'log', { item: 'c-x', meta: { vocalized: false, micro: true }, ...o }); const unSon = (o = {}) => note('F.3', 'plus', { item: 'c-x', meta: { vocalized: true, micro: true, auto: true, score: 1 }, ...o });
+const ancienSilence = (o = {}) => note('F.3', 'minus', { item: 'c-x', meta: { vocalized: false, micro: true, auto: true, status: 'apres_erreur', erred: true, score: 0, errors: 1 }, ...o });
+const CHIFFRES = ['score', 'erred', 'errors', 'status', 'helped', 'aide'];
+const sansTraceErreur = (t, dire) => { for (const c of CHIFFRES) assert.ok(!(c in t.meta), `${dire} : meta.${c} = ${t.meta[c]}`); };
+
+await essai('D', 'dix silences de suite, en vrai : dix simples passages, aucun « non réussi », et rien ne bouge dans les taux, les courbes, les niveaux et les bilans', async () => {
+  const { goalChartData } = await M('modules/goal-charts.js'); const { septJours } = await M('modules/progres-chiffres.js'); const { buildBrief } = await M('modules/brief-data.js'); const { buildFollowupCard } = await M('modules/followup.js'); const { evaluateAll } = await M('modules/spaces.js'); const { topGoals } = await M('modules/goal-report.js'); const jour = jourDe(Date.now());
+  await garder([...Array.from({ length: 12 }, (_, i) => note('B.1', i % 3 ? 'plus' : 'minus', { item: 'pomme', ts: Date.now() - 2 * JOUR })), ...Array.from({ length: 3 }, () => unSon({ ts: Date.now() - JOUR }))]); await niveaux.loadLevels();
+  const mesures = async () => { const tous = (await db.getAllTrials()).sort((a, b) => a.ts - b.ts); const fiche = await buildFollowupCard(); const resume = buildBrief({ trials: tous, day: jour, evaluate });
+    return { courbe: goalChartData(tous, 'F.3', { today: jour }).days, tout: goalChartData(tous, null, { today: jour }).days, sept: septJours(tous, jour), meilleurs: topGoals(tous, jour), autonomie: fiche.autonomy, reussis: [fiche.totals.scored, fiche.totals.plus, fiche.totals.prompt, fiche.totals.minus], semaines: resume.weeks.map((w) => [w.trials, w.plus, w.prompt, w.minus]), niveaux: await db.getSetting('levels'), etoiles: recompenses.rewardState(), but: [juger(tous.filter((t) => t.goalId === 'F.3')).pct, juger(tous.filter((t) => t.goalId === 'F.3')).status], autres: [...(await evaluateAll()).results].filter(([id]) => id !== 'F.3').map(([id, r]) => [id, r.pct, r.status, r.detail]) }; };
+  const avant = await mesures(); await ouvrir('F.3');
+  for (let i = 0; i < 10; i += 1) { const t = await echange({ son: false, avecMicro: i < 7 }); assert.equal(t.result, 'log', `silence n° ${i + 1}`); assert.equal(t.meta.vocalized, false); assert.equal(t.meta.micro, i < 7); sansTraceErreur(t, `silence n° ${i + 1}`); }
+  assert.deepEqual(await mesures(), avant);
+});
+
+await essai('D', 'un son est noté « réussi » comme avant, avec le micro ou par l’adulte', async () => {
+  await ouvrir('F.3'); for (const avecMicro of [true, false]) { const t = await echange({ son: true, avecMicro }); assert.equal(t.result, 'plus'); assert.equal(t.meta.vocalized, true); assert.equal(t.meta.micro, avecMicro); }
+});
+
+await essai('D', 'cadenas fermé : l’enfant voit et entend exactement la même chose, qu’il ait fait un son ou non, même au cinquième son', async () => {
+  // Ce qui reste visible quand le cadenas est fermé : tout, sauf la zone de l'adulte (.rating-adult, cachée par le style).
+  const visible = (n) => (n.classList?.contains('rating-adult') || n.hidden ? '' : n.childNodes.length ? `<${n.tagName} ${n.className}>${n.childNodes.map(visible).join('')}` : `${n.textContent}|`);
+  const vu = {}; for (const [l, avecMicro] of [['fr', true], ['fr', false], ['dr', true]]) for (const son of [false, true]) {
+    await vider(); await langue(l); await ouvrir('F.3'); const ecrans = []; for (let i = 0; i < 6; i += 1) { journal.length = 0; await echange({ son, avecMicro }); await attendre(20); ecrans.push([visible(document.body), journal.map((x) => x.texte)]); }
+    const cle = `${l} ${avecMicro}`; if (!son) { vu[cle] = ecrans; assert.ok(ecrans[0][1].length >= 2, `${cle} : « Je veux », puis le mot`); assert.doesNotMatch(ecrans.join(), /ocalisation/); } else assert.deepEqual(ecrans, vu[cle], cle);
+  }
+  // Cadenas ouvert : l'adulte lit ce que le micro a entendu.
+  await vider(); await ouvrir('F.3', { parent: true }); await echange({ son: false }); assert.match(vue.querySelectorAll('.rating-adult').map((x) => x.textContent).join(), /Pas de vocalisation entendue.*Corriger/); await echange({ son: true }); assert.match(vue.querySelectorAll('.rating-adult').map((x) => x.textContent).join(), /Vocalisation entendue ✅.*Corriger/);
+});
+
+await essai('D', '« Corriger » marche dans les deux sens, et deux fois rend l’échange comme il était', async () => {
+  const TRACES = ['avant', 'corrige', 'corrigeLe', 'corrected']; const mesure = (t) => ({ ...t, updatedAt: undefined, meta: Object.fromEntries(Object.entries(t.meta).filter(([c]) => !TRACES.includes(c) && !['score', 'status'].includes(c))) });
+  await ouvrir('F.3', { parent: true });
+  for (const son of [false, true]) {
+    const depart = await echange({ son }); const corriger = () => toucher(bouton(/^Corriger$/), 10); const lire = async () => (await essaisDe('F.3')).at(-1); const n = (await essaisDe('F.3')).length;
+    await corriger(); let t = await lire(); assert.deepEqual([t.id, t.result, t.meta.vocalized], [depart.id, son ? 'log' : 'plus', !son]); if (son) sansTraceErreur(t, 'son corrigé en silence'); else assert.equal(t.meta.score, 1);
+    await corriger(); t = await lire(); assert.deepEqual(mesure(t), mesure(depart), 'retour exact'); if (!son) sansTraceErreur(t, 'silence corrigé deux fois'); else assert.equal(t.meta.score, 1); assert.equal((await essaisDe('F.3')).length, n, 'toujours un seul essai');
+    await corriger(); await corriger(); t = await lire(); if (!son) sansTraceErreur(t, 'quatre fois'); assert.equal(t.result, depart.result);
+  }
+});
+
+await essai('D', 'l’objectif : cinq sons dans dix échanges de suite ou moins, dans n’importe quel ordre ; un silence ne le fait jamais reculer', async () => {
+  assert.equal(juger(Array.from({ length: 4 }, () => unSon())).status, 'progress'); assert.equal(juger(Array.from({ length: 5 }, () => unSon())).status, 'done', 'atteint dès le cinquième son');
+  let graine = 7; const hasard = () => { graine = (graine * 1103515245 + 12345) % 2147483648; return graine / 2147483648; };
+  for (let tour = 0; tour < 60; tour += 1) { const ordre = [1, 1, 1, 1, 1, 0, 0, 0, 0, 0].map((x) => [hasard(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => (x ? unSon() : silence())); assert.equal(juger(ordre).status, 'done', ordre.map((t) => t.result).join()); ordre.push(...Array.from({ length: 20 }, () => silence())); assert.equal(juger(ordre).status, 'done', 'vingt silences après : toujours atteint'); }
+  for (let tour = 0; tour < 40; tour += 1) { const liste = []; let mieux = 0; for (let i = 0; i < 40; i += 1) { liste.push(hasard() < 0.3 ? unSon() : silence()); const r = juger(liste); assert.ok(r.pct >= mieux, 'le chiffre ne descend jamais'); mieux = r.pct; } }
+  const rares = Array.from({ length: 6 }, () => [unSon(), ...Array.from({ length: 10 }, () => silence())]).flat(); const r = juger(rares); assert.equal(r.status, 'progress', 'six sons en soixante-six échanges : pas atteint'); assert.equal(r.pct, 20);
+  assert.equal(juger([]).status, 'todo'); assert.deepEqual([juger([silence()]).status, juger([silence()]).pct], ['progress', 0]);
+  // Les silences d'avant, écrits « non réussi », sont lus comme des silences, et ne sont pas réécrits.
+  const anciens = [unSon(), ancienSilence(), unSon(), ancienSilence(), unSon(), silence(), unSon(), ancienSilence(), unSon(), ...Array.from({ length: 20 }, () => ancienSilence())]; const copie = JSON.stringify(anciens); assert.equal(juger(anciens).status, 'done'); assert.equal(JSON.stringify(anciens), copie);
+});
+
+await essai('D', 'une famille qui avait atteint F.3 le garde, avec sa date, sans « à consolider »', async () => {
+  const { evaluateAll } = await M('modules/spaces.js'); const { ATTEINTS_KEY } = await M('modules/objectifs-atteints.js'); const jourA = (n) => jourDe(Date.now() - n * JOUR);
+  // Atteint avant la 11.07 (dix sons, puis dix silences notés « non réussi »), et date déjà écrite chez une autre famille.
+  await garder([...Array.from({ length: 10 }, () => unSon({ ts: Date.now() - 9 * JOUR })), ...Array.from({ length: 10 }, () => ancienSilence({ ts: Date.now() - 8 * JOUR }))]);
+  let r = (await evaluateAll()).results.get('F.3'); assert.deepEqual([r.status, r.day, Boolean(r.aConsolider)], ['done', jourA(9), false]);
+  await db.setSetting(ATTEINTS_KEY, { v: 1, depuis: 1, vus: 0, jour: jourA(20), lus: 0, atteints: { 'F.3': { jour: jourA(30) } } }); await garder(Array.from({ length: 12 }, () => silence({ ts: Date.now() - JOUR })));
+  r = (await evaluateAll()).results.get('F.3'); assert.deepEqual([r.status, r.day, Boolean(r.aConsolider)], ['done', jourA(30), false], 'la date écrite ne change pas');
+});
+
+await essai('D', 'la phrase de l’adulte est vraie, et existe en français, en arabe et en darija dans les deux écritures', async () => {
+  const L = Array.from({ length: 3 }, () => [silence(), unSon(), silence()]).flat(); const { detail } = juger(L); assert.equal(detail, 'Meilleure suite : 3/9 échanges avec un son (but 5/10)');
+  assert.equal(juger([...Array.from({ length: 30 }, () => silence()), ...L]).detail, 'Meilleure suite : 3/10 échanges avec un son (but 5/10)');
+  for (const [l, ecriture] of [['ar', 'arabe'], ['dr', 'arabe'], ['dr', 'latin']]) { await langue(l, ecriture); const lu = E.texteEcran(detail); assert.ok(lu.includes('3/9') && lu.includes('5/10'), lu); if (ecriture === 'latin') assert.doesNotMatch(lu, /[\u0600-\u06FF]|Meilleure/, lu); else assert.doesNotMatch(lu, /[A-Za-zÀ-ÿ]/, lu); }
+});
+
+await essai('D', 'un silence, corrigé ou non, passe par la sauvegarde et par la synchronisation sans changer', async () => {
+  const { buildBackupFile, readBackup } = await M('backup.js'); const { fusionnerJournal } = await M('modules/sync-fusion.js');
+  await ouvrir('F.3', { parent: true }); const depart = await echange({ son: false }); await toucher(bouton(/^Corriger$/), 10); await toucher(bouton(/^Corriger$/), 10); const corrige = (await essaisDe('F.3')).at(-1); const deuxieme = await echange({ son: false }); nav.leave();
+  for (const t of [corrige, deuxieme]) { assert.equal(t.result, 'log'); assert.ok(!Object.values(t.meta).includes(undefined)); }
+  const lus = (await readBackup(await buildBackupFile({ cards: [], trials: [corrige, deuxieme] }))).trials; assert.deepEqual(lus.map((t) => [t.id, t.result, t.meta]), [corrige, deuxieme].map((t) => [t.id, t.result, t.meta]));
+  const recus = fusionnerJournal('trials', [depart], [corrige, deuxieme]).puts; assert.deepEqual(recus.map((t) => [t.id, t.result, t.meta.vocalized]).sort(), [[corrige.id, 'log', false], [deuxieme.id, 'log', false]].sort()); assert.equal(fusionnerJournal('trials', [corrige], [depart]).puts.length, 0, 'l’ancienne version ne revient pas');
+});
+
 nav.leave();
 assert.deepEqual(rejets.map(String), [], 'aucune erreur cachée');
 console.log(`BONS ${bons} RATES ${rates.length}`);

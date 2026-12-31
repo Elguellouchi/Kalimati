@@ -3,7 +3,7 @@
 // API exportée : GENRES_NON_COMPTES, compteAuBut, noteParAdulte, JEUX_DU_REPAS, donneUneEtoile, faitMonter.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (repas).
+// Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (repas et silence).
 
 // Réponse 50 (Aziz) : « Compter seulement les nouvelles images ». L'échauffement, la révision, le contrôle et le nouvel essai d'une image
 // ratée montrent des images déjà vues : ils sont enregistrés, mais ne montent ni étoile, ni niveau, ni taux de réussite.
@@ -18,4 +18,5 @@ export const noteParAdulte = (trial) => trial?.meta?.auto !== true || trial.meta
 // est pas : on n'y mange pas.
 export const JEUX_DU_REPAS = Object.freeze(['V.1', 'V.2', 'V.3']);
 export const donneUneEtoile = (goalId) => !JEUX_DU_REPAS.includes(goalId);
-export const faitMonter = donneUneEtoile;
+// F.3 (un son pendant l'échange) : se taire n'est pas une erreur. Une ligne de niveau qui monte seulement quand il parle le lui dirait quand même.
+export const faitMonter = (goalId) => donneUneEtoile(goalId) && goalId !== 'F.3';

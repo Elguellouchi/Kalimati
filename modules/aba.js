@@ -119,13 +119,14 @@ export async function removeTrial(trial) {
   removalListeners.forEach((listener) => listener(trial));
 }
 // Lot AL (A16-23) : un essai corrigé ne garde pas des détails qui disent le contraire (« après erreur, score 0 » pour une réussite).
-// Ce que le jeu avait noté reste lisible dans meta.avant ; les mesures (temps, touchers) ne bougent pas.
+// Ce que le jeu avait noté reste lisible dans meta.avant ; les mesures (temps, touchers) ne bougent pas. Un simple passage (« log ») n'a pas de score.
+const SCORES = { plus: 1, prompt: 0.5, minus: 0 };
 function metaCorrigee(meta, trial, result) {
   const { status, aide, helped, erred, errors, score, avant, ...mesures } = meta || {};
   const jeu = Object.fromEntries(Object.entries({ result: trial.result, prompt: trial.prompt, status, aide, helped, erred, errors, score })
     .filter(([, value]) => value !== undefined && value !== null));
   return {
-    ...mesures, score: { plus: 1, prompt: 0.5, minus: 0 }[result], ...(result === 'prompt' ? { aide: 'avec_aide' } : {}),
+    ...mesures, ...(result in SCORES ? { score: SCORES[result] } : {}), ...(result === 'prompt' ? { aide: 'avec_aide' } : {}),
     avant: avant || jeu, corrige: true, corrigeLe: Date.now(),
   };
 }

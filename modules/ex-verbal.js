@@ -4,7 +4,7 @@
 // API exportée : answerKey, autresImages, g1Phrase, comptinesATravailler, EXERCISES.
 // État partagé : aucun.
 // Journal erreurs : essai non enregistré (JS_RUNTIME).
-// Tests : tools/test-lot-al-a14.mjs et les e2e généraux.
+// Tests : tools/test-lot-al-a14.mjs, tools/test-securite-enfant.mjs (F.3) et les e2e généraux.
 // Sections F, G, H : demandes avec le PECS (phases 1-2, délai vocal), dénomination et intraverbal.
 import * as db from '../db.js';
 import { h, btn, shuffle, pick, sleep } from './util.js';
@@ -57,6 +57,14 @@ const cardVisual = (card, ctx) => h('div', { class: 'big-card' }, cardImage(card
 const pecsCards = (ctx) => ctx.cards.filter((c) => PECS_CATS.includes(c.cat) && !c.hidden);
 const iWant = (ctx) => ctx.cards.find((c) => c.fr === 'Je veux') || { fr: 'Je veux', audios: {}, ar: 'بغيت' };
 
+// 31/12/2026, sécurité de l'enfant : se taire n'est pas une erreur. Un échange sans son est un simple passage (« log ») : ni raté, ni score, ni
+// niveau. Avant, le téléphone écrivait « non réussi » tout seul au bout de 2,5 secondes. auto : la mesure vient du micro, pas de l'adulte.
+const noterEchange = (card, vocalized, avecMicro) => {
+  const essai = { item: card.id, meta: { vocalized, micro: avecMicro } };
+  if (!vocalized) return recordTrial('F.3', 'log', avecMicro ? { ...essai, meta: { ...essai.meta, auto: true } } : essai);
+  return avecMicro ? rateFromOutcome('F.3', { erred: false, helped: false }, essai) : recordTrial('F.3', 'plus', essai);
+};
+
 // F.3 : délai constant de 2,5 s — « Je veux… », micro ouvert, puis le nom de l'objet.
 // Lot AL (A03-44) : `encoreLa` dit si l'échange est toujours à l'écran. Quitté en route, rien n'est écouté ni noté.
 async function vocalDelay(card, ctx, box, micro, encoreLa) {
@@ -87,7 +95,7 @@ async function vocalDelay(card, ctx, box, micro, encoreLa) {
       if (busy) return;
       busy = true;
       try {
-        await recordTrial('F.3', v ? 'plus' : 'minus', { item: card.id, meta: { vocalized: v, micro: false } });
+        await noterEchange(card, v, false);
         show(v); row.replaceChildren(status);
       } catch { busy = false; row.append(nonNote()); }
     };
@@ -99,7 +107,7 @@ async function vocalDelay(card, ctx, box, micro, encoreLa) {
   const vocalized = heard.voiced;
   let trial = null;
   try {
-    trial = await rateFromOutcome('F.3', { erred: !vocalized, helped: false, errors: vocalized ? 0 : 1 }, { item: card.id, meta: { vocalized, micro: true } });
+    trial = await noterEchange(card, vocalized, true);
   } catch { box.replaceChildren(nonNote()); return; }
   // Lot AL (A16-17) : corriger change l'essai au lieu de l'effacer et d'en écrire un deuxième.
   let busy = false;
@@ -107,11 +115,12 @@ async function vocalDelay(card, ctx, box, micro, encoreLa) {
     if (busy) return;
     busy = true;
     const v = !trial.meta.vocalized;
-    try { trial = await corrigerEssai(trial, v ? 'plus' : 'minus', { vocalized: v, corrected: true }); show(v); } catch { box.append(nonNote()); }
+    try { trial = await corrigerEssai(trial, v ? 'plus' : 'log', { vocalized: v, corrected: true }); show(v); } catch { box.append(nonNote()); }
     busy = false;
   }, 'ghost tiny');
   show(vocalized);
-  box.replaceChildren(h('div', { class: 'row center' }, status, h('span', { class: 'rating-adult' }, fix)));
+  // Ce que le micro a entendu est pour l'adulte. Cadenas fermé, l'enfant voit et entend la même chose, qu'il ait parlé ou non.
+  box.replaceChildren(h('div', { class: 'row center rating-adult' }, status, fix));
 }
 
 function pecsSettings(ctx, onChange, delayOn) {

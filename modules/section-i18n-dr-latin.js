@@ -11,7 +11,7 @@ export const MOTS_LATINS = [
   'أبلس Ables|أبلع abla3|أبلل oballil|أبني abni|أبواب abwab|أبيض abyad|أبيع abi3|أبيك abik|أبين obayyin|أتأكد ata2akkad|أتألم ata2allam|أتاي atay|أتذكر atadakkar|أتذوق atadawwa9|أترك atrok',
   'أتسلق atassalla9|أتعرف ata3arraf|أتعلم ata3allam|أتكلم atakallam|أتكينسون Atkinson|أتنزه atanazzah|أتنفس atanaffas|أتوضأ atawadda2|أتوقف atawa99af|أتيك atec|أثاث atat|أثناء atna2|أجاب ajaba',
   'أجد ajid|أجداد ajdad|أجده ajidoh|أجرة ojra|أجري ajri|أجزاء ajza2|أجفف ojaffif|أجل ajl|أجلس ajlis|أجهز ojahhiz|أجهزة ajhiza|أجوبة ajwiba|أجوبتكم ajwibatokoum|أجي aji|أجيب ojib|أجيبوا ajibou',
-  'أحاسيس a7assis|أحاسيسي a7assissi|أحب o7ibb|أحببت a7babt|أحبك o7ibbok|أحتاج a7taj|أحجار a7jar|أحد a7ad|أحدا a7adan|أحدث a7dat|أحرف a7rof|أحسنت a7sant|أحضر o7dir|أحلم a7lam|أحمر a7mar',
+  'أحاسيس a7assis|أحاسيسي a7assissi|أحب o7ibb|أحببت a7babt|أحبك o7ibbok|أحتاج a7taj|أحجار a7jar|أحد a7ad|أحدا a7adan|أحدث a7dat|أحرف a7rof|أحسن a7san|أحسنت a7sant|أحضر o7dir|أحلم a7lam|أحمر a7mar',
   'أحمل a7mil|أحيان a7yan|أحيانا a7yanan|أخ akh|أخا akhan|أخبروا akhbirou|أخت okht|أختا okhtan|أختار akhtar|أختك okhtek|أختي okhti|أخذ akhd|أخذت akhadt|أخرج akhroj|أخرجت akhrajt|أخرجه akhrijoh',
   'أخرى okhra|أخريات okhrayat|أخسر akhsar|أخصائي akhissa2i|أخصائية akhissa2iya|أخصائيو akhissa2iyou|أخصائيون akhissa2iyoun|أخصائيين akhissa2iyin|أخضر akhdar|أخطأت akhta2t|أخطأنا akhta2na',
   'أخطاء akhta2|أخطبوط okhtobot|أخلط akhlit|أخلع akhla3|أخي akhi|أخيرة akhira|أخيط akhit|أخيك akhik|أداء ada2|أداة adat|أدخل adkhol|أدخلت adkhalt|أدخلوا adkhilou|أدراج adraj|أدعو ad3ou',

@@ -49,7 +49,7 @@ const noter = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'mod
 // Lot S (L S-08) : échauffement, transfert, révision et sonde ne comptent jamais pour les étoiles,
 // les portes de niveau/palier ni la descente. Ils restent enregistrés dans la base.
 // 11.07 (réponse 50) : la même règle que les objectifs et les courbes (essais-comptes.js).
-// 31/12/2026 : les jeux du repas n'ont pas de niveau (faitMonter). Le niveau déjà atteint reste rangé, il ne bouge plus.
+// 31/12/2026 : les jeux du repas et F.3 n'ont pas de niveau (faitMonter). Le niveau déjà atteint reste rangé, il ne bouge plus.
 const countsForLevel = (trial) => compteAuBut(trial) && faitMonter(trial?.goalId) && !(trial && trial.meta && HORS_JEU.has(trial.meta.source));
 const gatesEnabledFor = (goalId) => {
   try { return trialSwitchesFor(goalId).gates !== false; } catch (e) {

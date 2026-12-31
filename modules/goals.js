@@ -68,7 +68,7 @@ export const GOALS = [
 
   { id: 'F.1', title: 'PECS phase 1 : échanger une image', criterion: '8/10, 5 images, 3 séances', rule: S3(0.8, 10, { minDistinct: 5 }) },
   { id: 'F.2', title: 'PECS phase 2 : se déplacer vers l’adulte (≥ 2 m)', criterion: '8/10 à 2 m, 3 séances', rule: S3(0.8) },
-  { id: 'F.3', title: 'Vocaliser pendant l’échange PECS', criterion: 'Au moins 5 essais sur 10', rule: { type: 'ratio', need: 5, of: 10 } },
+  { id: 'F.3', title: 'Vocaliser pendant l’échange PECS', criterion: 'Au moins 5 essais sur 10', rule: { type: 'ratio', need: 5, of: 10, meilleureSuite: true } }, // un silence ne le fait jamais reculer
 
   { id: 'G.1', title: 'Dénommer 15 images sans question', criterion: '12/15 sur 3 séances consécutives', rule: { type: 'sessionsDistinct', perSession: 12, of: 15, sessions: 3 } },
   { id: 'G.2', title: 'Dénommer 10 verbes d’action', criterion: '80 % sur 10 verbes', rule: { type: 'repertoire', items: 10, ratio: 0.8 } },

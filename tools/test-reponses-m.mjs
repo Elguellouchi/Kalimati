@@ -317,13 +317,14 @@ await check('Réponse 47 : 8 jours différents pour « 2 semaines », 4 pour « 
 await check('Réponse 48 : « Atteint le … » reste, avec « à consolider » ; ce qui était atteint avant la mise à jour le reste avec sa date', async () => {
   vider();
   const { evaluateAll, statusText } = await M('spaces'); const { marquerDepart, chercherAtteints, ATTEINTS_KEY } = await M('objectifs-atteints');
-  // Avant la mise à jour : N.2 atteint en un seul jour (règle de la 11.06), F.3 atteint puis perdu… puis un jour de plus.
-  const avant = [...serie(10, () => T('N.2', 6, 'plus')), ...serie(10, () => T('F.3', 9, 'plus')), ...serie(10, () => T('F.3', 8, 'minus'))];
+  // Avant la mise à jour : N.2 atteint en un seul jour (règle de la 11.06), V.2 atteint puis perdu… puis un jour de plus.
+  // 31/12/2026 : l'exemple « perdu » était F.3. F.3 ne se perd plus (se taire n'est pas une erreur, test-securite-enfant.mjs) ; V.2 a la même forme de règle.
+  const avant = [...serie(10, () => T('N.2', 6, 'plus')), ...serie(10, () => T('V.2', 9, 'plus')), ...serie(10, () => T('V.2', 8, 'minus'))];
   mettre(avant); await marquerDepart(); const copie = JSON.stringify([...magasins.trials.values()]);
   let r = (await evaluateAll()).results; const le = (j) => addDays(J, -j);
   assert.deepEqual([r.get('N.2').status, r.get('N.2').day, Boolean(r.get('N.2').aConsolider)], ['done', le(6), false], 'atteint avec l’ancienne règle : il le reste');
   assert.match(statusText(r.get('N.2')), new RegExp(`Atteint le ${le(6).split('-').reverse().join('/')}$`));
-  assert.deepEqual([r.get('F.3').status, r.get('F.3').day, r.get('F.3').aConsolider], ['done', le(9), true], 'perdu : à consolider, avec sa date'); assert.match(statusText(r.get('F.3')), /Atteint le .* · à consolider/); assert.ok(r.get('F.3').pct < 100);
+  assert.deepEqual([r.get('V.2').status, r.get('V.2').day, r.get('V.2').aConsolider], ['done', le(9), true], 'perdu : à consolider, avec sa date'); assert.match(statusText(r.get('V.2')), /Atteint le .* · à consolider/); assert.ok(r.get('V.2').pct < 100);
   assert.equal(JSON.stringify([...magasins.trials.values()]), copie, 'aucun essai modifié');
   // Après la mise à jour : la nouvelle règle seule donne une nouvelle date.
   mettre(serie(5, () => T('U.1', 0, 'plus')).map((t) => ({ ...t, ts: Date.now() + 1000 }))); r = (await evaluateAll()).results; assert.equal(r.get('U.1').status, 'progress', 'cinq réussites le même jour');
@@ -332,7 +333,7 @@ await check('Réponse 48 : « Atteint le … » reste, avec « à consolider » 
   assert.deepEqual([r.get('N.2').status, r.get('N.2').day, r.get('N.2').aConsolider], ['done', le(6), true]);
   const garde = magasins.settings.get(ATTEINTS_KEY); assert.equal(garde.atteints['N.2'].jour, le(6)); assert.equal(chercherAtteints(garde, [...magasins.trials.values()]), null, 'rien à réécrire');
   // Deux téléphones : la date la plus ancienne gagne, rien ne se perd.
-  const { fusionnerAtteints } = await M('donnees-famille'); const uni = fusionnerAtteints(garde, { ...garde, atteints: { 'N.2': { jour: le(3) }, 'X.4': { jour: le(1) } } }); assert.deepEqual([uni.atteints['N.2'].jour, uni.atteints['X.4'].jour, uni.atteints['F.3'].jour], [le(6), le(1), le(9)]);
+  const { fusionnerAtteints } = await M('donnees-famille'); const uni = fusionnerAtteints(garde, { ...garde, atteints: { 'N.2': { jour: le(3) }, 'X.4': { jour: le(1) } } }); assert.deepEqual([uni.atteints['N.2'].jour, uni.atteints['X.4'].jour, uni.atteints['V.2'].jour], [le(6), le(1), le(9)]);
   // Les mêmes mots en arabe, sans français.
   await langue('ar'); assert.doesNotMatch(arabicText('✅ Atteint le 24/10/2026 · à consolider'), /[A-Za-zÀ-ÿ]/); await langue('fr');
 });
