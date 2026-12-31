@@ -17,7 +17,7 @@ import { enTete } from './articles-fr.js';
 import { choiceBoard, bigCard, praise, autoNext } from './widgets.js';
 import { trialLoop } from './ex-visual.js';
 import { EMOTIONS, B1_OBJECTS, renderVisual, setVisual, clearVisual, hasPhoto, openPhotoPickerModal, fillWithArasaac, keyFor, cleDuMot, photoGardee } from './visuals.js';
-import { SITUATIONS, SEQUENCES, TACT_ITEMS, VERBS, PAIRS, FUNCTION_BASKETS, CATEGORY_BOXES, ECHO_WORDS, RHYMES, ASSOCIATIONS, REINFORCERS, GESTURE_SEQUENCE, TWO_STEP_OBJECTS } from './content.js';
+import { SITUATIONS, SEQUENCES, TACT_ITEMS, VERBS, PAIRS, FUNCTION_BASKETS, CATEGORY_BOXES, ECHO_WORDS, RHYMES, ASSOCIATIONS, REINFORCERS, GESTURE_SEQUENCE, TOUS_LES_GESTES, TWO_STEP_OBJECTS } from './content.js';
 import { answerKey } from './ex-verbal.js';
 import { verbAvant, verbForAdult } from './contenu-arabe.js';
 import { motEmotion } from './section-i18n-emotions.js';
@@ -233,6 +233,11 @@ export function emotionStudio(ctx) {
 
 // ---------- 📸 Personnaliser avec nos vraies photos ----------
 const uniqueByKey = (items) => [...new Map(items.map((i) => [keyFor(i), i])).values()];
+const caseGeste = (g) => ({ emoji: g.emoji, label: g.fr });
+// 31/12/2026, sécurité de l'enfant : un geste retiré des jeux n'a plus de case ici, sauf si la famille y a mis une photo. Elle la voit et peut l'enlever.
+// `retire` : le bouton « pictogrammes » du groupe ne va jamais lui chercher une image, sinon la case reviendrait toute seule.
+const gestesAvecPhoto = () => TOUS_LES_GESTES.filter((g) => !GESTURE_SEQUENCE.includes(g)).map((g) => ({ ...caseGeste(g), retire: true })).filter((x) => hasPhoto(keyFor(x)));
+const aChercher = (items) => items.filter((x) => !x.retire);
 
 function groups() {
   const family = [{ vkey: 'person:child', label: firstName() }, ...people().map((p) => ({ vkey: p.vkey, label: p.name })),
@@ -248,7 +253,7 @@ function groups() {
     { title: '🏃 Les verbes', items: VERBS.map((v) => ({ vkey: `verb:${v.id}`, emoji: v.emoji, label: verbForAdult(v) })), arasaac: true },
     { title: '🔗 Ce qui va ensemble (B.4, C.4)', items: uniqueByKey(PAIRS.flatMap((p) => [p.a, p.b]).map((x) => ({ emoji: x.emoji, label: x.fr }))), arasaac: true },
     { title: '🧺 Tri par fonction et par catégorie (B.5, B.6)', items: uniqueByKey([...FUNCTION_BASKETS, ...CATEGORY_BOXES].flatMap((g) => g.items).map((x) => ({ emoji: x.emoji, label: x.fr }))), arasaac: true },
-    { title: '👉 Consignes et gestes (C.3, D.1)', items: uniqueByKey([...TWO_STEP_OBJECTS.map((o) => ({ emoji: o.emoji, label: o.fr.replace(/^(la|le) /, '') })), ...GESTURE_SEQUENCE.map((g) => ({ emoji: g.emoji, label: g.fr }))]), arasaac: true },
+    { title: '👉 Consignes et gestes (C.3, D.1)', items: uniqueByKey([...TWO_STEP_OBJECTS.map((o) => ({ emoji: o.emoji, label: o.fr.replace(/^(la|le) /, '') })), ...GESTURE_SEQUENCE.map(caseGeste), ...gestesAvecPhoto()]), arasaac: true },
     { title: '🗣️ Mots à répéter (E.1)', items: ECHO_WORDS.map((w) => ({ emoji: w.emoji, label: w.fr })), arasaac: true },
     { title: '🎵 Comptines (H.2)', items: uniqueByKey(RHYMES.flatMap((r) => [{ vkey: `scene:${r.id}`, emoji: r.scene, label: r.sceneLabel }, { vkey: answerKey(r), emoji: r.emoji, label: r.end }])), arasaac: true },
     { title: '💬 Associations (H.3)', items: uniqueByKey(ASSOCIATIONS.flatMap((a) => [{ vkey: `scene:${a.id}`, emoji: a.scene, label: a.sceneLabel }, { vkey: answerKey(a), emoji: a.emoji, label: a.end }])), arasaac: true },
@@ -304,7 +309,7 @@ export function photoGallery() {
           if (reseauCoupe(status)) return;
           e.target.disabled = true;
           status.textContent = 'Téléchargement…';
-          const done = await fillWithArasaac(group.items, (n) => { status.textContent = `${n} image(s) ajoutée(s)…`; });
+          const done = await fillWithArasaac(aChercher(group.items), (n) => { status.textContent = `${n} image(s) ajoutée(s)…`; });
           status.textContent = done ? `${done} pictogramme(s) ajouté(s). Ils marchent aussi sans internet.` : 'Aucune image ajoutée (pas d’internet ?).';
           e.target.disabled = false;
         }, 'ghost'), status) : null);
