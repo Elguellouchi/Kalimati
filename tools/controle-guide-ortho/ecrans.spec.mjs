@@ -215,6 +215,26 @@ vue('27-famille-partage', async (page, info) => {
 });
 vue('28-ecran-enfant', async (page, info) => { await pret(page, { adulte: false }); await page.waitForTimeout(500); await cap(page, info, '28a-accueil-enfant'); await aller(page, 'Ma journée'); await page.waitForTimeout(600); await cap(page, info, '28b-journee-enfant'); });
 
+// Demandés pour les images à partager : la carte « Eau » avec la photo inventée d'un verre, et une promenade remplacée par un puzzle.
+vue('30-verre', async (page, info) => {
+  const verre = new URL('./verre.jpg', import.meta.url).pathname; await pret(page); await aller(page, 'Parler'); await page.locator('.talk-cat[data-cat="boire"]').click(); await page.waitForTimeout(600); const eau = () => visibleCards(page).filter({ hasText: 'Eau' }).first(); await cap(page, info, '30a-avant', { eau: eau() });
+  await eau().click(); const e = page.locator('#editor'); await e.waitFor(); await page.waitForTimeout(400); await e.locator('#ed-gallery').setInputFiles(verre); await page.waitForTimeout(2500); await cap(page, info, '30b-editeur-photo', { camera: e.locator('label:has(#ed-camera)'), galerie: e.locator('label:has(#ed-gallery)') });
+  await e.locator('#ed-save').click(); await page.waitForTimeout(1200); await cap(page, info, '30c-apres', { eau: eau() });
+});
+vue('31-promenade', async (page, info) => {
+  await pret(page); await aller(page, 'Ma journée'); await page.waitForTimeout(700); await page.locator('.sched-tab').last().click(); await page.waitForTimeout(500);
+  const rangs = page.locator('.sched-row'); const i = (await rangs.allInnerTexts()).findIndex((t) => /Promenade/.test(t)); const r = rangs.nth(i); const pas = r.getByRole('button', { name: /Pas aujourd/ });
+  await amener(page, r, 250); await cap(page, info, '31a-promenade', { rang: r, remplacer: r.getByRole('button', { name: /Remplacer/ }), pas });
+  await pas.click(); await page.waitForTimeout(600); await amener(page, r, 250); await cap(page, info, '31b-barree', { rang: r });
+  await page.locator('#lock').click(); await page.waitForTimeout(900); await aller(page, 'Ma journée'); await page.waitForTimeout(600); const t = page.locator('.sched-tab').last(); if (await t.isVisible()) { await t.click(); await page.waitForTimeout(500); } await amener(page, r, 250); await cap(page, info, '31c-enfant-barree', { rang: r });
+});
+vue('32-puzzle', async (page, info) => {
+  await pret(page); await aller(page, 'Ma journée'); await page.waitForTimeout(700); await page.locator('.sched-tab').last().click(); await page.waitForTimeout(500);
+  const rangs = page.locator('.sched-row'); const i = (await rangs.allInnerTexts()).findIndex((t) => /Promenade/.test(t)); const r = rangs.nth(i);
+  await r.getByRole('button', { name: /Remplacer/ }).click(); await page.waitForTimeout(600); const dlg = page.locator('dialog[open]').last(); const puzzle = dlg.locator('.choice').filter({ hasText: /Puzzle/ }).first(); await cap(page, info, '32a-choisir', { fenetre: dlg, aujourdhui: b(dlg, /Juste pour aujourd/), toujours: b(dlg, /Toujours dans cette routine/), puzzle });
+  await puzzle.click(); await page.waitForTimeout(700); await amener(page, r, 250); await cap(page, info, '32b-remplacee', { rang: r });
+});
+
 for (const [nom, faire] of vues) {
   test(nom, async ({ page }, info) => {
     page.setDefaultTimeout(8_000); mkdirSync(DOSSIER, { recursive: true }); await page.addInitScript(micro); await page.emulateMedia({ reducedMotion: 'reduce' });
