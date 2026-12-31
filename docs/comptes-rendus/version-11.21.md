@@ -37,6 +37,7 @@ Seulement quand l'adulte a choisi les lettres latines. En lettres arabes, l'écr
 - **17 phrases déjà acceptées** (n° 294, 296, 298, 300, 302, 314, 335, 336, 344, 347 à 350, 379, 387, 391 et 396) gardent ses mots. Seul le nom du bouton cité change, car le bouton s'écrit maintenant en darija.
 - **16 phrases déjà acceptées en lettres arabes** (n° 367 à 377, 398 et 472 à 475) restaient en français ou en lettres arabes. Elles s'écrivent maintenant en lettres latines.
 - **Un mot emprunté garde son écriture française** : canapé, crème, supermarché.
+- **Le scratch se dit « السكراتش »**, le mot validé par Aziz le 22 décembre. Un seul texte disait encore « اللصاق » : l'objectif U.2, que l'adulte lit (n° 556 du tableau). Aucun son n'existait pour cette phrase. « لصاق » reste le mot de la colle.
 
 ## Exigences non faites et pourquoi
 - **81 lignes attendent sa lecture**, n° 479 à 559. Elles portent la plupart des mots nouveaux. Le reste a été écrit avec les mêmes règles, sans relecture par une personne.

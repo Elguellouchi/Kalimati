@@ -230,6 +230,18 @@ ok('La même page passe du latin à l’arabe et au français, sans rien perdre'
   ok(`${trous} trous dans les phrases : jamais un bout de français ; les ${FRIENDS.length} amis gardent leur nom`);
 }
 
+// 5 quinquies. Le scratch se dit « السكراتش » partout : le mot validé par Aziz le 22 décembre 2026. « لصاق » reste la colle.
+{
+  const S = await M('modules/section-i18n.js'); const { GOALS } = await M('modules/goals.js'); const { DARIJA } = await M('modules/phrases-darija.js');
+  const but = GOALS.find((g) => g.id === 'U.2'); assert.match(but.title, /scratch/);
+  const textes = DARIJA.filter(([fr]) => /scratch/i.test(fr)).map(([, dr]) => dr); assert.equal(textes.length, 2);
+  setDarijaScript('arabic'); S.setActiveLang('dr'); textes.push(S.goalTitle(but, 'dr'));
+  for (const t of textes) { assert.ok(t.includes('السكراتش') && !t.includes('لصاق'), t); assert.match(enLettresLatines(t), /s-scratch/); }
+  setDarijaScript('latin'); await ecran.syncArabicScreen('dr'); const vu = ecran.texteEcran(S.goalTitle(but, 'dr'));
+  assert.equal(vu, 'Nseddou s-scratch wla zrar kbir');
+  ok(`${textes.length} textes nomment le scratch avec le mot d’Aziz, dans les deux écritures`);
+}
+
 // 6. Hors ligne : les deux fichiers neufs sont dans la liste gardée par le téléphone.
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 for (const f of ['ecriture-latine.js', 'section-i18n-dr-latin.js']) assert.ok(sw.includes(`./modules/${f}`), `${f} manque dans sw.js`);

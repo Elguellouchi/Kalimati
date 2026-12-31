@@ -272,7 +272,7 @@ export const GOAL_DR = {
   'T.2': 'Nenskhou baba w mama w s-smiya',
   'T.3': 'Nhejjiw kelma w 7na kanchirou l l-7rouf',
   'U.1': 'Nelbsou 7aja sahla bla mosa3ada',
-  'U.2': 'Nseddou l-lessa9 wla zerrara kbir',
+  'U.2': 'Nseddou s-scratch wla zrar kbir',
   'U.3': 'Nelbsou w n7eydou ssebbat',
   'V.1': 'Naklou wjba kamla b lm3el9a',
   'V.2': 'Ngherzou lmakla b lforchita',
