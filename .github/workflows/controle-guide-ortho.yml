@@ -1,4 +1,4 @@
-name: Ecrans du guide orthophonistes (11.19)
+name: Ecrans du guide orthophonistes (11.12, 11.15, 11.19)
 # Branche de contrôle, à ne jamais fusionner. Ne publie rien : elle photographie l'application servie en local.
 on:
   push:
@@ -8,7 +8,14 @@ permissions:
 jobs:
   ecrans:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { v: '11.12', sha: e14fbbbd8e2531c8101d4cff9146c6a5fbd3aef9 }
+          - { v: '11.15', sha: c0d46db764b511de0723d625a95f7b97e72973b4 }
+          - { v: '11.19', sha: a32ea90e86fd7e433cd7d1fd4f1c82f9365b12c4 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,14 +26,29 @@ jobs:
       - run: npx playwright install --with-deps webkit
       - name: Photographier
         continue-on-error: true
-        env: { DOSSIER: /tmp/out }
-        run: mkdir -p /tmp/out && npx playwright test -c tools/controle-guide-ortho/playwright.config.mjs 2>&1 | tee /tmp/out/journal.txt
-      - name: Ranger
+        env: { DOSSIER: '/tmp/out/${{ matrix.v }}' }
         run: |
+          mkdir -p "$DOSSIER" /tmp/app
+          git fetch -q --depth 1 origin ${{ matrix.sha }}
+          git worktree add -q /tmp/app/k ${{ matrix.sha }}
+          cp -r tools/controle-guide-ortho /tmp/app/k/tools/
+          cp tools/e2e/support.mjs tools/e2e/graine-espaces.mjs /tmp/app/k/tools/e2e/
+          ln -s "$PWD/node_modules" /tmp/app/k/node_modules
+          cd /tmp/app/k && npx playwright test -c tools/controle-guide-ortho/playwright.config.mjs 2>&1 | tee "$DOSSIER/journal.txt"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'ecrans-${{ matrix.v }}', path: /tmp/out }
+  ranger:
+    needs: ecrans
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/out, merge-multiple: true }
+      - run: |
           set -e
           cd /tmp/out
           git init -q -b images-guide-orthophonistes
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -q -m "Ecrans 11.19, enfant inventé"
+          git add -A && git commit -q -m "Ecrans 11.12, 11.15 et 11.19, enfant inventé"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" images-guide-orthophonistes
