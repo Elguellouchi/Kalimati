@@ -138,7 +138,10 @@ export function storageScreen(nav, state = {}) {
         // 01/01/2027 : la case des réglages ne reste plus cochée ensuite, et les Réglages parent s'ouvrent : avant, la suite se passait derrière.
         if (document.getElementById('export')) {
           note.textContent = msg('copie_stockage');
-          document.addEventListener('kalimati-sauvegarde-faite', () => { if (note.isConnected) note.textContent = msg('donne_fait'); }, { once: true });
+          // Fini seulement si c'est une sauvegarde d'après ce toucher, avec les photos et les vidéos : on va effacer ensuite.
+          const depuis = Date.now();
+          const finie = (event) => { if (!(event.detail?.at >= depuis && event.detail.medias)) return; document.removeEventListener('kalimati-sauvegarde-faite', finie); if (note.isConnected) note.textContent = msg('donne_fait'); };
+          document.addEventListener('kalimati-sauvegarde-faite', finie);
           document.dispatchEvent(new CustomEvent('kalimati-sauvegarder', { detail: { medias: true } }));
         } else note.textContent = 'La sauvegarde se trouve dans la barre parent, section Sauvegarde.';
       },
