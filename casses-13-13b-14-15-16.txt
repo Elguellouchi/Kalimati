@@ -1,0 +1,19 @@
+13  ATTRAPÉE    Un son « لا » quand l’enfant se trompe d’image dans un jeu
+      test-lot-af.mjs : AssertionError [ERR_ASSERTION]: modules/widgets.js : passer par playVoiceFile()
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+13b ATTRAPÉE    Le même « لا » après une erreur, dit par la fonction ordinaire de la voix
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+14  ATTRAPÉE    Une mise à jour efface les voix enregistrées par la famille
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+15  ATTRAPÉE    Le dessin des toilettes remplacé par une fourmi
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+16  ATTRAPÉE    Une marge à gauche en dur sur le mot des cartes (faux en arabe)
+      test-lot2-langues.mjs : AssertionError [ERR_ASSERTION]: text-align gauche ou droite dans css/lot-l-cartes.css
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+
+5 attrapées, 0 passées sans être vues, 0 pas essayées. La copie est remise comme avant.
