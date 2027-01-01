@@ -2,7 +2,7 @@
 
 **Préparées seulement, sur la branche `securite-enfant-vieux-iphone`.** Rien n'est en ligne. Le numéro de version ne change pas (11.21). Une mise en ligne demande un nouveau oui écrit d'Aziz.
 
-Partie de la 11.21 préparée (1cc24cd8). Quatre sons neufs, acceptés par Aziz le 1er janvier (19e passage). Les phrases n° 628 à 638 sont acceptées par Aziz depuis le 1er janvier. La n° 639 est acceptée depuis le 1er janvier, 19 h 29, mot pour mot. Seule la n° 640, pour l'adulte, attend sa lecture.
+Partie de la 11.21 préparée (1cc24cd8). Quatre sons neufs, acceptés par Aziz le 1er janvier (19e passage). Les phrases n° 628 à 638 sont acceptées par Aziz depuis le 1er janvier. La n° 639 est acceptée depuis le 1er janvier, 19 h 29, mot pour mot. La n° 640, pour l'adulte, est acceptée le 01/01/2027, 21:53, telle qu'elle est écrite. Aucune phrase de ces réparations n'attend plus sa lecture.
 
 ## Ce qui change pour l'enfant
 - **Onze ordres sortent du jeu « 10 consignes simples » (C.1)** : Ouvre la bouche, Ferme les yeux, Tourne-toi, Couche-toi, Fais un bisou, Fais un câlin, Enlève ta chaussure, Ouvre la porte, Ferme la porte, Chut (doigt sur la bouche), Viens t'asseoir à côté de moi. Il en restait 39 ; avec les trois neuves, et « Donne la main » remplacée, il y en a 41. « Ferme la porte » (n° 24) n'était pas dans la liste acceptée : c'est une demande du gardien de l'enfant, et une seule ligne la remet.
@@ -19,7 +19,7 @@ Partie de la 11.21 préparée (1cc24cd8). Quatre sons neufs, acceptés par Aziz 
 **1. Le carnet (défauts n° 53 et 54).**
 - Toucher une raison la garde, toujours. Avant, un deuxième toucher l'enlevait sans le dire.
 - Un cinquième bouton, « Je ne sais pas », enlève la raison. Kalimati n'en remet jamais après un geste de l'adulte.
-- La phrase « suggérée automatiquement » s'affiche seulement quand Kalimati propose vraiment une raison. Sinon, l'écran dit « Fonction supposée : » (n° 640).
+- La phrase « suggérée automatiquement » s'affiche seulement quand Kalimati propose vraiment une raison. Sinon, l'écran dit « Fonction supposée : » (n° 640, acceptée le 01/01/2027, 21:53).
 - La phrase n° 639 reste vraie : ne rien toucher laisse vide, et « Je ne sais pas » aussi.
 - En darija, le bouton dit « معرفتوش », mot et voix déjà acceptés. Il n'y a donc rien à lire pour ce bouton.
 
