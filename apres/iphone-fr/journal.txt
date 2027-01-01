@@ -1,0 +1,40 @@
+103-carnet-proposee, coché : 🗣️ Cris / pleurs intenses | 💬 Réconfort / réprimande / attention | A · Attention
+103-carnet-proposee, la phrase : Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :
+photo 103-carnet-proposee
+104-carnet-enlevee, coché : 🗣️ Cris / pleurs intenses | 💬 Réconfort / réprimande / attention
+104-carnet-enlevee, la phrase : Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :
+photo 100-carnet-case
+101-carnet-douleur, coché : 🤕 Douleur / inconfort | 🗣️ Cris / pleurs intenses | 💬 Réconfort / réprimande / attention
+101-carnet-douleur, la phrase : Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide :
+photo 104-carnet-enlevee
+photo 101-carnet-douleur
+bouton touché :  Enregistrer l’observation ABC
+la note gardée : [["scream",["pain"],["attention_given"],""]]
+ce que lit le professionnel : 🗣️ Cris / pleurs intenses 1 fois Juste avant pas encore noté Juste après 💬 Réconfort / réprimande / attention 1 Ce jour-là 🤕 Douleur / inconfort 1 Durée moyenne — Force Modérée 1 Message utilisé à la place pas encore observé ✍️ Ma lecture Il sert surtout à Cette lecture est D’après Une cause de santé
+photo 102-professionnel
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks.
+« Se sécher » : step:s-devoirs sans bouton
+« Se laver les mains » : step:s-jouer 📷
+photo 105-journee-se-secher
+photo 105c, carte 493 633
+C.1, 41 consignes, les dernières : cmd49 cmd51 cmd52 cmd53 ; cmd32 « Donne la main » partie
+C.1 cmd51 : « Ouvre le livre » ; son demandé : aucun ; voix du téléphone : []
+photo 106-C1-cmd51
+C.1 cmd52 : « Tourne sur toi-même » ; son demandé : aucun ; voix du téléphone : []
+photo 107-C1-cmd52
+C.1 cmd53 : « Donne la main pour traverser » ; son demandé : aucun ; voix du téléphone : []
+photo 108-C1-cmd53
+C.3 avec internet, onglet « En vrai » : absent
+C.3, 5 consignes : Donne-moi la balle et assieds-toi | Prends le crayon et viens ici | Touche ta tête et tape des mains | Range le jouet et lève les bras | Range le crayon et assieds-toi
+C.3 la dernière : « Range le crayon et assieds-toi » ; son demandé : aucun ; voix du téléphone : []
+photo 109-C3-en-vrai
