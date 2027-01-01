@@ -1,12 +1,13 @@
 // ex-emotions.js — Ce studio complète le PEI (qui n'a pas d'objectif « émotions ») : il ne note aucun essai.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, speech.js, media.js, capteurs.js, aba.js, widgets.js, ex-visual.js, visuals.js, content.js…
+// Dépendances : db.js, util.js, speech.js, media.js, capteurs.js, aba.js, widgets.js, ex-visual.js, visuals.js, content.js…
 // API exportée : emotionWord, emotionStudio, photoGallery.
 // État partagé : aucun.
 // Journal erreurs : caméra refusée, photo du miroir non gardée, photo d'un verbe non reprise.
 // Tests : tools/test-lot-al-a15.mjs et les e2e généraux.
 // 😊 Émotions & famille : studio des émotions en 3 modes et écran « nos vraies photos ».
 // Ce studio complète le PEI (qui n'a pas d'objectif « émotions ») : il ne note aucun essai.
+import * as db from '../db.js';
 import { h, btn, pick, sample } from './util.js';
 import { speak, direBientot, stopSpeaking } from '../speech.js';
 import { captureVideoFrame, playClap } from '../media.js';
@@ -16,13 +17,12 @@ import { firstName, people, midName, ofName, midSister } from './aba.js';
 import { enTete } from './articles-fr.js';
 import { choiceBoard, bigCard, praise, autoNext } from './widgets.js';
 import { trialLoop } from './ex-visual.js';
-import { EMOTIONS, B1_OBJECTS, renderVisual, setVisual, clearVisual, hasPhoto, openPhotoPickerModal, fillWithArasaac, keyFor, cleDuMot, photoGardee } from './visuals.js';
+import { EMOTIONS, B1_OBJECTS, renderVisual, setVisual, clearVisual, hasPhoto, openPhotoPickerModal, fillWithArasaac, keyFor, anciennesClesDuVerbe, photoGardee } from './visuals.js';
 import { PAS_DE_VRAIE_PHOTO } from './sans-vraie-photo.js';
 import { SITUATIONS, SEQUENCES, TACT_ITEMS, VERBS, PAIRS, FUNCTION_BASKETS, CATEGORY_BOXES, ECHO_WORDS, RHYMES, ASSOCIATIONS, REINFORCERS, GESTURE_SEQUENCE, TOUS_LES_GESTES, TWO_STEP_OBJECTS } from './content.js';
 import { answerKey } from './ex-verbal.js';
-import { verbAvant, verbForAdult } from './contenu-arabe.js';
+import { verbForAdult } from './contenu-arabe.js';
 import { motEmotion } from './section-i18n-emotions.js';
-import { CATALOG } from './catalog.js';
 import { requireTeamMode } from './network-policy.js';
 import { noter } from './texte-dit.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -264,17 +264,15 @@ function groups() {
   ];
 }
 
-// Lot AL (A11-24, A15-11) : les verbes ont leur propre clé, celle que lisent les jeux G.1 et G.2. Une photo déjà mise sur un
-// verbe était rangée sous son mot (« obj:mange ») : elle est recopiée, sans effacer l'ancienne. Un mot qui est aussi un
-// objet (« porte ») n'est pas recopié : rien ne dit si la photo est celle de la porte ou du verbe.
+// Lot AL (A11-24, A15-11) : une photo mise autrefois sur un verbe est recopiée sous la clé que lisent les jeux G.1 et G.2, sans effacer
+// l'ancienne (anciennesClesDuVerbe, visuals.js). Si l'adulte a enlevé la photo du verbe, elle n'est pas remise : db.js garde la date de ce geste.
 async function reprendrePhotosDesVerbes() {
-  const objets = new Set(CATALOG.map((c) => cleDuMot(c.fr)));
   for (const v of VERBS) {
-    // Lot AL (A11-23) : en arabe et en darija, la photo était rangée sous le nom arabe du verbe.
-    const ancienne = [v.fr, verbAvant(v)].map(cleDuMot).find((cle) => hasPhoto(cle) && !objets.has(cle));
+    const ancienne = anciennesClesDuVerbe(v.id).find(hasPhoto);
     const nouvelle = `verb:${v.id}`;
     if (hasPhoto(nouvelle) || !ancienne) continue;
     try {
+      if ((await db.getSetting('syncDeleted'))?.[`visual:${nouvelle}`]) continue;
       const garde = await photoGardee(ancienne);
       if (garde?.blob) await setVisual(nouvelle, garde.blob, garde.meta);
     } catch { noteErreur('caught_photo_de_verbe_non_reprise'); }

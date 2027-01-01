@@ -99,6 +99,7 @@ const VERBS_AR = { court: 'يجري', mange: 'يأكل', boit: 'يشرب', dort:
 // 11.19 : en darija, le verbe que l'enfant entend est en vraie darija dès que son son existe (darija-des-jeux.js). verbForAdult : la réponse
 // attendue, seulement écrite, toujours en darija. verbAvant : l'écriture d'avant, sous laquelle d'anciennes photos de famille sont rangées.
 export const verbAvant = (verb) => (inArabic() ? VERBS_AR[verb.id] || arabicText(verb.fr) : verb.fr);
+export const verbesAvant = (id) => [id, VERBS_AR[id]].filter(Boolean); // dans les deux langues, quelle que soit celle d'aujourd'hui
 export const verbLabel = (verb) => verbeEntendu(verb.id, verbAvant(verb));
 export const verbForAdult = (verb) => verbeEcrit(verb.id, verbAvant(verb));
 // « la vache mange » → بقرة تأكل : le verbe suit le genre du nom. Lot AL (A19-39) : c'est le premier mot qui compte (نجمة البحر),

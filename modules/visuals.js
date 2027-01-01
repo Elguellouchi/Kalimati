@@ -1,7 +1,8 @@
 // visuals.js — Système visuel unifié.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, deux-touchers.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js, sans-vraie-photo.js.
-// API exportée : loadVisuals, setVisualStyle, keyFor, renderVisual, setVisual, clearVisual, openPhotoPickerModal, fillWithArasaac, VISUAL_STYLES, getVisualStyle…
+// Dépendances : db.js, deux-touchers.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js, sans-vraie-photo.js,
+//   catalog.js, contenu-arabe.js (les anciennes photos des verbes).
+// API exportée : loadVisuals, setVisualStyle, keyFor, renderVisual, setVisual, clearVisual, anciennesClesDuVerbe, openPhotoPickerModal, fillWithArasaac, VISUAL_STYLES, getVisualStyle…
 // État partagé : photos de la famille (adresses en mémoire), style d'images choisi, listes d'images libres.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : tools/test-lot-al-a11.mjs et les e2e généraux.
@@ -17,6 +18,8 @@ import { emojiForItem, getEmojiSkinTone } from './emoji-skin-tone.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { fetchWithTimeout } from './net-fetch.js';
 import { sansVraiePhoto, PAS_DE_VRAIE_PHOTO } from './sans-vraie-photo.js';
+import { CATALOG } from './catalog.js';
+import { verbesAvant } from './contenu-arabe.js';
 
 const PHOTO_MAX_SIDE = 800;
 const photos = new Map(); // visualKey → URL de la photo
@@ -172,6 +175,15 @@ export function cleDuMot(text) {
   return cle ? `${CLE_COMMUNE}${cle}` : '';
 }
 export const hasPhoto = (key) => photos.has(key);
+
+// Lot AL (A11-24, A15-11) : les verbes ont leur propre clé (« verb:mange »). Avant, leur photo était rangée sous leur mot, français ou arabe
+// (« obj:mange »). Rend ces anciennes clés. Un mot qui est aussi un objet (« porte ») n'en a pas : rien ne dit si la photo est celle de la
+// porte ou du verbe. La même règle sert à reprendre la photo (ex-emotions.js) et à l'enlever (clearVisual).
+let clesDesObjets = null; // faite une seule fois
+export function anciennesClesDuVerbe(id) {
+  clesDesObjets = clesDesObjets || new Set(CATALOG.map((c) => cleDuMot(c.fr)));
+  return verbesAvant(id).map(cleDuMot).filter((cle) => !clesDesObjets.has(cle));
+}
 
 // Clé d'un item : explicite (visualKey / vkey), sinon dérivée du mot, sinon de l'emoji.
 export function keyFor(item) {
@@ -360,7 +372,7 @@ export function renderVisual(item, { button = true, cls = '' } = {}) {
   } });
   const label = item.label || item.fr || '';
   const sansPhoto = sansVraiePhoto(key, item.emoji, label, ...(item.textes || []));
-  const ouvrir = (e) => { e.stopPropagation(); e.preventDefault(); openPhotoPickerModal(key, label); };
+  const ouvrir = (e) => { e.stopPropagation(); e.preventDefault(); openPhotoPickerModal(key, label, { sansPhoto }); };
   infos.set(box, { sansPhoto, bouton: button ? h('span', { class: 'photo-btn', role: 'button', tabindex: '0', title: sansPhoto ? ENLEVER_PHOTO : 'Mettre une photo', onclick: ouvrir,
     onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') ouvrir(e); } }, sansPhoto ? '↺' : '📷') : null }); // Lot AL (A11-34) : au clavier aussi
   fill(box);
@@ -399,6 +411,9 @@ export async function photoGardee(key) {
 }
 
 export async function clearVisual(key) {
+  // « se lave », « s'habille » : l'ancienne photo part aussi, et d'abord. Celle d'un autre verbe peut être la photo d'une autre image (« mange »,
+  // H.3) : elle reste, et « Nos vraies photos » ne la remet pas sur le verbe (reprendrePhotosDesVerbes, ex-emotions.js).
+  if (key.startsWith('verb:') && sansVraiePhoto(key)) for (const ancienne of anciennesClesDuVerbe(key.slice(5)).filter(hasPhoto)) await clearVisual(ancienne);
   await db.deleteVisualOverride(key);
   // La photo de ce mot peut être celle de l'ancienne clé commune (voir rangerPhotos) : sinon elle reviendrait au prochain démarrage.
   if (key === motDeLaPhotoCommune) { await db.deleteVisualOverride(CLE_COMMUNE); motDeLaPhotoCommune = null; }
@@ -455,7 +470,8 @@ function photoPickerSources({ error, results, query, save }) {
   return { fileInput, search };
 }
 
-export function openPhotoPickerModal(visualKey, label, onSaved) {
+// sansPhoto : la réponse du bouton touché. Sans bouton (une case de « Nos vraies photos »), la règle, puis l'image de même clé à l'écran.
+export function openPhotoPickerModal(visualKey, label, { onSaved = null, sansPhoto: reponse } = {}) {
   let dialog = document.getElementById('photo-picker');
   if (!dialog) { dialog = sansDoubleToucher(h('dialog', { id: 'photo-picker' })); document.body.append(dialog); } // Lot 1 (T2) : « Revenir à l'image par défaut » retire la photo tout de suite
   const error = h('p', { class: 'hint', role: 'alert' });
@@ -475,7 +491,7 @@ export function openPhotoPickerModal(visualKey, label, onSaved) {
   };
   const query = h('input', { value: label || '', placeholder: 'Mot à chercher' });
   const { fileInput, search } = photoPickerSources({ error, results, query, save });
-  const sansPhoto = sansVraiePhoto(visualKey, label) || Boolean(infos.get(source)?.sansPhoto);
+  const sansPhoto = reponse ?? (sansVraiePhoto(visualKey, label) || Boolean(infos.get(source)?.sansPhoto));
   dialog.replaceChildren(h('div', { class: 'editor' },
     h('h2', {}, sansPhoto ? label || '🎨' : `📷 Photo${label ? ` : ${label}` : ''}`), preview,
     sansPhoto ? h('p', { class: 'note' }, PAS_DE_VRAIE_PHOTO) : [
