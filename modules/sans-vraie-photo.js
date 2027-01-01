@@ -21,7 +21,10 @@ const CLES = new Set([
   'obj:enlever-mes-vetements-sales', 'obj:verifier-que-l-eau-est-tiede-avec-la-main', 'obj:mouiller-tout-mon-corps', 'obj:mettre-le-savon-sur-le-gant', 'obj:laver-le-cou-les-bras-et-le-ventre',
   'obj:laver-les-jambes-et-les-pieds', 'obj:rincer-toute-la-mousse', 'obj:fermer-le-robinet', 'obj:bien-me-secher-avec-ma-serviette', 'obj:s-installer-au-calme-apres-le-bain',
   'obj:bain', 'scene:a38', 'scene:a39', // A.3, H.3
+  'obj:sans-aide-sans-rappel', 'obj:toilettes', 'obj:ar-4645344a-4444374827444a37', // X.4 ; E.2, dont « نمشي للطواليط »
+  'bin:corps', // B.6, la boîte « Corps »
 ]);
+const CARTES = /^card:[cw]-besoins-(?:bain|caca|changer|pipi|toilettes)$/; // les cartes de Parler montrées par F.1, F.2 et F.3 (« w- » : mots ajoutés)
 const VERBES = /^verb:(?:se lave|s’habille)$/; // l'image et la vidéo
 
 // ---------- Les étapes de « Ma journée » : leur texte d'aujourd'hui décide, parce que la famille peut le changer ----------
@@ -32,18 +35,18 @@ const IMAGES = /[\u{1F6BF}\u{1F6C1}\u{1F6C0}\u{1F6BD}\u{1FA72}\u{1F459}\u{1F9D6}
 const AU_LIT = / (?:me|te|se) couche | couche toi /g; // « Je me couche » n'est pas une couche
 const LATIN = [
   / (?:douches?|doucher|bains?|baignoire|baigner|toilettes?|wc|pipi|caca|couches?|slips?|culottes?|pyjamas?|hammam|shampooing|shampoing|habiller?|deshabill[a-z]*|rhabill[a-z]*|nue?s?|fesses|zizi|corps) /,
-  / (?:sur le|au) pot | (?:me|te|se) changer | (?:laver|rincer) (?:les |mes |ses )?cheveux /,
-  / (?:enlever?|retirer?|oter|mettre|mets|met|enfiler?|changer?) (?:.* )?(?:habits?|vetements?|pantalon|tee ?shirt|t shirt|chemise|robe|jupe|pull) /,
-  / (?:me|te|se) laver? (?!(?:les |le |la |l )?(?:mains?|dents?|visage|figure|nez|bouche|pieds?|bras) )/,
+  / (?:sur le|au) pot | (?:me|te|se) changer |^ changer $| faire (?:mes |tes |ses )?besoins | (?:laver|rincer) (?:les |mes |ses )?cheveux /,
+  / (?:enlever?|retirer?|oter|mettre|mets|met|enfiler?|changer?) (?:.* )?(?:habits?|vetements?|pantalon|short|jean|tee ?shirt|t shirt|chemise|robe|jupe|pull) /,
+  / (?:me|te|se) (?:laver?|savonner?) (?!(?:bien |tout )?(?:les |le |la |l )?(?:mains?|dents?|visage|figure|menton|oreilles?|nez|bouche|pieds?|bras) )/,
   // La darija en lettres latines
-  / (?:ka)?[nty]?d+(?:ou|o|u)?w*e?ch(?:ou?|i)? | (?:l |l)?[7h][ae]?m+am | l?t?[ow]+alit | twalet | bit l ?ma | likouch | [bp]ijama | champouing | 3e?r[ei]?yan[ae]? | jismi /,
-  / (?:ka)?n?(?:[7h][ei]?y+e?d|le?be?ss?|be?dd?e?l)(?:ou?)? (?:.* )?[7h]a?wayj[a-z]* /,
+  / (?:l|(?:ka)?[nty])?d+(?:ou|o|u)?w*e?ch(?:ou?|i)? | (?:l |l)?[7h][ae]?m+am | l?t?[ow]+alit | twalet | l?bit l ?ma | likouch | l?[bp]ijama | champouing | 3e?r[ei]?yan[ae]? | jismi |^ nbeddel $/,
+  / (?:ka)?n?(?:[7h][ei]?y+e?d|le?be?ss?|be?dd?e?l)(?:ou?)? (?:.* )?l?[7h]a?waye?j[a-z]* /,
   / (?:ka)?n?ghe?ss?e?l(?:ou?)? (?:cha3r|ras|jism|la?7m)[a-z]* /,
 ];
 const ARABE = [
-  / (?:لل|[وفبلك]?(?:ال)?)(?:دوش|حمام|طواليط|تواليت|مرحاض|بيبي|پيپي|كاكا|ليكوش|كوش|حفاض|حفاضة|حفاظة|سليپ|سليب|كيلوط|كيلوت|بيجاما|پيجاما|منامة|شامبوان|شامبو|استحمام|تبول|تبرز|عريان|عريانة|عاري|عارية|عار|جسم|جسمي|جسدي) /,
-  / (?:بيت الما|بلا حوايج|بدون ملابس|ملابس داخلية|الملابس الداخلية) | و?ك?[نتي]?دوش[وي]? | و?[انيت]?ا?ستحم /,
-  / و?ك?[انتي]?(?:حيد|لبس|بدل|خلع|نزع|رتدي|ارتداء|تغيير)[وي]? (?:.* )?(?:ال)?(?:حوايج|ملابس|سروال|قميص|تيشورت|تريكو)(?:ي|و|نا|ها|ه|ك)? /,
+  / (?:لل|[وفبلك]?(?:ال)?)(?:دوش|حمام|طواليط|تواليت|مرحاض|بيبي|پيپي|كاكا|ليكوش|كوش|حفاض|حفاضة|حفاظة|سليپ|سليب|كيلوط|كيلوت|بيجاما|پيجاما|بيجامتي|منامة|شامبوان|شامبو|استحمام|اغتسال|تبول|تبرز|عريان|عريانة|عاري|عارية|عار|جسم|جسمي|جسدي) /,
+  / (?:[لفب]?بيت الما|دورة المياه|بلا حوايج|بدون ملابس|ملابس داخلية|الملابس الداخلية) |^ نبدل $| و?ك?[نتي]?دوش[وي]? | و?[انيت]?ا?ستحم | و?ك?[انتي]?(?:تحمم|غتسل|بول)[وي]? /,
+  / و?ك?[انتي]?(?:حيد|لبس|بدل|خلع|نزع|رتدي|ارتداء|غير|تغيير)[وي]? (?:.* )?(?:ال)?(?:حوايج|ملابس|ثياب|سروال|قميص|تيشورت|تريكو)(?:ي|و|نا|ها|ه|ك)? /,
   / و?ك?[انتي]?غسل[وي]? (?:.* )?(?:ال)?(?:شعر|راس|لحم|ذات|جسم)(?:ي|و|نا|ها|ه|ك)? /,
 ];
 // Chaque mot entre deux espaces, sans accent ni voyelle : pas besoin de « regarder derrière », qu'un vieil iPhone ne lit pas.
@@ -57,5 +60,5 @@ const dit = (texte) => {
 export function sansVraiePhoto(cle, ...indices) {
   const key = String(cle || '');
   if (ETAPE.test(key)) return indices.some((x) => x && !DENTS_DU_SOIR.includes(x) && dit(x));
-  return CLES.has(key) || VERBES.test(key) || (SOINS.test(key) && key !== SAUF);
+  return CLES.has(key) || VERBES.test(key) || CARTES.test(key) || (SOINS.test(key) && key !== SAUF);
 }

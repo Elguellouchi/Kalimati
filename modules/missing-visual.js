@@ -35,7 +35,7 @@ export function signalerImageAbsente({ key, label } = {}) {
   }, '↻ Réessayer');
   const choose = key ? h('button', {
     type: 'button', class: 'btn primary',
-    onclick: () => { openPhotoPickerModal(key, label || ''); panel.hidden = true; },
+    onclick: () => { openPhotoPickerModal(key, label || '', { sansPhoto: false }); panel.hidden = true; }, // Parler : photo libre, comme dans son éditeur
   }, 'Choisir une image') : null;
   panel.replaceChildren(
     h('p', { class: 'visual-missing-title' },
