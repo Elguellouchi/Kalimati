@@ -12,6 +12,7 @@ import { appIcon } from './ui-icons.js';
 import { collectMediaTotals, formatBytes, isStorageNearlyFull } from './storage-warning.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { msg } from './messages-adultes.js';
+import { noteIllisibles } from './etapes-copie.js';
 
 const MEDIA_WORDS = { video: 'Vidéos', voice: 'Voix', photo: 'Photos' };
 const OLD_TRIAL_DAYS = 182;
@@ -140,7 +141,12 @@ export function storageScreen(nav, state = {}) {
           note.textContent = msg('copie_stockage');
           // Fini seulement si c'est une sauvegarde d'après ce toucher, avec les photos et les vidéos : on va effacer ensuite.
           const depuis = Date.now();
-          const finie = (event) => { if (!(event.detail?.at >= depuis && event.detail.medias)) return; document.removeEventListener('kalimati-sauvegarde-faite', finie); if (note.isConnected) note.textContent = msg('donne_fait'); };
+          const finie = (event) => {
+            const { at, medias, illisibles } = event.detail || {};
+            if (!(at >= depuis && (medias || illisibles))) return;
+            document.removeEventListener('kalimati-sauvegarde-faite', finie);
+            if (note.isConnected) note.textContent = medias ? msg('donne_fait') : noteIllisibles(illisibles); // des photos manquent : pas de ✅ avant d'effacer
+          };
           document.addEventListener('kalimati-sauvegarde-faite', finie);
           document.dispatchEvent(new CustomEvent('kalimati-sauvegarder', { detail: { medias: true } }));
         } else note.textContent = 'La sauvegarde se trouve dans la barre parent, section Sauvegarde.';

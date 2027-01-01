@@ -55,10 +55,12 @@ export function etapeGarder({ copie, notes = [], avis = '', id = null, onGarder,
 
 // Le fichier est parti. Téléchargé, ou donné à une application d'Android : Kalimati ne sait pas s'il est gardé. L'adulte regarde.
 // `repere` : plusieurs enfants, le nom du fichier porte un numéro ; c'est en le cherchant qu'il faut savoir lequel (11.07, réponse 71).
+// Quelque chose a été écrit depuis ce fichier (`depasse`, backup-ui.js) : finir l'ancien ferait croire que tout y est. Dit au bouton, et à la fin.
+const depuis = ({ depasse }) => (depasse?.() ? ligne(msg('copie_ajouts')) : null);
 const numero = ({ repere }) => (repere ? ligne(repere) : null);
 export const etapeTrouver = ({ copie, onTrouve, onEncore, onAnnuler }) => [titre(msg('copie_un_geste')),
   ligne(msg(copie.application ? 'copie_appli' : 'donne'), ' ', nomDuFichier(copie.nom)), ligne(msg(copie.application ? 'copie_appli_voir' : 'donne_chercher')),
-  boutonsTrouve({ onTrouve, onEncore }), ligne(msg('copie_trouver')), numero(copie), ...contenu(copie), gestes(bouton('copie_annuler', onAnnuler))]; // dans Progrès, à 320 points, une phrase de plus avant le bouton le coupait
+  boutonsTrouve({ onTrouve, onEncore }), ligne(msg('copie_trouver')), depuis(copie), numero(copie), ...contenu(copie), gestes(bouton('copie_annuler', onAnnuler))]; // dans Progrès, à 320 points, une phrase de plus avant le bouton le coupait
 
 // En revenant : une sauvegarde commencée, pas finie. Trouvée un autre jour, la date écrite est celle du fichier, et c'est dit avant.
 export function etapeReprise({ fiche, onTrouve, onRecommencer, onAnnuler }) {
@@ -66,12 +68,12 @@ export function etapeReprise({ fiche, onTrouve, onRecommencer, onAnnuler }) {
   if (fiche.etape !== 'donnee') return [titre(msg('copie_commencee')), ligne(msg('copie_perdue', jour)), gestes(bouton('copie_recommencer', onRecommencer, 'primary'), bouton('copie_annuler', onAnnuler))];
   return [titre(msg('copie_un_geste')), ligne(msg('copie_reprise', jour), ' ', nomDuFichier(fiche.nom)), ligne(msg(fiche.application ? 'copie_appli_voir' : 'donne_chercher')),
     ligne(fiche.jours ? msg('copie_trouver_date', jour) : msg('copie_trouver')),
-    boutonsTrouve({ onTrouve, onEncore: onRecommencer }), numero(fiche), ...contenu(fiche), gestes(bouton('copie_annuler', onAnnuler))]; // sinon « pas finie » reste deux semaines
+    boutonsTrouve({ onTrouve, onEncore: onRecommencer }), depuis(fiche), numero(fiche), ...contenu(fiche), gestes(bouton('copie_annuler', onAnnuler))]; // sinon « pas finie » reste deux semaines
 }
 
 // Fini. `manque` : ce que cette famille a et que ce fichier n'a pas ('medias', 'fiche' pour la seule fiche « Sur moi », ou 'rien').
 export const etapeFinie = ({ copie, manque = 'rien' }) => [titre(msg('donne_fait')), ...contenu(copie, manque === 'fiche' ? 'sauv_sans_fiche' : 'sauv_sans'),
-  ligne(msg(!copie.medias && manque === 'medias' ? 'copie_garder_aussi' : 'copie_refaire')), ligne(NOTE_JAMAIS)];
+  ligne(msg(copie.depasse?.() ? 'copie_ajouts' : !copie.medias && manque === 'medias' ? 'copie_garder_aussi' : 'copie_refaire')), ligne(NOTE_JAMAIS)];
 // Le fichier est là, mais la date n'a pas pu s'écrire : sans ces mots, la vieille date restait sous un ✅.
 export const etapeDateRatee = ({ copie }) => [titre(msg('copie_date_ratee')), ...contenu(copie)];
 // Une seule phrase (annulée, en préparation, mode secours, erreur).

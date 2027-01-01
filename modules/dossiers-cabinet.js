@@ -4,7 +4,7 @@
 // Maintenant : les dossiers vivent dans la mémoire du premier enfant (jamais effaçable). Ceux qu'une ancienne version ou une
 // restauration a rangés ailleurs y sont ramenés à la lecture : écrits d'abord, retirés de l'ancienne place ensuite.
 // Dépendances : child-profiles.js ; donnees-famille.js (fusionnerFiches, chargé seulement s'il y a des dossiers à ramener). Aucun réseau.
-// API exportée : creerDossiers({ run, ouvrir, baseOuverte }) → { lire, lireUn, ecrire, retirer }.
+// API exportée : creerDossiers({ run, ouvrir, baseOuverte, ecrit }) → { lire, lireUn, ecrire, retirer }.
 // État partagé : aucun. Journal erreurs : LOG_TYPES.JS_RUNTIME (chargé à la demande : error-log.js importe db.js, qui importe ce module).
 // Tests : tools/test-lot-al-a07.mjs.
 import { MAIN_ID, dbNameFor, listChildren } from './child-profiles.js';
@@ -46,13 +46,14 @@ function ouvrirExistante(nom) {
 const jours = (dossier) => (Array.isArray(dossier?.snapshots) ? dossier.snapshots : []).map((fiche) => fiche?.day).filter(Boolean);
 
 // run : l'accès à la base de l'enfant ouvert (db.js) ; ouvrir(nom) : ouvre une base en la mettant à jour si besoin.
-export function creerDossiers({ run, ouvrir, baseOuverte }) {
+export function creerDossiers({ run, ouvrir, baseOuverte, ecrit = () => {} }) {
   const principale = dbNameFor(MAIN_ID);
   const surPlace = baseOuverte === principale;
   const vus = new Set(); // bases des autres enfants déjà regardées : personne n'y écrit plus de dossier
 
   async function dansPrincipale(mode, action) {
     if (surPlace) return run(STORE, mode, action);
+    if (mode === 'readwrite') ecrit(); // une autre base que celle de l'enfant ouvert : db.js ne le voit pas
     const base = await ouvrir(principale);
     try { return await dansBase(base, mode, action); } finally { base.close(); }
   }

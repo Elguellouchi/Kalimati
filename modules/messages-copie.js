@@ -35,10 +35,10 @@ export const MESSAGES_COPIE = {
     '7ellou t-tatbi9 fin 7ettitouh, w t2ekkdou annaho kayn temma.',
     'حلو التطبيق فين حطيتوه، وتأكدو أنه كاين تما.',
     'افتحوا التطبيق الذي وضعتموه فيه، وتأكدوا من وجوده هناك.'),
-  copie_date_ratee: t('Le fichier est gardé, mais ce téléphone n’a pas pu écrire la date. La date ne changera pas.',
-    'L-milf kayn, walakin t-tarikh ma tktebch f had t-tilifoun. Ma ghadich ytbeddel.',
-    'الملف كاين، ولكن التاريخ ما تكتبش فهاد التيليفون. ما غاديش يتبدل.',
-    'الملف موجود، لكن لم نتمكن من كتابة التاريخ في هذا الهاتف. لن يتغير التاريخ.'),
+  copie_date_ratee: t('Le fichier est gardé, mais ce téléphone n’a pas pu écrire la date. L’ancienne date reste affichée.',
+    'L-milf kayn, walakin t-tarikh ma tktebch f had t-tilifoun. Ba9i kayban t-tarikh l-9dim.',
+    'الملف كاين، ولكن التاريخ ما تكتبش فهاد التيليفون. باقي كيبان التاريخ القديم.',
+    'الملف موجود، لكن لم نتمكن من كتابة التاريخ في هذا الهاتف. يبقى التاريخ القديم ظاهرا.'),
 
   // ---------- Les photos et les voix : l'adulte choisit ----------
   copie_question: t('Il y a des photos ou des voix à vous dans Kalimati. Les ajouter à la sauvegarde ?',
@@ -86,4 +86,9 @@ export const MESSAGES_COPIE = {
     'Kemmlou n-nouskha 9bel t-tendif: I3dadat l-walidin › N-naskh l-i7tiyati w l-istirja3.',
     'كمّلو النسخة قبل التنظيف: إعدادات الوالدين › النسخ الاحتياطي والاسترجاع.',
     'أكملوا النسخة قبل التنظيف: إعدادات الوالدين › النسخ الاحتياطي والاسترجاع.'),
+  // ---------- Ce fichier, et ce que la famille a fait depuis ----------
+  copie_ajouts: t('Si vous avez ajouté quelque chose après ce fichier, il n’y est pas : refaites une sauvegarde.',
+    'Ila zedtou chi 7aja mn be3d had l-milf, raha ma kaynach fih: 3awdou n-nouskha.',
+    'إلا زدتو شي حاجة من بعد هاد الملف، راها ما كايناش فيه: عاودو النسخة.',
+    'إذا أضفتم شيئا بعد هذا الملف، فهو غير موجود فيه: أنشئوا نسخة جديدة.'),
 };
