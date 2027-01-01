@@ -26,7 +26,7 @@ import {
   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, levelParams,
   previousStageStart, nextStageStart, followsLevel, LEVEL_STEPS_IDS, normalizeLevelState, applyLevelTrial, jumpLevelState, stageOf,
 } from './level-engine.js';
-import { compteAuBut, faitMonter } from './essais-comptes.js';
+import { compteAuBut, estUnSilence, faitMonter } from './essais-comptes.js';
 import { levelGate, stageGate, stepDown, countDistinctTargets, stageReviewSuggestion } from './trial-engine.js';
 import { getTrialState, trialSwitchesFor, loadTrialState, rebuildTarget, clearStageReviewSuggestion, HORS_JEU } from './choice-trial.js';
 
@@ -50,7 +50,8 @@ const noter = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'mod
 // les portes de niveau/palier ni la descente. Ils restent enregistrés dans la base.
 // 11.07 (réponse 50) : la même règle que les objectifs et les courbes (essais-comptes.js).
 // 31/12/2026 : les jeux du repas, les toilettes et F.3 n'ont pas de niveau (faitMonter). Le niveau déjà atteint reste rangé, il ne bouge plus.
-const countsForLevel = (trial) => compteAuBut(trial) && faitMonter(trial?.goalId) && !(trial && trial.meta && HORS_JEU.has(trial.meta.source));
+// Un silence dans « Bonjour » (estUnSilence) ne compte pas non plus : l'enfant ne descend pas pour s'être tu.
+const countsForLevel = (trial) => compteAuBut(trial) && faitMonter(trial?.goalId) && !estUnSilence(trial) && !(trial && trial.meta && HORS_JEU.has(trial.meta.source));
 const gatesEnabledFor = (goalId) => {
   try { return trialSwitchesFor(goalId).gates !== false; } catch (e) {
     noter('caught_portes_reussite_illisibles');
@@ -275,11 +276,11 @@ async function rejouer(goalId) {
   return { avant: avant.currentLevel, apres: state.currentLevel };
 }
 
-async function essaiChange(trial, { removed = false } = {}) {
+async function essaiChange(trial, { removed = false, previous = null } = {}) {
   if (!trial || !trial.goalId) return;
   const { goalId } = trial;
   await rebuildTarget(goalId, trial, { removed });
-  if (!countsForLevel(trial)) { notify(goalId, 'suggestion'); return; } // L S-08 : hors étoiles, portes et descente.
+  if (!countsForLevel(trial) && !(previous && countsForLevel(previous))) { notify(goalId, 'suggestion'); return; } // L S-08 : hors étoiles, portes et descente.
   try {
     const res = await rejouer(goalId);
     const monte = Boolean(res && res.apres > res.avant);
@@ -290,7 +291,7 @@ async function essaiChange(trial, { removed = false } = {}) {
   }
 }
 // Préciser seulement le type d'aide ne change ni le résultat, ni le niveau.
-onTrialCorrection(({ trial, previous }) => { if (!previous || !trial || previous.result !== trial.result) essaiChange(trial); });
+onTrialCorrection(({ trial, previous }) => { if (!previous || !trial || previous.result !== trial.result) essaiChange(trial, { previous }); });
 onTrialRemoved((trial) => essaiChange(trial, { removed: true }));
 
 // ---------- Hasard déterministe : (objectif, niveau, essai) donne toujours la même combinaison ----------
