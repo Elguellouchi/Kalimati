@@ -1,0 +1,100 @@
+photo 01-je-fais-seul
+photo 02-V1-debut
+V.1, moins d'animations : [[15,210],[63,210],[111,210],[159,210],[208,210],[256,210],[304,210],[352,210],[400,210],[449,210],[497,210],[545,210],[594,210]]
+film 14-V1-calme-film : 25, 31, 31, 39, 38, 32 ms par image
+V.1, toucher 1, largeur de l'assiette : [[13,197.4],[55,197.4],[103,197.4],[153,197.4],[202,210],[267,210],[315,210],[363,210],[411,210],[460,210],[508,210],[556,210],[604,210]]
+film 15-V1-calme-noir-et-blanc-film : 34, 31, 31, 34, 29, 25 ms par image
+V.1, toucher 2, largeur de l'assiette : [[13,197.4],[61,197.4],[110,197.4],[158,197.4],[206,210],[255,210],[303,210],[351,210],[400,210],[448,210],[496,210],[544,210],[593,210]]
+V.1, toucher 3, largeur de l'assiette : [[13,197.4],[61,197.4],[110,197.4],[158,197.4],[206,210],[254,210],[302,210],[351,210],[399,210],[447,210],[495,210],[544,210],[592,210]]
+film 16-V1-calme-doux-nuit-film : 36, 41, 41, 45, 53, 45 ms par image
+film 03-V1-film : 39, 64, 106, 61, 59, 46 ms par image
+photo 04-V1-apres-quatre
+photo 05-V1-apres-cinq
+photo 06-V2-debut
+C.1 : 39 consignes ; 1. نصفقو بيدينا | 2. نقيسو راسنا | 3. عطيني القلم | 4. نجلسو | 5. نوقفو | 6. أجي هنا | 8. نجمعو اللعبة | 9. نوريو نيفنا | 10. نسلمو بيدينا | 11. نهزو يدينا الفوق | 12. نقيسو رجلينا | 13. ندقو على الطابلة | 16. نوريو يدينا | 17. نقيسو كرشنا | 18. ننقزو | 20. نجلسو فالأرض | 21. عطيني الكورة | 22. عطيني الكتاب | 23. ناخدو الكاس | 25. نشعلو الضو | 26. نطفيو الضو | 27. نلبسو المانطو | 29. نجمعو القلم | 30. نرميو فالزبل | 31. نجيبو الشكارة | 32. نشدو يد فيد | 35. نقولو بسلامة | 36. نوريو عينينا | 37. نوريو فمنا | 38. نقيسو ودنينا | 39. نربعو يدينا | 40. نهزو رجل وحدة | 41. ندقو برجلينا | 42. نحكو يدينا | 43. ننفخو | 45. نشيرو للسرجم | 46. نحطو يدنا على راسنا | 48. نحبسو | 49. نمشيو بشوية
+photo 07-V2-trois
+photo 20-C1
+photo 21-C1-consigne
+D.1 : 1📷التحية باليدين | 2📷تغطية العينين | 3📷لمس البطن
+photo 22-D1
+photo 08-V2-vide
+photo 09-V2-vide-trois-secondes-apres
+photo 23-C3
+C.3, listes : 
+C.3, texte : 📱 ف الشاشة🧍 ف الحقيقةنوريو التصويرة فالأول «طوموبيل»، من بعد «كورة»🔊🐱📷🍎📷⚽📷🚗📷
+V.2, douze touchers rapides au même endroit sur l'assiette vide, morceaux visibles : 5 5 5 5 4 3 3 3 3 3 3 3
+photo 10-V2-apres-touchers-rapides
+photo 11-V3-debut
+photo 30-X4-debut
+photo 12-V3-deux-gorgees
+photo 13-V3-vide
+photo 31-X4-dixieme
+X.4, au dixième : 
+photo 32-X1
+photo 33-X3
+photo 40-L1-deux-secondes
+photo 50-je-parle-enfant
+photo 51-je-fais-seul-enfant
+Progrès, F.3 : F.3
+إصدار صوت أثناء تبادل PECS
+أحسن سلسلة: 1/10 فيها الصوت (الهدف 5/10) · 20 محاولة
+🔄 خدامين عليه
+photo 52-progres-F.3
+Progrès, V.1 : V.1
+أكل وجبة كاملة بالملعقة
+6/6 ناجحة (الهدف 8/10) · 1/8 أيام مختلفة · 6 محاولة
+🔄 خدامين عليه 13 %
+photo 41-L1-silence
+photo 52-progres-V.1
+Progrès par objectif, F.3 : الهدف F.3 أحسن سلسلة: 1/10 فيها الصوت (الهدف 5/10) · 20 محاولة
+photo 53-courbe-F3
+fiches réflexes sur cette page : 0
+photo 42-L1-repond-tard
+L.1, après une réponse tardive : من يقول السلام؟ أخي أو أختي بابا ماما الطبيبة الأستاذة صديق من القسم ▶ إلقاء السلام أخي أو أختي يقول: « السلام طفلي! » 👋 السلام عليكم السلام عليكم! في الحياة اليومية (شخص يلقي السلام)
+écran ABC : true ; boîte : 1
+fiches : 🔀 انفعال شديد عند التغيير / الانتقال | 🔊 إزعاج حسي كبير (ضجيج، زحام، ضوء) | 💅 رفض العناية بالجسم (الأظافر، الدوش، الأسنان) | ⏳ قلة الصبر / انفعال أثناء الانتظار
+photo 60-fiches-reflexes
+photo 61-fiches-phrase
+photo 43-L1-adulte-silence
+photo 44-L1-adulte-repond-tard
+photo 80-douche-haut
+douche, l'aide : 🚿 ندوش 10 خطوات كاملة من خلع الملابس إلى التجفيف 💡 نصيحة للراحة الحسية: جربوا حرارة الماء على اليد قبل الدخول، ضوء خفيف، قفاز ناعم ومنشفة دافئة. 📷 وضع الوالدين: اضغطوا على 📷 الصغيرة بجانب إحدى الخطوات في «في الواقع» لوضع صورتكم الحقيقية. ما كنديروش تصويرة حقيقية للخطوة اللي كيكون فيها الطفل بلا حوايج.
+douche, étape 1 : hyg:douche:preparer 📷
+douche, étape 2 : hyg:douche:deshabiller sans bouton
+douche, étape 3 : hyg:douche:temperature sans bouton
+douche, étape 4 : hyg:douche:mouiller sans bouton
+douche, étape 5 : hyg:douche:savon sans bouton
+douche, étape 6 : hyg:douche:haut_corps sans bouton
+douche, étape 7 : hyg:douche:bas_corps sans bouton
+douche, étape 8 : hyg:douche:rincer_corps sans bouton
+douche, étape 9 : hyg:douche:fermer_eau sans bouton
+douche, étape 10 : hyg:douche:secher sans bouton
+photo 81-douche-etape
+photo 82-douche-photo-deja-mise
+83-douche-fenetre, la fenêtre : تبليل جسمي كله تحت الدوش ما كنديروش تصويرة حقيقية للخطوة اللي كيكون فيها الطفل بلا حوايج. 🎨 البحث عن صورة في ARASAAC ↺ الرجوع إلى الصورة الأصلية سد ; choisir un fichier : 0
+photo 83-douche-fenetre
+photo enlevée : hyg:douche:mouiller sans bouton
+photo 84-douche-photo-enlevee
+photo 85-toilettes-etape
+toilettes, cinquième étape : toilet:chasse 📷
+photo 86-toilettes-chasse
+tee-shirt : obj:prendre-le-tee-shirt 📷,obj:passer-la-tete sans bouton,obj:passer-un-bras sans bouton,obj:passer-l-autre-bras sans bouton,obj:tirer-en-bas sans bouton
+photo 87-tee-shirt
+soir : step:s-devoirs 📷,step:s-jouer 📷,step:s-douche sans bouton,step:s-diner 📷,step:s-dents 📷,step:s-priere 📷,step:s-histoire 📷,step:s-coucher 📷
+photo 88-journee-soir
+X.4, adulte : obj:sans-aide-sans-rappel sans bouton
+photo 94-toilettes-seul-adulte
+petites étapes : obj:preparer-ma-serviette-et-mes-habits-propres 📷,obj:enlever-mes-vetements-sales sans bouton,obj:verifier-que-l-eau-est-tiede-avec-la-main sans bouton,obj:mouiller-tout-mon-corps sans bouton,obj:mettre-le-savon-sur-le-gant sans bouton,obj:laver-le-cou-les-bras-et-le-ventre sans bouton,obj:laver-les-jambes-et-les-pieds sans bouton,obj:rincer-toute-la-mousse sans bouton,obj:fermer-le-robinet sans bouton,obj:bien-me-secher-avec-ma-serviette sans bouton
+photo 89-journee-petites-etapes
+bouton de l'éditeur : ✏️ نبدلو الروتين كامل
+F.1, cartes : 🛁 حمام,🤗 تعنيقة,🤫 نتهدّن,👕 نبدل,😴 ننعس,🚽 طواليط,🥤 كوكا,💧 الما,🧃 عصير,🍼 حليب,🛝 طياشة,⚽ كورة,📺 رُسوم,🎵 موسيقى,🪆 مونيكا,📱 طابليط,🤸 ترامبولين,🌳 برا,🏫 المدرسة,🏠 دار,🎠 جردة,🚗 طوموبيل,🥚 بيضة,🍌 بنان,🍪 بيسكوي,🥔 شيبس,🧀 فرماج,🍰 گاطو,🍔 ماكدو,🍞 خبز,🥞 بانكيك,🍎 تفاح,🍚 روز,🥛 دانون
+F.1 : card:c-besoins-bain sans bouton
+photo 95-carte-bain-adulte
+éditeur, « Prendre le bain » : step:s-devoirs sans bouton
+photo 90-editeur
+photo 91-nos-photos
+« 🤕 », raisons cochées : 📚 تعليمة / مهمة صعبة,🤕 ضرب النفس (الرأس / الجسم),🛑 إيقاف المهمة / تخفيفها
+la phrase : ضرب النفس: كلماتي ما كيقترحش السبب. يمكن شي حاجة كتضرو. ختارو نتوما، ولا خليوها خاوية:
+92-nos-photos-fenetre, la fenêtre : جلس فالطواليط ما كنديروش تصويرة حقيقية للخطوة اللي كيكون فيها الطفل بلا حوايج. 🎨 البحث عن صورة في ARASAAC سد ; choisir un fichier : 0
+photo 93-carnet
+photo 92-nos-photos-fenetre

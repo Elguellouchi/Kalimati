@@ -1,0 +1,22 @@
+photo 30-X4-debut
+écran ABC : true ; boîte : 1
+fiches : 🔀 Infi3al chadid 3end t-⁠taghyir / l-⁠inti9al | 🔊 Iz3aj 7issi kbir (dajij, zi7am, daw2) | 💅 Rafd l-⁠3inaya b l-⁠jism (l-⁠adafir, d-⁠douche, l-⁠asnan) | ⏳ 9ellat s-⁠sabr / infi3al atna2 l-⁠intidar
+photo 60-fiches-reflexes
+photo 61-fiches-phrase
+photo 31-X4-dixieme
+X.4, au dixième : 
+photo 32-X1
+photo 33-X3
+soir : step:s-devoirs 📷,step:s-jouer 📷,step:s-douche sans bouton,step:s-diner 📷,step:s-dents 📷,step:s-priere 📷,step:s-histoire 📷,step:s-coucher 📷
+photo 88-journee-soir
+petites étapes : obj:preparer-ma-serviette-et-mes-habits-propres 📷,obj:enlever-mes-vetements-sales sans bouton,obj:verifier-que-l-eau-est-tiede-avec-la-main sans bouton,obj:mouiller-tout-mon-corps sans bouton,obj:mettre-le-savon-sur-le-gant sans bouton,obj:laver-le-cou-les-bras-et-le-ventre sans bouton,obj:laver-les-jambes-et-les-pieds sans bouton,obj:rincer-toute-la-mousse sans bouton,obj:fermer-le-robinet sans bouton,obj:bien-me-secher-avec-ma-serviette sans bouton
+photo 89-journee-petites-etapes
+bouton de l'éditeur : ✏️ Nbeddlou routine kamla
+éditeur, « Prendre le bain » : step:s-devoirs sans bouton
+photo 90-editeur
+photo 91-nos-photos
+92-nos-photos-fenetre, la fenêtre : Jalassa f t-⁠twalit Ma kandirouch tesswira 7a9i9iya l l-⁠khotwa lli kaykoun fiha t-⁠tfel bla 7wayj. 🎨 L-⁠ba7t 3an soura fi ARASAAC Sdd ; choisir un fichier : 0
+photo 92-nos-photos-fenetre
+« 🤕 », raisons cochées : 📚 Ta3lima / mohimma s3iba,🤕 Drb n-⁠nefs (r-⁠ra2s / l-⁠jism),🛑 I9af l-⁠mohimma / takhfifha
+la phrase : Drb n-⁠nefs : Kalimati ma kay9tare7ch s-⁠sabab. Yemken chi 7aja katderrou. Khtarou ntouma, wla khelliwha khawya :
+photo 93-carnet

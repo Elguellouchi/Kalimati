@@ -1,0 +1,101 @@
+photo 01-je-fais-seul
+photo 02-V1-debut
+V.1, moins d'animations : [[15,210],[63,210],[111,210],[159,210],[207,210],[255,210],[304,210],[352,210],[400,210],[448,210],[496,210],[545,210],[593,210]]
+film 14-V1-calme-film : 24, 26, 27, 33, 31, 27 ms par image
+V.1, toucher 1, largeur de l'assiette : [[12,197.4],[53,197.4],[102,197.4],[153,197.4],[199,197.4],[264,210],[313,210],[361,210],[410,210],[458,210],[506,210],[554,210],[602,210]]
+film 15-V1-calme-noir-et-blanc-film : 32, 28, 27, 29, 27, 24 ms par image
+V.1, toucher 2, largeur de l'assiette : [[13,197.4],[61,197.4],[109,197.4],[157,197.4],[205,210],[254,210],[302,210],[350,210],[400,210],[448,210],[497,210],[545,210],[593,210]]
+V.1, toucher 3, largeur de l'assiette : [[13,197.4],[61,197.4],[110,197.4],[158,197.4],[206,210],[254,210],[303,210],[351,210],[399,210],[447,210],[496,210],[544,210],[593,210]]
+film 16-V1-calme-doux-nuit-film : 27, 40, 38, 37, 41, 35 ms par image
+film 03-V1-film : 39, 38, 43, 61, 48, 48 ms par image
+photo 04-V1-apres-quatre
+photo 05-V1-apres-cinq
+photo 06-V2-debut
+C.1 : 39 consignes ; 1. Tape des mains | 2. Touche ta tête | 3. Donne-moi le crayon | 4. Assieds-toi | 5. Lève-toi | 6. Viens ici | 8. Range le jouet | 9. Montre ton nez | 10. Fais coucou | 11. Lève les bras | 12. Touche tes pieds | 13. Tape sur la table | 16. Montre tes mains | 17. Touche ton ventre | 18. Saute | 20. Assieds-toi par terre | 21. Donne-moi la balle | 22. Donne-moi le livre | 23. Prends le verre | 25. Allume la lumière | 26. Éteins la lumière | 27. Mets ton manteau | 29. Range le crayon | 30. Jette dans la poubelle | 31. Va chercher ton sac | 32. Donne la main | 35. Dis au revoir | 36. Montre tes yeux | 37. Montre ta bouche | 38. Touche tes oreilles | 39. Croise les bras | 40. Lève un pied | 41. Tape des pieds | 42. Frotte tes mains | 43. Souffle | 45. Pointe la fenêtre | 46. Mets la main sur la tête | 48. Arrête-toi | 49. Marche doucement
+photo 20-C1
+photo 07-V2-trois
+photo 21-C1-consigne
+D.1 : 1📷Taper sur ses cuisses | 2📷Taper des pieds | 3📷Toucher son ventre
+photo 22-D1
+photo 08-V2-vide
+photo 09-V2-vide-trois-secondes-apres
+photo 23-C3
+photo 24-C3-en-vrai
+C.3, listes : Donne-moi la balle et assieds-toi | Prends le crayon et viens ici | Touche ta tête et tape des mains | Range le jouet et lève les bras
+C.3, texte : 📱 Sur l’écran🧍 En vraiDonne-moi la balle et assieds-toiPrends le crayon et viens iciTouche ta tête et tape des mainsRange le jouet et lève les bras🔊 Dire la consigneDeux éléments, bon ordre ✅👉 GuidéOrdre faux / incomplet 🌱GestuelVerbalPartielPhysiqueAujourd'hui : aucun essai noté Cotation détailléeSeulAvec aideNon réussi↩︎ Annuler la dernière note
+V.2, douze touchers rapides au même endroit sur l'assiette vide, morceaux visibles : 5 5 5 5 4 3 3 3 3 3 3 3
+photo 10-V2-apres-touchers-rapides
+photo 11-V3-debut
+photo 30-X4-debut
+photo 12-V3-deux-gorgees
+photo 13-V3-vide
+photo 31-X4-dixieme
+X.4, au dixième : 
+photo 32-X1
+photo 33-X3
+photo 40-L1-deux-secondes
+photo 50-je-parle-enfant
+photo 51-je-fais-seul-enfant
+Progrès, F.3 : F.3
+Vocaliser pendant l’échange PECS
+Meilleure suite : 1/10 échanges avec un son (but 5/10) · 20 essais
+🔄 En cours
+photo 52-progres-F.3
+Progrès, V.1 : V.1
+Repas complet à la cuillère
+6/6 réussis (but 8/10) · 1/8 jours différents · 6 essais
+🔄 En cours 13 %
+photo 41-L1-silence
+photo 52-progres-V.1
+Progrès par objectif, F.3 : Objectif F.3 Meilleure suite : 1/10 échanges avec un son (but 5/10) · 20 essais
+photo 53-courbe-F3
+fiches réflexes sur cette page : 0
+photo 42-L1-repond-tard
+L.1, après une réponse tardive : Qui dit bonjour ? Sœur / Frère Papa Maman Thérapeute La maîtresse Un camarade ▶ Dire bonjour Sœur / Frère dit : « Bonjour mon enfant ! » 👋 Bonjour / Salam Bonjour ! Dans la vraie vie (quelqu’un dit bonjour)
+écran ABC : true ; boîte : 1
+fiches : 🔀 Crise lors d’un changement / transition | 🔊 Surcharge sensorielle (bruit, foule, lumière) | 💅 Refus des soins (ongles, douche, dents) | ⏳ Impatience / crise d’attente
+photo 60-fiches-reflexes
+photo 61-fiches-phrase
+photo 43-L1-adulte-silence
+photo 80-douche-haut
+douche, l'aide : 🚿 Prendre sa douche 10 étapes complètes du déshabillage au séchage 💡 Adaptation sensorielle : vérifier la température de l’eau sur la main avant d’entrer, lumière douce, gant doux et serviette chaude. 📷 Mode parent : touchez le petit 📷 d’une étape dans « En vrai » pour mettre votre vraie photo. Pas de vraie photo pour une étape où l’enfant est déshabillé.
+douche, étape 1 : hyg:douche:preparer 📷
+douche, étape 2 : hyg:douche:deshabiller sans bouton
+douche, étape 3 : hyg:douche:temperature sans bouton
+douche, étape 4 : hyg:douche:mouiller sans bouton
+douche, étape 5 : hyg:douche:savon sans bouton
+douche, étape 6 : hyg:douche:haut_corps sans bouton
+douche, étape 7 : hyg:douche:bas_corps sans bouton
+douche, étape 8 : hyg:douche:rincer_corps sans bouton
+douche, étape 9 : hyg:douche:fermer_eau sans bouton
+douche, étape 10 : hyg:douche:secher sans bouton
+photo 44-L1-adulte-repond-tard
+photo 81-douche-etape
+photo 82-douche-photo-deja-mise
+83-douche-fenetre, la fenêtre : Mouiller tout mon corps sous la douche Pas de vraie photo pour une étape où l’enfant est déshabillé. 🎨 Chercher une image ARASAAC ↺ Revenir à l’image par défaut Fermer ; choisir un fichier : 0
+photo 83-douche-fenetre
+photo enlevée : hyg:douche:mouiller sans bouton
+photo 84-douche-photo-enlevee
+photo 85-toilettes-etape
+toilettes, cinquième étape : toilet:chasse 📷
+photo 86-toilettes-chasse
+tee-shirt : obj:prendre-le-tee-shirt 📷,obj:passer-la-tete sans bouton,obj:passer-un-bras sans bouton,obj:passer-l-autre-bras sans bouton,obj:tirer-en-bas sans bouton
+photo 87-tee-shirt
+soir : step:s-devoirs 📷,step:s-jouer 📷,step:s-douche sans bouton,step:s-diner 📷,step:s-dents 📷,step:s-priere 📷,step:s-histoire 📷,step:s-coucher 📷
+photo 88-journee-soir
+X.4, adulte : obj:sans-aide-sans-rappel sans bouton
+photo 94-toilettes-seul-adulte
+petites étapes : obj:preparer-ma-serviette-et-mes-habits-propres 📷,obj:enlever-mes-vetements-sales sans bouton,obj:verifier-que-l-eau-est-tiede-avec-la-main sans bouton,obj:mouiller-tout-mon-corps sans bouton,obj:mettre-le-savon-sur-le-gant sans bouton,obj:laver-le-cou-les-bras-et-le-ventre sans bouton,obj:laver-les-jambes-et-les-pieds sans bouton,obj:rincer-toute-la-mousse sans bouton,obj:fermer-le-robinet sans bouton,obj:bien-me-secher-avec-ma-serviette sans bouton
+photo 89-journee-petites-etapes
+bouton de l'éditeur : ✏️ Modifier toute la routine
+F.1, cartes : 🛁 Bain,🤗 Câlin,🤫 Calme,👕 Changer,😴 Dormir,🚽 Toilettes,🥤 Coca-cola,💧 Eau,🧃 Jus,🍼 Lait,🛝 Balançoire,⚽ Ballon,📺 Dessin animé,🎵 Musique,🪆 Poupée,📱 Tablette,🤸 Trampoline,🌳 Dehors,🏫 École,🏠 Maison,🎠 Parc,🚗 Voiture,🥚 Œuf,🍌 Banane,🍪 Biscuit,🥔 Chips,🧀 Fromage,🍰 Gâteau,🍔 Mcdo,🍞 Pain,🥞 Pancake,🍎 Pomme,🍚 Riz,🥛 Yaourt
+F.1 : card:c-besoins-bain sans bouton
+photo 95-carte-bain-adulte
+éditeur, « Prendre le bain » : step:s-devoirs sans bouton
+photo 90-editeur
+photo 91-nos-photos
+92-nos-photos-fenetre, la fenêtre : S’asseoir sur les toilettes Pas de vraie photo pour une étape où l’enfant est déshabillé. 🎨 Chercher une image ARASAAC Fermer ; choisir un fichier : 0
+« 🤕 », raisons cochées : 📚 Consigne / tâche difficile,🤕 Auto-agression (taper tête/corps),🛑 Tâche arrêtée / allégée
+la phrase : Auto-agression : Kalimati ne propose pas de raison. L’enfant a peut-être mal. Choisissez vous-même, ou laissez vide :
+photo 93-carnet
+photo 92-nos-photos-fenetre
