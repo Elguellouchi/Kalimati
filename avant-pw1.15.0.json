@@ -1,0 +1,81 @@
+{
+ "nom": "avant-pw1.15.0",
+ "moteur": "15.0",
+ "langues": {
+  "fr": {
+   "etapes": [
+    [
+     "fabriqué",
+     "hors de l’écran (865 à 929 sur 568)",
+     "✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder.Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix.Jama",
+     "✅ Dernière sauvegarde : il y a 2 jours.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "Kalimati a donné ce fichier au téléphone : kalimati-sauvegarde-2027-01-01.jsonVérifiez qu’il est bien là : cherchez-le dans « Téléchargements » ou « Fichiers ».Les photos et les voix ne sont pas dedans.Je l’ai trouvéJe n",
+     "✅ Dernière sauvegarde : il y a 2 jours.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ Sauvegarde faite. Gardez aussi une copie ailleurs que sur ce téléphone.Les photos et les voix ne sont pas dedans.",
+     "✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-01.json",
+   "note": {
+    "contenu": {
+     "at": 1798845792395,
+     "medias": false,
+     "mediasAt": 1798672979084
+    }
+   }
+  },
+  "dr": {
+   "etapes": [
+    [
+     "fabriqué",
+     "hors de l’écran (777 à 841 sur 568)",
+     "✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها.بلا تصاور، بلا أصوات، بلا فيديوات وبلا الورقة « عليا ». باش تخليوهم، علّمو على الخانة ديال التصاور والأصوات.لا توجد أبدا في ا",
+     "✅ آخر نسخة: هادي يوماين.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "كلماتي عطات هاد الملف للتيليفون: kalimati-sauvegarde-2027-01-01.jsonتأكدو أنه كاين: قلبو عليه ف « التنزيلات » ولا « الملفات ».التصاور والأصوات ما كاينينش فيه.لقيتوما لقيتوش، نعاودو",
+     "✅ آخر نسخة: هادي يوماين.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ النسخة واجدة. خليو حتى نسخة فبلاصة أخرى، ماشي غير فهاد التيليفون.التصاور والأصوات ما كاينينش فيه.",
+     "✅ آخر نسخة: اليوم. التصاور والأصوات: هادي يوماين.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-01.json",
+   "note": {
+    "contenu": {
+     "at": 1798845809029,
+     "medias": false,
+     "mediasAt": 1798672995171
+    }
+   }
+  }
+ },
+ "erreurs": [
+  "dr : /127.0.0.1:4173/voix/dr/c-jouer-trampoline.mp3?h=94961e7a due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/dr/c-jouer-ballon.mp3?h=5ad5140a due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/dr/c-jouer-tablette.mp3?h=6cac0a23 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/dr/c-jouer-dessin-anime.mp3?h=98d6b366 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/dr/c-jouer-poupee.mp3?h=837a1691 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/dr/c-jouer-musique.mp3?h=ba37244f due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/dr/c-jouer-balancoire.mp3?h=f704c587 due to access control checks."
+ ]
+}
