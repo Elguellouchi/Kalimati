@@ -67,6 +67,8 @@ for (const [l, reglages] of LANGUES) {
     await film(page, info, '14-V1-calme-film', '.plate', () => page.locator('.plate').click({ noWaitAfter: true }));
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'contraste')); await page.waitForTimeout(600);
     await film(page, info, '15-V1-calme-noir-et-blanc-film', '.plate', () => page.locator('.plate').click({ noWaitAfter: true }));
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'doux')); await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' }); await page.waitForTimeout(600);
+    await film(page, info, '16-V1-calme-doux-nuit-film', '.plate', () => page.locator('.plate').click({ noWaitAfter: true }));
   });
   un('consignes', async (page, info) => {
     await ouvrir(page, info); await jeu(page, 'C.1'); const options = await page.locator('.exercise-body select option').allTextContents(); noter(info, `C.1 : ${options.length} consignes ; ${options.join(' | ')}`);
