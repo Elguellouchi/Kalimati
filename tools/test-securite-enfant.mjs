@@ -884,21 +884,21 @@ await essai('G', 'X.4, la phrase « toilettes » (E.2) et les cartes « Bain »,
   try { signalerImageAbsente({ key: 'card:c-besoins-toilettes', label: 'Toilettes' }); await toucher(bouton(/Choisir une image/, parler)); verifierFenetre('card:c-besoins-toilettes', false, 'fr', 'arabe').close(); } finally { parler.remove(); }
 });
 
-await essai('G', '↺ sur un verbe enlève aussi son ancienne photo, pour les 45 verbes, dans un jeu comme dans « Nos vraies photos » ; rien ne revient, ni en rouvrant, ni après un redémarrage, ni dans une autre langue ; un objet garde la sienne, et une photo neuve n’efface rien', async () => {
-  const { photoGallery } = await M('modules/ex-emotions.js'); const photo = () => new Blob(['x'], { type: 'image/jpeg' }); const OBJETS = ['colle', 'lit', 'porte', 'téléphone'];
-  const arabes = {}; await langue('ar'); const { verbAvant } = await M('modules/contenu-arabe.js'); for (const v of contenu.VERBS) { arabes[v.id] = cleMot(verbAvant(v)); assert.match(arabes[v.id], /^obj:ar-/, v.id); } assert.equal(contenu.VERBS.length, 45);
-  // « Nos vraies photos » reprend les anciennes photos verbe après verbe : quand celle du dernier est là, tous les autres sont passés.
-  const DERNIER = contenu.VERBS.at(-1).id; const passer = async () => { await visuals.setVisual(cleMot(DERNIER), photo()); vue.replaceChildren(photoGallery()); await voir(() => visuals.hasPhoto(`verb:${DERNIER}`), 'le dernier verbe est repris'); await visuals.clearVisual(`verb:${DERNIER}`); };
-  const dansLeJeu = async (id) => { const image = visuals.renderVisual({ vkey: `verb:${id}`, emoji: '😋' }); vue.replaceChildren(image); await toucher(boutonDe(image)); }; const dansLaGalerie = async (id) => { vue.replaceChildren(photoGallery()); await toucher(vue.querySelectorAll('.gallery-tile').find((b) => cleDe(b.querySelector('.visual')) === `verb:${id}`)); };
-  for (const [l, touche] of [['ar', dansLaGalerie], ['fr', dansLaGalerie], ['fr', dansLeJeu]]) {
-    await langue(l); for (const v of contenu.VERBS) for (const cle of [cleMot(v.id), arabes[v.id]]) await visuals.setVisual(cle, photo()); vue.replaceChildren(photoGallery()); await voir(() => contenu.VERBS.every((v) => visuals.hasPhoto(`verb:${v.id}`)), 'les 45 anciennes photos sont reprises');
-    for (const v of contenu.VERBS) { await touche(v.id); await toucher(bouton(/↺/, fenetre())); assert.ok(!visuals.hasPhoto(`verb:${v.id}`), `${v.id} : enlevée`); }
-    const reste = OBJETS.map(cleMot).sort(); assert.deepEqual(await noms(), reste, `${l} : il reste les objets, et eux seuls`);
-    for (const apres of ['fr', 'ar', 'dr']) { await langue(apres); await visuals.loadVisuals(); await passer(); assert.deepEqual(await noms(), reste, `${apres} : rien ne revient`); } for (const cle of reste) await visuals.clearVisual(cle);
+await essai('G', '↺ sur un verbe, pour les 45 verbes, dans un jeu comme dans « Nos vraies photos » : son ancienne photo ne revient pas, ni en rouvrant, ni après un redémarrage, ni dans une autre langue ; celle de « se lave » et de « s’habille » est effacée, les autres restent pour l’image qui les montre (« mange », H.3)', async () => {
+  const { photoGallery } = await M('modules/ex-emotions.js'); const photo = () => new Blob(['x'], { type: 'image/jpeg' }); const ids = contenu.VERBS.map((v) => v.id); assert.equal(ids.length, 45);
+  const arabes = {}; await langue('ar'); const { verbAvant } = await M('modules/contenu-arabe.js'); for (const v of contenu.VERBS) { arabes[v.id] = cleMot(verbAvant(v)); assert.match(arabes[v.id], /^obj:ar-/, v.id); }
+  // « Nos vraies photos » reprend les anciennes photos verbe après verbe. Le dernier sert de signal : sa marque est retirée ; quand il est repris, tous les autres sont passés.
+  const DERNIER = ids.at(-1); const rouvrir = async () => { const { [`visual:verb:${DERNIER}`]: _, ...marques } = (await db.getSetting('syncDeleted')) || {}; await db.setSetting('syncDeleted', marques); vue.replaceChildren(photoGallery()); await voir(() => visuals.hasPhoto(`verb:${DERNIER}`), 'le dernier verbe est repris'); await fini(); };
+  const reste = ids.filter((id) => id !== 'se lave' && id !== 's’habille').flatMap((id) => [cleMot(id), arabes[id]]).sort();
+  const dansLeJeu = async (id) => { const image = visuals.renderVisual({ vkey: `verb:${id}`, emoji: '😋' }); vue.replaceChildren(image); await toucher(boutonDe(image)); }; const dansLaGalerie = async (id) => { await toucher(vue.querySelectorAll('.gallery-tile').find((b) => cleDe(b.querySelector('.visual')) === `verb:${id}`)); };
+  for (const [l, ouvrirFenetre] of [['ar', dansLaGalerie], ['fr', dansLaGalerie], ['fr', dansLeJeu]]) {
+    await langue(l); await db.setSetting('syncDeleted', {}); for (const id of ids) for (const cle of [cleMot(id), arabes[id]]) await visuals.setVisual(cle, photo()); await rouvrir(); assert.deepEqual(ids.filter((id) => !visuals.hasPhoto(`verb:${id}`)), [], 'les 45 anciennes photos sont reprises');
+    for (const id of ids) { await ouvrirFenetre(id); await toucher(bouton(/↺/, fenetre())); await voir(() => !visuals.hasPhoto(`verb:${id}`), `${id} : enlevée`); } assert.deepEqual(await noms(), reste, `${l} : aucune autre photo n’est perdue`);
+    for (const apres of ['fr', 'ar', 'dr']) { await langue(apres); await visuals.loadVisuals(); await rouvrir(); await visuals.clearVisual(`verb:${DERNIER}`); assert.deepEqual(await noms(), reste, `${apres} : rien ne revient`); }
+    await visuals.setVisual('verb:mange', photo()); await rouvrir(); assert.deepEqual(await noms(), [...reste, 'verb:mange', `verb:${DERNIER}`].sort(), 'une photo neuve se met toujours'); for (const cle of await noms()) await visuals.clearVisual(cle);
   }
-  // Le vrai jeu des verbes (G.1, les actions) : une photo neuve n'efface pas l'ancienne ; l'enlever enlève les deux.
-  await langue('fr'); niveaux.setLevel('G.1', niveaux.STAGE_STARTS[3]); await ouvrir('G.1', { parent: true }); const image = vue.querySelector('.big-card .visual'); const id = cleDe(image).slice(5); assert.match(cleDe(image), /^verb:/); const ancienne = OBJETS.includes(id) ? arabes[id] : cleMot(id);
-  await visuals.setVisual(ancienne, photo()); await visuals.setVisual(`verb:${id}`, photo()); assert.deepEqual(await noms(), [ancienne, `verb:${id}`].sort(), 'une photo neuve n’efface rien'); await toucher(boutonDe(image)); await toucher(bouton(/↺/, fenetre())); assert.deepEqual(await noms(), []); await passer(); assert.deepEqual(await noms(), []);
+  // « porte » est aussi un objet : sa photo d'objet n'est jamais reprise. « colle », « lit » et « téléphone » pareil.
+  await langue('fr'); await db.setSetting('syncDeleted', {}); for (const id of ids) await visuals.setVisual(cleMot(id), photo()); await rouvrir(); assert.deepEqual(ids.filter((id) => !visuals.hasPhoto(`verb:${id}`)).sort(), ['colle', 'lit', 'porte', 'téléphone']);
 });
 
 await essai('G', 'la fenêtre dit la même chose que le bouton touché, même quand une autre image de la même étape, plus haut, montre encore l’ancien texte', async () => {

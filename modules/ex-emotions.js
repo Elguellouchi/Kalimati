@@ -1,12 +1,13 @@
 // ex-emotions.js — Ce studio complète le PEI (qui n'a pas d'objectif « émotions ») : il ne note aucun essai.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, speech.js, media.js, capteurs.js, aba.js, widgets.js, ex-visual.js, visuals.js, content.js…
+// Dépendances : db.js, util.js, speech.js, media.js, capteurs.js, aba.js, widgets.js, ex-visual.js, visuals.js, content.js…
 // API exportée : emotionWord, emotionStudio, photoGallery.
 // État partagé : aucun.
 // Journal erreurs : caméra refusée, photo du miroir non gardée, photo d'un verbe non reprise.
 // Tests : tools/test-lot-al-a15.mjs et les e2e généraux.
 // 😊 Émotions & famille : studio des émotions en 3 modes et écran « nos vraies photos ».
 // Ce studio complète le PEI (qui n'a pas d'objectif « émotions ») : il ne note aucun essai.
+import * as db from '../db.js';
 import { h, btn, pick, sample } from './util.js';
 import { speak, direBientot, stopSpeaking } from '../speech.js';
 import { captureVideoFrame, playClap } from '../media.js';
@@ -264,13 +265,14 @@ function groups() {
 }
 
 // Lot AL (A11-24, A15-11) : une photo mise autrefois sur un verbe est recopiée sous la clé que lisent les jeux G.1 et G.2, sans effacer
-// l'ancienne (anciennesClesDuVerbe, visuals.js). Enlever la photo du verbe enlève les deux (clearVisual).
+// l'ancienne (anciennesClesDuVerbe, visuals.js). Si l'adulte a enlevé la photo du verbe, elle n'est pas remise : db.js garde la date de ce geste.
 async function reprendrePhotosDesVerbes() {
   for (const v of VERBS) {
     const ancienne = anciennesClesDuVerbe(v.id).find(hasPhoto);
     const nouvelle = `verb:${v.id}`;
     if (hasPhoto(nouvelle) || !ancienne) continue;
     try {
+      if ((await db.getSetting('syncDeleted'))?.[`visual:${nouvelle}`]) continue;
       const garde = await photoGardee(ancienne);
       if (garde?.blob) await setVisual(nouvelle, garde.blob, garde.meta);
     } catch { noteErreur('caught_photo_de_verbe_non_reprise'); }

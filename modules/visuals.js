@@ -411,8 +411,9 @@ export async function photoGardee(key) {
 }
 
 export async function clearVisual(key) {
-  // La photo d'un verbe : l'ancienne part d'abord, sinon « Nos vraies photos » la remettrait.
-  if (key.startsWith('verb:')) for (const ancienne of anciennesClesDuVerbe(key.slice(5)).filter(hasPhoto)) await clearVisual(ancienne);
+  // « se lave », « s'habille » : l'ancienne photo part aussi, et d'abord. Celle d'un autre verbe peut être la photo d'une autre image (« mange »,
+  // H.3) : elle reste, et « Nos vraies photos » ne la remet pas sur le verbe (reprendrePhotosDesVerbes, ex-emotions.js).
+  if (key.startsWith('verb:') && sansVraiePhoto(key)) for (const ancienne of anciennesClesDuVerbe(key.slice(5)).filter(hasPhoto)) await clearVisual(ancienne);
   await db.deleteVisualOverride(key);
   // La photo de ce mot peut être celle de l'ancienne clé commune (voir rangerPhotos) : sinon elle reviendrait au prochain démarrage.
   if (key === motDeLaPhotoCommune) { await db.deleteVisualOverride(CLE_COMMUNE); motDeLaPhotoCommune = null; }
