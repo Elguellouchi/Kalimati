@@ -3,7 +3,7 @@
 // manger pour gagner. Se taire n'est pas une erreur.
 //   A : les ordres sortis des jeux ;  B : manger ne fait rien gagner ;  C : la fiche de crise cachée ;  D : F.3, se taire est un simple passage ;
 //   E : les toilettes, un besoin et pas un jeu ; et « Bonjour » (L.1), où 👋 répond toujours ;
-//   F : les repères des fiches ;  G : les étapes sans vraie photo ;  H : « 🤕 », pas de raison proposée.
+//   F : les repères des fiches ;  G : les étapes sans vraie photo ;  H : « 🤕 », pas de raison proposée ;  I : pas d'étoile aux toilettes.
 // Les vrais jeux sont ouverts dans la fausse page. Node seul, sans dépendance. Enfant inventé, aucune donnée de famille.
 // Aucune attente n'est une durée : chacune regarde un état (« fini », « repos », « voir »). Une machine chargée va moins vite, c'est tout.
 // RACINE=/autre/copie essaie une autre version de l'application (l'ancienne doit être rouge). PARTIE=A,C n'essaie que ces parties.
@@ -74,7 +74,7 @@ const { perChildKey } = await M('modules/child-profiles.js'); const recompensesV
 const pageNue = () => { for (const n of [document.documentElement, document.body]) { n.className = ''; for (const k of Object.keys(n.dataset)) delete n.dataset[k]; } };
 const vider = async () => { nav.leave(); W.stopAllChoiceTimers(); await choisirAutocollant(); await repos(); recompensesVides(); pageNue(); for (const t of tables.values()) t.clear(); state.parent = false; await visuals.loadVisuals(); await niveaux.loadLevels(); await langue('fr'); journal.length = 0; };
 
-const parties = (process.env.PARTIE || 'A,B,C,D,E,F,G,H').split(',');
+const parties = (process.env.PARTIE || 'A,B,C,D,E,F,G,H,I').split(',');
 let bons = 0; const rates = [];
 async function essai(partie, nom, fn) {
   if (!parties.includes(partie)) return;
@@ -900,6 +900,15 @@ await essai('H', 'les anciennes notes : « 🤕 » garde sa raison ; « Cris » 
 await essai('H', 'Progrès : « fonction dom. » ne donne pas une raison quand les notes sans raison sont les plus nombreuses', async () => {
   const { abcSummaryCard } = await M('modules/ex-abc.js'); const lire = (l) => { const k = abcSummaryCard(l.map(([b, f], i) => ancienne(`s${i}`, b, f)), () => {}).querySelectorAll('.kpi').at(-1); return [k.querySelector('strong').textContent, k.querySelector('span').textContent]; }; const coups = Array.from({ length: 5 }, () => ['sib', '']);
   assert.deepEqual(lire([...coups, ['scream', 'T']]), ['—', 'fonction dom.']); assert.deepEqual(lire([...coups, ...Array.from({ length: 6 }, () => ['scream', 'T'])]), ['T', 'Tangible']); assert.deepEqual(lire([['scream', 'E'], ['throw', 'E'], ['sib', '']]), ['E', 'Échappement']); assert.deepEqual(lire([]), ['—', 'fonction dom.']);
+});
+
+// ==================== I. Les boutons des toilettes : sans étoile ====================
+await essai('I', 'aucune étoile sur les trois écrans des toilettes, dans toutes les langues, ni devant « Mes demandes » dans la liste de l’enfant ; les boutons disent toujours la même chose', async () => {
+  const TEXTES = { 'X.1': 'Demande spontanée observée (sans le téléphone)', 'X.3': 'Demande spontanée', 'X.4': 'Aux toilettes sans rappel' };
+  for (const [l, ecriture] of LANGUES) for (const parent of [false, true]) for (const [id, texte] of Object.entries(TEXTES)) {
+    await langue(l, ecriture); await ouvrir(id, { parent }); const t = [...morceaux(vue), ...morceaux(vue).map((x) => E.texteEcran(x))].join(' '); assert.doesNotMatch(t, /[🌟⭐★☆]/u, `${id} en ${l}, cadenas ${parent ? 'ouvert' : 'fermé'}`); const b = vue.querySelectorAll('button').find((x) => x.textContent === texte); assert.ok(b, `${id} en ${l} : « ${texte} »`); lisible(texte, l, ecriture);
+  }
+  for (const [l, ecriture] of LANGUES) { await langue(l, ecriture); await journee({ parent: false }); const groupe = vue.querySelectorAll('.more-day section').find((s) => s.querySelector('h3').textContent.includes('🚽')); assert.ok(groupe, l); assert.deepEqual(groupe.querySelectorAll('.ico').map((x) => x.textContent), ['⏰', '🧻', '🚽'], l); }
 });
 
 nav.leave();

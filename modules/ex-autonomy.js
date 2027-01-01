@@ -214,7 +214,7 @@ function toiletPlan(ctx) {
   return h('div', { class: 'stack' },
     h('div', { class: 'row center' }, intervalSelect, btn('▶ Démarrer le rappel', regler(() => toiletReminder.start(Number(intervalSelect.value))), 'primary'), btn('⏹ Arrêter', regler(() => toiletReminder.stop()), 'ghost')),
     countdown,
-    h('div', { class: 'row center' }, log('dry', 'Passage sec ✅', 'rate-plus'), log('request', 'Demande spontanée 🌟', 'rate-prompt'), log('accident', 'Accident ⚠️', 'rate-minus')),
+    h('div', { class: 'row center' }, log('dry', 'Passage sec ✅', 'rate-plus'), log('request', 'Demande spontanée', 'rate-prompt'), log('accident', 'Accident ⚠️', 'rate-minus')),
     statut, stats);
 }
 
@@ -230,7 +230,7 @@ function x1() {
     h('p', { class: 'note' }, 'Chaque appui sur le bouton 🚽 en haut de l’écran compte une demande spontanée.'),
     status,
     // Lot AL (A13-52) : une note par toucher, et « Annuler » juste après.
-    boutonObservation('🌟 Demande spontanée observée (sans le téléphone)', 'primary wide', statut, () => recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'observee' } }), draw),
+    boutonObservation('Demande spontanée observée (sans le téléphone)', 'primary wide', statut, () => recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'observee' } }), draw),
     boutonObservation('Demande après rappel de l’adulte', 'ghost', statut, () => recordTrial('X.1', 'prompt', { item: 'rappel' }), draw),
     statut);
 }
