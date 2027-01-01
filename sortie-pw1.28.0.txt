@@ -1,0 +1,79 @@
+Unable to find image 'mcr.microsoft.com/playwright:v1.28.0-focal' locally
+v1.28.0-focal: Pulling from playwright
+eaead16dc43b: Pulling fs layer
+dab74d54dbbf: Pulling fs layer
+657957727ad2: Pulling fs layer
+f22d1e66ca28: Pulling fs layer
+f22d1e66ca28: Waiting
+657957727ad2: Download complete
+eaead16dc43b: Verifying Checksum
+eaead16dc43b: Download complete
+eaead16dc43b: Pull complete
+dab74d54dbbf: Verifying Checksum
+dab74d54dbbf: Download complete
+dab74d54dbbf: Pull complete
+657957727ad2: Pull complete
+f22d1e66ca28: Verifying Checksum
+f22d1e66ca28: Download complete
+f22d1e66ca28: Pull complete
+Digest: sha256:005384a627bd71a0791e993d017907d31c9798e6b082d794a36e80213520c0a9
+Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.28.0-focal
+npm notice 
+npm notice New major version of npm available! 8.19.2 -> 12.2.3
+npm notice Changelog: <https://github.com/npm/cli/releases/tag/v12.2.3>
+npm notice Run `npm install -g npm@12.2.3` to update!
+npm notice 
+{
+ "nom": "avant-pw1.28.0",
+ "moteur": "16.4",
+ "saitFaire": {
+  "regarderDerriere": false,
+  "at": true,
+  "hasOwn": true,
+  "showModal": true,
+  "inert": true,
+  "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.4 Safari/605.1.15"
+ },
+ "accueil": false,
+ "texte": "Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement puis rouvrez. 🔄 Réessayer",
+ "erreursOuverture": [
+  "Invalid regular expression: invalid group specifier name"
+ ]
+}
+{
+ "nom": "apres-pw1.28.0",
+ "moteur": "16.4",
+ "saitFaire": {
+  "regarderDerriere": false,
+  "at": true,
+  "hasOwn": true,
+  "showModal": true,
+  "inert": true,
+  "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.4 Safari/605.1.15"
+ },
+ "accueil": true,
+ "texte": "Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonjour aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soir. Trois minutes, sans compte. Vos données restent dans ce téléphone. Commencer maintenant Les photos et la voix de votre enfant restent dans ce téléphone. Sans co",
+ "erreursOuverture": [],
+ "espaces": {
+  "talk": 617,
+  "session": 295,
+  "routines": 364,
+  "emotions": 272
+ },
+ "accueil_dr_arabe": true,
+ "jeux_dr": {
+  "ouverts": 134,
+  "sur": 134,
+  "vides": [],
+  "rates": []
+ },
+ "accueil_dr_latin": true,
+ "accueil_ar_arabe": true,
+ "jeux_ar": {
+  "ouverts": 134,
+  "sur": 134,
+  "vides": [],
+  "rates": []
+ },
+ "erreursApres": []
+}
