@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 env:
-  AVANT: 761b6289
+  AVANT: 74cbef31
   JETON: ${{ secrets.GITHUB_TOKEN }}
 jobs:
   photos:
@@ -36,7 +36,7 @@ jobs:
           sox -n -r 48000 -c 1 /tmp/voix.wav synth 30 sine 220 vol 0.9
           if [ "$VERSION_PHOTO" = avant ]; then (cd ../avant && node tools/serve.mjs --artifact > /tmp/serveur.txt 2>&1 &); else (node tools/serve.mjs --artifact > /tmp/serveur.txt 2>&1 &); fi
           for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:4173/ && break; sleep 1; done
-          npx playwright test -c tools/controle-securite/playwright.config.mjs carnet 2>&1 | tail -150 | tee /tmp/out/$VERSION_PHOTO/sortie.txt
+          npx playwright test -c tools/controle-securite/playwright.config.mjs deux-reparations 2>&1 | tail -150 | tee /tmp/out/$VERSION_PHOTO/sortie.txt
       - run: sh tools/controle-securite/ranger.sh /tmp/out preuves-securite-photos-${{ matrix.version }}-${{ github.run_number }}
   vieux-moteurs:
     if: ${{ !contains(github.event.head_commit.message, '[sans moteurs]') }}
