@@ -31,7 +31,7 @@ function magasin(plateforme) {
 // ---------- L'application ----------
 const rangement = new Map(); globalThis.localStorage = { getItem: (k) => rangement.get(k) ?? null, setItem: (k, v) => rangement.set(k, String(v)), removeItem: (k) => rangement.delete(k) };
 poser('MutationObserver', class { observe() {} disconnect() {} });
-const alertes = []; poser('alert', (m) => alertes.push(String(m)));
+const alertes = []; poser('alert', (m) => alertes.push(String(m))); poser('prompt', () => 'balancoire-verte-2026');
 const app = await ouvrirLApplication({ lang: 'fr' }); const { state } = app; const $ = (id) => document.getElementById(id); const vue = $('view');
 const db = await import('../db.js'); const E = await M('etat-sauvegarde'); const S = await M('section-i18n'); const L = await import('../modules/languages.js'); const { msg, MESSAGES_ADULTES } = await M('messages-adultes');
 const clicDeBase = HTMLElement.prototype.click; HTMLElement.prototype.click = function click(...a) { if (this.tagName === 'A' && this.download) { sortis.push(this.download); return undefined; } return clicDeBase.apply(this, a); };
@@ -40,6 +40,8 @@ const jusque = async (test, ms = 4000) => { for (let i = 0; i < ms / 20; i += 1)
 const photo = () => new Blob(['photo'], { type: 'image/jpeg' });
 const CLES = ['aboutMe', 'visualScenes', 'lastBackupAt', 'lastBackupContent', 'backupMediaLaterAt', 'backupPending'];
 const panneau = () => $('backup-panel'); const boutons = (zone = panneau()) => zone.querySelectorAll('button'); const suivant = () => $('backup-save');
+const lisible = (n) => (n.nodeType === 3 ? n.nodeValue : n.tagName === 'DETAILS' && !n.open ? texteDe(n.querySelector('summary')) : (n.childNodes || []).map(lisible).join(' ')); const texteDe = (n) => n?.textContent || '';
+const clair = (zone = panneau()) => texte({ textContent: lisible(zone) }); // ce qui se lit sans rien déplier
 const bouton = (cle, zone = panneau()) => boutons(zone).find((b) => texte(b) === (MESSAGES_ADULTES?.[cle] ? texte({ textContent: msg(cle) }) : cle));
 const { texteEcran, syncArabicScreen } = await import('../modules/ecran-arabe.js'); const { loadArabicTexts } = await import('../modules/texte-arabe.js');
 // Ce que l'écran montre en darija et en arabe : chaque morceau de texte passe par la même table que dans l'application (ici, personne ne regarde la page).
@@ -60,26 +62,29 @@ const dateEcrite = () => regle('lastBackupAt'); const attente = () => regle('bac
 // Ce que l'adulte lit partout où la date est dite.
 const partout = async () => { await dodo(80); return { accueil: texte(vue.querySelector('.adult-door-note')), pastille: texte($('backup-pill-label')), barre: texte($('backup-age')) }; };
 const fini = (t) => /✅/.test(t);
+const cadenas = async () => { state.parent = false; app.renderAll(); await dodo(40); state.parent = true; app.renderAll(); await dodo(120); }; // refermé, rouvert
+const refuse = async (cle, faire) => { const table = magasins.settings; const mettre = table.set; table.set = function set(k, v) { if (k === cle) throw new Error('téléphone plein'); return mettre.call(this, k, v); }; try { await faire(); } finally { table.set = mettre; } };
+const motDePasse = async (mot) => { const d = () => document.querySelectorAll('dialog').find((x) => x.querySelectorAll('input').length === 2); if (!vrai(await jusque(d, 2000), 'le mot de passe est demandé')) return; if (!mot) { d().querySelectorAll('button').find((b) => texte(b) === 'Annuler').click(); await dodo(120); return; } for (const i of d().querySelectorAll('input')) i.value = mot; const f = d().querySelector('form'); const e = { preventDefault() {} }; if (f.onsubmit) f.onsubmit(e); else for (const g of f.ecoute.submit) g(e); await dodo(50); };
 const preparer = async () => { $('export').click(); return jusque(() => suivant() || bouton('copie_sans'), 6000); };
 
 await partie('avant la fin : pas de ✅, le bouton juste après la phrase, et la date qui attend le dit', async () => {
   await famille(); const avant = dateEcrite(); const debut = Date.now();
   if (!vrai(await preparer() && suivant(), 'le fichier est fabriqué')) return;
-  const t = texte(panneau()); vrai(!fini(t) && !/prête/.test(t), `rien n’est gardé : ni ✅, ni « prête » (${t.slice(0, 90)})`); vrai(/n’est pas encore finie/.test(t), 'l’écran dit que ce n’est pas fini'); vrai(/deux gestes/.test(t), 'et combien de gestes restent');
-  vrai(/Les photos et les voix ne sont pas dedans\./.test(t), 'et que les photos ne sont pas dedans');
+  const t = texte(panneau()); vrai(!fini(t) && !/prête/.test(t), `rien n’est gardé : ni ✅, ni « prête » (${t.slice(0, 90)})`); vrai(/n’est pas encore finie/.test(t), 'l’écran dit que ce n’est pas fini'); vrai(/deux étapes/.test(t), 'et combien de gestes restent');
+  vrai(/Sans les photos ni les voix/.test(clair()), 'et que les photos ne sont pas dedans, sans rien déplier'); vrai(/Jamais dans le fichier/.test(t) && !/Jamais dans le fichier/.test(clair()), 'le détail attend, replié : il ne pousse plus le bouton');
   const enfants = panneau().children; const rang = enfants.findIndex((n) => n.contains(suivant())); vrai(rang >= 0 && rang <= 2, `le bouton vient juste après la phrase (rang ${rang})`);
   egal(texte(suivant()), 'Télécharger le fichier', 'le bouton dit ce que ce téléphone va faire');
   await jusque(attente); egal([attente()?.etape, attente()?.medias], ['prete', false], 'la fiche « commencée » est écrite'); vrai(attente()?.at >= debut, 'avec l’heure du fichier');
   let p = await partout(); egal(p, { accueil: 'Une sauvegarde est commencée, pas finie.', pastille: 'Sauvegarde · à finir', barre: '⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie.' }, 'l’accueil, la pastille et la date le disent');
   suivant().click(); vrai(await jusque(() => bouton('donne_trouve')), 'puis « Je l’ai trouvé »'); const t2 = texte(panneau());
-  vrai(!fini(t2) && /il reste un geste/.test(t2) && t2.includes(sortis[0]), `téléchargé : pas fini, et le nom du fichier (${t2.slice(0, 120)})`); vrai(/La date changera à ce moment-là/.test(t2), 'et quand la date changera'); egal(dateEcrite(), avant, 'la date n’a pas bougé');
+  vrai(!fini(t2) && /il reste une étape/.test(t2) && t2.includes(sortis[0]), `téléchargé : pas fini, et le nom du fichier (${t2.slice(0, 120)})`); vrai(/La date changera à ce moment-là/.test(t2), 'et quand la date changera'); egal(dateEcrite(), avant, 'la date n’a pas bougé');
   await jusque(() => attente()?.etape === 'donnee'); egal(attente()?.nom, sortis[0], 'la fiche garde le nom du fichier');
   await dodo(1100); const heureDuFichier = attente()?.at; bouton('donne_trouve').click(); vrai(await jusque(() => fini(texte(panneau()))), 'trouvé : enfin ✅'); egal(dateEcrite(), heureDuFichier, 'la date est celle où le fichier a été fabriqué'); egal(attente(), null, 'plus rien en attente');
-  vrai(/refaites une sauvegarde/.test(texte(panneau())), 'et l’écran dit de recommencer après de nouvelles photos'); p = await partout(); egal(p, { accueil: 'Sauvegardé aujourd’hui', pastille: 'Sauvegarde · aujourd’hui', barre: '✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours.' }, 'et la date a changé partout');
+  vrai(/refaites une sauvegarde/.test(clair()) && /Jamais dans le fichier : les enregistrements de la voix de l’enfant/.test(clair()), 'à la fin, sans rien déplier : quand recommencer, et ce qui n’est jamais dans le fichier'); p = await partout(); egal(p, { accueil: 'Sauvegardé aujourd’hui', pastille: 'Sauvegarde · aujourd’hui', barre: '✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours.' }, 'et la date a changé partout');
 });
 
 await partie('sous la date : pourquoi elle est vieille', async () => {
-  await famille(); const page = $('backup-explique'); vrai(/ne sauvegarde pas tout seul/.test(texte(page)) && /seulement quand une sauvegarde est finie/.test(texte(page)), `la phrase est là (${texte(page)})`);
+  await famille(); const page = $('backup-explique'); vrai(/ne fait pas de sauvegarde tout seul/.test(texte(page)) && /seulement quand une sauvegarde est finie/.test(texte(page)), `la phrase est là (${texte(page)})`);
   const corps = document.querySelector('.hub-sauvegarde .hub-body').children; const rang = (n) => corps.findIndex((x) => x.contains(n)); vrai(rang($('backup-age')) < rang(page) && rang(page) < rang(panneau()) && rang(panneau()) < rang($('backup-media')), 'la date, l’explication, l’étape, puis les cases');
 });
 
@@ -87,29 +92,29 @@ await partie('les photos : l’adulte choisit avant, et rien n’est choisi pour
   await famille({ avecPhoto: true }); if (!vrai(await preparer(), 'une réponse vient')) return;
   vrai(!suivant() && bouton('copie_avec') && bouton('copie_sans'), 'la question d’abord, aucun fichier'); if (!bouton('copie_avec')) return;
   egal(attente() ?? null, null, 'rien n’est commencé tant que l’adulte n’a pas répondu'); const genre = (b) => b.className.split(/\s+/).sort().join(' '); egal(genre(bouton('copie_avec')), genre(bouton('copie_sans')), 'les deux réponses ont le même poids');
-  bouton('copie_sans').click(); await jusque(suivant); vrai(/ne sont pas dedans/.test(texte(panneau())), '« sans » : dit'); await jusque(attente); egal(attente()?.medias, false, 'et noté');
+  bouton('copie_sans').click(); await jusque(suivant); vrai(/Sans les photos ni les voix/.test(clair()), '« sans » : dit'); await jusque(attente); egal(attente()?.medias, false, 'et noté');
   await famille({ avecPhoto: true }); await preparer(); bouton('copie_avec').click(); await jusque(suivant); vrai(/contient vos photos et vos voix/.test(texte(panneau())) && /personne de confiance/.test(texte(panneau())), '« avec » : dit, avec la prudence'); egal($('backup-media').checked, false, 'la case ne bouge pas');
   await famille({ avecPhoto: true }); $('backup-media').checked = true; $('export').click(); vrai(await jusque(suivant) && !bouton('copie_avec'), 'case cochée : pas de question');
   await famille(); await preparer(); vrai(suivant(), 'aucune photo à elle : pas de question');
 });
 
 await partie('site iPhone : la feuille fermée n’est pas une sauvegarde, et l’écran le dit', async () => {
-  await famille({ telephone: 'site iPhone' }); const avant = dateEcrite(); await preparer(); egal(texte(suivant()), 'Choisir où garder le fichier', 'le bouton dit qu’il faudra choisir'); vrai(/il reste un geste/.test(texte(panneau())), 'un seul geste');
-  feuille = 'fermee'; suivant()?.click(); vrai(await jusque(() => /Aucune place n’a été choisie/.test(texte(panneau())), 1500), `fermée : dit (${texte(panneau()).slice(0, 120)})`); egal(dateEcrite(), avant, 'la date reste'); vrai(!fini(texte(panneau())), 'pas de ✅');
+  await famille({ telephone: 'site iPhone' }); const avant = dateEcrite(); await preparer(); egal(texte(suivant()), 'Choisir où garder le fichier', 'le bouton dit qu’il faudra choisir'); vrai(/il reste une étape/.test(texte(panneau())), 'une seule étape');
+  feuille = 'fermee'; suivant()?.click(); vrai(await jusque(() => /Aucun endroit n’a été choisi/.test(texte(panneau())), 1500), `fermée : dit (${texte(panneau()).slice(0, 120)})`); egal(dateEcrite(), avant, 'la date reste'); vrai(!fini(texte(panneau())), 'pas de ✅');
   vrai(/pas finie/.test((await partout()).barre), 'et la barre le dit'); feuille = 'gardee'; suivant()?.click(); vrai(await jusque(() => fini(texte(panneau()))), 'gardée : ✅'); vrai(dateEcrite() > avant, 'la date change'); egal(attente() ?? null, null, 'plus rien en attente');
 });
 
 await partie('applications des magasins : l’iPhone dit la vérité, Android demande à l’adulte', async () => {
-  await famille({ telephone: 'application iPhone' }); let avant = dateEcrite(); await preparer(); feuille = 'fermee'; suivant()?.click(); vrai(await jusque(() => /Aucune place n’a été choisie/.test(texte(panneau())), 1500), 'iPhone, feuille fermée : dit'); egal(dateEcrite(), avant, 'iPhone : la date reste');
+  await famille({ telephone: 'application iPhone' }); let avant = dateEcrite(); await preparer(); feuille = 'fermee'; suivant()?.click(); vrai(await jusque(() => /Aucun endroit n’a été choisi/.test(texte(panneau())), 1500), 'iPhone, feuille fermée : dit'); egal(dateEcrite(), avant, 'iPhone : la date reste');
   feuille = 'gardee'; suivant()?.click(); vrai(await jusque(() => fini(texte(panneau()))), 'iPhone, gardée : ✅');
-  await famille({ telephone: 'application Android' }); avant = dateEcrite(); await preparer(); vrai(/deux gestes/.test(texte(panneau())), 'Android : deux gestes'); suivant()?.click(); vrai(await jusque(() => bouton('donne_trouve'), 2000), `Android : une application s’est ouverte, rien ne prouve que le fichier est gardé (${texte(panneau()).slice(0, 100)})`);
+  await famille({ telephone: 'application Android' }); avant = dateEcrite(); await preparer(); vrai(/deux étapes/.test(texte(panneau())), 'Android : deux étapes'); suivant()?.click(); vrai(await jusque(() => bouton('donne_trouve'), 2000), `Android : une application s’est ouverte, rien ne prouve que le fichier est gardé (${texte(panneau()).slice(0, 100)})`);
   egal(dateEcrite(), avant, 'Android : pas de date avant'); vrai(!fini(texte(panneau())), 'Android : pas de ✅ avant'); vrai(/l’application choisie/.test(texte(panneau())), 'l’écran parle de l’application choisie'); bouton('donne_trouve')?.click(); vrai(await jusque(() => dateEcrite() > avant), 'trouvé : daté');
 });
 
 await partie('la sauvegarde chiffrée de Progrès suit les mêmes étapes', async () => {
   const { exportEncryptedBackup } = await import('../modules/admin-files.js'); poser('prompt', () => 'balancoire-verte-2026'); const zone = document.createElement('div'); document.body.append(zone);
-  await famille({ telephone: 'application iPhone' }); const avant = dateEcrite(); feuille = 'fermee'; await exportEncryptedBackup({ zone }); await dodo(50); vrai(/Aucune place n’a été choisie/.test(texte(zone)) && bouton('copie_b_choisir', zone), `feuille fermée : dit, avec le bouton pour recommencer (${texte(zone).slice(0, 100)})`); egal(dateEcrite(), avant, 'la date reste'); egal([attente()?.etape, attente()?.chiffree], ['prete', true], 'commencée, pas finie');
-  feuille = 'gardee'; bouton('copie_b_choisir', zone)?.click(); vrai(await jusque(() => alertes.some(fini)), 'gardée : ✅'); vrai(await jusque(() => dateEcrite() > avant), 'datée');
+  await famille({ telephone: 'application iPhone' }); const avant = dateEcrite(); feuille = 'fermee'; await exportEncryptedBackup({ zone }); await dodo(50); vrai(/Aucun endroit n’a été choisi/.test(texte(zone)) && bouton('copie_b_choisir', zone), `feuille fermée : dit, avec le bouton pour recommencer (${texte(zone).slice(0, 100)})`); egal(dateEcrite(), avant, 'la date reste'); egal([attente()?.etape, attente()?.chiffree], ['prete', true], 'commencée, pas finie');
+  feuille = 'gardee'; bouton('copie_b_choisir', zone)?.click(); vrai(await jusque(() => fini(texte(zone))), 'gardée : ✅'); vrai(dateEcrite() > avant, 'datée'); egal(alertes, [], 'aucune fenêtre par-dessus');
   await famille({ telephone: 'application Android' }); await exportEncryptedBackup({ zone }); vrai(bouton('donne_trouve', zone) && !alertes.some(fini), 'Android : « Je l’ai trouvé » avant le ✅'); bouton('donne_trouve', zone)?.click(); vrai(await jusque(() => fini(texte(zone))), 'trouvé : ✅'); zone.remove();
 });
 
@@ -120,15 +125,15 @@ await partie('en revenant : la sauvegarde pas finie se voit, avec le geste qui r
   vrai(bouton('copie_annuler') && bouton('donne_encore'), 'pas retrouvée : la refaire, ou l’annuler');
   const section = document.querySelector('.hub-sauvegarde'); section.open = false; section.removeAttribute('open'); $('backup-reminder')?.querySelectorAll('button')[0]?.click(); vrai(section.open, 'le rappel ouvre la section fermée');
   bouton('donne_trouve')?.click(); vrai(await jusque(() => dateEcrite() === at), 'trouvée aujourd’hui : la date est celle du fichier, hier'); await dodo(60); egal($('backup-reminder') ?? null, null, 'le rappel part'); vrai(/Dernière sauvegarde : il y a 1 jour/.test((await partout()).barre), 'la barre dit hier, pas aujourd’hui');
-  await famille({ commencee: { at, nom, etape: 'prete', medias: true, illisibles: 0 } }); await dodo(60); vrai(/le fichier n’a pas été gardé/.test(texte(panneau())), 'jamais gardée : il faut recommencer'); bouton('copie_recommencer')?.click(); vrai(await jusque(suivant), 'un toucher recommence'); vrai(/contient vos photos/.test(texte(panneau())), 'avec le même choix pour les photos');
-  await famille({ commencee: { at, nom, etape: 'prete', medias: false, illisibles: 0 } }); await dodo(60); const avant = dateEcrite(); bouton('copie_annuler')?.click(); vrai(await jusque(() => attente() === null), 'annulée : oubliée'); egal(dateEcrite(), avant, 'et l’ancienne date reste'); vrai(/Rien n’est effacé/.test(texte(panneau())), 'rien n’est effacé, dit');
+  await famille({ commencee: { at: at + 1, nom, etape: 'prete', medias: true, illisibles: 0 } }); await dodo(60); vrai(/ne sait pas si le fichier est gardé. Il vaut mieux recommencer/.test(texte(panneau())), 'partie sans le dire : Kalimati ne sait pas, et le dit'); bouton('copie_recommencer')?.click(); vrai(await jusque(suivant), 'un toucher recommence'); vrai(/contient vos photos/.test(texte(panneau())), 'avec le même choix pour les photos');
+  await famille({ commencee: { at: at + 2, nom, etape: 'prete', medias: false, illisibles: 0 } }); await dodo(60); const avant = dateEcrite(); bouton('copie_annuler')?.click(); vrai(await jusque(() => attente() === null), 'annulée : oubliée'); egal(dateEcrite(), avant, 'et l’ancienne date reste'); vrai(/Rien n’est effacé/.test(texte(panneau())), 'rien n’est effacé, dit');
   await famille({ jours: 20, commencee: { at: Date.now() - 15 * JOUR, nom, etape: 'donnee', medias: true } }); await dodo(60); vrai(!/pas finie/.test((await partout()).barre) && /20 jours/.test(texte($('backup-reminder'))), 'après 14 jours, le rappel ordinaire reprend');
 });
 
 await partie('la date qui ne peut pas s’écrire est dite', async () => {
   await famille(); await preparer(); suivant()?.click(); await jusque(() => bouton('donne_trouve') || boutons().find((b) => /trouvé/.test(texte(b)))); const table = magasins.settings; const mettre = table.set;
   table.set = function set(k, v) { if (k === 'lastBackupAt') throw new Error('téléphone plein'); return mettre.call(this, k, v); };
-  boutons().find((b) => /Je l’ai trouvé/.test(texte(b)))?.click(); await dodo(300); table.set = mettre; const t = texte(panneau()); vrai(/la date n’a pas pu s’écrire/.test(t) && !fini(t), `dit, sans ✅ (${t.slice(0, 120)})`);
+  boutons().find((b) => /Je l’ai trouvé/.test(texte(b)))?.click(); await dodo(300); table.set = mettre; const t = texte(panneau()); vrai(/n’a pas pu écrire la date/.test(t) && !fini(t), `dit, sans ✅ (${t.slice(0, 120)})`);
 });
 
 await partie('le jour dit est celui du calendrier', async () => {
@@ -145,7 +150,8 @@ await partie('une ancienne trouvée tard ne fait pas reculer la date', async () 
 await partie('rappel des 14 jours et écran « Stockage » : la suite vient sous les yeux', async () => {
   await famille({ jours: 20 }); const section = document.querySelector('.hub-sauvegarde'); section.open = false; section.removeAttribute('open'); $('backup-reminder')?.querySelectorAll('button')[0]?.click(); await jusque(suivant); vrai(section.open, 'le rappel ouvre la section fermée');
   await famille({ avecPhoto: true }); const { storageScreen } = await import('../modules/storage-screen.js'); const ecran = storageScreen({ back() {} }, state); document.body.append(ecran); await jusque(() => ecran.querySelectorAll('.storage-row').length); const ligne = ecran.querySelectorAll('.storage-row').find((b) => /Sauvegarder avant de nettoyer/.test(texte(b))); ligne?.click();
-  vrai(await jusque(suivant), 'le fichier est fabriqué'); vrai(/contient vos photos/.test(texte(panneau())), 'avec les photos, comme le bouton le dit'); egal($('backup-media').checked, false, 'la case ne reste pas cochée'); vrai(!/Enregistrer le fichier/.test(texte(ecran)) && /Finissez-la avant de nettoyer/.test(texte(ecran)), `l’écran dit de finir avant (${texte(ecran.querySelector('.storage-note'))})`); ecran.remove();
+  vrai(await jusque(suivant), 'le fichier est fabriqué'); vrai(/contient vos photos/.test(texte(panneau())), 'avec les photos, comme le bouton le dit'); egal($('backup-media').checked, false, 'la case ne reste pas cochée'); vrai(!/Enregistrer le fichier/.test(texte(ecran)) && /Finissez la sauvegarde avant de nettoyer/.test(texte(ecran)), `l’écran dit de finir avant (${texte(ecran.querySelector('.storage-note'))})`);
+  suivant()?.click(); await jusque(() => bouton('donne_trouve')); bouton('donne_trouve')?.click(); vrai(await jusque(() => fini(texte(ecran.querySelector('.storage-note')))), 'une fois finie, il le dit aussi'); ecran.remove();
 });
 
 await partie('annuler, puis changer de langue', async () => {
@@ -155,6 +161,69 @@ await partie('annuler, puis changer de langue', async () => {
 
 await partie('plusieurs enfants : la sauvegarde ne garde que l’enfant ouvert, dit', async () => {
   await famille(); await preparer(); vrai(!/un seul enfant/.test(texte(panneau())), 'un seul enfant : rien à dire'); const C = await import('../modules/child-profiles.js'); const id = C.addChild('Essai', '🦊'); await famille(); await preparer(); vrai(/pour un seul enfant/.test(texte(panneau())), 'deux enfants : dit'); await C.removeChild(id).catch(() => {});
+});
+
+// ---------- Trouvés à la relecture, le 1er janvier ----------
+const telechargee = async (options = {}) => { await famille(options); await preparer(); bouton('copie_avec')?.click(); await jusque(suivant); suivant()?.click(); await jusque(() => bouton('donne_trouve')); await jusque(() => attente()?.etape === 'donnee'); };
+const AD = await M('admin-files'); const enFond = () => { const zone = document.createElement('div'); document.body.append(zone); return zone; };
+
+await partie('la chiffrée quittée en route se finit dans les réglages, et s’annule partout', async () => {
+  poser('prompt', () => 'balancoire-verte-2026'); let zone = enFond(); await famille(); await AD.exportEncryptedBackup({ zone }); await jusque(() => bouton('donne_trouve', zone)); zone.remove(); // l'adulte quitte Progrès, le cadenas reste ouvert
+  vrai(await jusque(() => bouton('donne_trouve') && !panneau().hidden, 1500), 'le geste qui reste est dans les réglages, sans refermer le cadenas'); vrai(/pas finie/.test(texte($('backup-reminder'))), 'et le rappel le dit'); vrai(/gardez le mot de passe/.test(clair()), 'avec la mise en garde du mot de passe'); bouton('donne_trouve')?.click(); vrai(await jusque(() => fini(texte(panneau()))), 'et se finit là');
+  zone = enFond(); await famille(); await AD.exportEncryptedBackup({ zone }); await jusque(() => bouton('donne_trouve')); bouton('copie_annuler', zone)?.click(); await jusque(() => attente() === null); await dodo(120); vrai(panneau().hidden && !$('backup-reminder'), `annulée dans Progrès : plus rien à finir dans les réglages (${texte(panneau()).slice(0, 60)})`); zone.remove();
+});
+
+await partie('la chiffrée recommencée depuis les réglages va au bout', async () => {
+  let k = 0; const fiche = () => ({ at: Date.now() - JOUR + (k += 1), nom: 'kalimati-dossier-essai.kalimati.enc', etape: 'prete', medias: true, illisibles: 0, chiffree: true }); let demandes = 0; poser('prompt', () => { demandes += 1; return 'balancoire-verte-2026'; });
+  await famille({ telephone: 'application iPhone', commencee: fiche() }); await dodo(60); const b = bouton('copie_recommencer'); b?.click(); b?.click(); vrai(await jusque(() => fini(texte(panneau()))), `gardée : ✅, et le panneau n’est pas vide (${texte(panneau()).slice(0, 60)})`); egal([demandes, sortis.length], [1, 1], 'deux touchers : un seul mot de passe, un seul fichier');
+  feuille = 'fermee'; await preparer(); vrai(suivant(), 'la suivante repart normalement');
+  await famille({ telephone: 'application iPhone', commencee: fiche() }); await dodo(60); feuille = 'fermee'; bouton('copie_recommencer')?.click(); await jusque(() => /Aucun endroit/.test(texte(panneau()))); state.lang = 'fr'; bouton('copie_annuler')?.click(); await jusque(() => attente() === null); await dodo(120); vrai(/Sauvegarde annulée/.test(texte(panneau())) && !$('backup-reminder'), 'annulée : le rappel part aussi'); await cadenas(); vrai(!/pas finie/.test(texte($('backup-reminder'))), 'et ne revient pas');
+  poser('prompt', () => null); await famille({ telephone: 'application iPhone', commencee: fiche() }); await dodo(60); const at = attente()?.at; bouton('copie_recommencer')?.click(); await dodo(150); vrai(bouton('copie_recommencer') && at && attente()?.at === at, 'mot de passe annulé : l’étape revient'); poser('prompt', () => 'balancoire-verte-2026');
+  await famille({ commencee: fiche() }); await dodo(60); bouton('copie_recommencer')?.click(); await jusque(() => bouton('donne_trouve')); await dodo(60); egal([attente()?.etape, attente()?.chiffree], ['donnee', true], 'téléchargée : notée « donnée »'); document.querySelectorAll('[data-lang-choice]').find((x) => x.dataset.langChoice === 'ar')?.click(); await dodo(120); vrai(/لم تنته بعد/.test(texte(panneau())), 'elle suit la langue'); document.querySelectorAll('[data-lang-choice]').find((x) => x.dataset.langChoice === 'fr')?.click(); await dodo(120);
+  await refuse('lastBackupAt', async () => { bouton('donne_trouve')?.click(); vrai(await jusque(() => /n’a pas pu écrire la date/.test(texte(panneau()))) && !fini(texte(panneau())), 'la date refusée est dite aussi'); });
+});
+
+await partie('« Sauvegarder » retouché avant la fin ramène à l’étape qui reste', async () => {
+  await telechargee({ avecPhoto: true }); const n = sortis.length; $('export').click(); await dodo(150); vrai(bouton('donne_trouve') && !bouton('copie_sans'), '« Je l’ai trouvé » reste là'); egal(sortis.length, n, 'aucun autre fichier');
+  $('backup-encrypt').checked = true; $('export').click(); await jusque(() => bouton('copie_sans')); bouton('copie_sans')?.click(); await motDePasse(''); vrai(bouton('donne_trouve') && !panneau().hidden, 'mot de passe annulé : l’étape revient'); $('backup-encrypt').checked = false;
+  await famille({ avecPhoto: true }); await preparer(); bouton('copie_sans')?.click(); await jusque(suivant); $('backup-media').checked = true; $('export').click(); vrai(await jusque(() => /contient vos photos/.test(clair())), 'la case des photos cochée ensuite : un autre fichier, avec elles'); $('backup-media').checked = false;
+  await famille({ avecPhoto: true, commencee: { at: Date.now() - JOUR, nom: 'x.json', etape: 'donnee', medias: true, illisibles: 0 } }); await dodo(60); $('export').click(); await dodo(150); vrai(bouton('donne_trouve'), 'au retour aussi');
+});
+
+await partie('des photos qui manquent, un mot de passe : dit à chaque étape, à la fin et au retour', async () => {
+  const MANQUE = /absentes du fichier : 1/; const abimer = async () => { const c = magasins.cards.get('c-essai'); magasins.cards.set('c-essai', { ...c, photo: { ...c.photo, ciphertext: `AAAA${c.photo.ciphertext.slice(4)}` } }); await db.getAllCards().catch(() => {}); return db.unreadableCount(); };
+  await famille({ avecPhoto: true }); if (vrai(await abimer() === 1, 'une photo est illisible')) {
+    await preparer(); bouton('copie_avec')?.click(); await jusque(suivant); vrai(MANQUE.test(clair()), 'fabriquée'); suivant()?.click(); await jusque(() => bouton('donne_trouve')); vrai(MANQUE.test(clair()), 'téléchargée'); await jusque(() => attente()?.etape === 'donnee'); egal(attente()?.illisibles, 1, 'la fiche le garde'); bouton('donne_trouve')?.click(); await jusque(() => fini(texte(panneau()))); vrai(MANQUE.test(clair()), 'à la fin aussi'); egal(regle('lastBackupContent')?.medias, null, 'et rien n’est affirmé sur les photos');
+    const zone = enFond(); await AD.exportEncryptedBackup({ zone }); await jusque(() => bouton('donne_trouve', zone)); vrai(MANQUE.test(clair(zone)), 'chiffrée, téléchargée'); bouton('donne_trouve', zone)?.click(); await jusque(() => fini(texte(zone))); vrai(MANQUE.test(clair(zone)), 'chiffrée, à la fin'); zone.remove();
+  }
+  await famille({ commencee: { at: Date.now() - JOUR, nom: 'x.json', etape: 'donnee', medias: true, illisibles: 3, motDePasse: true } }); await dodo(60); vrai(/absentes du fichier : 3/.test(clair()) && /gardez le mot de passe/.test(clair()), 'au retour');
+  await famille(); $('backup-encrypt').checked = true; $('export').click(); await motDePasse('balancoire-verte-2026'); await jusque(suivant); vrai(/gardez le mot de passe/.test(clair()), 'mot de passe : dit'); await jusque(attente); egal(attente()?.motDePasse, true, 'et noté'); $('backup-encrypt').checked = false;
+  await famille({ commencee: { at: Date.now() - JOUR, nom: 'x.json', etape: 'prete', medias: false, illisibles: 0, motDePasse: true } }); await dodo(60); bouton('copie_recommencer')?.click(); await motDePasse('balancoire-verte-2026'); await jusque(suivant); vrai(/gardez le mot de passe/.test(clair()), 'recommencée : le mot de passe est redemandé, le fichier ne sort pas en clair');
+});
+
+await partie('à la fin : ce que ce fichier n’a pas, et comment le garder aussi', async () => {
+  await famille({ avecPhoto: true }); await preparer(); bouton('copie_sans')?.click(); await jusque(suivant); suivant()?.click(); await jusque(() => bouton('donne_trouve')); bouton('donne_trouve')?.click(); await jusque(() => fini(texte(panneau()))); vrai(/sans les photos ni les voix/.test(clair()) && /Pour les garder aussi/.test(clair()), 'photos laissées : dit, et comment les garder');
+  await famille(); await db.setSetting('aboutMe', { calme: 'Une couverture' }); await preparer(); vrai(suivant(), 'seule la fiche « Sur moi » : pas de question sur des photos'); suivant()?.click(); await jusque(() => bouton('donne_trouve')); bouton('donne_trouve')?.click(); await jusque(() => fini(texte(panneau()))); vrai(/sans la fiche « Sur moi »/.test(clair()), 'mais elle est nommée à la fin');
+  await telechargee({ avecPhoto: true }); bouton('donne_trouve')?.click(); await jusque(() => fini(texte(panneau()))); vrai(/contient vos photos et vos voix/.test(clair()) && !/Pour les garder aussi/.test(clair()), 'avec les photos : dit');
+});
+
+await partie('annuler pendant que la feuille est ouverte, deux touchers, une autre commencée', async () => {
+  await famille({ telephone: 'site iPhone' }); const avant = dateEcrite(); let lacher; let feuilles = 0; navigator.share = () => { feuilles += 1; return new Promise((ok) => { lacher = ok; }); }; await preparer(); suivant()?.click(); suivant()?.click(); await dodo(40); egal(feuilles, 1, 'deux touchers : une seule feuille'); bouton('copie_annuler')?.click(); await jusque(() => attente() === null); lacher?.(); await dodo(150); egal(dateEcrite(), avant, 'annulée, puis la feuille se ferme : rien n’est daté'); vrai(/Sauvegarde annulée/.test(texte(panneau())), 'et l’écran ne change pas d’avis');
+  { const zone = enFond(); await famille({ telephone: 'site iPhone' }); const date = dateEcrite(); let fermer; feuille = 'fermee'; await AD.exportEncryptedBackup({ zone }); navigator.share = () => new Promise((ok) => { fermer = ok; }); bouton('copie_b_choisir', zone)?.click(); await jusque(() => fermer); bouton('copie_annuler', zone)?.click(); await jusque(() => attente() === null); fermer?.(); await dodo(150); egal(dateEcrite(), date, 'la chiffrée aussi : annulée, puis la feuille se ferme, rien n’est daté'); vrai(/Sauvegarde annulée/.test(texte(zone)), 'et l’écran le garde'); zone.remove(); }
+  await famille(); await preparer(); await jusque(attente); await dodo(1100); const zone = enFond(); await AD.exportEncryptedBackup({ zone }); await jusque(() => attente()?.chiffree && attente()?.etape === 'donnee'); bouton('copie_annuler')?.click(); await dodo(200); egal(attente()?.chiffree, true, 'annuler la simple laisse la chiffrée à finir'); vrai(bouton('donne_trouve'), 'et les réglages la montrent'); zone.remove();
+});
+
+await partie('ce qui rate est dit', async () => {
+  await famille({ avecPhoto: false }); const cles = magasins.cards.keys; magasins.cards.keys = () => { throw new Error('mémoire muette'); }; $('export').click(); vrai(await jusque(() => bouton('copie_avec'), 1500), 'lecture ratée : on demande, on ne choisit pas'); magasins.cards.keys = cles;
+  await famille(); const valeurs = magasins.cards.values; magasins.cards.values = () => { throw new Error('mémoire muette'); }; $('export').click(); await jusque(() => /n’a pas pu être préparée|photos/.test(texte(panneau())), 2000); bouton('copie_sans')?.click(); vrai(await jusque(() => /n’a pas pu être préparée/.test(texte(panneau())), 2000) && !fini(texte(panneau())), 'préparation ratée : dit'); magasins.cards.values = valeurs; egal($('export').disabled, false, 'et le bouton revient');
+  await famille({ telephone: 'application iPhone' }); await preparer(); await refuse('lastBackupAt', async () => { suivant()?.click(); await jusque(() => /n’a pas pu écrire la date/.test(texte(panneau()))); }); egal(attente()?.etape, 'donnee', 'iPhone, date refusée : la fiche sait que le fichier est parti');
+});
+
+await partie('les jours : le rappel, l’horloge, et un vieux ✅', async () => {
+  const { etatSauvegarde } = await M('backup-reminder'); const le = (j, h) => new Date(2027, 0, j, h, 30).getTime(); egal([etatSauvegarde({ at: le(1, 22), contenu: null, now: le(15, 8) }).late, etatSauvegarde({ at: le(1, 22), contenu: null, now: le(14, 23) }).late], [true, false], '« il y a 14 jours » et le rappel arrivent ensemble');
+  await famille(); await E.noterSauvegarde({ medias: false }, Date.now() + 300 * JOUR); vrai(dateEcrite() <= Date.now(), 'l’horloge a reculé : jamais une date dans le futur');
+  await telechargee(); bouton('donne_trouve')?.click(); await jusque(() => fini(texte(panneau()))); await cadenas(); vrai(fini(texte(panneau())), 'le ✅ reste, juste après'); const vraiMaintenant = Date.now; Date.now = () => vraiMaintenant() + 2 * 3600000; try { await cadenas(); vrai(panneau().hidden, 'deux heures plus tard, il n’est plus là'); } finally { Date.now = vraiMaintenant; }
+  await famille({ telephone: 'site Android', commencee: { at: Date.now() - 2 * JOUR, nom: 'x.json', etape: 'donnee', medias: false, illisibles: 0, application: true } }); await dodo(60); vrai(/Ouvrez l’application où vous l’avez mis/.test(clair()) && !/Téléchargements/.test(clair()), 'donnée à une application : c’est là qu’on cherche'); vrai(/La date écrite sera celle du fichier : il y a 2 jours/.test(clair()), 'et la date à venir est annoncée');
 });
 
 // La darija et l'arabe : c'est là que le début et la fin portaient presque les mêmes mots, et les deux boutons presque le même nom.
@@ -172,7 +241,7 @@ await partie('darija et arabe : le début et la fin ne se ressemblent plus, et p
 });
 
 await partie('rangement : la fiche ne part jamais ailleurs, les phrases sont complètes, tout marche sans internet', async () => {
-  const { EXPORTED_SETTINGS } = await import('../modules/donnees-famille.js'); vrai(!EXPORTED_SETTINGS.includes('backupPending') && E.noterCommencee, 'la fiche « commencée » ne part pas dans une sauvegarde'); const { MESSAGES_COPIE } = await M('messages-copie'); const cles = Object.keys(MESSAGES_COPIE || {}); egal(cles.length, 28, '28 phrases neuves');
+  const { EXPORTED_SETTINGS } = await import('../modules/donnees-famille.js'); vrai(!EXPORTED_SETTINGS.includes('backupPending') && E.noterCommencee, 'la fiche « commencée » ne part pas dans une sauvegarde'); const { MESSAGES_COPIE } = await M('messages-copie'); const cles = Object.keys(MESSAGES_COPIE || {}); egal(cles.length, 30, '30 phrases neuves');
   for (const k of cles) { egal(MESSAGES_ADULTES[k], MESSAGES_COPIE[k], `${k} se lit avec les autres`); vrai(!/✅/.test(Object.values(MESSAGES_COPIE[k]).join('')), `${k} : pas de ✅ ici`); } const sw = lire('sw.js'); for (const f of ['messages-copie', 'etapes-copie']) vrai(sw.includes(`./modules/${f}.js`), `${f}.js marche sans internet`);
   await famille(); await preparer(); await jusque(attente); vrai(!/balançoire/i.test(JSON.stringify(attente() ?? '')), 'rien de la famille dans la fiche');
 });

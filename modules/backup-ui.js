@@ -15,7 +15,7 @@ import { assignPositions, relayout } from './grid-layout.js';
 import { LANGS, getLocalNumbers, htmlDirFor, htmlLangFor, isAmazighLang, langInfo, setLocalNumbers, spokenUi } from './languages.js';
 import { backupReminderElement } from './backup-reminder.js';
 import { lireEtat, mediasDeLaFamille, noterCommencee, noterSauvegarde, oublierCommencee, phraseManque, phraseRappel, rappelDuMoment, remettreAPlusTard } from './etat-sauvegarde.js'; // Lot 1 (1.h)
-import { etapeDateRatee, etapeDite, etapeFinie, etapeGarder, etapePhotos, etapeReprise, etapeTrouver } from './etapes-copie.js'; // 01/01/2027
+import { NOTE_JAMAIS, etapeDateRatee, etapeDite, etapeFinie, etapeGarder, etapePhotos, etapeReprise, etapeTrouver, noteIllisibles } from './etapes-copie.js'; // 01/01/2027
 import { activeChildId } from './child-profiles.js';
 import { noteRepere, repereEnfant } from './nom-fichier.js'; // 11.07 (réponse 71)
 import { fallbackBannerElement, getFallbackCards, isFallbackMode, rememberDisplay, rememberedDisplay, watchReturn } from './db-fallback.js';
@@ -69,9 +69,9 @@ export function backupNotes({ includeMedia, followups = [], motsEnRetard = false
   return [
     n ? `Dossiers du cabinet dans ce fichier : ${n}. Gardez-le en lieu sûr.` : '',
     msg(includeMedia ? 'sauv_note_avec' : 'sauv_note_sans'),
-    'Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone.',
+    NOTE_JAMAIS,
     motsEnRetard ? 'Les derniers mots dits ne sont pas encore écrits dans le téléphone.' : '',
-    includeMedia && unreadable ? `⚠️ Photos ou voix illisibles sur ce téléphone, absentes du fichier : ${unreadable}.` : '',
+    includeMedia && unreadable ? noteIllisibles(unreadable) : '',
   ].filter(Boolean);
 }
 
@@ -130,7 +130,7 @@ export function createBackupUi(app) {
     reprendre?.(etat.enAttente);
     if (!quoi) return;
     const reminder = quoi === 'attente' ? rappelAttente() : quoi === 'medias' ? rappelMedias(phraseManque(etat)) : backupReminderElement({
-      days: etat.days,
+      days: etat.jours ?? etat.days,
       parent: true,
       phrase: phraseRappel(etat.jours ?? etat.days), // Lot 1 (1.h) : la même date, écrite pareil qu'aux autres endroits
       onBackup: () => exportBtn.click(),
@@ -328,18 +328,21 @@ export function createBackupUi(app) {
   function setupExport(journalChoice) {
     const exportBtn = $('#export');
     const panel = sansDoubleToucher($('#backup-panel')); // les boutons changent sous le doigt
-    let copie = null; // la sauvegarde fabriquée et pas finie, tant que la page est ouverte
-    let phase = 'vide'; // 'question', 'vivante', 'chiffree', 'reprise' ou 'dite'
+    const coche = (id) => Boolean($(id)?.checked);
+    const UNE_HEURE = 3600000;
+    // Ce que montre le panneau : 'vide', 'question', 'vivante' (fabriquée ici), 'chiffree' (menée par admin-files.js), 'reprise' (retrouvée au
+    // retour) ou 'dite' (une fin, une erreur). `ouverte` : la sauvegarde pas finie dont il parle.
+    let phase = 'vide';
+    let ouverte = null;
     let dessin = null;
+    let poseeA = 0;
+    let fermee = 0; // la dernière finie ou annulée : une lecture partie juste avant la montrerait encore « à finir »
     const poser = () => panel.replaceChildren(...dessin().filter(Boolean));
-    const montrer = (nom, morceaux) => { phase = nom; dessin = morceaux; poser(); panel.hidden = false; };
+    const montrer = (nom, morceaux, copie = null) => { phase = nom; dessin = morceaux; ouverte = copie; poseeA = Date.now(); poser(); panel.hidden = false; };
     const dire = (phrase) => montrer('dite', () => etapeDite(phrase));
-    const cacher = () => { phase = 'vide'; dessin = null; panel.replaceChildren(); panel.hidden = true; };
+    const cacher = () => { phase = 'vide'; dessin = null; ouverte = null; panel.replaceChildren(); panel.hidden = true; };
     repeindrePanneau = () => { if (dessin && !panel.hidden) poser(); };
-    const ecrireFiche = (etape, plus = {}) => {
-      const { fichier, at, medias, illisibles, motDePasse, journal } = copie;
-      copie.ecriture = noterCommencee({ at, nom: fichier.name, etape, medias, illisibles, motDePasse, journal, ...plus }).catch(() => failed('backup_pending_save_failed'));
-    };
+    const ecrireFiche = (copie, etape) => { copie.etape = etape; copie.ecriture = noterCommencee(copie).catch(() => failed('backup_pending_save_failed')); };
     // La section, et la barre qui la contient : depuis un rappel ou l'écran « Stockage », la suite se passait derrière.
     const ouvrirSection = () => {
       const barre = document.getElementById('pb-toggle');
@@ -347,37 +350,44 @@ export function createBackupUi(app) {
       panel.closest('details')?.setAttribute('open', '');
     };
     const SECOURS = 'Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.';
+    const OCCUPE = '⏳ Préparation…';
+    // Le rappel « pas finie », la pastille du haut : ce qui reste à faire vient sous les yeux.
+    versLaFin = () => { ouvrirSection(); mettreEnVue(panel); };
+    // « Sauvegarder » retouché avant la fin ramène à l'étape qui reste : la refaire effaçait « Je l'ai trouvé ». Une case cochée en plus (les
+    // photos, le mot de passe, le journal) demande bien un autre fichier.
+    const resteAFinir = ({ medias, motDePasse, journal }) => Boolean(ouverte && !(medias && !ouverte.medias) && !(motDePasse && !ouverte.motDePasse && !ouverte.chiffree) && !(journal && !ouverte.journal));
 
     exportBtn.onclick = async () => {
       if (exportBtn.disabled) return;
       ouvrirSection();
       if (isFallbackMode()) { dire(SECOURS); return; }
-      if ($('#backup-media')?.checked) { await preparer({ medias: true }); return; }
+      const choix = { medias: coche('#backup-media'), motDePasse: coche('#backup-encrypt'), journal: Boolean(journalChoice?.checked) };
+      if (resteAFinir(choix)) { mettreEnVue(panel); return; }
+      if (choix.medias) { await preparer(choix); return; }
       // La case est vide. Si la famille a des photos ou des voix à elle, c'est elle qui choisit, avant que le fichier existe.
       exportBtn.disabled = true;
-      const question = await mediasDeLaFamille();
+      const aElle = await mediasDeLaFamille();
       exportBtn.disabled = false;
-      if (!question) { await preparer({ medias: false }); return; }
-      montrer('question', () => etapePhotos({ onAvec: () => preparer({ medias: true }), onSans: () => preparer({ medias: false }) }));
+      if (aElle !== 'medias') { await preparer(choix); return; }
+      const avant = [phase, dessin, ouverte]; // un autre fichier demandé avant la fin du premier : mot de passe annulé, l'étape revient
+      montrer('question', () => etapePhotos({ onAvec: () => preparer({ ...choix, medias: true }, avant), onSans: () => preparer(choix, avant) }));
       mettreEnVue(panel);
     };
     // Depuis le rappel, ou l'écran « Stockage » : les photos et les voix y sont, sans toucher à la case. Le panneau s'ouvre et vient sous les yeux.
-    sauver = async (avecMedias) => {
+    sauver = async (medias) => {
       ouvrirSection();
+      if (resteAFinir({ medias })) { mettreEnVue(panel); return; }
       mettreEnVue(exportBtn);
-      await preparer({ medias: avecMedias });
+      await preparer({ medias, motDePasse: coche('#backup-encrypt'), journal: Boolean(journalChoice?.checked) });
     };
     document.addEventListener('kalimati-sauvegarder', (event) => { if (state.parent) void sauver(Boolean(event.detail?.medias)); });
-    // Le rappel « pas finie », la pastille du haut : ce qui reste à faire vient sous les yeux.
-    versLaFin = () => { ouvrirSection(); mettreEnVue(panel); };
 
-    async function preparer({ medias, motDePasse = Boolean($('#backup-encrypt')?.checked), journal = Boolean(journalChoice?.checked) }) {
+    async function preparer({ medias, motDePasse, journal }, avant = [phase, dessin, ouverte]) {
       if (exportBtn.disabled) return;
       if (isFallbackMode()) { dire(SECOURS); return; }
       exportBtn.disabled = true;
       exportBtn.setAttribute('aria-busy', 'true');
       exportBtn.textContent = '⏳ Préparation… 0 %';
-      const [phaseAvant, dessinAvant] = [phase, dessin];
       panel.hidden = true;
       try {
         let passphrase = null;
@@ -385,7 +395,7 @@ export function createBackupUi(app) {
           exportBtn.textContent = '🔑 Mot de passe…';
           passphrase = await askBackupPassword({ confirm: true });
           if (!passphrase) { // rien n'a changé : ce qui était à l'écran revient (une autre sauvegarde à finir, par exemple)
-            if (dessinAvant && phaseAvant !== 'question') montrer(phaseAvant, dessinAvant); else cacher();
+            if (avant[1] && avant[0] !== 'question') montrer(...avant); else cacher();
             return;
           }
           exportBtn.textContent = '⏳ Préparation… 0 %';
@@ -399,11 +409,9 @@ export function createBackupUi(app) {
           fichier = await encryptBackupFile(fichier, passphrase);
         }
         const illisibles = db.unreadableCount();
-        // Lot AL (A02-41) : des phrases séparées, chacune traduite. Collées, la mise en garde restait en français.
-        const garde = passphrase ? '⚠️ Fichier chiffré : gardez le mot de passe séparément, sinon il est illisible.' : '';
-        copie = { fichier, at, medias, illisibles, motDePasse: Boolean(passphrase), journal, garde, notes: () => [garde, noteRepere(options.settings?.profile?.name), ...backupNotes(options, illisibles)] };
-        ecrireFiche('prete');
-        aGarder();
+        const copie = { fichier, nom: fichier.name, at, medias, illisibles, motDePasse: Boolean(passphrase), journal, notes: () => [noteRepere(options.settings?.profile?.name), ...backupNotes(options, illisibles)] };
+        ecrireFiche(copie, 'prete');
+        aGarder(copie);
       } catch (error) {
         failed('backup_build_failed');
         dire(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${reason(error)})`);
@@ -415,66 +423,76 @@ export function createBackupUi(app) {
       }
     }
 
-    function aGarder(avis = () => '') {
-      const { fichier, medias, notes } = copie;
-      montrer('vivante', () => etapeGarder({ fichier, medias, notes: notes(), avis: avis(), id: 'backup-save', onGarder: garder, onAnnuler: annuler }));
+    function aGarder(copie, avis = () => '') {
+      montrer('vivante', () => etapeGarder({ copie, notes: copie.notes(), avis: avis(), id: 'backup-save', onGarder: () => garder(copie), onAnnuler: () => annuler(copie) }), copie);
       mettreEnVue(panel);
     }
-    async function garder() {
-      const celle = copie;
-      if (!celle || celle.enRoute) return;
-      celle.enRoute = true;
+    async function garder(copie) {
+      if (ouverte !== copie || copie.enRoute) return;
+      copie.enRoute = true;
       let result;
       try {
-        result = await deliverBackup(celle.fichier);
+        result = await deliverBackup(copie.fichier);
       } catch (error) {
         failed('backup_save_failed');
-        if (copie === celle) aGarder(() => `⚠️ L’enregistrement n’a pas marché. Réessayez. (${reason(error)})`);
+        if (ouverte === copie) aGarder(copie, () => `⚠️ L’enregistrement n’a pas marché. Réessayez. (${reason(error)})`);
         return;
-      } finally { celle.enRoute = false; }
-      if (copie !== celle) return; // annulée, ou refaite, pendant que la feuille était ouverte
-      if (result === 'cancelled') { aGarder(() => msg('copie_annule_partage')); return; }
-      if (result === 'shared' && partageProuve()) { await finir(celle, () => '✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail).'); return; }
+      } finally { copie.enRoute = false; }
+      if (ouverte !== copie) return; // annulée, ou refaite, pendant que la feuille était ouverte
+      if (result === 'cancelled') { aGarder(copie, () => msg('copie_annule_partage')); return; }
+      copie.application = result === 'shared';
+      ecrireFiche(copie, 'donnee'); // avant la date : si elle ne s'écrit pas, on saura au retour que le fichier est parti
+      if (copie.application && partageProuve()) { await finir(copie); return; }
       // Lot 1 (1.f) : téléchargé, Kalimati ne sait pas où le téléphone a mis le fichier, ni s'il l'a gardé. Rien n'est daté avant « Je l'ai trouvé ».
-      const application = result === 'shared';
-      ecrireFiche('donnee', { application });
-      montrer('vivante', () => etapeTrouver({ nom: celle.fichier.name, application, medias: celle.medias, notes: [celle.garde], onTrouve: () => finir(celle), onEncore: garder }));
+      montrer('vivante', () => etapeTrouver({ copie, onTrouve: () => finir(copie), onEncore: () => garder(copie), onAnnuler: () => annuler(copie) }), copie);
       mettreEnVue(panel);
     }
-    async function finir(fiche, phrase = () => msg('donne_fait')) {
-      if (fiche.finie) return;
-      fiche.finie = true;
-      copie = null;
-      await fiche.ecriture;
+    // `copie` : la sauvegarde fabriquée ici, ou la fiche retrouvée au retour.
+    async function finir(copie) {
+      if (copie.finie) return;
+      copie.finie = true;
+      await copie.ecriture;
+      const manque = await mediasDeLaFamille();
       let datee = true;
-      // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde. Mais il est dit : la vieille date va rester.
-      try { await noterSauvegarde({ medias: fiche.medias, illisibles: fiche.illisibles }, fiche.at); } catch { datee = false; failed('backup_date_failed'); }
-      montrer('dite', () => (datee ? etapeFinie({ phrase: phrase(), medias: fiche.medias, notes: [fiche.garde] }) : etapeDateRatee({ medias: fiche.medias })));
+      // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde. Mais il est dit : l'écran dira encore « pas finie ».
+      try { await noterSauvegarde(copie, copie.at); } catch { datee = false; failed('backup_date_failed'); }
+      if (datee) fermee = copie.at;
+      montrer('dite', () => (datee ? etapeFinie({ copie, manque }) : etapeDateRatee({ copie })));
       mettreEnVue(panel);
     }
-    async function annuler() {
-      const avant = copie?.ecriture;
-      copie = null;
+    async function annuler(copie) {
+      fermee = copie.at;
       montrer('dite', () => etapeDite(msg('copie_annulee')));
-      await avant;
-      try { await oublierCommencee(); } catch { failed('backup_pending_clear_failed'); }
-      refreshBackupReminder().catch(() => {});
+      await copie.ecriture;
+      try { await oublierCommencee(copie.at); } catch { failed('backup_pending_clear_failed'); }
     }
 
     // En revenant (cadenas rouvert, page rechargée, sauvegarde chiffrée commencée dans Progrès) : le geste qui reste.
     async function recommencer(fiche) {
-      if (!fiche.chiffree) { await preparer({ medias: fiche.medias, motDePasse: fiche.motDePasse, journal: fiche.journal }); return; }
+      if (!fiche.chiffree) { await preparer(fiche); return; }
+      if (exportBtn.disabled) return;
+      const avant = [phase, dessin, ouverte];
+      exportBtn.disabled = true; // un seul fichier à la fois
+      montrer('chiffree', () => etapeDite(OCCUPE), fiche);
+      let faite = false;
       try {
         const { exportEncryptedBackup } = await import('./admin-files.js');
-        if (await exportEncryptedBackup({ zone: panel })) { phase = 'chiffree'; dessin = null; }
-      } catch { failed('screen_load_failed'); }
+        faite = await exportEncryptedBackup({ montrer: (morceaux, { fini = false } = {}) => { montrer(fini ? 'dite' : 'chiffree', morceaux, fini ? null : fiche); mettreEnVue(panel); } });
+      } catch { failed('screen_load_failed'); } finally { exportBtn.disabled = false; }
+      if (!faite && phase === 'chiffree') montrer(...avant); // mot de passe annulé
     }
     reprendre = (fiche) => {
-      if (['question', 'vivante', 'chiffree'].includes(phase) || exportBtn.disabled) return;
-      if (!fiche) { if (phase === 'reprise') cacher(); return; }
-      montrer('reprise', () => etapeReprise({ fiche, onTrouve: () => finir({ ...fiche, garde: '' }), onRecommencer: () => recommencer(fiche), onAnnuler: annuler }));
+      if (['vivante', 'chiffree'].includes(phase) || exportBtn.disabled || (fiche && fiche.at === fermee)) return;
+      if (fiche) { montrer('reprise', () => etapeReprise({ fiche, onTrouve: () => finir(fiche), onRecommencer: () => recommencer(fiche), onAnnuler: () => annuler(fiche) }), fiche); return; }
+      if (phase === 'reprise' || (phase === 'dite' && Date.now() - poseeA > UNE_HEURE)) cacher(); // un vieux ✅ ne reste pas
     };
-    document.addEventListener('kalimati-sauvegarde-faite', () => { if (phase === 'chiffree') phase = 'dite'; });
+    // Commencée ou annulée. Ici, le bandeau attendrait : posé maintenant, il pousserait le bouton sous le doigt. Ailleurs (la chiffrée, dans
+    // Progrès), l'étape qui reste doit se retrouver ici tout de suite.
+    document.addEventListener('kalimati-sauvegarde-commencee', (event) => {
+      showBackupAge();
+      if (event.detail?.fiche && ['vivante', 'chiffree'].includes(phase)) return;
+      refreshBackupReminder().catch(() => {});
+    });
   }
 
   // Lot AL (A02-25, A02-26, A02-38) : en mode secours, la langue et la taille de la famille restent, puis on guette le retour de la base.
@@ -565,7 +583,6 @@ export function createBackupUi(app) {
       if (file) await proposerRestauration(file, { demander: (message) => askBackupPassword({ message }) });
     };
     document.addEventListener('kalimati-sauvegarde-faite', () => { showBackupAge(); refreshBackupReminder().catch(() => {}); }); // simple, ou chiffrée dans Progrès
-    document.addEventListener('kalimati-sauvegarde-commencee', () => { showBackupAge(); }); // le bandeau attend le retour : posé maintenant, il pousserait le bouton sous le doigt
     // Au chargement du panneau adulte : vérifie la date de la dernière sauvegarde.
     refreshBackupReminder().catch(() => {});
     refreshFallbackBanner();

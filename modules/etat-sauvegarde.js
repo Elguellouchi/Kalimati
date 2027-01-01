@@ -53,17 +53,18 @@ export async function lireEtat(now = Date.now()) {
   const manque = await ceQuiManque().catch(() => { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'backup_own_media_read_failed', { module: 'modules/etat-sauvegarde.js', sev: 'warn' }); return 'medias'; });
   return { ...etatSauvegarde({ at, contenu, manque, now }), plusTardAt, enAttente };
 }
-// Cette famille a-t-elle des photos ou des voix à elle ? Une lecture ratée répond oui : on pose la question, on ne choisit pas pour elle.
-export const mediasDeLaFamille = () => ceQuiManque().then((manque) => manque === 'medias', () => true);
+// Ce que cette famille a mis à elle : 'medias', 'fiche' ou 'rien'. Une lecture ratée répond 'medias' : on pose la question, on ne choisit pas pour elle.
+export const mediasDeLaFamille = () => ceQuiManque().catch(() => 'medias');
 // Écrit plus fort : en retard, sans les photos, ou pas finie.
 export const aRefaire = (etat) => Boolean(!etat || etat.late || etat.etat === 'sans' || etat.enAttente);
 
 // Appelé quand le fichier est vraiment gardé (« Je l'ai trouvé », ou envoyé). La date et le contenu partent dans la même écriture : l'un sans
-// l'autre rassurerait à tort. Des photos illisibles, absentes du fichier : on ne dit rien du contenu. `at` : quand le fichier a été fabriqué.
-export async function noterSauvegarde({ medias, illisibles = 0 }, at = Date.now()) {
+// l'autre rassurerait à tort. Des photos illisibles, absentes du fichier : on ne dit rien du contenu. `fabriquee` : quand le fichier l'a été.
+export async function noterSauvegarde({ medias, illisibles = 0 }, fabriquee = Date.now()) {
+  const at = Math.min(fabriquee, Date.now()); // l'heure du téléphone a reculé depuis : une date future aurait fait taire le rappel pendant des mois
   const [dateAvant, avant, commencee] = await db.getSettings(['lastBackupAt', 'lastBackupContent', 'backupPending']).catch(() => []);
   const complet = Boolean(medias) && !illisibles;
-  const ecrire = { backupPending: Number(commencee?.at) > at ? commencee : null }; // une autre, commencée depuis, reste à finir
+  const ecrire = { backupPending: Number(commencee?.at) > fabriquee ? commencee : null }; // une autre, commencée depuis, reste à finir
   const ancienne = Number(dateAvant) > at && Number(dateAvant) <= Date.now(); // trouvée après une plus récente : la date ne recule pas
   const mediasAt = Math.max(complet ? at : 0, Number(avant?.mediasAt) || 0) || null;
   if (ancienne) { if (avant && typeof avant === 'object') ecrire.lastBackupContent = { ...avant, mediasAt }; }
@@ -72,12 +73,19 @@ export async function noterSauvegarde({ medias, illisibles = 0 }, at = Date.now(
   document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-faite'));
 }
 // Le fichier est fabriqué (« prete »), ou donné au téléphone (« donnee »), mais l'adulte n'a pas fini. Jamais un prénom ni un mot de passe ici.
-const prevenir = () => document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-commencee'));
+const prevenir = (fiche) => document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-commencee', { detail: { fiche } }));
 export async function noterCommencee({ at, nom, etape, medias = false, illisibles = 0, motDePasse = false, journal = false, chiffree = false, application = false }) {
-  await db.setSetting('backupPending', { at, nom, etape, medias: Boolean(medias), illisibles, motDePasse: Boolean(motDePasse), journal: Boolean(journal), chiffree: Boolean(chiffree), application: Boolean(application) });
-  prevenir();
+  const fiche = { at, nom, etape, medias: Boolean(medias), illisibles, motDePasse: Boolean(motDePasse), journal: Boolean(journal), chiffree: Boolean(chiffree), application: Boolean(application) };
+  await db.setSetting('backupPending', fiche);
+  prevenir(fiche);
 }
-export async function oublierCommencee() { await db.setSetting('backupPending', null); prevenir(); }
+// `at` : celle qu'on annule. Une autre, commencée depuis ailleurs (la chiffrée, dans Progrès), reste à finir.
+export async function oublierCommencee(at = null) {
+  const [fiche] = await db.getSettings(['backupPending']);
+  const autre = at && Number(fiche?.at) > at ? fiche : null;
+  if (!autre) await db.setSetting('backupPending', null);
+  prevenir(autre);
+}
 export const remettreAPlusTard = (now = Date.now()) => db.setSetting('backupMediaLaterAt', now);
 export const rappelDuMoment = (etat, parent, now = Date.now()) => (parent && etat.enAttente ? 'attente' : rappelNecessaire(etat, { parent, plusTardAt: etat.plusTardAt, now }));
 

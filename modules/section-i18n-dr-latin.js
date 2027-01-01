@@ -6,7 +6,7 @@
 // Dépendances : aucune. API exportée : MOTS_LATINS, DEJA_EN_DARIJA. État partagé : aucun. Journal erreurs : aucun.
 // Tests : tools/test-lettres-latines.mjs.
 export const MOTS_LATINS = [
-  'باقا ba9a|نزلو nezzlou|ختارتو khtartou|تحفظش te7fedch|كتحفظش kat7fedch|شفتوه cheftouh|يتبدل ytbeddel|كيتبدل kaytbeddel|تكتبش tktebch|تزيدوهم tzidouhom|زدتو zedtou|بديتوها bditouha|بدات bdat|سالاتش salatch|خاصكم khasskoum|تعاودو t3awdou|كملوها kemmlouha|تنقيو tne99iw', // 01/01/2027 : les mots de la sauvegarde (messages-copie.js)
+  'نزلو nezzlou|ختارتو khtartou|تحفظش te7fedch|شفتوه cheftouh|يتبدل ytbeddel|كيتبدل kaytbeddel|تكتبش tktebch|يتكتب ytktteb|تزيدوهم tzidouhom|زدتو zedtou|بديتوها bditouha|بدات bdat|سالاتش salatch|تعاودو t3awdou|حطيتوه 7ettitouh|بلي belli|كتديرش katdirch|كيبان kayban', // 01/01/2027 : les mots de la sauvegarde (messages-copie.js)
   'آبل apple|آتي ati|آخذ aakhod|آخر akher|آخرون akharoun|آخرين akharin|آدم adam|آراء ara2|آسف assif|آكل aakol|آلات alat|آلي ali|آلية aliya|آمن amin|آمنا aminan|آمنة amina|آن an|آه ah|آي i',
   'آيباد iPad|آيس Ice|آيفون iphone|أب ab|أبتسم abtassim|أبحاث ab7at|أبدأ abda2|أبدا abadan|أبرد abrad|أبريل abril|أبصق absso9|أبطأ abta2|أبقوا ab9ou|أبقى ab9a|أبكر abkar|أبكي abki|أبلز Ables',
   'أبلس Ables|أبلع abla3|أبلل oballil|أبني abni|أبواب abwab|أبيض abyad|أبيع abi3|أبيك abik|أبين obayyin|أتأكد ata2akkad|أتألم ata2allam|أتاي atay|أتذكر atadakkar|أتذوق atadawwa9|أترك atrok',
