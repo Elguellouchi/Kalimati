@@ -1,0 +1,30 @@
+
+Running 24 tests using 2 workers
+
+  ✓   1 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, enlever fr (12.3s)
+  ✓   2 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, douleur fr (15.0s)
+  ✓   3 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › journée, se sécher fr (8.6s)
+  ✓   4 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › consignes neuves fr (16.1s)
+  ✓   5 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, douleur dr (14.0s)
+  ✓   6 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, enlever dr (10.6s)
+  ✓   7 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › journée, se sécher dr (9.2s)
+  ✓   9 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, douleur dl (13.1s)
+  ✓   8 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › consignes neuves dr (16.4s)
+  ✓  11 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › journée, se sécher dl (9.5s)
+  ✓  10 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, enlever dl (11.0s)
+  -  13 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, douleur fr
+  -  14 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, enlever fr
+  -  15 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › journée, se sécher fr
+  -  16 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › consignes neuves fr
+  -  17 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, douleur dr
+  -  18 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, enlever dr
+  -  19 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › journée, se sécher dr
+  -  20 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › consignes neuves dr
+  -  21 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, douleur dl
+  -  22 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, enlever dl
+  -  23 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › journée, se sécher dl
+  -  24 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › consignes neuves dl
+  ✓  12 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › consignes neuves dl (16.6s)
+
+  12 skipped
+  12 passed (1.4m)

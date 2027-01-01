@@ -1,0 +1,24 @@
+photo 100-carnet-case
+101-carnet-douleur, coché : 🤕 ألم / عدم ارتياح | 🗣️ صراخ / بكاء شديد | 💬 مواساة / توبيخ / انتباه | A · رد البال
+101-carnet-douleur, la phrase : السبب المحتمل (مقترح تلقائيا حسب ما قبل السلوك وما بعده، ويمكن تغييره):
+photo 101-carnet-douleur
+bouton touché :  حفظ الملاحظة
+la note gardée : [["scream",["pain"],["attention_given"],"A"]]
+ce que lit le professionnel : 🗣️ صراخ / بكاء شديد عدد المرات: 1 قبله مباشرة لم يُسجل بعد بعده مباشرة 💬 مواساة / توبيخ / انتباه 1 في ذلك اليوم 🤕 ألم / عدم ارتياح 1 المدة المتوسطة — الشدة متوسطة 1 الرسالة المستعملة بدل السلوك لم يُلاحظ بعد انطباع الأسرة رد البال 1 هذا انطباع وليس استنتاجا. ✍️ قراءتي وظيفته الأساسية هذه القراءة بناء على سبب صحي
+photo 102-professionnel
+103-carnet-proposee, coché : 🗣️ صراخ / بكاء شديد | 💬 مواساة / توبيخ / انتباه | A · رد البال
+103-carnet-proposee, la phrase : السبب المحتمل (مقترح تلقائيا حسب ما قبل السلوك وما بعده، ويمكن تغييره):
+photo 103-carnet-proposee
+104-carnet-enlevee, coché : 🗣️ صراخ / بكاء شديد | 💬 مواساة / توبيخ / انتباه | A · رد البال
+104-carnet-enlevee, la phrase : السبب المحتمل (مقترح تلقائيا حسب ما قبل السلوك وما بعده، ويمكن تغييره):
+photo 104-carnet-enlevee
+« نلبس البيجامة » : step:s-devoirs 📷
+« نغسل يديا » : step:s-jouer 📷
+photo 105-journee-se-secher
+C.1, 39 consignes, les dernières : cmd45 cmd46 cmd48 cmd49 ; cmd32 « Donne la main » dans la liste
+C.1 cmd32 : « نشدو يد فيد » ; son demandé : dr/dit-b11176cd.mp3 dr/dit-b11176cd.mp3 ; voix du téléphone : []
+photo 106-C1-cmd32
+C.3 avec internet, onglet « En vrai » : absent
+C.3, 4 consignes : عطيني الكورة ونجلسو | ناخدو القلم ونجيو لهنا | نقيسو راسنا ونصفقو بيدينا | نجمعو اللعبة ونهزو يدينا الفوق
+C.3 la dernière : « نجمعو اللعبة ونهزو يدينا الفوق » ; son demandé : dr/dit-8ae80a74.mp3 dr/dit-8ae80a74.mp3 ; voix du téléphone : []
+photo 109-C3-en-vrai
