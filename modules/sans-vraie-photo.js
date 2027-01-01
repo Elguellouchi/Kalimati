@@ -25,6 +25,7 @@ const CLES = new Set([
   'bin:corps', // B.6, la boîte « Corps »
 ]);
 const CARTES = /^card:[cw]-besoins-(?:bain|caca|changer|pipi|toilettes)$/; // les cartes de Parler montrées par F.1, F.2 et F.3 (« w- » : mots ajoutés)
+const SANS_MOT = /^emo:1f(?:6bf|6c1|6c0|6bd|a72|459|9d6)/; // une image sans mot : 🚿 dans C.2. Les mêmes dessins que plus bas
 const VERBES = /^verb:(?:se lave|s’habille)$/; // l'image et la vidéo
 
 // ---------- Les étapes de « Ma journée » : leur texte d'aujourd'hui décide, parce que la famille peut le changer ----------
@@ -36,11 +37,11 @@ const AU_LIT = / (?:me|te|se) couche | couche toi /g; // « Je me couche » n'es
 const LATIN = [
   / (?:douches?|doucher|bains?|baignoire|baigner|toilettes?|toilets?|wc|pipi|caca|uriner|pampers|couches?|slips?|culottes?|pyjamas?|hammam|shampooing|shampoing|habiller?|deshabill[a-z]*|rhabill[a-z]*|nue?s?|fesses|zizi|corps) /,
   / (?:sur le|au) pot | (?:me|te|se) changer |^ changer $| fai(?:re|s|t) (?:mes |tes |ses )?besoins | (?:laver|rincer) (?:les |mes |ses )?cheveux /,
-  / (?:enlever?|retirer?|oter|mettre|mets|met|enfiler?|changer?|baisser?|remonter?) (?:(?:.* )?(?:mon|ton|son|le|un) jean |(?:.* )?(?:habits?|vetements?|pantalon|culotte|short|tee ?shirt|t shirt|chemise|robe|jupe|pull) )/,
+  / (?:enlever?|retirer?|oter|(?:re)?mettre|mets|met|enfiler?|changer?|baisser?|remonter?) (?:(?:de )?jean |(?:.* )?(?:mon|ton|son|le|un) jean |(?:.* )?(?:habits?|vetements?|pantalon|culotte|short|tee ?shirt|t shirt|chemise|robe|jupe|pull) )/,
   / (?:me|te|se) (?:laver?|savonner?) (?!(?:bien |tout )?(?:les |le |la |l )?(?:mains?|dents?|visage|figure|menton|oreilles?|nez|bouche|pieds?|bras) )/,
   // La darija en lettres latines
-  / (?:l|(?:ka)?[nty])?d+(?:ou|o|u)?w*e?ch(?:ou?|i)? | (?:l |l)?[7h][ae]?m+am | l?t?[ow]+alit | twalet | l?bit l ?ma | likouch | l?koucha | ltoilett?e? | libampers | l?[bp]ijama | champouing | 3e?r[ei]?yan[ae]? | jismi |^ nbeddel $| (?:ka)?nt?[7h]em+e?m /,
-  / (?:ka)?n?(?:[7h][ei]?y+e?d|le?be?ss?|be?dd?e?l)(?:ou?)? (?:.* )?(?:l?[7h]a?waye?j[a-z]*|s?se?rwal[a-z]*) /,
+  / (?:l|(?:ka)?[nty])?d+(?:ou|o|u)?w*e?ch(?:ou?|i)? | (?:l |l)?[7h][ae]?m+am | l?t?[ow]+alit | twalet | l?bit l ?ma | (?:l |l|li)kouch | l?koucha | ltoilett?e? | libampers | l?[bp]ijama | champouing | 3e?r[ei]?yan[ae]? | jismi |^ nbeddel $| (?:ka)?nt?[7h]em+e?m /,
+  / (?:ka)?n?(?:[7h][ei]?y+e?d|hb[ae]?t|te?lle?3|le?be?ss?|be?dd?e?l)(?:ou?)? (?:.* )?(?:l?[7h]a?waye?j[a-z]*|s?se?rwal[a-z]*) /,
   / (?:ka)?n?ghe?ss?e?l(?:ou?)? (?:cha3r|ras|jism|la?7m)[a-z]* /,
 ];
 const ARABE = [
@@ -60,5 +61,5 @@ const dit = (texte) => {
 export function sansVraiePhoto(cle, ...indices) {
   const key = String(cle || '');
   if (ETAPE.test(key)) return indices.some((x) => x && !DENTS_DU_SOIR.includes(x) && dit(x));
-  return CLES.has(key) || VERBES.test(key) || CARTES.test(key) || (SOINS.test(key) && key !== SAUF);
+  return CLES.has(key) || VERBES.test(key) || CARTES.test(key) || SANS_MOT.test(key) || (SOINS.test(key) && key !== SAUF);
 }
