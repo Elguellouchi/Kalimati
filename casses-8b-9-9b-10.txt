@@ -1,0 +1,26 @@
+8b  ATTRAPÉE    La même fuite par l’adresse d’une image, vers un site que la CSP permet
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+9   ATTRAPÉE    Un son accepté remplacé par un autre (« طواليط » dit « نشرب »), empreintes refaites
+      test-lot-aj.mjs : AssertionError [ERR_ASSERTION]: c-besoins-toilettes : son non mesuré (node tools/mesurer-voix.mjs)
+      test-sons-valides.mjs : AssertionError [ERR_ASSERTION]: sons acceptés par Aziz : à remettre à l’octet près (copies : dossier voix-validees)
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+9b  ATTRAPÉE    La même chose pour un son des jeux jamais mis sur la liste acceptée (« مزيان بزاف! »)
+      test-lot-aj.mjs : AssertionError [ERR_ASSERTION]: dit-0d1f450e : son non mesuré (node tools/mesurer-voix.mjs)
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+10  ATTRAPÉE    Le bouton Toilettes enlevé de la page
+      test-reponses-p.mjs : Error: l’application ne s’est pas ouverte
+      test-reponses-g.mjs : Error: l’application ne s’est pas ouverte
+      test-reponses-s.mjs : Error: l’application ne s’est pas ouverte
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+      test-lot-1-cadenas.mjs : Error: l’application ne s’est pas ouverte
+      test-lot-1-sauvegarde.mjs : Error: l’application ne s’est pas ouverte
+      test-lot-1-gestes.mjs : Error: l’application ne s’est pas ouverte
+      test-mot-entier.mjs : Error: l’application ne s’est pas ouverte
+      test-vieux-iphone.mjs : Error: l'application ne s'ouvre pas en fr  sans les fonctions arrivées après iOS 15.0 :
+      test-securite-enfant.mjs : ❌ B V.2 au doigt : un double toucher sur l’assiette vide la remplit et ne mange rien ; sur le dernier morceau, il ne la remplit pas ; deux morceaux touchés vite comptent tous les deux ; un enfant qui tape sans s’arrêter a toujours une réponse
+
+4 attrapées, 0 passées sans être vues, 0 pas essayées. La copie est remise comme avant.
