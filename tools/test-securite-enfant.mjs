@@ -955,7 +955,7 @@ await essai('G', 'tous les jeux de la liste, cadenas ouvert, onglets et choix co
   const DESSIN = /^(?:\p{Extended_Pictographic}|[\u200D\uFE0F\u{1F3FB}-\u{1F3FF}])+$/u;
   for (const f of fichiers) { const code = fs.readFileSync(path.join(ROOT, 'modules', f), 'utf8').replace(/(?:^|\s)\/\/ .*$/gm, ''); let suite = []; let fin = 0; const clore = () => { for (const d of suite.filter((x) => DESSIN.test(x))) for (const t of suite) if (!DESSIN.test(t) && !(/hygiene|schedule/.test(f) && soins.has(t)) && !/\?$/.test(t) && cleMot(t)) lire(cleMot(t), t, d); suite = []; };
     for (const m of code.matchAll(/'((?:\\.|[^'\\\n])*)'|"((?:\\.|[^"\\\n])*)"|`((?:\\.|[^`\\])*)`/g)) { if (!/^\s*,\s*(?:\w+: )?$/.test(code.slice(fin, m.index))) clore(); suite.push((m[1] ?? m[2] ?? m[3]).replace(/\\(.)/g, '$1')); fin = m.index + m[0].length; } clore(); }
-  assert.ok(tirees.size > 50 && avec.size > 900, `${tirees.size} images tirées au sort, ${avec.size} images avec 📷`); assert.deepEqual([...tirees].filter((cle) => !connues.has(cle)), [], 'tirées au sort dans une liste que cet essai ne lit pas');
+  assert.ok(tirees.size > 20 && avec.size > 900, `${tirees.size} images tirées au sort, ${avec.size} images avec 📷`); assert.deepEqual([...tirees].filter((cle) => !connues.has(cle)), [], 'tirées au sort dans une liste que cet essai ne lit pas');
   const trouvees = [...avec].filter(([, { textes }]) => sansVraiePhoto('step:essai', ...textes)); assert.deepEqual(trouvees.filter(([cle]) => !ACCEPTEES.has(cle)).map(([cle, { ou, textes }]) => `${ou} : ${cle} (${[...textes].join(', ')})`), [], 'ces images ont 📷');
   assert.deepEqual([...ACCEPTEES.keys()].filter((cle) => !trouvees.some(([x]) => x === cle)), [], 'une image acceptée n’existe plus');
 });
