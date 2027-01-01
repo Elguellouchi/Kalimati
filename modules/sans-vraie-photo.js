@@ -34,21 +34,32 @@ const ETAPE = /^step:/;
 const DENTS_DU_SOIR = ['Se brosser les dents / Aller aux toilettes', 'Nghsel snani w nemchi l twalit', 'نغسل سناني ونمشي للطواليط'];
 const IMAGES = /[\u{1F6BF}\u{1F6C1}\u{1F6C0}\u{1F6BD}\u{1FA72}\u{1F459}\u{1F9D6}]/u; // 🚿 🛁 🛀 🚽 🩲 👙 🧖
 const AU_LIT = / (?:me|te|se) couche | couche toi /g; // « Je me couche » n'est pas une couche
+// Un geste de toilette (se sécher, se rincer…) : tout le corps, sauf si la main, le visage, la bouche ou les pieds sont nommés dans les quatre mots qui suivent.
+const MEMBRE = '(?:[^ ]+ ){0,3}(?:l )?(?:mains?|doigts?|dents?|visage|figure|menton|oreilles?|nez|bouche|levres?|yeux|joues?|front|pieds?|bras) ';
+const MEMBRE_DARIJA = '(?:[^ ]+ ){0,3}(?:l )?(?:i?d+i?y+a|ye?d+i?y*a?|ye?d+[ei]|i?d+i(?:na)?|we?j[eh]*i|fo?m+i|snani?|nifi|wedni(?:ya)?|rejliya?|sba3i) ';
+const MEMBRE_ARABE = '(?:[^ ]+ ){0,3}و?(?:ال)?(?:[اي]?يد(?:ي|يا|ين|ينا|يه|يها)?|وجه(?:ي|و|ها|نا)?|فم(?:ي|و|ها|نا)?|ا?سنان(?:ي|و|ها|نا)?|نيف(?:ي|و|ها)?|انف(?:ي|ه|ها)?|ودن(?:ي|يا|ين|ينا)?|رجل(?:ي|يا|ين|ينا)?|صباع(?:ي|و|ها)?|عين(?:ي|يا|ين)?) ';
+const CORPS_ARABE = '(?:مزيان|كامل|كاملين|جيدا|راسي?|راسو|شعر(?:ي|و|ها|نا)?|لحم(?:ي|و|ها|نا)?|ذات(?:ي|و)?|نفس(?:ي|ه|ها)?|ظهر(?:ي|و|ها)?|كرش(?:ي|و|ها)?|ب(?:ال)?(?:فوطة|منشفة|ما|ماء)|ال(?:صابون|رغوة)) ';
 const LATIN = [
   / (?:douches?|doucher|bains?|baignoire|baigner|toilettes?|toilets?|wc|pipi|caca|uriner|pampers|couches?|slips?|culottes?|pyjamas?|hammam|shampooing|shampoing|habiller?|deshabill[a-z]*|rhabill[a-z]*|nue?s?|fesses|zizi|corps) /,
-  / (?:sur le|au) pot | (?:me|te|se) changer |^ changer $| fai(?:re|s|t) (?:mes |tes |ses )?besoins | (?:laver|rincer) (?:les |mes |ses )?cheveux /,
-  / (?:enlever?|retirer?|oter|(?:re)?mettre|mets|met|enfiler?|changer?|baisser?|remonter?) (?:(?:de )?jean |(?:.* )?(?:mon|ton|son|le|un) jean |(?:.* )?(?:habits?|vetements?|pantalon|culotte|short|tee ?shirt|t shirt|chemise|robe|jupe|pull) )/,
-  / (?:me|te|se) (?:laver?|savonner?) (?!(?:bien |tout )?(?:les |le |la |l )?(?:mains?|dents?|visage|figure|menton|oreilles?|nez|bouche|pieds?|bras) )/,
+  / (?:sur le|au) pot | (?:me|te|se) changer |^ changer $| change toi | popo | (?:au|aux) petits? coins? $| deodorant | serviettes? hygieniques? | dans (?:la|ma|sa) serviette | fai(?:re|s|t) (?:mes |tes |ses )?besoins | (?:laver|rincer|secher|mouiller) (?:les |mes |ses )?cheveux /,
+  / (?:enlever?|retirer?|oter|(?:re)?mettre|mets|met|enfiler?|changer?|baisser?|remonter?) (?:(?:de )?jean |(?:.* )?(?:mon|ton|son|le|un) jean |(?:.* )?(?:habits?|vetements?|pantalon|culotte|short|tee ?shirt|t shirt|chemise|robe|jupe|pull|body|maillot|collants?|legging|peignoir|salopette|combinaison|survetement|jogging|djellaba|gandoura|tenue|uniforme|soutien gorge|brassiere) )| peignoir /,
+  new RegExp(` (?:(?:me|te|se) (?:lav|savonn|sech|rinc|frott|mouill)(?:er?|es|ent)|[mts] essu(?:yer|ies?|ient)|(?:lave|savonne|seche|rince|frotte|mouille|essuie) toi) (?!${MEMBRE})`),
+  /^ (?:bien )?(?:secher|rincer|savonner)(?: bien| partout)? $| rincer (?:toute )?(?:la mousse|le savon) /,
   // La darija en lettres latines
-  / (?:l|(?:ka)?[nty])?d+(?:ou|o|u)?w*e?ch(?:ou?|i)? | (?:l |l)?[7h][ae]?m+am | l?t?[ow]+alit | twalet | l?bit l ?ma | (?:l |l|li)kouch | l?koucha | ltoilett?e? | libampers | l?[bp]ijama | champouing | 3e?r[ei]?yan[ae]? | jismi |^ nbeddel $| (?:ka)?nt?[7h]em+e?m /,
-  / (?:ka)?n?(?:[7h][ei]?y+e?d|hb[ae]?t|te?lle?3|le?be?ss?|be?dd?e?l)(?:ou?)? (?:.* )?(?:l?[7h]a?waye?j[a-z]*|s?se?rwal[a-z]*) /,
+  / (?:l|(?:ka)?[nty])?d+(?:ou|o|u)?w*e?ch(?:ou?|i)? | (?:l |l)?[7h][ae]?m+am | l?t?[ow]+alit | twalet | l?bit l ?ma | (?:l |l|li)kouch | l?koucha | ltoilett?e? | libampers | l?[bp]i(?:d?j|y)am[a-z]* | l?b+anyo[a-z]* | champouing | 3e?r[ei]?yan[ae]? | jismi |^ nbeddel $|^ (?:ka)?nt?le?be?ss? $| (?:ka)?nt?[7h]em+e?m /,
+  / (?:ka)?n?(?:[7h][ei]?y+e?d|hb[ae]?t|te?lle?3|le?be?ss?|be?dd?e?l)(?:ou?)? (?:.* )?(?:l?[7h]a?waye?j[a-z]*|s?se?rwal[a-z]*|l?k[ei]?ss?wa[a-z]*|dj?ellaba|jell?aba) /,
   / (?:ka)?n?ghe?ss?e?l(?:ou?)? (?:cha3r|ras|jism|la?7m)[a-z]* /,
+  // « Nnechef » (je m'essuie), « nchellel » (je rince), « nsebben » (je savonne), « nfezzeg » (je mouille)
+  new RegExp(` (?:ka)?n{0,2}t?(?:n?[ea]?ch+[ea]?f|che?ll?e?l|s+[ea]b+[ea]n|f[ea]z+[ea]?[gk9])(?:ou?)? (?!${MEMBRE_DARIJA})(?:$|(?:mzya?n|mezyan|kamel|ras+i?|jism[a-z]*|l?[7h]mi|cha3r[a-z]*|(?:b |bl|b l )(?:l)?(?:fouta|ma)|s+ ?sabo?u?n) )`),
 ];
 const ARABE = [
-  / (?:لل|[وفبلك]?(?:ال)?)(?:دوش|حمام|طواليط|تواليت|مرحاض|بيبي|پيپي|كاكا|ليكوش|كوش|حفاض|حفاضة|حفاظة|ليبامبرز|بامبرز|سليپ|سليب|كيلوط|كيلوت|بيجاما|پيجاما|بيجامتي|منامة|شامبوان|شامبو|استحمام|اغتسال|تبول|تبرز|عريان|عريانة|عاري|عارية|عار|جسم|جسمي|جسدي) /,
-  / (?:[لفب]?بيت الما|دورة المياه|بلا حوايج|بدون ملابس|ملابس داخلية|الملابس الداخلية) |^ نبدل $| و?ك?[نتي]?دوش[وي]? | و?[انيت]?ا?ستحم | و?ك?[انتي](?:تحمم|غتسل|بول)[وي]? /,
-  / و?ك?[انتي]?(?:حيد|هبط|طلع|لبس|بدل|خلع|نزع|رتدي|ارتداء|غير|تغيير)[وي]? (?:.* )?(?:ال)?(?:حوايج|ملابس|ثياب|سروال|قميص|تيشورت|تريكو)(?:ي|و|نا|ها|ه|ك)? /,
+  / (?:لل|[وفبلك]?(?:ال)?)(?:دوش|حمام|طواليط|طواليت|تواليط|تواليت|مرحاض|بيبي|پيپي|كاكا|ليكوش|كوش|بانيو|قصرية|نونية|حفاض|حفاضة|حفاظة|ليبامبرز|بامبرز|سليپ|سليب|كيلوط|كيلوت|[بپ]يجام(?:ا|ة|ه|ات|تي|تو|ته|تها|تنا)|منامة|شامبوان|شامبو|استحمام|اغتسال|تبول|تبرز|عريان|عريانة|عاري|عارية|عار|جسم|جسمي|جسدي) /,
+  / (?:[لفب]?بيت (?:الما|الماء|الراحة)|دورة المياه|مزيل العرق|بلا حوايج|بدون ملابس|ملابس داخلية|الملابس الداخلية) |^ نبدل $|^ و?ك?[انتي]?لبس[وي]? (?:بوحد[يوهاا]+ |راسي )?$| و?ك?[نتي]?دوش[وي]? | و?[انيت]?ا?ستحم | و?ك?[انتي](?:تحمم|غتسل|بول)[وي]? /,
+  / و?ك?[انتي]?(?:حيد|هبط|طلع|لبس|بدل|خلع|نزع|رتدي|ارتداء|غير|تغيير)[وي]? (?:.* )?(?:ال)?(?:حوايج|ملابس|ثياب|سروال|قميص|قميجة|تيشورت|تريكو|كسوة|كسوت|جلابة|جلابية|قندورة|ڭندورة|فستان|سورفيط|مايو)(?:ي|و|نا|ها|ه|ك)? /,
   / و?ك?[انتي]?غسل[وي]? (?:.* )?(?:ال)?(?:شعر|راس|لحم|ذات|جسم)(?:ي|و|نا|ها|ه|ك)? /,
+  // « ننشف », « نشلل », « نصبن », « نفزك » et l'arabe de l'école : tout le corps quand rien ne suit, ou le corps, les cheveux, la serviette, l'eau
+  new RegExp(` و?ك?[انتي]?ت?(?:نشف|جفف|شلل|شطف|صبن|صابن|صوبن|فزك|فزڭ)[وي]? (?!${MEMBRE_ARABE})(?:$|${CORPS_ARABE})`),
+  new RegExp(` (?:ال)?(?:تجفيف|تنشيف|شطف) (?!${MEMBRE_ARABE})(?:$|${CORPS_ARABE})`),
 ];
 // Chaque mot entre deux espaces, sans accent ni voyelle : pas besoin de « regarder derrière », qu'un vieil iPhone ne lit pas.
 const enMots = (texte) => ` ${String(texte).normalize('NFD').replace(/[\u0300-\u036F\u064B-\u065F\u0670\u0640]/g, '').toLowerCase().replace(/[^a-z0-9\u0621-\u06D3]+/g, ' ').trim()} `;
