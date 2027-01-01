@@ -104,13 +104,16 @@ const heure = (ts) => new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit'
 const champDate = (ts) => { const d = new Date(ts); return `${dayKey(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const noterErreur = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/ex-abc.js', sev: 'error' });
 
-// « 🤕 » : pas de raison proposée, dans aucun ordre de toucher. L'adulte peut en choisir une lui-même.
+// Pas de raison proposée, dans aucun ordre de toucher, pour « 🤕 Auto-agression », ni quand « Douleur » ou « Maladie » est cochée : l'enfant a
+// peut-être mal, et le professionnel lirait qu'il cherche l'attention. L'adulte peut choisir une raison lui-même.
 const SANS_RAISON_PROPOSEE = new Set(['sib']);
+const MAL = ['pain', 'illness'];
+const aMal = (setting) => MAL.some((id) => [...setting].includes(id));
 
 // Lot AL (A14-53) : rien de coché, ou rien qui oriente = aucune fonction (null), jamais « Échappement » d'office.
-// Le comportement choisi fait partie de la question : le donner toujours.
-export function suggestFunction(antecedents, consequences, behavior) {
-  if (SANS_RAISON_PROPOSEE.has(behavior)) return null;
+// Le comportement et le contexte (setting) font partie de la question : les donner toujours.
+export function suggestFunction(antecedents, consequences, behavior, setting = []) {
+  if (SANS_RAISON_PROPOSEE.has(behavior) || aMal(setting)) return null;
   const scores = { S: 0, E: 0, A: 0, T: 0 };
   antecedents.forEach((id) => {
     const fn = ANTECEDENTS.find((a) => a.id === id)?.fn;
@@ -289,6 +292,7 @@ const vide = (place = '', intervenant = '') => ({
 });
 const RAISON_PROPOSEE = 'Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :';
 const RAISON_LIBRE = 'Auto-agression : Kalimati ne propose pas de raison. L’enfant a peut-être mal. Choisissez vous-même, ou laissez vide :';
+const RAISON_LIBRE_MAL = 'Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide :';
 // Les deux réponses sans lesquelles l'observation ne dit rien. Le reste peut manquer.
 const MANQUE = { deux: 'Choisissez ce qui s’est passé, puis l’intensité. Rien n’est effacé.', behavior: 'Choisissez ce qui s’est passé. Rien n’est effacé.', intensity: 'Choisissez l’intensité, de 1 à 4. Rien n’est effacé.' };
 const manqueDe = ({ behavior, intensity }) => (behavior ? (intensity ? '' : 'intensity') : (intensity ? 'behavior' : 'deux'));
@@ -337,7 +341,7 @@ export function abcScreen(nav) {
   formBox.onpointerdown = () => { if (!state.when) whenInput.value = champDate(Date.now()); };
 
   const renderFnChips = () => {
-    fnLabel.textContent = SANS_RAISON_PROPOSEE.has(state.behavior) ? RAISON_LIBRE : RAISON_PROPOSEE;
+    fnLabel.textContent = SANS_RAISON_PROPOSEE.has(state.behavior) ? RAISON_LIBRE : aMal(state.setting) ? RAISON_LIBRE_MAL : RAISON_PROPOSEE;
     fnButtonsBox.replaceChildren(...FUNCTIONS_SEAT.map((f) => h('button', {
       type: 'button',
       class: `abc-chip${state.fn === f.id ? ' on' : ''}`,
@@ -347,28 +351,31 @@ export function abcScreen(nav) {
     }, `${f.code} · ${f.label}`)));
   };
 
-  // `origine` : l'observation ouverte avec « Modifier », si elle avait une raison. Cette raison reste ; elle se vide seulement si
-  // l'adulte corrige le comportement en « 🤕 », et revient s'il change d'avis.
+  const proposee = (o) => suggestFunction([...o.antecedents], [...o.consequences], o.behavior, [...o.setting]);
+  // `origine` : l'observation ouverte avec « Modifier », si elle avait une raison. Cette raison reste ; elle se vide seulement si l'adulte corrige
+  // le comportement en « 🤕 », ou coche « Douleur » ou « Maladie » maintenant. Elle revient s'il change d'avis.
+  const origineVidee = () => {
+    const { behavior, setting, origine } = state;
+    return Boolean(origine) && ((SANS_RAISON_PROPOSEE.has(behavior) && behavior !== origine.behavior) || MAL.some((id) => setting.has(id) && !origine.setting.includes(id)));
+  };
   const updateSuggestedFn = () => {
-    const { behavior, origine } = state;
     if (!state.fnManual) {
-      if (!origine) state.fn = suggestFunction([...state.antecedents], [...state.consequences], behavior);
-      else state.fn = SANS_RAISON_PROPOSEE.has(behavior) && behavior !== origine.behavior ? null : origine.fn;
+      if (!state.origine) state.fn = proposee(state);
+      else state.fn = origineVidee() ? null : state.origine.fn;
     }
     renderFnChips();
   };
-  // La raison touchée est celle de l'adulte : rien ne la remplace. Sous « 🤕 » seulement, la toucher encore l'enlève ; un double toucher
-  // nerveux ne compte pas. La raison écrite sous « 🤕 » dans une ancienne observation, une fois enlevée, ne revient pas.
+  // La raison touchée est celle de l'adulte : rien ne la remplace. La toucher encore l'enlève, et elle reste vide : Kalimati n'en remet pas une plus
+  // haut dans la page sans que l'adulte le voie. Un double toucher nerveux ne compte pas. Une seule raison revient : celle d'une ancienne
+  // observation, vidée par Kalimati et pas par l'adulte.
   let touchee = { id: '', a: 0 };
   const choisirRaison = (id) => {
     const avant = touchee;
     touchee = { id, a: performance.now() };
-    const sansRaison = SANS_RAISON_PROPOSEE.has(state.behavior);
-    if (sansRaison && avant.id === id && touchee.a - avant.a < TROP_VITE_MS) return;
-    const enlever = sansRaison && state.fn === id;
+    if (avant.id === id && touchee.a - avant.a < TROP_VITE_MS) return;
+    const enlever = state.fn === id;
     state.fn = enlever ? null : id;
-    state.fnManual = !enlever;
-    if (enlever && state.origine?.behavior === state.behavior) state.origine = null;
+    state.fnManual = !(enlever && origineVidee());
     renderFnChips();
   };
   const choisirComportement = (v) => {
@@ -446,7 +453,10 @@ export function abcScreen(nav) {
     formStatus.textContent = '';
     fill({
       setting: new Set(log.setting || []), antecedents: new Set(log.antecedents || []), consequences: new Set(log.consequences || []),
-      behavior: log.behavior, intensity: log.intensity, fn: log.fn || null, fnManual: false, origine: log.fn ? { behavior: log.behavior, fn: log.fn } : null, replacement: log.replacement || '',
+      behavior: log.behavior, intensity: log.intensity, fn: log.fn || null,
+      // Une observation sans raison, alors que Kalimati en aurait proposé une : l'adulte l'a laissée vide, elle le reste.
+      fnManual: !log.fn && proposee({ antecedents: log.antecedents || [], consequences: log.consequences || [], behavior: log.behavior, setting: log.setting || [] }) !== null,
+      origine: log.fn ? { behavior: log.behavior, fn: log.fn, setting: log.setting || [] } : null, replacement: log.replacement || '',
       durationSec: Math.max(0, log.durationSec || 0), minutes: log.durationSec > 0 ? String(Math.max(1, Math.round(log.durationSec / 60))) : '',
       note: log.note || '', when: champDate(log.ts), place: log.place, intervenant: log.intervenant,
     });
@@ -617,7 +627,7 @@ export function abcScreen(nav) {
       h('div', { class: 'row' },
         h('div', {}, h('small', { class: 'note' }, 'Lieu'), singleChipGroup(ENVIRONMENTS, state.place, (v) => { state.place = v; })),
         h('div', {}, h('small', { class: 'note' }, 'Intervenant'), singleChipGroup(INTERVENANTS, state.intervenant, (v) => { state.intervenant = v; }))),
-      multiChipGroup(SETTING_EVENTS, state.setting),
+      multiChipGroup(SETTING_EVENTS, state.setting, updateSuggestedFn),
       h('h3', {}, '2. A — Antécédent (juste avant)'),
       multiChipGroup(ANTECEDENTS, state.antecedents, updateSuggestedFn),
       h('h3', {}, '3. B — Comportement observable, Intensité & Durée'),

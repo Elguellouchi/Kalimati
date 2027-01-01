@@ -965,11 +965,11 @@ await essai('G', 'tous les jeux de la liste, cadenas ouvert, onglets et choix co
   assert.deepEqual([...ACCEPTEES.keys()].filter((cle) => !trouvees.some(([x]) => x === cle)), [], 'une image acceptée n’existe plus');
 });
 
-// ==================== H. « 🤕 Auto-agression » : pas de raison proposée ====================
-const LIBRE = 'Auto-agression : Kalimati ne propose pas de raison. L’enfant a peut-être mal. Choisissez vous-même, ou laissez vide :'; const PROPOSEE = 'Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :';
+// ==================== H. Le carnet : pas de raison proposée pour « 🤕 Auto-agression », ni quand l'enfant a peut-être mal ou est malade ====================
+const LIBRE = 'Auto-agression : Kalimati ne propose pas de raison. L’enfant a peut-être mal. Choisissez vous-même, ou laissez vide :'; const MAL = 'Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide :'; const PROPOSEE = 'Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :';
 const carnet = async () => { const { abcScreen } = await M('modules/ex-abc.js'); vue.replaceChildren(abcScreen({ back() {} })); await fini(); };
 const puce = (debut) => { const b = vue.querySelectorAll('.abc-chip').find((x) => x.textContent.startsWith(debut)); assert.ok(b, debut); return b; }; const poser = async (...l) => { for (const x of l) await toucher(puce(x)); };
-const RAISONS = ['S · ', 'E · ', 'A · ', 'T · ']; const raison = () => RAISONS.filter((r) => puce(r).classList.contains('on')).map((r) => r[0]).join('') || null; const phraseRaison = () => vue.querySelectorAll('small').map((x) => x.textContent).filter((t) => [LIBRE, PROPOSEE].includes(t));
+const RAISONS = ['S · ', 'E · ', 'A · ', 'T · ']; const raison = () => RAISONS.filter((r) => puce(r).classList.contains('on')).map((r) => r[0]).join('') || null; const phraseRaison = () => vue.querySelectorAll('small').map((x) => x.textContent).filter((t) => [LIBRE, MAL, PROPOSEE].includes(t));
 const [TACHE, ARRET, COUPS, CRIS, JET] = ['📚', '🛑 Tâche', '🤕 Auto', '🗣️ Cris', '💥']; const enregistrer = async () => { await toucher(bouton(/Enregistrer l’observation/)); await voir(() => vue.querySelectorAll('.note').some((x) => /enregistrée ✅/.test(x.textContent)), 'enregistrée'); await repos(); };
 const notesAbc = async () => (await db.getAllAbcLogs()).sort((a, b) => a.ts - b.ts); const ancienne = (id, behavior, fn) => ({ id, ts: Date.now() - 3600000, day: jourDe(Date.now() - 3600000), place: 'home', intervenant: 'parents', setting: [], antecedents: ['demand'], behavior, intensity: 2, durationSec: 0, consequences: ['escape_given'], fn, replacement: '', note: '' });
 const modifier = async () => toucher(bouton(/Modifier/));
@@ -981,10 +981,10 @@ await essai('H', 'les six ordres de toucher : avec « 🤕 », aucune raison n�
   for (const [l, ecriture] of CINQ) { await langue(l, ecriture); const lu = lisible(LIBRE, l, ecriture); if (l === 'dr') assert.equal(lu, EN_DARIJA[ecriture], 'en darija, pas en arabe classique'); } await langue('fr'); await carnet(); await poser(TACHE, COUPS, ARRET, '3 · '); await enregistrer(); assert.deepEqual((await notesAbc()).map((x) => [x.behavior, x.fn, x.antecedents, x.consequences]), [['sib', '', ['demand'], ['escape_given']]]); assert.deepEqual(phraseRaison(), [PROPOSEE], 'la note suivante repart comme avant'); await poser(TACHE); assert.equal(raison(), 'E');
 });
 
-await essai('H', 'de « 🤕 » à un autre comportement, la proposition revient, et repart ; une raison touchée par l’adulte reste toujours ; touchée une deuxième fois, elle s’enlève sous « 🤕 » seulement', async () => {
+await essai('H', 'de « 🤕 » à un autre comportement, la proposition revient, et repart ; une raison touchée par l’adulte reste toujours ; touchée une deuxième fois, elle s’enlève', async () => {
   await carnet(); await poser(TACHE, CRIS); assert.equal(raison(), 'E', 'comme avant pour les autres'); await poser(COUPS); assert.equal(raison(), null); await poser(JET); assert.equal(raison(), 'E', 'elle revient'); await poser(COUPS, '🎁'); assert.equal(raison(), null); await poser(CRIS); assert.equal(raison(), 'T', 'avec ce qui a été touché entre-temps');
   await poser(COUPS, 'S · '); assert.equal(raison(), 'S'); await poser(ARRET, TACHE, TACHE); assert.equal(raison(), 'S', 'la sienne ne bouge plus'); await poser(JET, COUPS); assert.equal(raison(), 'S'); await poser('S · '); assert.equal(raison(), null, 'et s’enlève'); await poser(TACHE, TACHE); assert.equal(raison(), null, 'rien ne revient'); await poser('A · ', 'E · '); assert.equal(raison(), 'E', 'changer d’avis'); await poser('E · '); assert.equal(raison(), null);
-  await carnet(); await poser(CRIS, 'A · ', COUPS); assert.equal(raison(), 'A', 'touchée avant « 🤕 », elle reste aussi'); await carnet(); await poser(CRIS, TACHE, 'E · ', COUPS); assert.equal(raison(), 'E', 'une proposition que l’adulte a touchée est devenue son choix'); await carnet(); await poser(CRIS, TACHE, 'S · ', 'S · ', TACHE, TACHE, ARRET); assert.equal(raison(), 'S', 'pour les autres comportements, retoucher sa raison la garde');
+  await carnet(); await poser(CRIS, 'A · ', COUPS); assert.equal(raison(), 'A', 'touchée avant « 🤕 », elle reste aussi'); await carnet(); await poser(CRIS, TACHE, 'E · '); assert.equal(raison(), null, 'toucher la proposition l’enlève'); await poser('E · ', COUPS); assert.equal(raison(), 'E', 'remise par l’adulte, elle est son choix');
 });
 
 await essai('H', 'une raison choisie par l’adulte n’est jamais remplacée par celle que l’application devine : double toucher nerveux, avec et sans « 🤕 » ; ancienne note confirmée ; la raison d’origine revient après un essai', async () => {
@@ -992,7 +992,7 @@ await essai('H', 'une raison choisie par l’adulte n’est jamais remplacée pa
   const ouvrirNote = async (behavior, fn) => { for (const n of await db.getAllAbcLogs()) await db.deleteAbcLog(n.id); await db.addAbcLog(ancienne('n', behavior, fn)); await carnet(); await modifier(); }; const ecrite = async () => { await enregistrer(); return (await notesAbc())[0].fn; };
   await carnet(); await poser(CRIS, TACHE); await vite('T · '); assert.equal(raison(), 'T', '« Cris », deux touchers rapides'); await poser(ARRET); assert.equal(raison(), 'T');
   await carnet(); await poser(COUPS); await vite('T · '); assert.equal(raison(), 'T', '« 🤕 », deux touchers rapides'); F.avancerHeure(120); puce('T · ').click(); await fini(); assert.equal(raison(), 'T', 'un troisième non plus'); await poser('T · '); assert.equal(raison(), null, 'plus tard, il l’enlève'); await poser('S · '); F.avancerHeure(120); puce('A · ').click(); await fini(); assert.equal(raison(), 'A', 'se corriger vite, sur une autre raison, compte');
-  await ouvrirNote('scream', 'S'); assert.equal(raison(), 'S'); await poser('S · '); assert.equal(raison(), 'S', 'confirmer la raison de la note'); assert.equal(await ecrite(), 'S');
+  await ouvrirNote('scream', 'S'); assert.equal(raison(), 'S'); assert.equal(await ecrite(), 'S', 'sans y toucher, la raison de la note reste'); await ouvrirNote('scream', 'S'); await poser('S · '); assert.equal(raison(), null, 'l’adulte peut l’enlever'); await poser(TACHE, ARRET, JET); assert.equal(raison(), null); assert.equal(await ecrite(), '');
   await ouvrirNote('scream', 'A'); await poser(COUPS, 'T · ', 'T · '); assert.equal(raison(), null); await poser(CRIS); assert.equal(raison(), 'A', 'la raison d’origine revient'); assert.equal(await ecrite(), 'A');
   await ouvrirNote('sib', 'S'); await poser('S · '); assert.equal(raison(), null); await poser(TACHE, TACHE, COUPS); assert.equal(raison(), null, 'enlevée d’une note « 🤕 », elle ne revient pas'); assert.equal(await ecrite(), '');
   await ouvrirNote('sib', 'S'); await poser('T · ', 'T · '); assert.equal(raison(), null, 'ni après un autre choix'); assert.equal(await ecrite(), ''); await ouvrirNote('sib', 'S'); await vite('S · '); assert.equal(raison(), null, 'un double toucher enlève une seule fois, il ne la remet pas');
@@ -1007,6 +1007,62 @@ await essai('H', 'les anciennes notes : « 🤕 » garde sa raison ; « Cris » 
   await ouvrirNote('n5', 'scream', 'T'); const avant = await notesAbc(); await poser(COUPS); await toucher(bouton(/^Annuler$/)); assert.deepEqual(await notesAbc(), avant, 'intacte'); await poser(TACHE, CRIS); assert.equal(raison(), 'E', 'la note neuve ne sait rien de l’ancienne');
   // Un brouillon mis de côté pendant « Modifier » revient tel quel.
   await carnet(); await poser(TACHE, COUPS); await modifier(); assert.equal(raison(), 'T'); await toucher(bouton(/^Annuler$/)); assert.equal(raison(), null); await poser(JET); assert.equal(raison(), 'E');
+});
+
+// 01/01/2027 : « Douleur » ou « Maladie » cochée. Avant, « Douleur », « Cris », « Réconfort » faisaient écrire « Attention » à Kalimati, et le psychologue lisait
+// « Impression de la famille : Attention » pour un enfant qui avait peut-être mal.
+const [DOULEUR, MALADIE, RECONFORT] = ['🤕 Douleur', '🤒', '💬']; const SEPT = [[CRIS, 'scream'], [COUPS, 'sib'], ['✋', 'aggression'], [JET, 'throw'], ['🏃', 'elope'], ['🌀', 'stereo'], ['🛑 Blocage', 'refusal']];
+const ordres = (l) => (l.length < 2 ? [l] : l.flatMap((x, i) => ordres([...l.slice(0, i), ...l.slice(i + 1)]).map((suite) => [x, ...suite]))); const videCarnet = async () => { for (const n of await db.getAllAbcLogs()) await db.deleteAbcLog(n.id); };
+await essai('H', 'les sept comportements, « Douleur » et « Maladie », dans tous les ordres de toucher : aucune raison proposée ; une raison déjà proposée se vide ; la note s’écrit sans raison', async () => {
+  for (const mal of [DOULEUR, MALADIE]) for (const [quoi, id] of SEPT) for (const ordre of id === 'scream' ? ordres([mal, quoi, RECONFORT, TACHE]) : [[mal, quoi, RECONFORT], [quoi, RECONFORT, mal], [RECONFORT, mal, quoi]]) {
+    await carnet(); const ou = ordre.join(' → ');
+    for (const x of ordre) {
+      await poser(x); const allume = (p) => puce(p).classList.contains('on'); const coups = allume(COUPS); const malade = allume(mal); const attendue = coups || malade ? null : allume(RECONFORT) ? 'A' : allume(TACHE) ? 'E' : null;
+      assert.equal(raison(), attendue, `${ou}, à ${x}`); assert.deepEqual(phraseRaison(), [coups ? LIBRE : malade ? MAL : PROPOSEE], `${ou}, à ${x}`);
+    }
+    if (ordre[0] !== mal) continue;
+    await videCarnet(); await poser('2 · '); await enregistrer(); const [note] = await notesAbc(); assert.deepEqual([note.behavior, note.fn, note.setting], [id, '', [mal === DOULEUR ? 'pain' : 'illness']], ou);
+  }
+  // Une case cochée par erreur, puis décochée : la proposition revient. Les deux cases ensemble : il faut enlever les deux.
+  await carnet(); await poser(CRIS, RECONFORT, DOULEUR, MALADIE); assert.equal(raison(), null); await poser(DOULEUR); assert.equal(raison(), null, 'encore « Maladie »'); await poser(MALADIE); assert.equal(raison(), 'A');
+  // « Fatigue », « Faim », « Bruit » et « Changement » : comme avant.
+  for (const x of ['😴', '🍽️', '🔊', '🔄']) { await carnet(); await poser(x, CRIS, RECONFORT); assert.equal(raison(), 'A', x); assert.deepEqual(phraseRaison(), [PROPOSEE]); }
+});
+
+await essai('H', '« Douleur » et « Maladie » : la phrase dit pourquoi rien n’est coché, dans cinq écritures', async () => {
+  const EN_DARIJA = { arabe: 'الوجع ولا المرض: كلماتي ما كيقترحش السبب. ختارو نتوما، ولا خليوها خاوية:', latin: 'L-wje3 wla l-mard : Kalimati ma kay9tare7ch s-sabab. Khtarou ntouma, wla khelliwha khawya :' };
+  for (const [l, ecriture] of CINQ) { await langue(l, ecriture); const lu = lisible(MAL, l, ecriture); if (l === 'dr') assert.equal(lu, EN_DARIJA[ecriture]); await carnet(); await poser(DOULEUR, CRIS); assert.deepEqual(phraseRaison(), [MAL], l); } await langue('fr');
+});
+
+await essai('H', 'une raison touchée par l’adulte reste, avec « Douleur » comme sans ; pour les sept comportements, la toucher encore l’enlève, et Kalimati n’en remet pas ; un double toucher nerveux ne compte pas', async () => {
+  for (const [quoi, id] of SEPT) {
+    await videCarnet(); await carnet(); await poser(quoi, 'T · ', DOULEUR, RECONFORT); assert.equal(raison(), 'T', `${id} : touchée avant la case`); await poser('2 · '); await enregistrer(); assert.equal((await notesAbc())[0].fn, 'T');
+    await videCarnet(); await carnet(); await poser(MALADIE, quoi, RECONFORT, 'S · '); assert.equal(raison(), 'S', `${id} : touchée après la case`); await poser('S · '); assert.equal(raison(), null); await poser(MALADIE, TACHE); assert.equal(raison(), null, 'laissée vide par l’adulte');
+    await carnet(); await poser(quoi, RECONFORT); if (raison()) await poser('A · '); assert.equal(raison(), null, `${id} : la proposition s’enlève`); await poser(TACHE, ARRET, '🎁', '🎁', '😴'); assert.equal(raison(), null, 'rien ne la remet'); await poser('2 · '); await enregistrer(); assert.equal((await notesAbc())[0].fn, '');
+    await carnet(); await poser(quoi, RECONFORT); await toucher(puce('E · ')); F.avancerHeure(120); puce('E · ').click(); await fini(); assert.equal(raison(), 'E', `${id} : double toucher nerveux`);
+  }
+  // La note gardée sans raison, rouverte pour corriger autre chose : elle reste vide.
+  await videCarnet(); await carnet(); await poser(CRIS, RECONFORT, 'A · ', '2 · '); await enregistrer(); await modifier(); assert.equal(raison(), null); await poser('3 · ', TACHE); assert.equal(raison(), null, 'laissée vide, elle le reste'); await enregistrer(); assert.deepEqual((await notesAbc()).map((x) => [x.fn, x.intensity]), [['', 3]]);
+});
+
+await essai('H', '« Modifier » une ancienne note : sa raison reste, même avec « Douleur » déjà cochée ; cocher la douleur à ce moment-là la vide, la décocher la rend ; « Annuler » rend la note intacte', async () => {
+  const ouvrirNote = async (behavior, fn, setting = []) => { await videCarnet(); await db.addAbcLog({ ...ancienne('n', behavior, fn), setting }); await carnet(); await modifier(); }; const ecrite = async () => { await enregistrer(); return (await notesAbc())[0].fn; };
+  for (const [, id] of SEPT) for (const [mal, cle] of [[DOULEUR, 'pain'], [MALADIE, 'illness']]) {
+    await ouvrirNote(id, 'A', [cle]); assert.equal(raison(), 'A', `${id}, ${cle} déjà cochée`); assert.deepEqual(phraseRaison(), [id === 'sib' ? LIBRE : MAL]); await poser(TACHE, mal); assert.equal(raison(), 'A'); await poser(mal); assert.equal(raison(), 'A', 'remise comme elle était'); assert.equal(await ecrite(), 'A');
+    await ouvrirNote(id, 'A'); await poser(mal); assert.equal(raison(), null, `${id}, ${cle} cochée maintenant`); await poser(TACHE, TACHE); assert.equal(raison(), null); await poser(mal); assert.equal(raison(), 'A', 'décochée, la raison de la note revient'); await poser(mal); assert.equal(await ecrite(), '');
+  }
+  await ouvrirNote('scream', 'A', ['pain']); await poser(MALADIE); assert.equal(raison(), null, '« Maladie » ajoutée à « Douleur »'); await poser(MALADIE); assert.equal(raison(), 'A'); await poser('A · '); assert.equal(raison(), null, 'l’adulte peut l’enlever'); await poser(DOULEUR, DOULEUR); assert.equal(raison(), null); assert.equal(await ecrite(), '');
+  await ouvrirNote('scream', 'A'); await poser(DOULEUR, 'T · '); assert.equal(raison(), 'T', 'sa nouvelle raison'); await poser(DOULEUR); assert.equal(raison(), 'T'); await poser(DOULEUR, 'T · '); assert.equal(raison(), null); await poser(DOULEUR); assert.equal(raison(), 'A', 'la raison d’origine, que l’adulte n’a pas enlevée');
+  await ouvrirNote('scream', 'A'); const avant = await notesAbc(); await poser(DOULEUR); await toucher(bouton(/^Annuler$/)); assert.deepEqual(await notesAbc(), avant, 'intacte');
+});
+
+await essai('H', 'ce que lit le professionnel : avec « Douleur » ou « Maladie », aucune « Impression de la famille », sauf une raison touchée par l’adulte', async () => {
+  const { detailPsy } = await M('modules/fiche-detail.js'); const { comportementsTab } = await M('modules/cabinet-psy.js'); const { abcSummaryCard } = await M('modules/ex-abc.js');
+  const lu = async () => { const logs = await db.getAllAbcLogs(); const detail = detailPsy({ abcLogs: logs, day: jourDe(Date.now()) }); const page = h('div', {}, comportementsTab({ record: () => ({ id: 'r' }), card: { abc: { detail: { ...detail, compare: { abc: false, carnet: false } } }, brief: null }, garderPro: async () => {} })); return { texte: page.textContent, domine: abcSummaryCard(logs, () => {}).querySelectorAll('.kpi').at(-1).querySelector('strong').textContent, famille: detail.comportements.map((c) => c.famille) }; };
+  for (const mal of [DOULEUR, MALADIE]) {
+    await videCarnet(); await carnet(); await poser(mal, CRIS, RECONFORT, '2 · '); await enregistrer(); let vu = await lu(); assert.deepEqual(vu.famille, [{}]); assert.doesNotMatch(vu.texte, /Impression de la famille/); assert.match(vu.texte, mal === DOULEUR ? /Douleur/ : /Maladie/, 'la case, elle, se lit'); assert.equal(vu.domine, '—');
+    await videCarnet(); await carnet(); await poser(mal, CRIS, RECONFORT, 'A · ', '2 · '); await enregistrer(); vu = await lu(); assert.deepEqual(vu.famille, [{ A: 1 }]); assert.match(vu.texte, /Impression de la familleAttention/);
+  }
 });
 
 await essai('H', 'Progrès : « fonction dom. » ne donne pas une raison quand les notes sans raison sont les plus nombreuses', async () => {
