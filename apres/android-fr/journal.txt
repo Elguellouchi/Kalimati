@@ -1,0 +1,8 @@
+photo 70-F3-debut
+photo 71-F3-fin-silence
+F.3, micro « silence », ce que lit l'enfant : Cochez « Délai vocal 2,5 s » pendant un échange PECS. Le téléphone dit « Je veux… », écoute 2,5 s, puis dit le mot. 🛁 Bain 🤗 Câlin 🤫 Calme 👕 Changer 😴 Dormir 🚽 Toilettes 🥤 Coca-cola 💧 Eau 🧃 Jus 🍼 Lait 🛝 Balançoire ⚽ Ballon 📺 Dessin animé 🎵 Musique 🪆 Poupée 📱 Tablette 🤸 Trampoline 🌳 Dehors 🏫 École 🏠 Maison 🎠 Parc 🚗 Voiture 🥚 Œuf 🍌 Banane 🍪 Biscuit 🥔 Chips 🧀 Fromage 🍰 Gâteau 🍔 Mcdo 🍞 Pain 🥞 Pancake 🍎 Pomme 🍚 Riz 🥛 Yaourt Délai vocal 2,5 s (F.3) 🤲 Main de l’adulte ➜ Encore
+F.3, ce qui est écrit : [["log",false,true]]
+photo 70-F3-debut
+photo 71-F3-fin-voix
+F.3, micro « voix », ce que lit l'enfant : Cochez « Délai vocal 2,5 s » pendant un échange PECS. Le téléphone dit « Je veux… », écoute 2,5 s, puis dit le mot. 🛁 Bain 🤗 Câlin 🤫 Calme 👕 Changer 😴 Dormir 🚽 Toilettes 🥤 Coca-cola 💧 Eau 🧃 Jus 🍼 Lait 🛝 Balançoire ⚽ Ballon 📺 Dessin animé 🎵 Musique 🪆 Poupée 📱 Tablette 🤸 Trampoline 🌳 Dehors 🏫 École 🏠 Maison 🎠 Parc 🚗 Voiture 🥚 Œuf 🍌 Banane 🍪 Biscuit 🥔 Chips 🧀 Fromage 🍰 Gâteau 🍔 Mcdo 🍞 Pain 🥞 Pancake 🍎 Pomme 🍚 Riz 🥛 Yaourt Délai vocal 2,5 s (F.3) 🤲 Main de l’adulte ➜ Encore
+F.3, ce qui est écrit : [["plus",true,true]]

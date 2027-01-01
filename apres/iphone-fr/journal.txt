@@ -1,0 +1,58 @@
+V.1, moins d'animations : [[15,210],[63,210],[112,210],[160,210],[208,210],[256,210],[305,210],[353,210],[401,210],[449,210],[497,210],[546,210],[594,210]]
+film 14-V1-calme-film : 44, 40, 38, 49, 52, 50 ms par image
+film 15-V1-calme-noir-et-blanc-film : 47, 53, 36, 38, 38, 37 ms par image
+photo 01-je-fais-seul
+photo 02-V1-debut
+V.1, toucher 1, largeur de l'assiette : [[13,197.4],[54,197.4],[102,197.4],[151,197.4],[199,197.4],[263,210],[312,210],[360,210],[408,210],[456,210],[505,210],[553,210],[601,210]]
+C.1 : 39 consignes ; 1. Tape des mains | 2. Touche ta tête | 3. Donne-moi le crayon | 4. Assieds-toi | 5. Lève-toi | 6. Viens ici | 8. Range le jouet | 9. Montre ton nez | 10. Fais coucou | 11. Lève les bras | 12. Touche tes pieds | 13. Tape sur la table | 16. Montre tes mains | 17. Touche ton ventre | 18. Saute | 20. Assieds-toi par terre | 21. Donne-moi la balle | 22. Donne-moi le livre | 23. Prends le verre | 25. Allume la lumière | 26. Éteins la lumière | 27. Mets ton manteau | 29. Range le crayon | 30. Jette dans la poubelle | 31. Va chercher ton sac | 32. Donne la main | 35. Dis au revoir | 36. Montre tes yeux | 37. Montre ta bouche | 38. Touche tes oreilles | 39. Croise les bras | 40. Lève un pied | 41. Tape des pieds | 42. Frotte tes mains | 43. Souffle | 45. Pointe la fenêtre | 46. Mets la main sur la tête | 48. Arrête-toi | 49. Marche doucement
+V.1, toucher 2, largeur de l'assiette : [[11,197.4],[59,197.4],[108,197.4],[156,197.4],[205,210],[253,210],[302,210],[350,210],[398,210],[446,210],[494,210],[543,210],[591,210]]
+photo 20-C1
+photo 21-C1-consigne
+V.1, toucher 3, largeur de l'assiette : [[13,197.4],[61,197.4],[109,197.4],[158,197.4],[206,210],[254,210],[302,210],[351,210],[399,210],[447,210],[496,210],[544,210],[592,210]]
+film 03-V1-film : 34, 34, 31, 30, 31, 33 ms par image
+photo 04-V1-apres-quatre
+D.1 : 1📷Taper des mains | 2📷Se lever | 3📷Lever les bras
+photo 22-D1
+photo 05-V1-apres-cinq
+photo 06-V2-debut
+photo 07-V2-trois
+photo 23-C3
+photo 24-C3-en-vrai
+C.3, listes : Donne-moi la balle et assieds-toi | Prends le crayon et viens ici | Touche ta tête et tape des mains | Range le jouet et lève les bras
+C.3, texte : 📱 Sur l’écran🧍 En vraiDonne-moi la balle et assieds-toiPrends le crayon et viens iciTouche ta tête et tape des mainsRange le jouet et lève les bras🔊 Dire la consigneDeux éléments, bon ordre ✅👉 GuidéOrdre faux / incomplet 🌱GestuelVerbalPartielPhysiqueAujourd'hui : aucun essai noté Cotation détailléeSeulAvec aideNon réussi↩︎ Annuler la dernière note
+photo 08-V2-vide
+photo 09-V2-vide-trois-secondes-apres
+photo 30-X4-debut
+V.2, douze touchers rapides au même endroit sur l'assiette vide, morceaux visibles : 5 5 5 5 4 3 3 3 3 3 3 3
+photo 10-V2-apres-touchers-rapides
+photo 11-V3-debut
+photo 12-V3-deux-gorgees
+photo 31-X4-dixieme
+X.4, au dixième : 
+photo 13-V3-vide
+photo 32-X1
+photo 33-X3
+photo 50-je-parle-enfant
+photo 51-je-fais-seul-enfant
+photo 40-L1-deux-secondes
+Progrès, F.3 : F.3
+Vocaliser pendant l’échange PECS
+Meilleure suite : 1/10 échanges avec un son (but 5/10) · 20 essais
+🔄 En cours
+photo 52-progres-F.3
+Progrès, V.1 : V.1
+Repas complet à la cuillère
+6/6 réussis (but 8/10) · 1/8 jours différents · 6 essais
+🔄 En cours 13 %
+photo 52-progres-V.1
+Progrès par objectif, F.3 : Objectif F.3 Meilleure suite : 1/10 échanges avec un son (but 5/10) · 20 essais
+photo 53-courbe-F3
+fiches réflexes sur cette page : 0
+photo 41-L1-silence
+photo 42-L1-repond-tard
+L.1, après une réponse tardive : Qui dit bonjour ? Sœur / Frère Papa Maman Thérapeute La maîtresse Un camarade ▶ Dire bonjour Sœur / Frère dit : « Bonjour mon enfant ! » 👋 Bonjour / Salam Bonjour ! Dans la vraie vie (quelqu’un dit bonjour)
+écran ABC : true ; boîte : 1
+fiches : 🔀 Crise lors d’un changement / transition | 🔊 Surcharge sensorielle (bruit, foule, lumière) | 💅 Refus des soins (ongles, douche, dents) | ⏳ Impatience / crise d’attente
+photo 60-fiches-reflexes
+photo 43-L1-adulte-silence
+photo 44-L1-adulte-repond-tard
