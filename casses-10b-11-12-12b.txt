@@ -1,0 +1,7 @@
+10b PASSE       Le bouton Toilettes caché à l’enfant par une règle de style
+11  PASSE       Des cartes presque carrées : arrondi de 5 points, hors des arrondis de la charte
+12  ATTRAPÉE    Les cartes ne gardent plus leur place dans la grille
+      test-pepites.mjs : AssertionError [ERR_ASSERTION]: la grille pose les cases depuis la carte elle-même
+12b PASSE       La même chose, par une règle de style
+
+1 attrapées, 3 passées sans être vues, 0 pas essayées. La copie est remise comme avant.

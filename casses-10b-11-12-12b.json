@@ -1,0 +1,51 @@
+{
+ "dossier": "/tmp/copie-kalimati",
+ "controles": 170,
+ "casses": [
+  {
+   "n": "10b",
+   "quoi": "Le bouton Toilettes caché à l’enfant par une règle de style",
+   "ou": "css/lot-l-coque.css",
+   "verdict": "PASSE",
+   "par": [],
+   "fragiles": [],
+   "secondes": 210
+  },
+  {
+   "n": "11",
+   "quoi": "Des cartes presque carrées : arrondi de 5 points, hors des arrondis de la charte",
+   "ou": "css/lot-l-cartes.css",
+   "verdict": "PASSE",
+   "par": [],
+   "fragiles": [],
+   "secondes": 206
+  },
+  {
+   "n": "12",
+   "quoi": "Les cartes ne gardent plus leur place dans la grille",
+   "ou": "modules/views.js",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-pepites.mjs"
+     ],
+     "controle": "test-pepites.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: la grille pose les cases depuis la carte elle-même"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 206
+  },
+  {
+   "n": "12b",
+   "quoi": "La même chose, par une règle de style",
+   "ou": "css/lot-l-cartes.css",
+   "verdict": "PASSE",
+   "par": [],
+   "fragiles": [],
+   "secondes": 207
+  }
+ ]
+}
