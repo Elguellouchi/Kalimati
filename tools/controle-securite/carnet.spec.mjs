@@ -45,4 +45,26 @@ for (const [l, reglages] of LANGUES) {
     }
     await page.locator('.ed-step .visual').first().evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, '105-journee-se-secher');
   });
+  // 01/01/2027 : les quatre consignes neuves. Ce que l'écran écrit, le son demandé, et aucune voix du téléphone.
+  un('consignes neuves', async (page, info) => {
+    const sons = []; page.on('request', (r) => { const m = r.url().match(/voix\/([a-z]+\/[^?]+\.mp3)/); if (m) sons.push(m[1]); });
+    await page.addInitScript(() => { globalThis.__telephone = []; const s = globalThis.speechSynthesis; if (s) { const vrai = s.speak.bind(s); s.speak = (u) => { globalThis.__telephone.push(u.text); return vrai(u); }; } });
+    await page.reload(); await expect(page.locator('.home-grid .tile-talk')).toBeVisible({ timeout: 30_000 }); await page.waitForTimeout(800);
+    const jeu = async (id) => {
+      await page.evaluate(async (g) => (await import('/modules/widgets.js')).markGameDemoSeen(g, { persist: false }), id).catch(() => {});
+      await page.locator('#spaces [data-space="session"]').dispatchEvent('click'); await page.locator('.kid-tile').filter({ hasText: '👀' }).first().click(); await expect(page.locator('.kid-goal').first()).toBeVisible();
+      const titre = await page.evaluate(async ([g, lang]) => { const { goalById } = await import('/modules/goals.js'); return (await import('/modules/section-i18n.js')).goalTitle(goalById(g), lang); }, [id, reglages.lang]);
+      const lignes = await page.locator('.kid-goal .goal-title').allTextContents(); const rang = lignes.findIndex((t) => t.trim() === titre.trim()); if (rang < 0) throw new Error(`${id} « ${titre} » pas dans ${lignes.join(' | ')}`);
+      await page.locator('.kid-goal').nth(rang).click(); await expect(page.locator('.exercise-body')).toBeVisible(); await page.waitForTimeout(900);
+    };
+    const relever = async (nom, texte) => { await page.waitForTimeout(1500); noter(info, `${nom} : « ${texte} » ; son demandé : ${sons.join(' ') || 'aucun'} ; voix du téléphone : ${JSON.stringify(await page.evaluate(() => globalThis.__telephone))}`); sons.length = 0; await page.evaluate(() => { globalThis.__telephone.length = 0; }); };
+    await jeu('C.1'); if (!(await page.locator('.exercise-body select').first().isVisible())) await unlockParent(page); const liste = page.locator('.exercise-body select').first(); const numeros = await liste.locator('option').evaluateAll((o) => o.map((x) => x.value)); noter(info, `C.1, ${numeros.length} consignes, les dernières : ${numeros.slice(-4).join(' ')} ; cmd32 « Donne la main » ${numeros.includes('cmd32') ? 'dans la liste' : 'partie'}`);
+    await page.locator('.exercise-body .row.center button').first().click(); sons.length = 0;
+    for (const [i, id] of (numeros.includes('cmd51') ? ['cmd51', 'cmd52', 'cmd53'] : ['cmd32']).entries()) {
+      await liste.selectOption(id); await relever(`C.1 ${id}`, (await page.locator('.exercise-body .adult-text').first().textContent()).trim()); await photo(page, info, `${106 + i}-C1-${id}`);
+    }
+    await jeu('C.3'); await page.locator('.exercise-body .seg button').nth(1).click(); await page.waitForTimeout(400);
+    const deux = page.locator('.exercise-body select').first(); const n = await deux.locator('option').count(); noter(info, `C.3, ${n} consignes : ${(await deux.locator('option').allTextContents()).join(' | ')}`);
+    await deux.selectOption({ index: n - 1 }); sons.length = 0; await page.locator('.exercise-body .row.center button.primary').first().click(); await relever('C.3 la dernière', (await deux.locator('option').nth(n - 1).textContent()).trim()); await photo(page, info, '109-C3-en-vrai');
+  });
 }
