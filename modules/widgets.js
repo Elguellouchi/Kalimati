@@ -33,7 +33,7 @@ import {
 } from './choice-level.js';
 
 // Lot AL : jetons, tri, compteur, vidéo modèle et onglets vivent dans widgets-jeux.js (plafond de 800 lignes).
-export { tokenBoard, sorter, counter, videoModel, modeTabs } from './widgets-jeux.js';
+export { tokenBoard, sorter, counter, videoModel, modeTabs, ongletsEcranEtAdulte } from './widgets-jeux.js';
 
 // === v10.9 (lot A) : réglages et moteurs (aide avant l'erreur, cartes masquées, mode calme, démo muette) ===
 // === Lot P (v10.86) : le nombre d'images suit le niveau (L P-02), de 2 à 8 choix ===

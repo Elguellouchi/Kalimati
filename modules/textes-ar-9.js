@@ -185,7 +185,7 @@ export const TEXTES = [
   ["Partons","هيا نذهب"],
   ["C'est à moi","هذا لي"],
   ["Encore une fois","مرة أخرى"],
-  ["Je ne sais pas","لا أعرف"],
+  ["Je ne sais pas","لا أعرف","ما عرفتش"], // 01/01/2027, n° 640 : aussi un bouton du carnet ; la darija est à lire par Aziz
   ["Je ne veux pas","لا أريد"],
   ["Fin","رقيق"],
   ["Moi aussi","أنا أيضا"],

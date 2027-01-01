@@ -298,10 +298,11 @@ function tsaraReflexBox() {
 // et le psychologue les lisait comme des réponses. Une réponse absente reste vide. Le lieu et l'adulte choisis restent pour l'observation suivante.
 const vide = (place = '', intervenant = '') => ({
   setting: new Set(), antecedents: new Set(), consequences: new Set(),
-  behavior: '', intensity: 0, fn: null, fnManual: false, origine: null, replacement: '',
+  behavior: '', intensity: 0, fn: null, fnManual: false, saitPas: false, origine: null, replacement: '',
   durationSec: 0, minutes: '', note: '', when: '', place, intervenant,
 });
 const RAISON_PROPOSEE = 'Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :';
+const RAISON_POSEE = 'Fonction supposée :'; // rien n'est proposé : la raison est celle de l'adulte, ou celle d'une ancienne observation
 const RAISON_LIBRE = 'Auto-agression : Kalimati ne propose pas de raison. L’enfant a peut-être mal. Choisissez vous-même, ou laissez vide :';
 const RAISON_LIBRE_MAL = 'Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide :';
 // Les deux réponses sans lesquelles l'observation ne dit rien. Le reste peut manquer.
@@ -352,14 +353,16 @@ export function abcScreen(nav) {
   formBox.onpointerdown = () => { if (!state.when) whenInput.value = champDate(Date.now()); };
 
   const renderFnChips = () => {
-    fnLabel.textContent = SANS_RAISON_PROPOSEE.has(state.behavior) ? RAISON_LIBRE : aMal(state.setting) ? RAISON_LIBRE_MAL : RAISON_PROPOSEE;
+    fnLabel.textContent = SANS_RAISON_PROPOSEE.has(state.behavior) ? RAISON_LIBRE : aMal(state.setting) ? RAISON_LIBRE_MAL
+      : state.fnManual || state.origine ? RAISON_POSEE : RAISON_PROPOSEE;
     fnButtonsBox.replaceChildren(...FUNCTIONS_SEAT.map((f) => h('button', {
       type: 'button',
       class: `abc-chip${state.fn === f.id ? ' on' : ''}`,
       style: state.fn === f.id ? { borderColor: f.color, background: `${f.color}18` } : {},
       onclick: () => choisirRaison(f.id),
       title: f.tip,
-    }, `${f.code} · ${f.label}`)));
+    }, `${f.code} · ${f.label}`)),
+    h('button', { type: 'button', class: `abc-chip${state.saitPas ? ' on' : ''}`, onclick: () => choisirRaison(null) }, 'Je ne sais pas'));
   };
 
   const proposee = (o) => suggestFunction([...o.antecedents], [...o.consequences], o.behavior, [...o.setting]);
@@ -376,14 +379,11 @@ export function abcScreen(nav) {
     }
     renderFnChips();
   };
-  // La raison touchée est celle de l'adulte : rien ne la remplace. La toucher encore l'enlève, et elle reste vide : Kalimati n'en remet pas une plus
-  // haut dans la page sans que l'adulte le voie. Un double toucher nerveux ne compte pas. Une seule raison revient : celle d'une ancienne
-  // observation, vidée par Kalimati, tant que l'adulte n'a touché aucune raison.
-  const raisonTouchee = toucherNerveux();
+  // La raison touchée est celle de l'adulte : elle reste, touchée une ou plusieurs fois, et rien ne la remplace. « Je ne sais pas » (null) la vide, et
+  // elle reste vide : Kalimati n'en remet pas une plus haut dans la page sans que l'adulte le voie. Une seule raison revient : celle d'une ancienne
+  // observation, vidée par Kalimati, tant que l'adulte n'a touché aucun de ces cinq boutons.
   const choisirRaison = (id) => {
-    if (raisonTouchee(id)) return;
-    state.fn = state.fn === id ? null : id;
-    state.fnManual = true;
+    Object.assign(state, { fn: id, fnManual: true, saitPas: id === null });
     renderFnChips();
   };
   const choisirComportement = (v) => {
@@ -465,7 +465,7 @@ export function abcScreen(nav) {
       setting: new Set(log.setting || []), antecedents: new Set(log.antecedents || []), consequences: new Set(log.consequences || []),
       behavior: log.behavior, intensity: log.intensity, fn: log.fn || null,
       // Une observation gardée sans raison le reste : Kalimati n'en met pas une plus tard.
-      fnManual: !log.fn,
+      fnManual: !log.fn, saitPas: false,
       origine: log.fn ? { behavior: log.behavior, fn: log.fn, setting: log.setting || [] } : null, replacement: log.replacement || '',
       durationSec: Math.max(0, log.durationSec || 0), minutes: log.durationSec > 0 ? String(Math.max(1, Math.round(log.durationSec / 60))) : '',
       note: log.note || '', when: champDate(log.ts), place: log.place, intervenant: log.intervenant,

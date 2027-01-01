@@ -399,10 +399,12 @@ export function createNavigator(app) {
     let local = []; // nettoyages propres à l'exercice affiché (micro, caméra, minuteurs)
     let niveauAffiche = 0; // niveau du jeu posé dans la page
     let relance = 0; // change quand une relance en attente ne doit plus avoir lieu
+    let suitLeNiveau = true; // faux pendant l'onglet de l'adulte (« En vrai », « Nomme ») : il ne change pas avec le niveau
     const mount = () => {
       setActiveGameId(goalId); // v10.9 : démo muette et règle des 8 essais propres à chaque jeu
       niveauAffiche = levelOf(goalId).currentLevel;
-      const ctx = { ...context(), goalId, onCleanup: (fn) => local.push(fn) };
+      suitLeNiveau = true;
+      const ctx = { ...context(), goalId, onCleanup: (fn) => local.push(fn), suitLeNiveau: (oui) => { suitLeNiveau = oui; } };
       try { return exerciseFor(goalId)(ctx); } catch (error) {
         logDiagnostic(LOG_TYPES.JS_RUNTIME, `exercise_mount_failed:${goalId}:${error?.name || 'error'}`, { module: 'modules/spaces.js', sev: 'error' });
         return h('p', { class: 'note' }, texteAbsent());
@@ -423,7 +425,7 @@ export function createNavigator(app) {
       const relancer = async () => {
         await attendreSilence();
         if (enPause()) { minuteurJeu(relancer, 0); return; }
-        if (moi === relance && holder.isConnected && levelOf(goalId).currentLevel > niveauAffiche) remount(); // réponse corrigée entre-temps : rien
+        if (moi === relance && suitLeNiveau && holder.isConnected && levelOf(goalId).currentLevel > niveauAffiche) remount(); // réponse corrigée entre-temps : rien
       };
       minuteurJeu(relancer, AUTO_NEXT_MS - 150);
     };
