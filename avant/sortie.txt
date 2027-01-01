@@ -1,0 +1,66 @@
+
+Running 36 tests using 2 workers
+
+  ✓   2 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › repas moins animations fr (9.9s)
+  ✓   3 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › consignes fr (10.2s)
+  ✓   1 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › repas fr (24.6s)
+  ✓   4 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › consigne double sans internet fr (5.0s)
+  ✓   5 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › toilettes fr (15.4s)
+  ✓   7 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › adulte fr (11.3s)
+  ✓   6 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › bonjour fr (33.5s)
+  -   9 [iphone] › tools/controle-securite/photos.spec.mjs:115:3 › F.3 fr
+  ✓   8 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › fiche de crise fr (9.2s)
+  ✓  11 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › repas moins animations dr (6.3s)
+  ✓  12 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › consignes dr (9.2s)
+  ✓  13 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › consigne double sans internet dr (4.5s)
+  ✓  10 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › repas dr (23.5s)
+  ✓  14 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › toilettes dr (15.4s)
+  ✓  16 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › adulte dr (12.4s)
+  ✓  15 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › bonjour dr (33.6s)
+  -  18 [iphone] › tools/controle-securite/photos.spec.mjs:115:3 › F.3 dr
+  -  19 [android] › tools/controle-securite/photos.spec.mjs:41:27 › repas fr
+  -  20 [android] › tools/controle-securite/photos.spec.mjs:41:27 › repas moins animations fr
+  -  21 [android] › tools/controle-securite/photos.spec.mjs:41:27 › consignes fr
+  -  22 [android] › tools/controle-securite/photos.spec.mjs:41:27 › consigne double sans internet fr
+  -  23 [android] › tools/controle-securite/photos.spec.mjs:41:27 › toilettes fr
+  -  24 [android] › tools/controle-securite/photos.spec.mjs:41:27 › bonjour fr
+  -  25 [android] › tools/controle-securite/photos.spec.mjs:41:27 › adulte fr
+  -  26 [android] › tools/controle-securite/photos.spec.mjs:41:27 › fiche de crise fr
+  ✓  17 [iphone] › tools/controle-securite/photos.spec.mjs:41:27 › fiche de crise dr (9.7s)
+  -  28 [android] › tools/controle-securite/photos.spec.mjs:41:27 › repas dr
+  -  29 [android] › tools/controle-securite/photos.spec.mjs:41:27 › repas moins animations dr
+  -  30 [android] › tools/controle-securite/photos.spec.mjs:41:27 › consignes dr
+  -  31 [android] › tools/controle-securite/photos.spec.mjs:41:27 › consigne double sans internet dr
+  -  32 [android] › tools/controle-securite/photos.spec.mjs:41:27 › toilettes dr
+  -  33 [android] › tools/controle-securite/photos.spec.mjs:41:27 › bonjour dr
+  -  34 [android] › tools/controle-securite/photos.spec.mjs:41:27 › adulte dr
+  -  35 [android] › tools/controle-securite/photos.spec.mjs:41:27 › fiche de crise dr
+  ✓  27 [android] › tools/controle-securite/photos.spec.mjs:115:3 › F.3 fr (16.1s)
+  ✓  36 [android] › tools/controle-securite/photos.spec.mjs:115:3 › F.3 dr (16.5s)
+
+  18 skipped
+  18 passed (2.3m)
+
+Running 18 tests using 2 workers
+
+  -   1 [android] › tools/controle-securite/photos.spec.mjs:41:27 › repas moins animations fr
+  -   2 [android] › tools/controle-securite/photos.spec.mjs:41:27 › repas fr
+  -   3 [android] › tools/controle-securite/photos.spec.mjs:41:27 › consignes fr
+  -   4 [android] › tools/controle-securite/photos.spec.mjs:41:27 › consigne double sans internet fr
+  -   5 [android] › tools/controle-securite/photos.spec.mjs:41:27 › toilettes fr
+  -   6 [android] › tools/controle-securite/photos.spec.mjs:41:27 › bonjour fr
+  -   7 [android] › tools/controle-securite/photos.spec.mjs:41:27 › adulte fr
+  -   8 [android] › tools/controle-securite/photos.spec.mjs:41:27 › fiche de crise fr
+  -  10 [android] › tools/controle-securite/photos.spec.mjs:41:27 › repas dr
+  -  11 [android] › tools/controle-securite/photos.spec.mjs:41:27 › repas moins animations dr
+  -  12 [android] › tools/controle-securite/photos.spec.mjs:41:27 › consignes dr
+  -  13 [android] › tools/controle-securite/photos.spec.mjs:41:27 › consigne double sans internet dr
+  -  14 [android] › tools/controle-securite/photos.spec.mjs:41:27 › toilettes dr
+  -  15 [android] › tools/controle-securite/photos.spec.mjs:41:27 › bonjour dr
+  -  16 [android] › tools/controle-securite/photos.spec.mjs:41:27 › adulte dr
+  -  17 [android] › tools/controle-securite/photos.spec.mjs:41:27 › fiche de crise dr
+  ✓   9 [android] › tools/controle-securite/photos.spec.mjs:115:3 › F.3 fr (16.4s)
+  ✓  18 [android] › tools/controle-securite/photos.spec.mjs:115:3 › F.3 dr (16.4s)
+
+  16 skipped
+  2 passed (18.5s)
