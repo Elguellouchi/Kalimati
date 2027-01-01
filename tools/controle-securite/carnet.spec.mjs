@@ -48,7 +48,7 @@ for (const [l, reglages] of LANGUES) {
   // 01/01/2027 : les quatre consignes neuves. Ce que l'écran écrit, le son demandé, et aucune voix du téléphone.
   un('consignes neuves', async (page, info) => {
     const sons = []; page.on('request', (r) => { const m = r.url().match(/voix\/([a-z]+\/[^?]+\.mp3)/); if (m) sons.push(m[1]); });
-    await page.addInitScript(() => { globalThis.__telephone = []; const s = globalThis.speechSynthesis; if (s) { const vrai = s.speak.bind(s); s.speak = (u) => { globalThis.__telephone.push(u.text); return vrai(u); }; } });
+    await page.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'onLine', { configurable: true, get: () => !globalThis.__coupe }); globalThis.__telephone = []; const s = globalThis.speechSynthesis; if (s) { const vrai = s.speak.bind(s); s.speak = (u) => { globalThis.__telephone.push(u.text); return vrai(u); }; } });
     await page.reload(); await expect(page.locator('.home-grid .tile-talk')).toBeVisible({ timeout: 30_000 }); await page.waitForTimeout(800);
     const jeu = async (id) => {
       await page.evaluate(async (g) => (await import('/modules/widgets.js')).markGameDemoSeen(g, { persist: false }), id).catch(() => {});
@@ -63,7 +63,7 @@ for (const [l, reglages] of LANGUES) {
     for (const [i, id] of (numeros.includes('cmd51') ? ['cmd51', 'cmd52', 'cmd53'] : ['cmd32']).entries()) {
       await liste.selectOption(id); await relever(`C.1 ${id}`, (await page.locator('.exercise-body .adult-text').first().textContent()).trim()); await photo(page, info, `${106 + i}-C1-${id}`);
     }
-    await jeu('C.3'); await page.locator('.exercise-body .seg button').nth(1).click(); await page.waitForTimeout(400);
+    await jeu('C.3'); noter(info, `C.3 avec internet, onglet « En vrai » : ${await page.locator('.exercise-body .seg button').count() ? 'là' : 'absent'}`); await page.evaluate(() => { globalThis.__coupe = true; }); await jeu('C.3'); await page.locator('.exercise-body .seg button').nth(1).click(); await page.waitForTimeout(400);
     const deux = page.locator('.exercise-body select').first(); const n = await deux.locator('option').count(); noter(info, `C.3, ${n} consignes : ${(await deux.locator('option').allTextContents()).join(' | ')}`);
     await deux.selectOption({ index: n - 1 }); sons.length = 0; await page.locator('.exercise-body .row.center button.primary').first().click(); await relever('C.3 la dernière', (await deux.locator('option').nth(n - 1).textContent()).trim()); await photo(page, info, '109-C3-en-vrai');
   });
