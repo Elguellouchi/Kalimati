@@ -3,13 +3,16 @@
 //   dans aucun fichier. Ici : une seule écriture (date ET contenu, ensemble) et une seule lecture. La règle est dans backup-reminder.js.
 //   Aucune phrase ne dit « tout est sauvegardé » : la voix de l'enfant, le cahier de vie et les voix amazighes ne vont jamais dans le fichier.
 // Dépendances : db.js, backup-reminder.js, donnees-famille.js, idb-crypto.js, scenes.js, messages-adultes.js, intl-format.js, section-i18n.js, error-log.js.
-// API exportée : lireEtat, noterSauvegarde, remettreAPlusTard, rappelDuMoment, phraseManque, phraseAccueil, phraseBarre, phrasePastille, phraseProgres, phraseDuree, phraseRappel.
-// État partagé : les réglages « lastBackupAt », « lastBackupContent » et « backupMediaLaterAt » du téléphone (jamais dans une sauvegarde).
-//   L'événement « kalimati-sauvegarde-faite » prévient les écrans déjà ouverts.
+// 01/01/2027 (« copie claire ») : une sauvegarde commencée et pas finie se garde aussi (« backupPending »), avec le geste qui reste. Avant, fermer
+//   la feuille de partage ou partir avant « Je l'ai trouvé » laissait l'ancienne date, sans un mot. La date notée est celle où le fichier a été
+//   FABRIQUÉ : ce que la famille ajoute ensuite n'est pas dedans.
+// API exportée : lireEtat, noterSauvegarde, noterCommencee, oublierCommencee, mediasDeLaFamille, aRefaire, remettreAPlusTard, rappelDuMoment, quand, phraseManque, phraseAccueil, phraseBarre, phrasePastille, phraseProgres, phraseDuree, phraseRappel.
+// État partagé : les réglages « lastBackupAt », « lastBackupContent », « backupMediaLaterAt » et « backupPending » du téléphone (jamais dans une sauvegarde).
+//   Les événements « kalimati-sauvegarde-faite » et « kalimati-sauvegarde-commencee » préviennent les écrans déjà ouverts.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (backup_own_media_read_failed).
-// Tests : tools/test-lot-1-sauvegarde.mjs.
+// Tests : tools/test-lot-1-sauvegarde.mjs, tools/test-copie-claire.mjs.
 import * as db from '../db.js';
-import { etatSauvegarde, rappelNecessaire } from './backup-reminder.js';
+import { encoreEnAttente, etatSauvegarde, rappelNecessaire } from './backup-reminder.js';
 import { EXPORTED_SETTINGS, contientFichier } from './donnees-famille.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { isBlobLike, isEnvelope, sensitiveValues } from './idb-crypto.js';
@@ -42,60 +45,83 @@ const ceQuiManque = () => {
 
 // ---------- Lire et écrire ----------
 export async function lireEtat(now = Date.now()) {
-  const [at, contenu, plusTardAt] = await db.getSettings(['lastBackupAt', 'lastBackupContent', 'backupMediaLaterAt']);
+  const [at, contenu, plusTardAt, commencee] = await db.getSettings(['lastBackupAt', 'lastBackupContent', 'backupMediaLaterAt', 'backupPending']);
   const etat = etatSauvegarde({ at, contenu, now });
-  if (etat.etat !== 'sans') return { ...etat, plusTardAt };
+  const enAttente = encoreEnAttente(commencee, now);
+  if (etat.etat !== 'sans') return { ...etat, plusTardAt, enAttente };
   // Lecture ratée : on dit ce que le fichier n'a pas. Jamais « tout va bien ».
   const manque = await ceQuiManque().catch(() => { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'backup_own_media_read_failed', { module: 'modules/etat-sauvegarde.js', sev: 'warn' }); return 'medias'; });
-  return { ...etatSauvegarde({ at, contenu, manque, now }), plusTardAt };
+  return { ...etatSauvegarde({ at, contenu, manque, now }), plusTardAt, enAttente };
 }
+// Cette famille a-t-elle des photos ou des voix à elle ? Une lecture ratée répond oui : on pose la question, on ne choisit pas pour elle.
+export const mediasDeLaFamille = () => ceQuiManque().then((manque) => manque === 'medias', () => true);
+// Écrit plus fort : en retard, sans les photos, ou pas finie.
+export const aRefaire = (etat) => Boolean(!etat || etat.late || etat.etat === 'sans' || etat.enAttente);
 
 // Appelé quand le fichier est vraiment gardé (« Je l'ai trouvé », ou envoyé). La date et le contenu partent dans la même écriture : l'un sans
-// l'autre rassurerait à tort. Des photos illisibles, absentes du fichier : on ne dit rien du contenu.
-export async function noterSauvegarde({ medias, illisibles = 0 }, now = Date.now()) {
-  const avant = await db.getSetting('lastBackupContent').catch(() => null);
+// l'autre rassurerait à tort. Des photos illisibles, absentes du fichier : on ne dit rien du contenu. `at` : quand le fichier a été fabriqué.
+export async function noterSauvegarde({ medias, illisibles = 0 }, at = Date.now()) {
+  const [dateAvant, avant, commencee] = await db.getSettings(['lastBackupAt', 'lastBackupContent', 'backupPending']).catch(() => []);
   const complet = Boolean(medias) && !illisibles;
-  await db.setSettings({ lastBackupAt: now, lastBackupContent: { at: now, medias: medias && illisibles ? null : Boolean(medias), mediasAt: complet ? now : Number(avant?.mediasAt) || null } });
+  const ecrire = { backupPending: Number(commencee?.at) > at ? commencee : null }; // une autre, commencée depuis, reste à finir
+  const ancienne = Number(dateAvant) > at && Number(dateAvant) <= Date.now(); // trouvée après une plus récente : la date ne recule pas
+  const mediasAt = Math.max(complet ? at : 0, Number(avant?.mediasAt) || 0) || null;
+  if (ancienne) { if (avant && typeof avant === 'object') ecrire.lastBackupContent = { ...avant, mediasAt }; }
+  else Object.assign(ecrire, { lastBackupAt: at, lastBackupContent: { at, medias: medias && illisibles ? null : Boolean(medias), mediasAt: complet ? at : Number(avant?.mediasAt) || null } });
+  await db.setSettings(ecrire);
   document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-faite'));
 }
+// Le fichier est fabriqué (« prete »), ou donné au téléphone (« donnee »), mais l'adulte n'a pas fini. Jamais un prénom ni un mot de passe ici.
+const prevenir = () => document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-commencee'));
+export async function noterCommencee({ at, nom, etape, medias = false, illisibles = 0, motDePasse = false, journal = false, chiffree = false, application = false }) {
+  await db.setSetting('backupPending', { at, nom, etape, medias: Boolean(medias), illisibles, motDePasse: Boolean(motDePasse), journal: Boolean(journal), chiffree: Boolean(chiffree), application: Boolean(application) });
+  prevenir();
+}
+export async function oublierCommencee() { await db.setSetting('backupPending', null); prevenir(); }
 export const remettreAPlusTard = (now = Date.now()) => db.setSetting('backupMediaLaterAt', now);
-export const rappelDuMoment = (etat, parent, now = Date.now()) => rappelNecessaire(etat, { parent, plusTardAt: etat.plusTardAt, now });
+export const rappelDuMoment = (etat, parent, now = Date.now()) => (parent && etat.enAttente ? 'attente' : rappelNecessaire(etat, { parent, plusTardAt: etat.plusTardAt, now }));
 
 // ---------- Les phrases ----------
 // « يومان », « 3 أيام », « 15 يوما », « 100 يوم » : l'arabe change de mot avec le nombre. Une seule règle, pour toutes les phrases d'ici.
 const forme = (jours) => { const reste = jours % 100; return reste >= 3 && reste <= 10 ? '_peu' : reste < 3 ? '_cent' : ''; };
 const nombre = (jours) => ({ n: formatNumber(jours, getActiveLang()) });
-const quand = (jours) => (jours < 3 ? msg(`sauv_jour_${Math.max(0, jours)}`) : msg(`sauv_jours${forme(jours)}`, nombre(jours)));
+export const quand = (jours) => (jours < 3 ? msg(`sauv_jour_${Math.max(0, jours)}`) : msg(`sauv_jours${forme(jours)}`, nombre(jours)));
 const quandCompte = (jours) => (jours === 1 ? msg('sauv_jour_1_compte') : quand(jours)); // le français garde « il y a 1 jour »
+const dit = (etat) => etat.jours ?? etat.days; // le jour du calendrier (backup-reminder.js)
+const mediasDit = (etat) => etat.mediasJours ?? etat.mediasDays;
 const court = (phrase) => phrase.replace(/ jours?$/, ' j'); // le français seul : la pastille est étroite
 export const phraseDuree = (jours) => (jours < 3 ? msg(`sauv_duree_${Math.max(1, jours)}`) : msg(`sauv_durees${forme(jours)}`, nombre(jours)));
 export const phraseManque = (etat) => {
   if (etat.manque === 'fiche') return msg('sauv_sans_fiche');
-  return etat.mediasDays === null ? msg('sauv_sans') : msg('sauv_medias_vieux', { quand: quand(etat.mediasDays) });
+  return etat.mediasDays === null ? msg('sauv_sans') : msg('sauv_medias_vieux', { quand: quand(mediasDit(etat)) });
 };
 
 // L'accueil de l'adulte : une ligne.
 export function phraseAccueil(etat) {
+  if (etat.enAttente) return msg('copie_commencee');
   if (etat.etat === 'jamais') return 'Jamais sauvegardé · pensez à sauvegarder';
   if (etat.etat === 'sans' && !etat.late) return phraseManque(etat);
-  return etat.days === 0 ? 'Sauvegardé aujourd’hui' : msg('sauv_accueil_date', { quand: quandCompte(etat.days) });
+  return dit(etat) === 0 ? 'Sauvegardé aujourd’hui' : msg('sauv_accueil_date', { quand: quandCompte(dit(etat)) });
 }
 
 // Réglages parent : la place est là pour dire la date, puis ce qui manque. Son en-tête recopie la même phrase (parent-hub.js).
 export function phraseBarre(etat) {
+  // L'ancienne date, et pourquoi elle n'a pas changé.
+  if (etat.enAttente) return `⚠️ ${etat.etat === 'jamais' ? '' : `${msg('sauv_barre_date', { quand: quandCompte(dit(etat)) })} `}${msg('copie_commencee')}`;
   if (etat.etat === 'jamais') return '⚠️ Jamais sauvegardé sur ce téléphone.';
   const signe = etat.late || etat.etat === 'sans' ? '⚠️' : '✅';
-  if (etat.etat === 'sans' && etat.manque === 'fiche') return `${signe} ${msg('sauv_barre_sans_fiche', { quand: quand(etat.days) })}`;
-  if (etat.etat === 'sans' && etat.mediasDays === null) return `${signe} ${msg('sauv_barre_sans', { quand: quand(etat.days) })}`;
-  if (etat.mediasDays !== null && etat.mediasDays > etat.days) return `${signe} ${msg('sauv_barre_medias', { quand: quand(etat.days), medias: quand(etat.mediasDays) })}`;
-  return etat.days === 0 ? '✅ Sauvegardé aujourd’hui.' : `${signe} ${msg('sauv_barre_date', { quand: quandCompte(etat.days) })}`;
+  if (etat.etat === 'sans' && etat.manque === 'fiche') return `${signe} ${msg('sauv_barre_sans_fiche', { quand: quand(dit(etat)) })}`;
+  if (etat.etat === 'sans' && etat.mediasDays === null) return `${signe} ${msg('sauv_barre_sans', { quand: quand(dit(etat)) })}`;
+  if (etat.mediasDays !== null && mediasDit(etat) > dit(etat)) return `${signe} ${msg('sauv_barre_medias', { quand: quand(dit(etat)), medias: quand(mediasDit(etat)) })}`;
+  return dit(etat) === 0 ? '✅ Sauvegardé aujourd’hui.' : `${signe} ${msg('sauv_barre_date', { quand: quandCompte(dit(etat)) })}`;
 }
 
 // La pastille du haut : trois mots, elle passe à la ligne à 320 points.
 export function phrasePastille(etat) {
+  if (etat.enAttente) return msg('copie_pastille');
   if (etat.etat === 'jamais') return 'Sauvegarde · jamais';
   if (etat.etat === 'sans' && !etat.late) return msg('sauv_pastille');
-  return etat.days === 0 ? 'Sauvegarde · aujourd’hui' : msg('sauv_pastille_date', { quand: court(quandCompte(etat.days)) });
+  return dit(etat) === 0 ? 'Sauvegarde · aujourd’hui' : msg('sauv_pastille_date', { quand: court(quandCompte(dit(etat))) });
 }
 
 // Le rappel des 14 jours.
@@ -103,6 +129,7 @@ export const phraseRappel = (jours) => (jours === null ? 'Jamais sauvegardé sur
 
 // Progrès : la ligne sous le nombre de jours.
 export function phraseProgres(etat) {
+  if (etat.enAttente) return msg('copie_progres');
   if (etat.etat === 'jamais') return 'Sauvegarde à faire';
   if (etat.late) return 'À refaire bientôt';
   if (etat.etat !== 'sans') return 'Sauvegarde récente';

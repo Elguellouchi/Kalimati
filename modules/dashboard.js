@@ -31,7 +31,7 @@ import { getAtecHistory, atecSummaryCard, atecScreen } from './atec.js';
 import { parentBetaSettingsBox } from './admin-files.js';
 import { getDarijaScript } from './languages.js';
 import { deliverBackup } from '../backup.js';
-import { lireEtat, phraseDuree, phraseProgres } from './etat-sauvegarde.js'; // Lot 1 (1.h)
+import { aRefaire, lireEtat, phraseDuree, phraseProgres } from './etat-sauvegarde.js'; // Lot 1 (1.h)
 import { getStoragePersistedStatus, requestPersistentStorage } from './storage-persist.js';
 import { networkModeBox } from './team-mode.js';
 import { studyModeBox } from './study-mode.js';
@@ -444,11 +444,11 @@ function pgKpi(label, value, sub, tone = '') {
 
 // Lot 1 (1.h) : même règle que l'accueil et le rappel (backup-reminder.js). La case suit une sauvegarde faite plus bas, sur la même page.
 function kpiSauvegarde(etat) {
-  const jours = etat?.days ?? null;
+  const jours = etat?.jours ?? etat?.days ?? null; // le jour du calendrier, comme partout
   return pgKpi('Sauvegarde', jours === null ? 'Jamais' : jours === 0 ? 'Aujourd’hui' : phraseDuree(jours),
-    phraseProgres(etat || { etat: 'jamais' }), `sauvegarde${!etat || etat.late || etat.etat === 'sans' ? ' due' : ''}`);
+    phraseProgres(etat || { etat: 'jamais' }), `sauvegarde${aRefaire(etat) ? ' due' : ''}`);
 }
-document.addEventListener('kalimati-sauvegarde-faite', () => {
+for (const nouvelle of ['kalimati-sauvegarde-faite', 'kalimati-sauvegarde-commencee']) document.addEventListener(nouvelle, () => {
   if (document.querySelector('.pg-kpi.sauvegarde')) lireEtat().then((etat) => document.querySelector('.pg-kpi.sauvegarde')?.replaceWith(kpiSauvegarde(etat))).catch(() => {});
 });
 

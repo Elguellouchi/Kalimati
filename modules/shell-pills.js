@@ -3,11 +3,13 @@
 //   - la pilule « Sauvegarde · il y a N j » (mode parent) ouvre directement la section sauvegarde ;
 //   - la pilule « Hors-ligne · tout fonctionne » et le bandeau X01 disent l'état du réseau, sans rouge ni son ;
 //   - le bandeau X07 propose « Plus tard » ou « Redémarrer maintenant » quand une version attend.
-// Dépendances : error-log.js, etat-sauvegarde.js, languages.js, lot-l-i18n.js. État partagé : aucun. Tests : e2e critical-flows, tools/test-lot-al-a08.mjs.
+// Dépendances : error-log.js, etat-sauvegarde.js, languages.js, lot-l-i18n.js, messages-adultes.js, util.js. État partagé : aucun. Tests : e2e critical-flows, tools/test-lot-al-a08.mjs.
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { phrasePastille } from './etat-sauvegarde.js'; // Lot 1 (1.h)
 import { formatDarijaText } from './languages.js';
 import { lotLText } from './lot-l-i18n.js';
+import { msg } from './messages-adultes.js';
+import { mettreEnVue } from './util.js';
 
 // Texte court de la pilule, à partir de l'état déjà lu par showBackupAge() (app.js).
 export function paintBackupPill(etat, parent) {
@@ -15,6 +17,8 @@ export function paintBackupPill(etat, parent) {
   const label = document.getElementById('backup-pill-label');
   if (pill) pill.hidden = !parent;
   if (label) label.textContent = phrasePastille(etat);
+  const explique = document.getElementById('backup-explique'); // sous la date, dans les Réglages parent : pourquoi elle est vieille (01/01/2027)
+  if (explique) explique.textContent = msg('copie_explique');
 }
 
 // X09 : le bouton calme suit la langue choisie, comme le bouton toilettes. Lot AL (A08-53) : les onze langues.
@@ -33,6 +37,8 @@ export function setupShellPills() {
       const exportBtn = document.getElementById('export');
       const section = exportBtn && exportBtn.closest('details');
       if (section && !section.open) section.querySelector('summary')?.click();
+      const panneau = document.getElementById('backup-panel'); // une sauvegarde pas finie : le geste qui reste d'abord
+      if (panneau && !panneau.hidden) { mettreEnVue(panneau); return; }
       if (exportBtn) { exportBtn.scrollIntoView({ block: 'center' }); exportBtn.focus({ preventScroll: true }); }
     };
   }

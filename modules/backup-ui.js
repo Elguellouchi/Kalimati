@@ -1,25 +1,25 @@
 // Fichier : modules/backup-ui.js
 // Rôle : panneau adulte — sauvegarde, restauration, mot de passe, langue, taille des cartes, mode secours.
-// Dépendances : backup.js, deux-touchers.js, restauration.js, donnees-famille.js, db.js, languages.js, rewards-kids.js, child-profiles.js, nom-fichier.js, db-fallback.js,
+// Dépendances : backup.js, etapes-copie.js, deux-touchers.js, restauration.js, donnees-famille.js, db.js, languages.js, rewards-kids.js, child-profiles.js, nom-fichier.js, db-fallback.js,
 //   grid-layout.js, error-log.js ; admin-files.js, dashboard.js et local-encryption.js à la demande.
 // API exportée : createBackupUi, collectBackup, backupNotes.
 // État partagé : state.parent, state.cards, state.strip (via l'objet app).
-// Journal : LOG_TYPES.JS_RUNTIME (backup_build_failed, backup_save_failed, cols_save_failed, relayout_save_failed…).
-// Tests : tools/test-backup-crypto.mjs, tools/test-lot-al-a02.mjs, tools/e2e/lot3-lexique.spec.mjs.
+// Journal : LOG_TYPES.JS_RUNTIME (backup_build_failed, backup_save_failed, backup_date_failed, backup_pending_save_failed, backup_pending_clear_failed, cols_save_failed, relayout_save_failed…).
+// Tests : tools/test-copie-claire.mjs, tools/test-backup-crypto.mjs, tools/test-lot-al-a02.mjs, tools/e2e/lot3-lexique.spec.mjs.
 // Code déplacé depuis app.js (v10.42, Lot 4.1). Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
 import * as db from '../db.js';
-import { BACKUP_PASSWORD_MIN, buildBackupFile, deliverBackup, encryptBackupFile } from '../backup.js';
+import { BACKUP_PASSWORD_MIN, buildBackupFile, deliverBackup, encryptBackupFile, partageProuve } from '../backup.js';
 import { flushUtteranceLogs } from './utterance-log.js';
 import { speak, unlockAudio } from '../speech.js';
 import { assignPositions, relayout } from './grid-layout.js';
 import { LANGS, getLocalNumbers, htmlDirFor, htmlLangFor, isAmazighLang, langInfo, setLocalNumbers, spokenUi } from './languages.js';
 import { backupReminderElement } from './backup-reminder.js';
-import { lireEtat, noterSauvegarde, phraseManque, phraseRappel, rappelDuMoment, remettreAPlusTard } from './etat-sauvegarde.js'; // Lot 1 (1.h)
+import { lireEtat, mediasDeLaFamille, noterCommencee, noterSauvegarde, oublierCommencee, phraseManque, phraseRappel, rappelDuMoment, remettreAPlusTard } from './etat-sauvegarde.js'; // Lot 1 (1.h)
+import { etapeDateRatee, etapeDite, etapeFinie, etapeGarder, etapePhotos, etapeReprise, etapeTrouver } from './etapes-copie.js'; // 01/01/2027
 import { activeChildId } from './child-profiles.js';
 import { noteRepere, repereEnfant } from './nom-fichier.js'; // 11.07 (réponse 71)
 import { fallbackBannerElement, getFallbackCards, isFallbackMode, rememberDisplay, rememberedDisplay, watchReturn } from './db-fallback.js';
 import { exportedKeys } from './donnees-famille.js';
-import { boutonsTrouve, lignesDonne } from './fichier-donne.js'; // Lot 1 (1.f)
 import { msg } from './messages-adultes.js';
 import { proposerRestauration } from './restauration.js';
 import { rewardsForBackup } from './rewards-kids.js';
@@ -98,7 +98,10 @@ export function createBackupUi(app) {
     }
   }
   // Lot 1 (1.h) : les photos et les voix de la famille ne sont dans aucun fichier récent. Un geste les ajoute ; « Plus tard » laisse une semaine.
-  let sauver = null; // posé par setupExport
+  let sauver = null; // posés par setupExport, comme les trois suivants
+  let versLaFin = null;
+  let reprendre = null;
+  let repeindrePanneau = null;
   function rappelMedias(phrase) {
     const geste = (texte, faire) => h('button', { type: 'button', class: 'hub-reminder-btn', onclick: faire }, texte);
     const bandeau = h('div', { class: 'hub-reminder rappel-medias', id: 'backup-reminder', role: 'status' }, svgNode(uiIcon('alert-triangle', 18)),
@@ -108,6 +111,10 @@ export function createBackupUi(app) {
         geste(msg('sauv_plus_tard'), () => { bandeau.remove(); remettreAPlusTard().catch(() => failed('backup_later_save_failed')); })));
     return bandeau;
   }
+  // 01/01/2027 : une sauvegarde commencée, pas finie. Un seul geste : y revenir. Elle s'annule là-bas.
+  const rappelAttente = () => h('div', { class: 'hub-reminder rappel-medias', id: 'backup-reminder', role: 'status' }, svgNode(uiIcon('alert-triangle', 18)),
+    h('span', { class: 'rappel-texte' }, msg('copie_commencee')),
+    h('span', { class: 'rappel-gestes' }, h('button', { type: 'button', class: 'hub-reminder-btn', onclick: () => versLaFin?.() }, msg('copie_finir'))));
   // L1-03 : rappel de sauvegarde en mode parent (jamais en mode enfant).
   // Lot I (P02) : même règle d'affichage (14 jours), présentation en bandeau pêche avec une seule action.
   // Le bandeau est distinct de #backup-age et se place en tête du hub, au-dessus des six sections.
@@ -119,11 +126,13 @@ export function createBackupUi(app) {
     const etat = await lireEtat().catch(() => ({ etat: 'jamais', days: null, late: true }));
     const quoi = rappelDuMoment(etat, state.parent);
     document.getElementById('backup-reminder')?.remove(); // deux lectures à la fois : un seul bandeau
+    if (!state.parent) return; // le cadenas s'est refermé pendant la lecture
+    reprendre?.(etat.enAttente);
     if (!quoi) return;
-    const reminder = quoi === 'medias' ? rappelMedias(phraseManque(etat)) : backupReminderElement({
+    const reminder = quoi === 'attente' ? rappelAttente() : quoi === 'medias' ? rappelMedias(phraseManque(etat)) : backupReminderElement({
       days: etat.days,
       parent: true,
-      phrase: phraseRappel(etat.days), // Lot 1 (1.h) : la même date, écrite pareil qu'aux autres endroits
+      phrase: phraseRappel(etat.jours ?? etat.days), // Lot 1 (1.h) : la même date, écrite pareil qu'aux autres endroits
       onBackup: () => exportBtn.click(),
     });
     if (quoi === 'date') dressReminder(reminder);
@@ -220,6 +229,7 @@ export function createBackupUi(app) {
     if (isAmazighLang(state.lang)) autoInstallAmazighVoicePack(state.lang);
     // v10.5.2 : l'écran change tout de suite ; l'enregistrement suit (avant, une écriture bloquée sur iPhone empêchait le changement).
     renderAll();
+    repeindrePanneau?.();
     rememberDisplay({ lang: state.lang, cols: state.cols }); // Lot AL (A02-26)
     await db.setSetting('lang', state.lang).catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'lang_save_failed', { module: 'backup-ui.js:chooseLang', sev: 'warn' }));
   }
@@ -313,97 +323,158 @@ export function createBackupUi(app) {
   }
 
   // v9.10 : sauvegarde en 2 temps. L'écran reste libre, le bouton montre où on en est, et un message dit clairement le résultat.
+  // 01/01/2027 (« copie claire ») : les étapes sont dessinées par etapes-copie.js. Le ✅ vient seulement à la fin. Tant que ce n'est pas fini, la
+  // fiche « commencée » reste écrite dans le téléphone (etat-sauvegarde.js) : en revenant, l'adulte retrouve ici le geste qui reste.
   function setupExport(journalChoice) {
-    let backupFile = null;
-    let backupEncrypted = false;
-    let backupMedias = false;
-    let backupIllisibles = 0;
     const exportBtn = $('#export');
-    const panel = $('#backup-panel');
-    const showPanel = (lines, withSave = false, suite = null) => {
-      const [first, ...notes] = [lines].flat().filter(Boolean);
-      panel.replaceChildren(h('span', { class: 'backup-msg' }, first), ...notes.map((note) => h('p', { class: 'note' }, note)));
-      if (suite) panel.append(suite);
-      if (withSave) {
-        const save = h('button', { type: 'button', class: 'btn primary', id: 'backup-save' }, '📤 Enregistrer le fichier');
-        const close = h('button', { type: 'button', class: 'btn ghost tiny' }, 'Fermer');
-        save.onclick = () => saveFile(save);
-        close.onclick = () => { backupFile = null; backupEncrypted = false; panel.replaceChildren(); panel.hidden = true; };
-        panel.append(h('div', { class: 'backup-actions' }, save, close));
-      }
-      panel.hidden = false;
+    const panel = sansDoubleToucher($('#backup-panel')); // les boutons changent sous le doigt
+    let copie = null; // la sauvegarde fabriquée et pas finie, tant que la page est ouverte
+    let phase = 'vide'; // 'question', 'vivante', 'chiffree', 'reprise' ou 'dite'
+    let dessin = null;
+    const poser = () => panel.replaceChildren(...dessin().filter(Boolean));
+    const montrer = (nom, morceaux) => { phase = nom; dessin = morceaux; poser(); panel.hidden = false; };
+    const dire = (phrase) => montrer('dite', () => etapeDite(phrase));
+    const cacher = () => { phase = 'vide'; dessin = null; panel.replaceChildren(); panel.hidden = true; };
+    repeindrePanneau = () => { if (dessin && !panel.hidden) poser(); };
+    const ecrireFiche = (etape, plus = {}) => {
+      const { fichier, at, medias, illisibles, motDePasse, journal } = copie;
+      copie.ecriture = noterCommencee({ at, nom: fichier.name, etape, medias, illisibles, motDePasse, journal, ...plus }).catch(() => failed('backup_pending_save_failed'));
     };
-    // Lot AL (A02-41) : des phrases séparées, chacune traduite. Collées, la mise en garde restait en français.
-    const contenu = () => [msg(backupMedias ? 'medias_oui' : 'medias_non'), backupEncrypted ? '⚠️ Fichier chiffré : gardez le mot de passe séparément, sinon il est illisible.' : ''];
-    async function saveFile(save) {
-      if (save) save.disabled = true;
-      let result;
-      try {
-        result = await deliverBackup(backupFile);
-      } catch (error) {
-        failed('backup_save_failed');
-        showPanel(`⚠️ L’enregistrement n’a pas marché. Réessayez. (${reason(error)})`, true);
-        return;
-      }
-      if (result === 'cancelled') { if (save) save.disabled = false; return; }
-      if (result === 'shared') { await noterFaite('✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail).'); return; }
-      // Lot 1 (1.f) : téléchargé, Kalimati ne sait pas où le téléphone a mis le fichier, ni s'il l'a gardé. Rien n'est daté avant « Je l'ai trouvé ».
-      showPanel([...lignesDonne(backupFile.name), ...contenu()], false, boutonsTrouve({ onTrouve: () => noterFaite(msg('donne_fait')), onEncore: () => saveFile(null) }));
-      mettreEnVue(panel);
-    }
-    async function noterFaite(phrase) {
-      backupFile = null;
-      showPanel([phrase, ...contenu()]);
-      // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde.
-      try { await noterSauvegarde({ medias: backupMedias, illisibles: backupIllisibles }); } catch { failed('backup_date_failed'); }
-    }
-    exportBtn.onclick = () => preparer(Boolean($('#backup-media')?.checked));
-    // Depuis le rappel : les photos et les voix y sont, sans toucher à la case. Le panneau s'ouvre et vient sous les yeux.
-    sauver = async (avecMedias) => {
+    // La section, et la barre qui la contient : depuis un rappel ou l'écran « Stockage », la suite se passait derrière.
+    const ouvrirSection = () => {
+      const barre = document.getElementById('pb-toggle');
+      if (barre && barre.getAttribute('aria-expanded') !== 'true') barre.click();
       panel.closest('details')?.setAttribute('open', '');
-      mettreEnVue(exportBtn);
-      await preparer(avecMedias);
+    };
+    const SECOURS = 'Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.';
+
+    exportBtn.onclick = async () => {
+      if (exportBtn.disabled) return;
+      ouvrirSection();
+      if (isFallbackMode()) { dire(SECOURS); return; }
+      if ($('#backup-media')?.checked) { await preparer({ medias: true }); return; }
+      // La case est vide. Si la famille a des photos ou des voix à elle, c'est elle qui choisit, avant que le fichier existe.
+      exportBtn.disabled = true;
+      const question = await mediasDeLaFamille();
+      exportBtn.disabled = false;
+      if (!question) { await preparer({ medias: false }); return; }
+      montrer('question', () => etapePhotos({ onAvec: () => preparer({ medias: true }), onSans: () => preparer({ medias: false }) }));
       mettreEnVue(panel);
     };
-    async function preparer(includeMedia) {
+    // Depuis le rappel, ou l'écran « Stockage » : les photos et les voix y sont, sans toucher à la case. Le panneau s'ouvre et vient sous les yeux.
+    sauver = async (avecMedias) => {
+      ouvrirSection();
+      mettreEnVue(exportBtn);
+      await preparer({ medias: avecMedias });
+    };
+    document.addEventListener('kalimati-sauvegarder', (event) => { if (state.parent) void sauver(Boolean(event.detail?.medias)); });
+    // Le rappel « pas finie », la pastille du haut : ce qui reste à faire vient sous les yeux.
+    versLaFin = () => { ouvrirSection(); mettreEnVue(panel); };
+
+    async function preparer({ medias, motDePasse = Boolean($('#backup-encrypt')?.checked), journal = Boolean(journalChoice?.checked) }) {
       if (exportBtn.disabled) return;
-      if (isFallbackMode()) { showPanel('Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.'); return; }
+      if (isFallbackMode()) { dire(SECOURS); return; }
       exportBtn.disabled = true;
       exportBtn.setAttribute('aria-busy', 'true');
       exportBtn.textContent = '⏳ Préparation… 0 %';
-      backupFile = null;
-      backupEncrypted = false;
+      const [phaseAvant, dessinAvant] = [phase, dessin];
       panel.hidden = true;
       try {
-        // v10.5 : par défaut, la sauvegarde ne contient ni photo ni voix (textes, cartes, journaux, bilans seulement).
-        backupMedias = includeMedia;
         let passphrase = null;
-        if ($('#backup-encrypt')?.checked) {
+        if (motDePasse) {
           exportBtn.textContent = '🔑 Mot de passe…';
           passphrase = await askBackupPassword({ confirm: true });
-          if (!passphrase) return;
+          if (!passphrase) { // rien n'a changé : ce qui était à l'écran revient (une autre sauvegarde à finir, par exemple)
+            if (dessinAvant && phaseAvant !== 'question') montrer(phaseAvant, dessinAvant); else cacher();
+            return;
+          }
           exportBtn.textContent = '⏳ Préparation… 0 %';
         }
-        if (journalChoice?.checked) exportBtn.textContent = '⏳ Lecture du journal…';
-        const options = await collectBackup({ includeMedia, journal: Boolean(journalChoice?.checked) });
-        backupFile = await buildBackupFile(options, (pct) => { exportBtn.textContent = `⏳ Préparation… ${pct} %`; });
+        if (journal) exportBtn.textContent = '⏳ Lecture du journal…';
+        const at = Date.now(); // la date de la sauvegarde : ce que la famille ajoute après cet instant n'est pas dedans
+        const options = await collectBackup({ includeMedia: medias, journal });
+        let fichier = await buildBackupFile(options, (pct) => { exportBtn.textContent = `⏳ Préparation… ${pct} %`; });
         if (passphrase) {
           exportBtn.textContent = '🔒 Chiffrement…';
-          backupFile = await encryptBackupFile(backupFile, passphrase);
-          backupEncrypted = true;
+          fichier = await encryptBackupFile(fichier, passphrase);
         }
-        const size = backupFile.size >= 1048576 ? `${(backupFile.size / 1048576).toFixed(1).replace('.', ',')} Mo` : `${Math.max(1, Math.round(backupFile.size / 1024))} Ko`;
-        showPanel([`✅ Sauvegarde prête (${size}, ${includeMedia ? 'AVEC photos et voix' : 'sans photo ni voix'}${backupEncrypted ? ', chiffrée par mot de passe' : ''}). Touchez « Enregistrer le fichier » pour la garder.`,
-          noteRepere(options.settings?.profile?.name), ...backupNotes(options, backupIllisibles = db.unreadableCount())], true);
+        const illisibles = db.unreadableCount();
+        // Lot AL (A02-41) : des phrases séparées, chacune traduite. Collées, la mise en garde restait en français.
+        const garde = passphrase ? '⚠️ Fichier chiffré : gardez le mot de passe séparément, sinon il est illisible.' : '';
+        copie = { fichier, at, medias, illisibles, motDePasse: Boolean(passphrase), journal, garde, notes: () => [garde, noteRepere(options.settings?.profile?.name), ...backupNotes(options, illisibles)] };
+        ecrireFiche('prete');
+        aGarder();
       } catch (error) {
         failed('backup_build_failed');
-        showPanel(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${reason(error)})`);
+        dire(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${reason(error)})`);
       } finally {
         exportBtn.disabled = false;
         exportBtn.removeAttribute('aria-busy');
         exportBtn.textContent = '💾 Sauvegarder';
+        mettreEnVue(panel);
       }
     }
+
+    function aGarder(avis = () => '') {
+      const { fichier, medias, notes } = copie;
+      montrer('vivante', () => etapeGarder({ fichier, medias, notes: notes(), avis: avis(), id: 'backup-save', onGarder: garder, onAnnuler: annuler }));
+      mettreEnVue(panel);
+    }
+    async function garder() {
+      const celle = copie;
+      if (!celle || celle.enRoute) return;
+      celle.enRoute = true;
+      let result;
+      try {
+        result = await deliverBackup(celle.fichier);
+      } catch (error) {
+        failed('backup_save_failed');
+        if (copie === celle) aGarder(() => `⚠️ L’enregistrement n’a pas marché. Réessayez. (${reason(error)})`);
+        return;
+      } finally { celle.enRoute = false; }
+      if (copie !== celle) return; // annulée, ou refaite, pendant que la feuille était ouverte
+      if (result === 'cancelled') { aGarder(() => msg('copie_annule_partage')); return; }
+      if (result === 'shared' && partageProuve()) { await finir(celle, () => '✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail).'); return; }
+      // Lot 1 (1.f) : téléchargé, Kalimati ne sait pas où le téléphone a mis le fichier, ni s'il l'a gardé. Rien n'est daté avant « Je l'ai trouvé ».
+      const application = result === 'shared';
+      ecrireFiche('donnee', { application });
+      montrer('vivante', () => etapeTrouver({ nom: celle.fichier.name, application, medias: celle.medias, notes: [celle.garde], onTrouve: () => finir(celle), onEncore: garder }));
+      mettreEnVue(panel);
+    }
+    async function finir(fiche, phrase = () => msg('donne_fait')) {
+      if (fiche.finie) return;
+      fiche.finie = true;
+      copie = null;
+      await fiche.ecriture;
+      let datee = true;
+      // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde. Mais il est dit : la vieille date va rester.
+      try { await noterSauvegarde({ medias: fiche.medias, illisibles: fiche.illisibles }, fiche.at); } catch { datee = false; failed('backup_date_failed'); }
+      montrer('dite', () => (datee ? etapeFinie({ phrase: phrase(), medias: fiche.medias, notes: [fiche.garde] }) : etapeDateRatee({ medias: fiche.medias })));
+      mettreEnVue(panel);
+    }
+    async function annuler() {
+      const avant = copie?.ecriture;
+      copie = null;
+      montrer('dite', () => etapeDite(msg('copie_annulee')));
+      await avant;
+      try { await oublierCommencee(); } catch { failed('backup_pending_clear_failed'); }
+      refreshBackupReminder().catch(() => {});
+    }
+
+    // En revenant (cadenas rouvert, page rechargée, sauvegarde chiffrée commencée dans Progrès) : le geste qui reste.
+    async function recommencer(fiche) {
+      if (!fiche.chiffree) { await preparer({ medias: fiche.medias, motDePasse: fiche.motDePasse, journal: fiche.journal }); return; }
+      try {
+        const { exportEncryptedBackup } = await import('./admin-files.js');
+        if (await exportEncryptedBackup({ zone: panel })) { phase = 'chiffree'; dessin = null; }
+      } catch { failed('screen_load_failed'); }
+    }
+    reprendre = (fiche) => {
+      if (['question', 'vivante', 'chiffree'].includes(phase) || exportBtn.disabled) return;
+      if (!fiche) { if (phase === 'reprise') cacher(); return; }
+      montrer('reprise', () => etapeReprise({ fiche, onTrouve: () => finir({ ...fiche, garde: '' }), onRecommencer: () => recommencer(fiche), onAnnuler: annuler }));
+    };
+    document.addEventListener('kalimati-sauvegarde-faite', () => { if (phase === 'chiffree') phase = 'dite'; });
   }
 
   // Lot AL (A02-25, A02-26, A02-38) : en mode secours, la langue et la taille de la famille restent, puis on guette le retour de la base.
@@ -494,6 +565,7 @@ export function createBackupUi(app) {
       if (file) await proposerRestauration(file, { demander: (message) => askBackupPassword({ message }) });
     };
     document.addEventListener('kalimati-sauvegarde-faite', () => { showBackupAge(); refreshBackupReminder().catch(() => {}); }); // simple, ou chiffrée dans Progrès
+    document.addEventListener('kalimati-sauvegarde-commencee', () => { showBackupAge(); }); // le bandeau attend le retour : posé maintenant, il pousserait le bouton sous le doigt
     // Au chargement du panneau adulte : vérifie la date de la dernière sauvegarde.
     refreshBackupReminder().catch(() => {});
     refreshFallbackBanner();

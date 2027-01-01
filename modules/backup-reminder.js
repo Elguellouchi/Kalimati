@@ -1,7 +1,7 @@
 // backup-reminder.js — Lot 1 / Tâche 2 (L1-03) : rappel de sauvegarde, uniquement en mode parent.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : util.js.
-// API exportée : backupAgeDays, backupReminderNeeded, backupReminderElement, BACKUP_REMIND_DAYS, etatSauvegarde, rappelNecessaire, PLUS_TARD_JOURS.
+// API exportée : joursDuCalendrier, backupAgeDays, backupReminderNeeded, backupReminderElement, BACKUP_REMIND_DAYS, etatSauvegarde, encoreEnAttente, rappelNecessaire, PLUS_TARD_JOURS.
 // Lot 1 (1.h) : la seule règle qui dit si une sauvegarde rassure. etat-sauvegarde.js lit le téléphone et écrit les phrases.
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -17,6 +17,11 @@ export function backupAgeDays(lastBackupAt, now = Date.now()) {
   return lastBackupAt ? Math.floor((now - lastBackupAt) / 86400000) : null;
 }
 
+// Le jour DIT à l'adulte suit le calendrier. Compté par tranches de 24 heures, « aujourd'hui » voulait encore dire hier soir : la famille croyait
+// ses photos du matin dans le fichier. La règle des 14 jours, elle, ne change pas.
+const jourDuCalendrier = (ms) => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+export const joursDuCalendrier = (at, now = Date.now()) => (at ? Math.max(0, Math.round((jourDuCalendrier(now) - jourDuCalendrier(at)) / 86400000)) : null);
+
 // Le rappel est nécessaire si l'on n'a jamais sauvegardé ou si la dernière sauvegarde a 14 jours ou plus.
 export function backupReminderNeeded(days) {
   return days === null || days >= BACKUP_REMIND_DAYS;
@@ -30,13 +35,21 @@ export function backupReminderNeeded(days) {
 // `contenu` : { at, medias, mediasAt }, écrit en même temps que la date `at`. S'il ne va pas avec la date, il ne compte pas.
 export function etatSauvegarde({ at, contenu, manque = 'medias', now = Date.now() } = {}) {
   const days = backupAgeDays(at, now);
-  const rendu = { etat: 'jamais', days, late: backupReminderNeeded(days), mediasDays: null, manque: null };
+  const rendu = { etat: 'jamais', days, jours: joursDuCalendrier(at, now), late: backupReminderNeeded(days), mediasDays: null, mediasJours: null, manque: null };
   if (days === null) return rendu;
   if (!contenu || contenu.at !== at || typeof contenu.medias !== 'boolean') return { ...rendu, etat: 'inconnue' };
   const mediasDays = backupAgeDays(contenu.mediasAt, now);
+  const mediasJours = joursDuCalendrier(contenu.mediasAt, now);
   if (contenu.medias || manque === 'rien') return { ...rendu, etat: 'complete' };
-  if (mediasDays !== null && !backupReminderNeeded(mediasDays)) return { ...rendu, etat: 'complete', mediasDays };
-  return { ...rendu, etat: 'sans', mediasDays, manque };
+  if (mediasDays !== null && !backupReminderNeeded(mediasDays)) return { ...rendu, etat: 'complete', mediasDays, mediasJours };
+  return { ...rendu, etat: 'sans', mediasDays, mediasJours, manque };
+}
+
+// 01/01/2027 : une sauvegarde commencée, pas finie. Après 14 jours elle ne compte plus : le rappel des 14 jours demande une sauvegarde neuve.
+export function encoreEnAttente(fiche, now = Date.now()) {
+  const at = Number(fiche?.at) || 0;
+  if (!at || !['prete', 'donnee'].includes(fiche.etape) || backupReminderNeeded(backupAgeDays(at, now))) return null;
+  return { ...fiche, jours: joursDuCalendrier(at, now) };
 }
 
 // « Plus tard » cache seulement le rappel des photos, une semaine. Le rappel des 14 jours passe toujours, et passe devant.

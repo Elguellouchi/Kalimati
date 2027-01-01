@@ -13,7 +13,7 @@
 // Aucune donnée personnelle en dur. Version : v11.18 (lot 1).
 
 import * as db from '../db.js';
-import { buildBackupFile, deliverBackup, encryptBackupFile } from '../backup.js';
+import { buildBackupFile, deliverBackup, encryptBackupFile, partageProuve } from '../backup.js';
 import { backupNotes, collectBackup } from './backup-ui.js';
 import { isFallbackMode } from './db-fallback.js';
 import { dire, proposerRestauration } from './restauration.js';
@@ -31,8 +31,9 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { isStoreApp } from './store-app.js';
 import { jeuxEnPartie, noteDesJeux } from './langues-des-jeux.js';
 import { texteEcran } from './ecran-arabe.js';
-import { noterSauvegarde } from './etat-sauvegarde.js'; // Lot 1 (1.h)
-import { boutonsTrouve, lignesDonne } from './fichier-donne.js'; // Lot 1 (1.f)
+import { noterCommencee, noterSauvegarde, oublierCommencee } from './etat-sauvegarde.js'; // Lot 1 (1.h)
+import { etapeDateRatee, etapeDite, etapeFinie, etapeGarder, etapeTrouver } from './etapes-copie.js'; // 01/01/2027
+import { lignesDonne } from './fichier-donne.js'; // Lot 1 (1.f)
 import { montrerLignes } from './fichier-recu.js';
 import { msg } from './messages-adultes.js'; // Lot 1 (1.a)
 import {
@@ -491,45 +492,59 @@ async function nommerCarteMoi({ name, gender }) {
 // Lot AL (A06-05, A02-36) : même contenu et même chemin que la sauvegarde simple. Avant, cette sauvegarde oubliait les bilans, les histoires,
 // les routines et 25 réglages, et la restauration effaçait toutes les cartes avant d'écrire les nouvelles.
 // `zone` : où dire le résultat. Un fichier téléchargé n'est daté qu'après « Je l'ai trouvé » (lot 1, 1.f).
+// 01/01/2027 : les mêmes étapes que la sauvegarde simple (etapes-copie.js). Fermer la feuille de partage laissait la vieille date, sans un mot.
+// Rend true si la zone a changé.
 export async function exportEncryptedBackup({ zone = h('div', {}) } = {}) {
-  if (isFallbackMode()) { window.alert('Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.'); return; }
+  if (isFallbackMode()) { window.alert('Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.'); return false; }
   try {
     const key = await cleFamille();
     const pass = window.prompt(
       '🔐 Clé de chiffrement AES-256 pour protéger cette sauvegarde PC / Cloud :\n(Conservez cette clé pour pouvoir restaurer le fichier sur un autre appareil)',
       key,
     );
-    if (!pass) return;
+    if (!pass) return false;
+    const at = Date.now(); // ce que la famille ajoute après cet instant n'est pas dans le fichier
     const content = await collectBackup({ includeMedia: true });
     const sealed = await encryptBackupFile(await buildBackupFile(content), pass);
     // 11.07 (réponse 71) : le contenu est chiffré, le nom du fichier ne l'est pas. Les anciens fichiers, avec le prénom, s'ouvrent toujours.
     const file = new File([sealed], `kalimati-dossier-${dateHeure()}${repereEnfant()}.kalimati.enc`, { type: 'application/json' });
     const illisibles = db.unreadableCount();
     const notes = [noteRepere(profile.name), ...backupNotes(content, illisibles)]; // elles disent déjà que les photos et les voix y sont
-    // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde.
-    const dater = () => noterSauvegarde({ medias: true, illisibles })
-      .catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'backup_date_failed', { module: 'modules/admin-files.js', sev: 'warn' }));
+    const note = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/admin-files.js', sev: 'warn' });
+    const montrer = (morceaux) => { zone.replaceChildren(...morceaux.filter(Boolean)); mettreEnVue(zone); }; // avec ses boutons : sur un petit téléphone, « Je l'ai trouvé » passait sous l'écran
+    const commencer = (etape, application = false) => noterCommencee({ at, nom: file.name, etape, medias: true, illisibles, chiffree: true, application }).catch(() => note('backup_pending_save_failed'));
+    // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde. Mais il est dit : la vieille date va rester.
+    const dater = () => noterSauvegarde({ medias: true, illisibles }, at).then(() => true, () => { note('backup_date_failed'); return false; });
+    const finir = async () => montrer(await dater() ? etapeFinie({ phrase: msg('donne_fait'), medias: true }) : etapeDateRatee({ medias: true }));
+    const annuler = async () => {
+      montrer(etapeDite(msg('copie_annulee')));
+      await oublierCommencee().catch(() => note('backup_pending_clear_failed'));
+    };
+    const aGarder = (avis) => montrer(etapeGarder({ fichier: file, medias: true, notes, avis, onGarder: () => donner().catch(rate), onAnnuler: annuler }));
     const donner = async () => {
       const result = await deliverBackup(file);
-      if (result === 'cancelled') return;
-      if (result === 'shared') {
-        await dater();
+      if (result === 'cancelled') { aGarder(msg('copie_annule_partage')); return; }
+      if (result === 'shared' && partageProuve()) {
+        if (!await dater()) { montrer(etapeDateRatee({ medias: true })); return; }
         zone.replaceChildren();
         window.alert(dire(['✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail).', ...notes]));
         return;
       }
-      montrerLignes(zone, [...lignesDonne(file.name), ...notes]);
-      zone.append(boutonsTrouve({ onTrouve: async () => { await dater(); montrerLignes(zone, [msg('donne_fait')]); }, onEncore: () => donner().catch(rate) }));
-      mettreEnVue(zone); // avec ses boutons : sur un petit téléphone, « Je l'ai trouvé » passait sous l'écran
+      const application = result === 'shared'; // Android : une application s'est ouverte, rien ne dit que le fichier y est
+      await commencer('donnee', application);
+      montrer(etapeTrouver({ nom: file.name, application, medias: true, notes, onTrouve: finir, onEncore: () => donner().catch(rate) }));
     };
     const rate = (err) => {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'encrypted_backup_failed', { module: 'modules/admin-files.js', sev: 'error' });
-      window.alert(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${err?.message || 'erreur inconnue'})`);
+      aGarder(`⚠️ L’enregistrement n’a pas marché. Réessayez. (${err?.message || 'erreur inconnue'})`);
     };
-    await donner();
+    await commencer('prete');
+    await donner().catch(rate);
+    return true;
   } catch (err) {
     logDiagnostic(LOG_TYPES.JS_RUNTIME, 'encrypted_backup_failed', { module: 'modules/admin-files.js', sev: 'error' });
     window.alert(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${err?.message || 'erreur inconnue'})`);
+    return false;
   }
 }
 

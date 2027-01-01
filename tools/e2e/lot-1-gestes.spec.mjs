@@ -109,7 +109,7 @@ test('Lot 1 k — un double toucher sur « ＋ Noter » n’écrit rien ; un vra
   await plus.click(); await page.waitForTimeout(650); await fenetre.locator('[data-tag]').first().click(); await expect.poll(() => notes(page), 'un vrai choix écrit sa note du premier coup').toBe(1);
 });
 
-test('Lot 1 k bis — « Enregistrer le fichier » touché deux fois ne dit pas « je l’ai trouvé » à la place du parent', async ({ page, browserName }) => {
+test('Lot 1 k bis — « Télécharger le fichier » touché deux fois ne dit pas « je l’ai trouvé » à la place du parent', async ({ page, browserName }) => {
   await openTalkGrid(page); await unlockParent(page); await replier(page, false); await page.locator('#export').click(); const bouton = page.locator('#backup-save'); await expect(bouton).toBeVisible(); await bouton.scrollIntoViewIfNeeded(); await page.waitForTimeout(700);
   const attente = page.waitForEvent('download'); await deuxFois(page, await milieu(bouton), 180); await attente; await page.waitForTimeout(400);
   await expect(page.locator('#backup-panel').getByRole('button', { name: 'Je l’ai trouvé' }), browserName).toBeVisible();

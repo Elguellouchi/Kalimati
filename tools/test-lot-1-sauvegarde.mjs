@@ -9,7 +9,9 @@ const vrai = (ok, message) => { controles += 1; if (!ok) erreurs.push(`${enCours
 const egal = (a, b, message) => vrai(JSON.stringify(a) === JSON.stringify(b), `${message} : « ${JSON.stringify(a)} » au lieu de « ${JSON.stringify(b)} »`);
 const M = (f) => import(`../modules/${f}.js`).catch(() => ({}));
 const partie = async (nom, faire) => { enCours = nom; const avant = erreurs.length; try { await faire(); } catch (e) { erreurs.push(`${nom} : arrêt — ${String(e?.stack || e).split('\n').slice(0, 2).join(' ')}`); } console.log(`${erreurs.length === avant ? '✅' : '❌'} ${nom}`); };
-const JOUR = 86400000; const MAINTENANT = Date.now(); const il = (n) => MAINTENANT - n * JOUR - 60000;
+const JOUR = 86400000; const MAINTENANT = Date.now(); const MINUIT = new Date(MAINTENANT).setHours(0, 0, 0, 0);
+// Une minute avant, sans changer de jour : juste après minuit, « il y a 0 jour » tombait hier.
+const il = (n) => MAINTENANT - n * JOUR - Math.min(60000, MAINTENANT - MINUIT);
 const { etatSauvegarde, rappelNecessaire, PLUS_TARD_JOURS } = await M('backup-reminder');
 
 await partie('la règle : quatre états, et jamais rassurée à tort', async () => {
@@ -150,13 +152,14 @@ await partie('« Plus tard » laisse une semaine, le mode enfant ne voit rien', 
 // ---------- Les deux chemins, du bouton à la phrase ----------
 const trouve = async (dans) => { const b = () => dans().querySelectorAll('button').find((x) => /Je l’ai trouvé/.test(texte(x))); await jusque(b, 3000); b()?.click(); await dodo(200); };
 await partie('« Sauvegarder », case vide puis cochée : la phrase suit, les écrans déjà ouverts aussi', async () => {
-  await poserEtat({ jours: 5, medias: true, mediasJours: 20 }); await tousLesEcrans(); const panneau = () => $('backup-panel'); const enregistrer = () => panneau().querySelectorAll('button').find((b) => /Enregistrer le fichier/.test(texte(b)));
-  $('backup-media').checked = false; $('export').click(); vrai(await jusque(enregistrer, 5000), 'le fichier est prêt'); vrai(/cochez la case des photos et des voix/.test(texte(panneau())), `le panneau dit quelle case cocher (${texte(panneau()).slice(0, 200)})`); vrai(!/exceptionnellement/.test(texte(panneau())), 'sans l’ancien texte');
+  await poserEtat({ jours: 5, medias: true, mediasJours: 20 }); await tousLesEcrans(); const panneau = () => $('backup-panel'); const enregistrer = () => panneau().querySelectorAll('button').find((b) => b.id === 'backup-save');
+  const repondre = async (mot) => { const b = () => panneau().querySelectorAll('button').find((x) => texte(x).startsWith(mot)); vrai(await jusque(b, 3000), `la question des photos est posée (${mot})`); vrai(!enregistrer(), 'aucun fichier avant la réponse'); b()?.click(); }; // 01/01/2027 : la famille a une photo à elle, la case est vide
+  $('backup-media').checked = false; $('export').click(); await repondre('Non'); vrai(await jusque(enregistrer, 5000), 'le fichier est prêt'); vrai(/cochez la case des photos et des voix/.test(texte(panneau())), `le panneau dit quelle case cocher (${texte(panneau()).slice(0, 200)})`); vrai(!/exceptionnellement/.test(texte(panneau())), 'sans l’ancien texte');
   enregistrer()?.click(); await trouve(panneau); vrai(await jusque(() => regle('lastBackupContent')?.medias === false), 'le contenu est noté : sans photos'); egal(regle('lastBackupContent')?.at, regle('lastBackupAt'), 'avec la même date'); await dodo(200);
   vrai(/Photos et voix/.test(texte(vue.querySelectorAll('.pg-kpi').find((n) => /Sauvegarde/.test(texte(n))))), 'Progrès, ouvert dessous, change tout de suite');
   // Depuis le rappel : un geste, les photos y sont, la case ne bouge pas.
   const ajouter = $('backup-reminder')?.querySelectorAll('button').find((b) => /Ajouter et sauvegarder/.test(texte(b))); if (!vrai(ajouter, 'le rappel propose de les ajouter')) return;
-  ajouter.click(); vrai(await jusque(enregistrer, 5000), 'un geste prépare le fichier'); vrai(/AVEC photos et voix/.test(texte(panneau())), 'avec les photos et les voix'); vrai(/Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance/.test(texte(panneau())), 'et l’avertissement est là'); egal(Boolean($('backup-media').checked), false, 'la case reste décochée'); vrai(document.querySelector('.hub-sauvegarde')?.open, 'la section est ouverte');
+  ajouter.click(); vrai(await jusque(enregistrer, 5000), 'un geste prépare le fichier'); vrai(/contient vos photos et vos voix/.test(texte(panneau())), 'avec les photos et les voix'); vrai(/Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance/.test(texte(panneau())), 'et l’avertissement est là'); egal(Boolean($('backup-media').checked), false, 'la case reste décochée'); vrai(document.querySelector('.hub-sauvegarde')?.open, 'la section est ouverte');
   enregistrer()?.click(); await trouve(panneau); vrai(await jusque(() => regle('lastBackupContent')?.medias === true), 'noté : avec les photos'); await jusque(() => !$('backup-reminder'), 1000); vrai(!$('backup-reminder'), 'le rappel disparaît'); egal(texte($('backup-age')), '✅ Sauvegardé aujourd’hui.', 'la barre est à jour');
 });
 await partie('la sauvegarde chiffrée de Progrès écrit la même chose', async () => {

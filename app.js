@@ -42,7 +42,7 @@ import { playableCards, setPlayableCards } from './modules/widgets.js';
 import { startAppUpdateWatch } from './modules/app-update.js';
 import { createCardLoader } from './modules/app-boot.js';
 import { applySavedSettings, readSavedSettings, screenAtRest, textInProgress, watchScreen } from './modules/relecture.js'; // Lot AL (A01-05)
-import { lireEtat, phraseBarre } from './modules/etat-sauvegarde.js'; // Lot 1 (1.h)
+import { aRefaire, lireEtat, phraseBarre } from './modules/etat-sauvegarde.js'; // Lot 1 (1.h)
 import { createTalkTools } from './modules/talk-tools.js';
 import { playCardVideo } from './modules/carte-video.js';
 import { createStripController } from './modules/strip-controller.js';
@@ -303,7 +303,7 @@ async function showBackupAge() {
   if (!span) return;
   const etat = await lireEtat().catch(() => ({ etat: 'jamais', days: null, late: true, mediasDays: null })); // base muette : jamais « c'est fait »
   span.textContent = phraseBarre(etat);
-  span.classList.toggle('late', etat.late || etat.etat === 'sans');
+  span.classList.toggle('late', aRefaire(etat));
   paintBackupPill(etat, state.parent); // Lot I (v10.79) : même état, en trois mots, dans la rangée d'outils
 }
 

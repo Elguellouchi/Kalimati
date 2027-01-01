@@ -1,7 +1,7 @@
 // storage-screen.js — écran « Stockage » (maquette X06).
 // Rôle : montrer l'espace utilisé par type de média et proposer trois gestes de nettoyage.
 // Aucun envoi réseau. Rien ne se supprime sans un second appui de confirmation.
-// Dépendances : db.js, util.js, ui-icons.js, storage-warning.js.
+// Dépendances : db.js, util.js, ui-icons.js, storage-warning.js, messages-adultes.js. « Sauvegarder avant de nettoyer » passe par backup-ui.js (événement « kalimati-sauvegarder »).
 // API exportée : storageScreen(nav, state).
 // État partagé : state.cards (les vidéos retirées disparaissent aussi de l'écran).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (storage_screen_failed, storage_clean_failed).
@@ -11,6 +11,7 @@ import { h } from './util.js';
 import { appIcon } from './ui-icons.js';
 import { collectMediaTotals, formatBytes, isStorageNearlyFull } from './storage-warning.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { msg } from './messages-adultes.js';
 
 const MEDIA_WORDS = { video: 'Vidéos', voice: 'Voix', photo: 'Photos' };
 const OLD_TRIAL_DAYS = 182;
@@ -133,14 +134,11 @@ export function storageScreen(nav, state = {}) {
     const backupRow = row({
       icon: '💾', title: 'Sauvegarder avant de nettoyer', sub: 'Avec les photos, les voix et les vidéos des cartes',
       onPress: () => {
-        // Lot AL (A02-20) : la case des photos et des voix est cochée, sinon les vidéos ne seraient pas dans le fichier.
-        const media = document.getElementById('backup-media');
-        const exportBtn = document.getElementById('export');
-        if (media) media.checked = true;
-        if (exportBtn) {
-          document.getElementById('backup-panel')?.closest('details')?.setAttribute('open', '');
-          exportBtn.click();
-          note.textContent = 'La sauvegarde se prépare. Touchez ensuite « Enregistrer le fichier » dans la barre parent, section Sauvegarde.';
+        // Lot AL (A02-20) : avec les photos, les voix et les vidéos, sinon les vidéos ne seraient pas dans le fichier. Le titre du bouton le dit.
+        // 01/01/2027 : la case des réglages ne reste plus cochée ensuite, et les Réglages parent s'ouvrent : avant, la suite se passait derrière.
+        if (document.getElementById('export')) {
+          note.textContent = msg('copie_stockage');
+          document.dispatchEvent(new CustomEvent('kalimati-sauvegarder', { detail: { medias: true } }));
         } else note.textContent = 'La sauvegarde se trouve dans la barre parent, section Sauvegarde.';
       },
     });

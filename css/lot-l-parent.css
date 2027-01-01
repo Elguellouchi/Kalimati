@@ -57,3 +57,8 @@ body #parent-bar .rappel-medias { flex-wrap: wrap; }
 body #parent-bar .rappel-texte { flex: 1 1 0; min-width: 65%; }
 body #parent-bar .rappel-gestes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex: 1 1 100%; }
 body #parent-bar .rappel-gestes .hub-reminder-btn { margin-inline-start: 0; white-space: normal; padding: 0 14px; border: 1.5px solid currentColor; border-radius: 999px; }
+
+/* 01/01/2027 (« copie claire ») : le détail d'une sauvegarde se déplie, après le bouton. Les deux réponses ont la même largeur : aucune n'est conseillée. */
+.copie-detail > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 14px; font-weight: 700; color: var(--brand); }
+.copie-detail > .note { margin-block: 4px; }
+.backup-panel .backup-actions > .btn, .resultat-sauvegarde .backup-actions > .btn { flex: 1 1 auto; white-space: normal; }

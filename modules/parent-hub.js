@@ -169,10 +169,11 @@ export function setupParentHub() {
     sauvegarde: [
       byId('export'),
       backupState,
+      h('p', { class: 'hub-help', id: 'backup-explique' }), // 01/01/2027 : rempli par shell-pills.js, dans la langue ouverte
+      byId('backup-panel'), // tout près du bouton touché : sous les trois cases, le bouton suivant passait sous l'écran
       labelFor('backup-media'),
       labelFor('backup-encrypt'),
       labelFor('backup-utterance'),
-      byId('backup-panel'),
       labelFor('import'),
       h('p', { class: 'hub-help' }, 'Restaurer AJOUTE la sauvegarde : les cartes déjà sur le téléphone ne sont pas effacées.'),
     ],

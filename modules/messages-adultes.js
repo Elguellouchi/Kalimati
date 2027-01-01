@@ -1,6 +1,6 @@
 // messages-adultes.js — Lot 1 (v11.18), puis 11.19 : les phrases nouvelles des écrans d'adulte, chacune en quatre écritures.
 // Rôle : une seule table pour le français, la darija en lettres latines, la darija en lettres arabes et l'arabe. Le tableau à relire en vient.
-// Dépendances : lot-x-i18n.js, section-i18n.js (langue ouverte), languages.js (écriture de la darija).
+// Dépendances : lot-x-i18n.js, section-i18n.js (langue ouverte), languages.js (écriture de la darija), messages-copie.js.
 // API exportée : MESSAGES_ADULTES, msg.
 // État partagé : aucun. Journal erreurs : par lot-x-i18n.js si une clé manque.
 // Tests : tools/test-lot-1-reparations.mjs.
@@ -8,6 +8,7 @@
 // Darija et arabe : à relire par une personne de la langue. Aucun texte ici n'est montré à l'enfant.
 import { getDarijaScript } from './languages.js';
 import { makeText } from './lot-x-i18n.js';
+import { MESSAGES_COPIE } from './messages-copie.js'; // 01/01/2027 : la sauvegarde, étape par étape
 import { getActiveLang } from './section-i18n.js';
 
 const t = (fr, dr, drAr, ar) => ({ fr, dr, 'dr-ar': drAr, ar });
@@ -213,6 +214,7 @@ export const MESSAGES_ADULTES = {
   voix_en_ar: t('en arabe', 'b l-3arbiya', 'بالعربية', 'بالعربية'),
   voix_en_autre: t('dans cette langue', 'b had l-logha', 'بهاد اللغة', 'بهذه اللغة'),
   voix_termine: t('Terminé', 'Salit', 'ساليت', 'انتهيت'),
+  ...MESSAGES_COPIE,
 };
 
 const texte = makeText(MESSAGES_ADULTES, 'modules/messages-adultes.js');

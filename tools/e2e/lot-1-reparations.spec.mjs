@@ -136,7 +136,8 @@ test('Lot 1 g — les petits défauts qui se voient : retirer un plan, la marche
 test('Lot 1 h — sauvegardé hier sans les photos ni les voix : tous les écrans le disent, à 320 points et de droite à gauche ; un geste les ajoute', async ({ page }) => {
   await page.setViewportSize(PETIT); await openTalkGrid(page);
   const hier = (voix) => page.evaluate(async (avec) => {
-    const db = await import(new URL('db.js', location.href).href); const eau = (await db.getAllCards()).find((c) => c.id === 'c-boire-eau'); const at = Date.now() - 86400000 - 60000;
+    const db = await import(new URL('db.js', location.href).href); const eau = (await db.getAllCards()).find((c) => c.id === 'c-boire-eau'); const ici = Date.now(); const at = ici - 86400000 - Math.min(60000, ici - new Date(ici).setHours(0, 0, 0, 0)); // juste après minuit, une minute de plus tombait avant-hier
+   
     await db.putCard({ ...eau, audios: avec ? { fr: new Blob(['voix inventée'], { type: 'audio/webm' }) } : {} }); await db.setSetting('lastBackupAt', at); await db.setSetting('lastBackupContent', { at, medias: false, mediasAt: null }); document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-faite'));
   }, voix);
   await hier(true); await unlockParent(page); await accueilAdulte(page);
@@ -154,7 +155,7 @@ test('Lot 1 h — sauvegardé hier sans les photos ni les voix : tous les écran
   }
   await page.evaluate(async () => (await import(new URL('db.js', location.href).href)).setSetting('lang', 'fr')); await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await expect(rappel, 'rien côté enfant').toHaveCount(0); await expect(page.locator('#backup-pill')).toBeHidden();
   // Un geste.
-  await unlockParent(page); await reglages(page); await rappel.getByRole('button', { name: 'Ajouter et sauvegarder' }).click(); const panneau = page.locator('#backup-panel'); await expect(panneau).toContainText('AVEC photos et voix'); await expect(panneau).toContainText('ne l’envoyez qu’à une personne de confiance');
+  await unlockParent(page); await reglages(page); await rappel.getByRole('button', { name: 'Ajouter et sauvegarder' }).click(); const panneau = page.locator('#backup-panel'); await expect(panneau).toContainText('contient vos photos et vos voix'); await expect(panneau).toContainText('ne l’envoyez qu’à une personne de confiance');
   await expect.poll(() => sousLesYeux(panneau), 'le fichier prêt est sous les yeux').toBe(true); await expect(page.locator('#backup-media')).not.toBeChecked();
   const attente = page.waitForEvent('download'); await page.locator('#backup-save').click(); await attente; await expect(rappel, 'rien n’est dit tant que le fichier n’est pas trouvé').toBeVisible(); await panneau.getByRole('button', { name: 'Je l’ai trouvé' }).click();
   await expect(rappel).toHaveCount(0); await expect(barre).toHaveText('✅ Sauvegardé aujourd’hui.'); await expect(pastille).toHaveText('Sauvegarde · aujourd’hui');

@@ -2,7 +2,7 @@
 // Rôle : le navigateur ne dit jamais à Kalimati si le téléphone a vraiment rangé le fichier, ni où. Avant, l'écran disait « Sauvegarde téléchargée »,
 //   « Fichier rangé dans Téléchargements », et datait la sauvegarde. Ici : le nom du fichier, où le chercher, et c'est l'adulte qui dit « Je l'ai trouvé ».
 // Dépendances : util.js, deux-touchers.js, messages-adultes.js.
-// API exportée : lignesDonne, boutonsTrouve.
+// API exportée : nomDuFichier, lignesDonne, boutonsTrouve.
 // État partagé : aucun. Journal erreurs : aucun.
 // Tests : tools/test-lot-1-reparations.mjs.
 import { sansDoubleToucher } from './deux-touchers.js';
@@ -10,7 +10,7 @@ import { h } from './util.js';
 import { msg } from './messages-adultes.js';
 
 // Le nom reste tel quel, de gauche à droite, même au milieu d'une phrase arabe.
-const nomDuFichier = (nom) => h('bdi', { class: 'fichier-nom', dir: 'ltr', translate: 'no' }, nom);
+export const nomDuFichier = (nom) => h('bdi', { class: 'fichier-nom', dir: 'ltr', translate: 'no' }, nom);
 
 // Pour un écran : le nom, où le chercher, puis la suite (« envoyez-le »).
 export const lignesDonne = (nom, suite = '') => [h('span', {}, msg('donne'), ' ', nomDuFichier(nom)), msg('donne_chercher'), suite ? msg(suite) : ''];

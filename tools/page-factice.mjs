@@ -123,10 +123,11 @@ poser('Audio', class {
 });
 
 // ---------- La mémoire factice du téléphone ----------
+// Une écriture refusée (téléphone plein) annule toute la transaction, comme dans un vrai navigateur.
 export const magasins = {};
 class DemandeBase {}
 poser('IDBRequest', DemandeBase);
-const demande = (tx, action) => { const r = new DemandeBase(); tx.attente += 1; setTimeout(() => { if (tx.fini) return; r.result = action(); r.onsuccess?.({ target: r }); tx.attente -= 1; if (!tx.attente) setTimeout(() => { if (!tx.fini && !tx.attente) { tx.fini = true; tx.oncomplete?.(); } }, 0); }, 0); return r; };
+const demande = (tx, action) => { const r = new DemandeBase(); tx.attente += 1; setTimeout(() => { if (tx.fini) return; try { r.result = action(); } catch (e) { tx.fini = true; tx.error = e; r.error = e; r.onerror?.({ target: r }); tx.onabort?.(); return; } r.onsuccess?.({ target: r }); tx.attente -= 1; if (!tx.attente) setTimeout(() => { if (!tx.fini && !tx.attente) { tx.fini = true; tx.oncomplete?.(); } }, 0); }, 0); return r; };
 const magasin = (nom, tx) => {
   const m = magasins[nom] ||= new Map();
   const lu = { get: (k) => demande(tx, () => m.get(k)), getAll: () => demande(tx, () => [...m.values()]), getAllKeys: () => demande(tx, () => [...m.keys()]), count: () => demande(tx, () => m.size) };

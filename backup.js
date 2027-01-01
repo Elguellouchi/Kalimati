@@ -4,7 +4,7 @@
 // Lot AL (A02-07, A02-08, A07-04, A20-02) : format v5. Les fichiers v1 à v4 restent lisibles. La fusion et l'écriture dans le téléphone
 // sont dans modules/restauration.js ; la liste des réglages et les règles de fusion, dans modules/donnees-famille.js.
 import { blobToDataUrl, dataUrlToBlob } from './media.js';
-import { isNativeApp, nativeSaveFile } from './modules/native-bridge.js'; // Lot V : sauvegarde dans l'appli iOS / Android
+import { isNativeApp, nativePlatform, nativeSaveFile } from './modules/native-bridge.js'; // Lot V : sauvegarde dans l'appli iOS / Android
 import { defaultCards, foldLegacyAudio } from './data.js';
 import { isLexicallyCustomized, mergeLexicalCard, sanitizeLexiconMetadata } from './modules/lexique-core.js';
 import { retentionCutoff, validateUtteranceLogEntry } from './modules/utterance-log.js';
@@ -204,6 +204,16 @@ export async function buildBackupFile({
   return new File(parts, name, { type: 'application/json' });
 }
 
+// Ce que ce téléphone va faire d'un fichier : 'partage' (une feuille demande où le garder) ou 'telechargement' (il va tout seul dans le
+// téléphone). Le nom du bouton en dépend. Chrome sur Android télécharge : il ne partage pas un fichier .json.
+export function moyenDeGarder(file) {
+  if (isNativeApp()) return 'partage';
+  try { return navigator.canShare && navigator.share && navigator.canShare({ files: [file] }) ? 'partage' : 'telechargement'; } catch { return 'telechargement'; }
+}
+// Un iPhone dit si la feuille de partage est allée au bout. Android répond « partagé » dès qu'une application s'est ouverte, même si l'adulte
+// annule dedans : là, c'est l'adulte qui dit « Je l'ai trouvé ».
+export const partageProuve = () => (isNativeApp() ? nativePlatform() !== 'android' : !/Android/i.test(navigator.userAgent || ''));
+
 // Renvoie 'shared', 'downloaded' ou 'cancelled'. Doit être appelée juste après un toucher du parent.
 // Lève une erreur si l'application installée n'a pas pu créer le fichier : jamais un faux « réussi » (Lot AL, A02-52).
 export async function deliverBackup(file, { title = 'Sauvegarde Kalimati' } = {}) {
@@ -214,17 +224,13 @@ export async function deliverBackup(file, { title = 'Sauvegarde Kalimati' } = {}
     if (outcome === 'failed') throw new Error('Le téléphone n’a pas pu créer le fichier. Libérez de la place puis réessayez.');
     return outcome === 'shared' ? 'shared' : 'cancelled';
   }
-  if (navigator.canShare && navigator.share) {
-    let shareable;
-    try { shareable = navigator.canShare({ files: [file] }); } catch { shareable = false; }
-    if (shareable) {
-      try {
-        await navigator.share({ files: [file], title });
-        return 'shared';
-      } catch (error) {
-        if (error && error.name === 'AbortError') return 'cancelled';
-        // Partage refusé par le navigateur : on passe au téléchargement classique.
-      }
+  if (moyenDeGarder(file) === 'partage') {
+    try {
+      await navigator.share({ files: [file], title });
+      return 'shared';
+    } catch (error) {
+      if (error && error.name === 'AbortError') return 'cancelled';
+      // Partage refusé par le navigateur : on passe au téléchargement classique.
     }
   }
   const url = URL.createObjectURL(file);
