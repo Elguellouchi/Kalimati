@@ -1,0 +1,138 @@
+
+Running 132 tests using 3 workers
+
+  -    2 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › application Android fr
+  ✓    4 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée fr (15.1s)
+  -    5 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › sans photo à elle fr
+  -    6 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › commencée il y a deux jours fr
+  -    7 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › jamais gardée fr
+  -    8 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › sans les photos fr
+  -    9 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée quittée fr
+  -   10 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › retouchée après un ajout fr
+  -   11 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › ancienne de 20 jours fr
+  ✓    1 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › partie avant la fin fr (24.8s)
+  ✓    3 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › le parcours fr (28.2s)
+  -   14 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › application Android dr
+  ✓   15 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée dr (11.2s)
+  -   16 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › sans photo à elle dr
+  -   17 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › commencée il y a deux jours dr
+  -   18 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › jamais gardée dr
+  -   19 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › sans les photos dr
+  -   20 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée quittée dr
+  -   21 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › retouchée après un ajout dr
+  -   22 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › ancienne de 20 jours dr
+  ✓   12 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › le parcours dr (19.3s)
+  ✓   13 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › partie avant la fin dr (19.3s)
+  -   25 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › application Android dl
+  ✓   26 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée dl (11.3s)
+  -   27 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › sans photo à elle dl
+  -   28 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › commencée il y a deux jours dl
+  -   29 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › jamais gardée dl
+  -   30 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › sans les photos dl
+  -   31 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée quittée dl
+  -   32 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › retouchée après un ajout dl
+  -   33 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › ancienne de 20 jours dl
+  ✓   24 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › partie avant la fin dl (19.7s)
+  ✓   23 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › le parcours dl (19.8s)
+  -   36 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › application Android ar
+  ✓   37 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée ar (11.9s)
+  -   38 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › sans photo à elle ar
+  -   39 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › commencée il y a deux jours ar
+  -   40 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › jamais gardée ar
+  -   41 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › sans les photos ar
+  -   42 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée quittée ar
+  -   43 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › retouchée après un ajout ar
+  -   44 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › ancienne de 20 jours ar
+  ✓   34 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › le parcours ar (19.3s)
+  ✓   35 [iphone] › tools/controle-copie/copie.spec.mjs:26:54 › partie avant la fin ar (19.9s)
+  ✓   47 [android] › tools/controle-copie/copie.spec.mjs:26:54 › application Android fr (13.7s)
+  -   48 [android] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée fr
+  ✓   45 [android] › tools/controle-copie/copie.spec.mjs:26:54 › le parcours fr (18.7s)
+  ✓   46 [android] › tools/controle-copie/copie.spec.mjs:26:54 › partie avant la fin fr (19.1s)
+  ✓   51 [android] › tools/controle-copie/copie.spec.mjs:26:54 › jamais gardée fr (7.3s)
+  ✓   49 [android] › tools/controle-copie/copie.spec.mjs:26:54 › sans photo à elle fr (9.9s)
+  ✓   50 [android] › tools/controle-copie/copie.spec.mjs:26:54 › commencée il y a deux jours fr (9.8s)
+  ✓   53 [android] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée quittée fr (12.4s)
+  -   55 [android] › tools/controle-copie/copie.spec.mjs:26:54 › ancienne de 20 jours fr
+  ✓   52 [android] › tools/controle-copie/copie.spec.mjs:26:54 › sans les photos fr (14.7s)
+  ✓   54 [android] › tools/controle-copie/copie.spec.mjs:26:54 › retouchée après un ajout fr (14.0s)
+  ✓   58 [android] › tools/controle-copie/copie.spec.mjs:26:54 › application Android dr (14.1s)
+  -   59 [android] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée dr
+  ✓   56 [android] › tools/controle-copie/copie.spec.mjs:26:54 › le parcours dr (18.2s)
+  ✓   57 [android] › tools/controle-copie/copie.spec.mjs:26:54 › partie avant la fin dr (18.9s)
+  ✓   60 [android] › tools/controle-copie/copie.spec.mjs:26:54 › sans photo à elle dr (9.7s)
+  ✓   62 [android] › tools/controle-copie/copie.spec.mjs:26:54 › jamais gardée dr (7.2s)
+  ✓   61 [android] › tools/controle-copie/copie.spec.mjs:26:54 › commencée il y a deux jours dr (9.5s)
+  ✓   64 [android] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée quittée dr (12.4s)
+  -   66 [android] › tools/controle-copie/copie.spec.mjs:26:54 › ancienne de 20 jours dr
+  ✓   63 [android] › tools/controle-copie/copie.spec.mjs:26:54 › sans les photos dr (14.9s)
+  ✓   65 [android] › tools/controle-copie/copie.spec.mjs:26:54 › retouchée après un ajout dr (14.0s)
+  ✓   69 [android] › tools/controle-copie/copie.spec.mjs:26:54 › application Android dl (13.8s)
+  -   70 [android] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée dl
+  ✓   67 [android] › tools/controle-copie/copie.spec.mjs:26:54 › le parcours dl (18.2s)
+  ✓   68 [android] › tools/controle-copie/copie.spec.mjs:26:54 › partie avant la fin dl (18.8s)
+  ✓   71 [android] › tools/controle-copie/copie.spec.mjs:26:54 › sans photo à elle dl (9.7s)
+  ✓   73 [android] › tools/controle-copie/copie.spec.mjs:26:54 › jamais gardée dl (7.2s)
+  ✓   72 [android] › tools/controle-copie/copie.spec.mjs:26:54 › commencée il y a deux jours dl (9.5s)
+  ✓   75 [android] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée quittée dl (12.5s)
+  -   77 [android] › tools/controle-copie/copie.spec.mjs:26:54 › ancienne de 20 jours dl
+  ✓   74 [android] › tools/controle-copie/copie.spec.mjs:26:54 › sans les photos dl (14.8s)
+  ✓   76 [android] › tools/controle-copie/copie.spec.mjs:26:54 › retouchée après un ajout dl (14.0s)
+  ✓   80 [android] › tools/controle-copie/copie.spec.mjs:26:54 › application Android ar (13.7s)
+  -   81 [android] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée ar
+  ✓   78 [android] › tools/controle-copie/copie.spec.mjs:26:54 › le parcours ar (18.3s)
+  ✓   79 [android] › tools/controle-copie/copie.spec.mjs:26:54 › partie avant la fin ar (18.7s)
+  ✓   82 [android] › tools/controle-copie/copie.spec.mjs:26:54 › sans photo à elle ar (9.7s)
+  ✓   84 [android] › tools/controle-copie/copie.spec.mjs:26:54 › jamais gardée ar (7.3s)
+  ✓   83 [android] › tools/controle-copie/copie.spec.mjs:26:54 › commencée il y a deux jours ar (9.5s)
+  ✓   86 [android] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée quittée ar (12.3s)
+  -   88 [android] › tools/controle-copie/copie.spec.mjs:26:54 › ancienne de 20 jours ar
+  ✓   85 [android] › tools/controle-copie/copie.spec.mjs:26:54 › sans les photos ar (14.8s)
+  ✓   87 [android] › tools/controle-copie/copie.spec.mjs:26:54 › retouchée après un ajout ar (13.9s)
+  -   91 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › application Android fr
+  ✓   92 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée fr (11.1s)
+  ✓   89 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › le parcours fr (19.0s)
+  ✓   90 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › partie avant la fin fr (19.2s)
+  ✓   93 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › sans photo à elle fr (10.5s)
+  ✓   95 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › jamais gardée fr (8.0s)
+  ✓   94 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › commencée il y a deux jours fr (10.3s)
+  ✓   96 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › sans les photos fr (15.7s)
+  ✓   97 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée quittée fr (13.4s)
+  ✓   98 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › retouchée après un ajout fr (14.9s)
+  ✓   99 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › ancienne de 20 jours fr (7.7s)
+  -  102 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › application Android dr
+  ✓  103 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée dr (11.1s)
+  ✓  100 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › le parcours dr (19.1s)
+  ✓  101 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › partie avant la fin dr (19.2s)
+  ✓  104 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › sans photo à elle dr (10.7s)
+  ✓  105 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › commencée il y a deux jours dr (10.5s)
+  ✓  106 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › jamais gardée dr (8.3s)
+  ✓  107 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › sans les photos dr (15.9s)
+  ✓  108 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée quittée dr (14.2s)
+  ✓  109 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › retouchée après un ajout dr (15.6s)
+  ✓  110 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › ancienne de 20 jours dr (8.8s)
+  -  113 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › application Android dl
+  ✓  111 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › le parcours dl (19.8s)
+  ✓  114 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée dl (11.0s)
+  ✓  112 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › partie avant la fin dl (20.0s)
+  ✓  117 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › jamais gardée dl (8.7s)
+  ✓  116 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › commencée il y a deux jours dl (11.2s)
+  ✓  115 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › sans photo à elle dl (11.6s)
+  ✓  119 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée quittée dl (14.6s)
+  ✓  118 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › sans les photos dl (16.6s)
+  ✓  120 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › retouchée après un ajout dl (15.8s)
+  ✓  121 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › ancienne de 20 jours dl (8.1s)
+  -  124 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › application Android ar
+  ✓  125 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée ar (11.0s)
+  ✓  122 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › le parcours ar (19.9s)
+  ✓  123 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › partie avant la fin ar (19.7s)
+  ✓  126 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › sans photo à elle ar (10.6s)
+  ✓  128 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › jamais gardée ar (8.6s)
+  ✓  127 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › commencée il y a deux jours ar (10.9s)
+  ✓  130 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › chiffrée quittée ar (14.0s)
+  ✓  129 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › sans les photos ar (16.2s)
+  ✓  131 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › retouchée après un ajout ar (14.8s)
+  ✓  132 [petit] › tools/controle-copie/copie.spec.mjs:26:54 › ancienne de 20 jours ar (7.8s)
+
+  44 skipped
+  88 passed (7.0m)
