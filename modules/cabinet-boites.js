@@ -7,7 +7,7 @@
 // Tests : tools/test-lot-al-a07.mjs.
 import { h } from './util.js';
 import { SECTIONS } from './goals.js';
-import { sectionAverages, promptTotal, latestCard, seriesOf, shortDay, summaryOf } from './followup-schema.js';
+import { sectionAverages, promptTotal, latestCard, seriesOf, shortDay, summaryOf, comparables } from './followup-schema.js';
 import { kpi, sparkline } from './cabinet-charts.js';
 
 const ROLE_NAMES = {
@@ -115,7 +115,7 @@ export function evolutionBox(record) {
   // Lot AL (A07-11) : une fiche ne porte que 28 jours. Les 120 jours viennent de toutes les fiches gardées ; la plus récente gagne.
   const days = new Map(record.snapshots.flatMap((snap) => snap.days).map((entry) => [entry.day, entry]));
   const series = seriesOf({ days: [...days.values()] }, 120);
-  const delta = nowSummary.autonomy !== null && thenSummary.autonomy !== null
+  const delta = nowSummary.autonomy !== null && thenSummary.autonomy !== null && comparables(current, reference)
     ? nowSummary.autonomy - thenSummary.autonomy
     : null;
   const deltaText = delta === null ? '—' : `${delta >= 0 ? '+' : ''}${delta} pts`;

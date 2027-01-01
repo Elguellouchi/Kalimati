@@ -42,7 +42,7 @@ La famille peut **remplacer le code par celui du cabinet** (`Progrès › Partag
 
 ```
 kind, v, code, day, ageBand, autonomy,
-totals {trials, scored, plus, prompt, minus, activeDays, lastDay},
+totals {trials, scored, plus, prompt, minus, activeDays, lastDay, sansF3 (facultatif : vrai si F.3 n'est pas dans les taux)},
 goals [{id, status, pct, count}],
 days [{day, trials, autonomy}] ≤ 120 jours,
 intervenants [{id, trials, autonomy, days}],

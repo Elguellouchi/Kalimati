@@ -1,7 +1,7 @@
 // followup-schema.js — Fiche de suivi pseudonymisée : schéma pur, sans DOM ni réseau.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : essais-comptes.js, brief-data.js (Lot X : résumé facultatif de la fiche), fiche-detail.js (Lot AM : détail facultatif pour le psychologue et l'orthophoniste).
-// API exportée : newFollowupCode, ageYearsOf, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, weatherBetween, recentAutonomy, latestCard, previousCard, cardDeLEspace, completerDetails, isFutureDay, goalStateText, sectionAverages…
+// API exportée : newFollowupCode, ageYearsOf, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, weatherBetween, comparables, recentAutonomy, latestCard, previousCard, cardDeLEspace, completerDetails, isFutureDay, goalStateText, sectionAverages…
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : couvert par les e2e généraux.
@@ -127,6 +127,7 @@ function normalizeTotals(totals) {
     minus: int(totals.minus),
     activeDays: int(totals.activeDays, 4000),
     lastDay: dayOrNull(totals.lastDay),
+    ...(totals.sansF3 === true ? { sansF3: true } : {}), // facultatif : une fiche d'avant n'en a pas (voir comparables)
   };
 }
 
@@ -223,7 +224,7 @@ export function summaryOf(card, today = todayKey()) {
   const progress = card.goals.filter((g) => g.status === 'progress').length;
   const lastDay = card.totals.lastDay || [...card.days].reverse().find((d) => d.trials)?.day || card.day;
   return {
-    hasData: card.totals.scored > 0 || card.days.length > 0,
+    hasData: card.totals.scored > 0 || card.days.length > 0 || card.goals.some((g) => g.count > 0), // F.3 seul : aucun taux, mais la fiche est là
     autonomy: card.autonomy,
     trials: card.totals.scored,
     goalsDone: done,
@@ -261,8 +262,13 @@ export function recentAutonomy(card) {
   return trials ? Math.round(days.reduce((sum, d) => sum + d.autonomy * d.trials, 0) / trials) : null;
 }
 
+// 31/12/2026 : avant, F.3 comptait dans les taux de la fiche ; une fiche neuve (totals.sansF3) ne le compte plus. Si l'enfant y joue, une fiche de chaque sorte
+// ne se comparent pas : le professionnel lirait un recul que l'enfant n'a pas eu.
+export const comparables = (a, b) => Boolean(a?.totals.sansF3) === Boolean(b?.totals.sansF3) || ![a, b].some((card) => card?.goals.some((g) => !aUnTaux(g.id)));
+
 // Repère d'un dossier : le recul (10 points, règle d'avant) compare les 28 jours de la fiche à ceux de la fiche d'avant.
-export function weatherBetween(card, previous = null) {
+export function weatherBetween(card, avant = null) {
+  const previous = comparables(card, avant) ? avant : null;
   const summary = summaryOf(card);
   const [now, before] = [recentAutonomy(card), recentAutonomy(previous)];
   if (now === null || before === null) return weatherOf(summary, previous?.autonomy ?? null);

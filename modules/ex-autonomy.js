@@ -13,7 +13,7 @@ import { playBeep, playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, ofName, sisterName, midName, midSister } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { bigCard, praise, videoModel, choiceBoard, modeTabs, autoNext } from './widgets.js';
-import { sansDoubleToucher } from './deux-touchers.js';
+import { TROP_VITE_MS, vraiDoigt } from './deux-touchers.js';
 import { draggable, hitTest } from './drag.js';
 import { levelOf } from './levels.js';
 import { sequenceExercise, boutonObservation, ligneStatut, ECRITURE_REFUSEE } from './ex-social.js';
@@ -65,19 +65,23 @@ function mealSpoon(ctx) {
 // V.2 : piquer chaque morceau avec la fourchette. L'assiette vide reste vide ; un toucher (au doigt, au clavier, au contacteur) remet les morceaux.
 const PIECES = [['🥕', 'carotte'], ['🥦', 'brocoli'], ['🍗', 'poulet'], ['🥔', 'pomme de terre'], ['🍅', 'tomate']];
 function mealFork(ctx) {
-  // Un double toucher sur le dernier morceau ne remplit pas l'assiette ; sur l'assiette vide, il la remplit sans rien manger.
-  const plate = sansDoubleToucher(h('div', { class: 'fork-plate' }));
+  const plate = h('div', { class: 'fork-plate' });
+  // Un double toucher sur le dernier morceau ne remplit pas l'assiette ; sur l'assiette vide, il la remplit sans rien manger. L'attente part du moment où
+  // l'assiette change et ne se rallonge pas : le toucher suivant compte, même si l'enfant tape sans s'arrêter.
+  let change = -Infinity;
+  const tropVite = (e) => vraiDoigt(e) && e.timeStamp - change < TROP_VITE_MS;
   const vide = h('button', { type: 'button', class: 'plate-vide', 'aria-label': 'Assiette' });
   const fill = () => plate.replaceChildren(...PIECES.map(([emoji, fr]) => {
     const piece = h('button', { type: 'button', class: 'piece' }, renderVisual({ emoji, fr }, { button: false }));
-    piece.onclick = () => {
+    piece.onclick = (e) => {
+      if (tropVite(e)) return;
       piece.classList.add('eaten');
       piece.disabled = true; // parti : ni le clavier ni le contacteur ne s'y arrêtent
-      if ([...plate.children].every((x) => x.disabled)) plate.append(vide);
+      if ([...plate.children].every((x) => x.disabled)) { plate.append(vide); change = e.timeStamp; }
     };
     return piece;
   }));
-  vide.onclick = fill;
+  vide.onclick = (e) => { if (!tropVite(e)) { fill(); change = e.timeStamp; } };
   fill();
   return mealShell(h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Je pique avec ma fourchette 🍴'), plate),
     'V.2', { item: 'fourchette', labels: { plus: 'A piqué et porté à la bouche ✅' } }, ctx);

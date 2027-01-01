@@ -14,7 +14,7 @@ import * as db from '../db.js';
 import { h, btn, dayKey, mettreEnVue, retenir, svgNode } from './util.js';
 import { GOALS, SECTIONS } from './goals.js';
 import {
-  summaryOf, weatherBetween, collectiveKpis, avsRows, seriesOf, shortDay, newFollowupCode, parseFollowupText, latestCard, previousCard, cardDeLEspace, completerDetails, isFutureDay, goalStateText, CODE_RE,
+  summaryOf, weatherBetween, comparables, collectiveKpis, avsRows, seriesOf, shortDay, newFollowupCode, parseFollowupText, latestCard, previousCard, cardDeLEspace, completerDetails, isFutureDay, goalStateText, CODE_RE,
 } from './followup-schema.js';
 import { aUnTaux } from './essais-comptes.js';
 import { CODE_INTERDIT, codeProblem, readFollowupFile } from './followup.js';
@@ -594,7 +594,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       h('div', { class: 'cab-history' }, snaps.map((snap, index) => {
         const summary = summaryOf(snap);
         const before = snaps[index + 1] ? summaryOf(snaps[index + 1]).autonomy : null;
-        const delta = summary.autonomy !== null && before !== null ? summary.autonomy - before : null;
+        const delta = summary.autonomy !== null && before !== null && comparables(snap, snaps[index + 1]) ? summary.autonomy - before : null;
         return h('div', { class: 'cab-history-row' },
           h('strong', {}, shortDay(snap.day)),
           h('span', {}, `${summary.trials} essais`),
