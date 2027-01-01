@@ -1,7 +1,7 @@
 // ex-receptive.js — Section C : langage réceptif (consignes en audio pur, choix par fonction, consignes à deux éléments).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : db.js, jeux-outils.js, util.js, speech.js, aba.js, widgets.js, ex-visual.js, visuals.js, content.js, catalog.js, lot-q.js.
-// API exportée : EXERCISES, c2Choices.
+// API exportée : EXERCISES, c2Choices, c3Onglets.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (essais de C.1 illisibles).
 // Tests : tools/test-lot-al-a12.mjs et e2e généraux.
@@ -11,7 +11,7 @@ import { h, btn, pick, sample, shuffle } from './util.js';
 import { speak, direBientot } from '../speech.js';
 import { ratingPanel } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
-import { choiceBoard, praise, modeTabs, autoNext } from './widgets.js';
+import { choiceBoard, praise, ongletsEcranEtAdulte, autoNext } from './widgets.js';
 import { trialLoop } from './ex-visual.js';
 import { renderVisual } from './visuals.js';
 import { COMMANDS, FUNCTION_QUESTIONS, TWO_STEP_OBJECTS, TWO_STEP_REAL, DISTRACTORS } from './content.js';
@@ -174,6 +174,7 @@ function c3real() {
     ratingPanel('C.3', { item: () => current, meta: { mode: 'reel' }, labels: { plus: 'Deux éléments, bon ordre ✅', minus: 'Ordre faux / incomplet 🌱' } }));
 }
 
-const c3 = (ctx) => modeTabs([[L('exOnScreen'), c3screen], [L('exInReal'), c3real]], 0, ctx);
+// `ecran` : le premier onglet, plus riche avec internet (ex-online.js). « En vrai » est le même dans les deux versions.
+export const c3Onglets = (ecran) => (ctx) => ongletsEcranEtAdulte([L('exOnScreen'), ecran], [L('exInReal'), c3real], ctx);
 
-export const EXERCISES = { 'C.1': c1, 'C.2': c2, 'C.3': c3 };
+export const EXERCISES = { 'C.1': c1, 'C.2': c2, 'C.3': c3Onglets(c3screen) };

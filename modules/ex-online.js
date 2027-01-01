@@ -18,7 +18,8 @@ import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, praise, autoNext } from './widgets.js';
 import { seulOuAide } from './widgets-jeux.js';
 import { trialLoop, buildPuzzle, autresReponses } from './ex-visual.js';
-import { nearDigits, siAffiche, boutonEncore } from './ex-academic.js';
+import { nearDigits, siAffiche, boutonEncore, q1Onglets } from './ex-academic.js';
+import { c3Onglets } from './ex-receptive.js';
 import { levelOf, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
 import { CATALOG, FUNCTIONS, GROUPS, slug, memeCouleur, memeFonction, memeLieu } from './catalog.js';
 import { conceptVisual, fetchOnlineVisuals, prefetch } from './online-bank.js';
@@ -592,6 +593,7 @@ function r2() {
 export const ONLINE_EXERCISES = {
   'B.1': b1, 'B.2': b2, 'B.3': b3, 'B.4': pairsGame('B.4', false), 'C.4': pairsGame('C.4', true),
   'B.5': sortGame('B.5', FUNCTIONS), 'B.6': sortGame('B.6', GROUPS),
-  'C.2': c2, 'C.3': c3, 'Q.1': q1, 'R.1': r1, 'R.2': r2, ...MOTS_EXERCISES, // G.1, T.2, T.3
+  'C.2': c2, 'C.3': c3Onglets(c3), 'Q.1': q1Onglets(q1), 'R.1': r1, // C.3 et Q.1 : avec l'onglet de l'adulte, comme sans internet
+  'R.2': r2, ...MOTS_EXERCISES, // G.1, T.2, T.3
 };
 export const catalogSize = () => CATALOG.length;

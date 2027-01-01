@@ -2,7 +2,7 @@
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Lot Q (v10.87) : chaque essai lit l'étape du niveau (levelParams) et adapte la difficulté.
 // Dépendances : util.js, speech.js, aba.js, widgets.js, drag.js, ex-visual.js, ex-writing.js, content.js, levels.js, lot-q.js.
-// API exportée : EXERCISES, boutonEncore, siAffiche, lettresPieges, nameDistractors, numberChoices, nearDigits, lettersOf, direLettre, direMot.
+// API exportée : EXERCISES, q1Onglets, boutonEncore, siAffiche, lettresPieges, nameDistractors, numberChoices, nearDigits, lettersOf, direLettre, direMot.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a14.mjs et les e2e généraux.
@@ -12,7 +12,7 @@ import { speak, direBientot, COUPE } from '../speech.js';
 import { nomLettre } from './lettres-arabe.js'; // Lot AJ
 import { ratingPanel, childName, profile } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
-import { choiceBoard, praise, modeTabs, autoNext } from './widgets.js';
+import { choiceBoard, praise, ongletsEcranEtAdulte, autoNext } from './widgets.js';
 import { draggable, hitTest } from './drag.js';
 import { trialLoop } from './ex-visual.js';
 import { copyCanvas } from './ex-writing.js';
@@ -118,7 +118,8 @@ function q1expressive(ctx) {
     }), boutonEncore(ctx, suivante));
 }
 
-const q1 = (ctx) => modeTabs([['👉 Montre-moi', q1receptive], ['🗣️ Nomme', q1expressive]], 0, ctx);
+// `ecran` : le premier onglet, plus riche avec internet (ex-online.js). « Nomme » est le même dans les deux versions.
+export const q1Onglets = (ecran) => (ctx) => ongletsEcranEtAdulte(['👉 Montre-moi', ecran], ['🗣️ Nomme', q1expressive], ctx);
 
 // Q.2 : son pur → lettre. L Q-21 : le nombre de choix suit le niveau, sons proches dès l'étape 3.
 // Correction : étapes 1-2 le son à trouver vient seulement des 5 sons d'origine ; étape 3+ les 12 sons.
@@ -581,4 +582,4 @@ function t3(ctx) {
   return h('div', { class: 'stack' }, wordSelect((w) => { current = w; draw(); }), extra);
 }
 
-export const EXERCISES = { 'Q.1': q1, 'Q.2': q2, 'Q.3': q3, 'R.1': r1, 'R.2': r2, 'R.3': r3, 'T.1': t1, 'T.2': t2, 'T.3': t3 };
+export const EXERCISES = { 'Q.1': q1Onglets(q1receptive), 'Q.2': q2, 'Q.3': q3, 'R.1': r1, 'R.2': r2, 'R.3': r3, 'T.1': t1, 'T.2': t2, 'T.3': t3 };

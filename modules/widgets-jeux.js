@@ -1,7 +1,7 @@
 // widgets-jeux.js — Jetons, jeux de tri, compteur, vidéo modèle et onglets d'un jeu.
 // Lot AL : sorti de widgets.js (plafond de 800 lignes), qui continue de les exporter : aucun appelant ne change.
 // Dépendances : db.js, util.js, speech.js, media.js, drag.js, visuals.js, sans-vraie-photo.js, catalog.js, section-i18n.js, jeux-langues.js, ecran-arabe.js, deux-touchers.js, error-log.js.
-// API exportée : tokenBoard, sorter, counter, videoModel, libererVideos, modeTabs, voixDeLEnfant, seulOuAide.
+// API exportée : tokenBoard, sorter, counter, videoModel, libererVideos, modeTabs, ongletsEcranEtAdulte, voixDeLEnfant, seulOuAide.
 // État partagé : les vidéos modèles ouvertes (leur adresse en mémoire est rendue à la fermeture du jeu).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : tools/test-lot-al-a11.mjs et e2e généraux.
@@ -211,6 +211,14 @@ export function modeTabs(modes, start = 0, ctx = null) {
   ctx?.onCleanup?.(nettoyer);
   show(start);
   return h('div', { class: 'stack' }, tabs, body);
+}
+
+// Deux onglets : le jeu à l'écran, puis l'adulte qui demande et qui note (C.3 « En vrai », Q.1 « Nomme »). Les versions avec et sans internet d'un jeu
+// passent toutes les deux par ici : une seule liste d'onglets, aucun ne peut manquer dans l'une. Le deuxième ne dépend pas du niveau : le dire à
+// l'écran du jeu (spaces.js), sinon une montée de niveau ramenait l'adulte au premier onglet au milieu de son travail.
+export function ongletsEcranEtAdulte([titreEcran, ecran], [titreAdulte, adulte], ctx = null) {
+  const onglet = (rendre, suit) => (own) => { ctx?.suitLeNiveau?.(suit); return rendre(own); };
+  return modeTabs([[titreEcran, onglet(ecran, true)], [titreAdulte, onglet(adulte, false)]], 0, ctx);
 }
 
 // Lot AL (A15-23) : les voix de l'enfant gardées pour un mot (E.3 et atelier Articulation). Les cinq dernières sont montrées ; une plus
