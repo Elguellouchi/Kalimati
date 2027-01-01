@@ -1,0 +1,33 @@
+photo 30-X4-debut
+écran ABC : true ; boîte : 1
+photo 31-X4-dixieme
+X.4, au dixième : 
+fiches : 🔀 Infi3al chadid 3end t-⁠taghyir / l-⁠inti9al | 🔊 Iz3aj 7issi kbir (dajij, zi7am, daw2) | 💅 Rafd l-⁠3inaya b l-⁠jism (l-⁠adafir, d-⁠douche, l-⁠asnan) | ⏳ 9ellat s-⁠sabr / infi3al atna2 l-⁠intidar
+photo 60-fiches-reflexes
+photo 61-fiches-phrase
+photo 32-X1
+photo 33-X3
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks.
+soir : step:s-devoirs 📷,step:s-jouer 📷,step:s-douche sans bouton,step:s-diner 📷,step:s-dents 📷,step:s-priere 📷,step:s-histoire 📷,step:s-coucher 📷
+photo 88-journee-soir
+petites étapes : obj:preparer-ma-serviette-et-mes-habits-propres 📷,obj:enlever-mes-vetements-sales sans bouton,obj:verifier-que-l-eau-est-tiede-avec-la-main sans bouton,obj:mouiller-tout-mon-corps sans bouton,obj:mettre-le-savon-sur-le-gant sans bouton,obj:laver-le-cou-les-bras-et-le-ventre sans bouton,obj:laver-les-jambes-et-les-pieds sans bouton,obj:rincer-toute-la-mousse sans bouton,obj:fermer-le-robinet sans bouton,obj:bien-me-secher-avec-ma-serviette sans bouton
+photo 89-journee-petites-etapes
+bouton de l'éditeur : ✏️ Nbeddlou routine kamla
+éditeur, « Prendre le bain » : step:s-devoirs sans bouton
+photo 91-nos-photos
+photo 90-editeur
+92-nos-photos-fenetre, la fenêtre : Jalassa f t-⁠twalit Ma kandirouch tesswira 7a9i9iya l l-⁠khotwa lli kaykoun fiha t-⁠tfel bla 7wayj. 🎨 L-⁠ba7t 3an soura fi ARASAAC Sdd ; choisir un fichier : 0
+photo 92-nos-photos-fenetre
+« 🤕 », raisons cochées : 📚 Ta3lima / mohimma s3iba,🤕 Drb n-⁠nefs (r-⁠ra2s / l-⁠jism),🛑 I9af l-⁠mohimma / takhfifha
+la phrase : Drb n-⁠nefs : Kalimati ma kay9tare7ch s-⁠sabab. Yemken chi 7aja katderrou. Khtarou ntouma, wla khelliwha khawya :
+photo 93-carnet
