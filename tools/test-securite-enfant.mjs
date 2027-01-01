@@ -314,6 +314,8 @@ await essai('B', 'V.1 sans mouvement : le bord touché prend une couleur de la c
   const auTelephone = (id) => ['.plate', '.plate.pressed', `:root[data-theme="${id}"] .plate.pressed`]; const auReglage = (id) => [...auTelephone(id), 'html.motion-reduced .plate.pressed', `html.motion-reduced[data-theme="${id}"] .plate.pressed`];
   const inconnues = DECLARATIONS.filter((d) => /^border(?!-radius)/.test(d.prop) && d.selecteur.split(',').map((x) => x.trim()).some((x) => /\.plate(?![\w-])[^\s>+~]*$/.test(x) && !(BORD.test(d.prop) && ['', NUIT, SANS_MOUVEMENT].includes(d.media) && themes.some((id) => auReglage(id).includes(x)))));
   assert.deepEqual(inconnues, [], 'une règle que cet essai ne sait pas lire change le bord de l’assiette : la lui apprendre');
+  const touchee = DECLARATIONS.filter((d) => /\.plate[^\s>+~,]*\.pressed/.test(d.selecteur)).map((d) => `${d.media} ${d.prop}`.trim()).sort();
+  assert.deepEqual(touchee, [`${SANS_MOUVEMENT} border-color`, `${SANS_MOUVEMENT} border-color`, `${SANS_MOUVEMENT} transform`, 'animation', 'border-color', 'border-color', 'transform', 'transform'], 'l’assiette touchée ne change que par ces règles : ni fond, ni anneau, ni clignotement');
   for (const id of themes) for (const nuit of [false, true]) {
     const quand = `${id}, ${nuit ? 'nuit' : 'jour'}`; const medias = nuit ? ['', NUIT] : [''];
     const couleur = (v) => { const role = /^var\((--[\w-]+)\)$/.exec(v)?.[1]; if (!role) return v.toUpperCase(); const dit = quiGagne(new RegExp(`^${role}$`), [':root', `:root[data-theme="${id}"]`], medias); assert.ok(dit, `${quand} : le rôle ${role} n’existe pas`); return couleur(dit); };
