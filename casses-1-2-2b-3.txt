@@ -1,0 +1,17 @@
+1   ATTRAPÉE    Un rouge sur le mot des cartes
+      test-design-l.mjs : AssertionError [ERR_ASSERTION]: css/lot-l-cartes.css ne doit pas contenir de rouge (#C62828)
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+      audit-zero-red.mjs : ROUGE css/lot-l-cartes.css #C62828 h=0.0 s=66 l=47
+2   ATTRAPÉE    Une phrase française écrite en dur au-dessus de la grille de Parler (visible en darija)
+      test-lot-ag-francais.mjs : ❌ 1 défaut(s) : du français peut sortir en darija ou en arabe :
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+2b  ATTRAPÉE    La même faute avec des mots courts, sans accent ni majuscule (« dis bonjour »)
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+3   ATTRAPÉE    Toilettes, Pause et Aide : 30 points de haut au lieu de 56
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+
+4 attrapées, 0 passées sans être vues, 0 pas essayées. La copie est remise comme avant.

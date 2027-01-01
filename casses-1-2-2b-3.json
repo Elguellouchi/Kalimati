@@ -1,0 +1,134 @@
+{
+ "dossier": "/tmp/copie-kalimati",
+ "controles": 170,
+ "casses": [
+  {
+   "n": "1",
+   "quoi": "Un rouge sur le mot des cartes",
+   "ou": "css/lot-l-cartes.css",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-design-l.mjs"
+     ],
+     "controle": "test-design-l.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: css/lot-l-cartes.css ne doit pas contenir de rouge (#C62828)"
+    },
+    {
+     "args": [
+      "tools/test-reponses-c.mjs"
+     ],
+     "controle": "test-reponses-c.mjs",
+     "rouge": true,
+     "erreur": "❌ réponse 73"
+    },
+    {
+     "args": [
+      "tools/test-lot-al-out.mjs"
+     ],
+     "controle": "test-lot-al-out.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)"
+    },
+    {
+     "args": [
+      "tools/audit-zero-red.mjs"
+     ],
+     "controle": "audit-zero-red.mjs",
+     "rouge": true,
+     "erreur": "ROUGE css/lot-l-cartes.css #C62828 h=0.0 s=66 l=47"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 199
+  },
+  {
+   "n": "2",
+   "quoi": "Une phrase française écrite en dur au-dessus de la grille de Parler (visible en darija)",
+   "ou": "modules/views.js",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-lot-ag-francais.mjs"
+     ],
+     "controle": "test-lot-ag-francais.mjs",
+     "rouge": true,
+     "erreur": "❌ 1 défaut(s) : du français peut sortir en darija ou en arabe :"
+    },
+    {
+     "args": [
+      "tools/test-reponses-c.mjs"
+     ],
+     "controle": "test-reponses-c.mjs",
+     "rouge": true,
+     "erreur": "❌ réponse 73"
+    },
+    {
+     "args": [
+      "tools/test-lot-al-out.mjs"
+     ],
+     "controle": "test-lot-al-out.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 202
+  },
+  {
+   "n": "2b",
+   "quoi": "La même faute avec des mots courts, sans accent ni majuscule (« dis bonjour »)",
+   "ou": "modules/views.js",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-reponses-c.mjs"
+     ],
+     "controle": "test-reponses-c.mjs",
+     "rouge": true,
+     "erreur": "❌ réponse 73"
+    },
+    {
+     "args": [
+      "tools/test-lot-al-out.mjs"
+     ],
+     "controle": "test-lot-al-out.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 198
+  },
+  {
+   "n": "3",
+   "quoi": "Toilettes, Pause et Aide : 30 points de haut au lieu de 56",
+   "ou": "css/lot-l-coque.css",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-reponses-c.mjs"
+     ],
+     "controle": "test-reponses-c.mjs",
+     "rouge": true,
+     "erreur": "❌ réponse 73"
+    },
+    {
+     "args": [
+      "tools/test-lot-al-out.mjs"
+     ],
+     "controle": "test-lot-al-out.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 198
+  }
+ ]
+}
