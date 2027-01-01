@@ -1,0 +1,17 @@
+{
+ "nom": "avant-pw1.28.0",
+ "moteur": "16.4",
+ "saitFaire": {
+  "regarderDerriere": false,
+  "at": true,
+  "hasOwn": true,
+  "showModal": true,
+  "inert": true,
+  "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.4 Safari/605.1.15"
+ },
+ "accueil": false,
+ "texte": "Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement puis rouvrez. 🔄 Réessayer",
+ "erreursOuverture": [
+  "Invalid regular expression: invalid group specifier name"
+ ]
+}
