@@ -1,0 +1,25 @@
+photo 100-carnet-case
+101-carnet-douleur, coché : 🤕 Alam / 3adam irtiya7 | 🗣️ Sorakh / boka2 chadid | 💬 Mowassat / tawbikh / intibah | A · redd l-⁠bal
+101-carnet-douleur, la phrase : S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) :
+photo 101-carnet-douleur
+bouton touché :  7ifd l-⁠mola7ada
+la note gardée : [["scream",["pain"],["attention_given"],"A"]]
+ce que lit le professionnel : 🗣️ Sorakh / boka2 chadid 3adad l-⁠merrat : 1 9ablah mobacharatan lam ysejjel be3d Ba3dah mobacharatan 💬 Mowassat / tawbikh / intibah 1 Fi dalik l-⁠youm 🤕 Alam / 3adam irtiya7 1 L-⁠modda l-⁠motawassita — Ch-⁠chidda Motawassita 1 R-⁠rissala l-⁠mosta3mala beddel s-⁠solouk lam yola7id be3d Intiba3 l-⁠osra Redd l-⁠bal 1 Hada intiba3 w laysa istintajan. ✍️ 9ira2ati Wadifatoh l-⁠assassiya Hadihi l-⁠9ira2a Bina2 3la Sabab si77i
+photo 102-professionnel
+« Nnechef mzyan » : step:s-devoirs 📷
+« Nghsel yeddi » : step:s-jouer 📷
+103-carnet-proposee, coché : 🗣️ Sorakh / boka2 chadid | 💬 Mowassat / tawbikh / intibah | A · redd l-⁠bal
+103-carnet-proposee, la phrase : S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) :
+photo 105-journee-se-secher
+photo 103-carnet-proposee
+photo 105b-journee-plus-bas
+104-carnet-enlevee, coché : 🗣️ Sorakh / boka2 chadid | 💬 Mowassat / tawbikh / intibah | A · redd l-⁠bal
+104-carnet-enlevee, la phrase : S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) :
+photo 104-carnet-enlevee
+C.1, 39 consignes, les dernières : cmd45 cmd46 cmd48 cmd49 ; cmd32 « Donne la main » dans la liste
+C.1 cmd32 : « Ncheddou yedd fayd » ; son demandé : dr/dit-b11176cd.mp3 dr/dit-b11176cd.mp3 ; voix du téléphone : []
+photo 106-C1-cmd32
+C.3 avec internet, onglet « En vrai » : absent
+C.3, 4 consignes : 3tini l-koura w njelsou | Nakhdou l-9lem w njiw l hna | N9issou rasna w nseff9ou b yeddina | Njem3o l-le3ba w nhezzou yeddina l-fou9
+C.3 la dernière : « Njem3o l-le3ba w nhezzou yeddina l-fou9 » ; son demandé : dr/dit-8ae80a74.mp3 dr/dit-8ae80a74.mp3 ; voix du téléphone : []
+photo 109-C3-en-vrai
