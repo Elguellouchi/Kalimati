@@ -2,7 +2,7 @@
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : db.js, deux-touchers.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js, sans-vraie-photo.js,
 //   catalog.js, contenu-arabe.js (les anciennes photos des verbes).
-// API exportée : loadVisuals, setVisualStyle, keyFor, renderVisual, setVisual, clearVisual, anciennesClesDuVerbe, openPhotoPickerModal, fillWithArasaac, VISUAL_STYLES, getVisualStyle…
+// API exportée : loadVisuals, setVisualStyle, keyFor, renderVisual, setVisual, clearVisual, anciennesClesDuVerbe, VERBES_ET_AUTRE_IMAGE, openPhotoPickerModal, fillWithArasaac, VISUAL_STYLES, getVisualStyle…
 // État partagé : photos de la famille (adresses en mémoire), style d'images choisi, listes d'images libres.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : tools/test-lot-al-a11.mjs et les e2e généraux.
@@ -184,6 +184,10 @@ export function anciennesClesDuVerbe(id) {
   clesDesObjets = clesDesObjets || new Set(CATALOG.map((c) => cleDuMot(c.fr)));
   return verbesAvant(id).map(cleDuMot).filter((cle) => !clesDesObjets.has(cle));
 }
+
+// Ces verbes sont, ou peuvent être, le mot d'une autre image (« mange », H.3 ; « danse », H.2), sous la même ancienne clé. Liste vérifiée par l'essai
+// qui ouvre tous les jeux.
+export const VERBES_ET_AUTRE_IMAGE = new Set(['boit', 'coupe', 'court', 'danse', 'dessine', 'donne', 'dort', 'ferme', 'joue', 'lance', 'mange', 'nage']);
 
 // Clé d'un item : explicite (visualKey / vkey), sinon dérivée du mot, sinon de l'emoji.
 export function keyFor(item) {
@@ -411,9 +415,9 @@ export async function photoGardee(key) {
 }
 
 export async function clearVisual(key) {
-  // « se lave », « s'habille » : l'ancienne photo part aussi, et d'abord. Celle d'un autre verbe peut être la photo d'une autre image (« mange »,
-  // H.3) : elle reste, et « Nos vraies photos » ne la remet pas sur le verbe (reprendrePhotosDesVerbes, ex-emotions.js).
-  if (key.startsWith('verb:') && sansVraiePhoto(key)) for (const ancienne of anciennesClesDuVerbe(key.slice(5)).filter(hasPhoto)) await clearVisual(ancienne);
+  // La photo d'un verbe : l'ancienne part aussi, et d'abord, sinon elle resterait dans le téléphone sans être vue. Si une autre image la montre, elle
+  // reste, et « Nos vraies photos » ne la remet pas sur le verbe (reprendrePhotosDesVerbes, ex-emotions.js).
+  if (key.startsWith('verb:') && !VERBES_ET_AUTRE_IMAGE.has(key.slice(5))) for (const ancienne of anciennesClesDuVerbe(key.slice(5)).filter(hasPhoto)) await clearVisual(ancienne);
   await db.deleteVisualOverride(key);
   // La photo de ce mot peut être celle de l'ancienne clé commune (voir rangerPhotos) : sinon elle reviendrait au prochain démarrage.
   if (key === motDeLaPhotoCommune) { await db.deleteVisualOverride(CLE_COMMUNE); motDeLaPhotoCommune = null; }

@@ -42,7 +42,7 @@ export const MOTS_LATINS = [
   'أو aw|أواسي owassi|أوافق owafi9|أواني awani|أوبن Open|أوتشاكوشت Outchakoucht|أوتوروت autoroute|أودري Audrey|أوراش awrach|أوراق awra9|أوراقها awra9iha|أورديناتور ordinateur|أوسع awsa3',
   'أوضح awda7|أوقات aw9at|أوقاتا aw9atan|أوقف ow9if|أوقفت aw9aft|أوقفوا aw9ifou|أول lewwel|أولا awwalan|أولويات awlawiyat|أولوية awlawiya|أولى oula|أومليت omlette|أوند ond|أونيفورم uniforme',
   'أوه oh|أي ay|أيام iyyam|أيدينا aydina|أيضا aydan|أيقونات ay9ounat|أيقونة ay9ouna|أيقونته ay9ounatoh|أيل ayil|أين ayna|إبداعي ibda3i|إبرة ibra|إبريق ibri9|إبطال ibtal|إبطين ibtayn|إبعاد ib3ad',
-  'إبلاغ iblagh|إبهام ibham|إبهامين ibhamayn|إتقان it9an|إثنين itnayn|إجابات ijabat|إجابة ijaba|إجاصة ijassa|إجراء ijra2|إحباط i7bat|إحراج i7raj|إحساس i7sass|إحساسات i7sassat|إحساساتي i7sassati',
+  'إبلاغ iblagh|إبهام ibham|إبهامين ibhamayn|إتقان it9an|إثنين itnayn|إجابات ijabat|إجابة ijaba|إجاصة ijassa|إجراء ijra2|إحباط i7bat|إحدى i7da|إحراج i7raj|إحساس i7sass|إحساسات i7sassat|إحساساتي i7sassati',
   'إخبار ikhbar|إخراج ikhraj|إخفاء ikhfa2|إخوة ikhwa|إخوتي ikhwati|إدارة idara|إدخال idkhal|إدخالها idkhaliha|إدراك idrak|إذا ida|إذن idn|إرجاع irja3|إرسال irsal|إرساله irsaloh|إرسالها irsalha',
   'إرهاق irha9|إزالة izala|إزالتها izalatha|إزعاج iz3aj|إسبانية isbaniya|إسعاف is3af|إسفنجة isfanja|إسهال ishal|إشارات icharat|إشارة ichara|إشارتان icharatan|إصبع isba3|إصبعا isba3an',
   'إصبعين isb3ayn|إصدار isdar|إصلاح isla7|إضافات idafat|إضافة idafa|إضافي idafi|إضافية idafiya|إطعام it3am|إطفاء itfa2|إظهار idhar|إعادة i3ada|إعادتها i3adatha|إعداد i3dad|إعدادات i3dadat',

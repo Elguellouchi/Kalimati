@@ -20,6 +20,7 @@ import { draggable, hitTest } from './drag.js';
 import { hourglass } from './timer.js';
 import { nour, setBubbleLevel } from './nour.js';
 import { renderVisual, photoVisual, hasPhoto, cleDuMot } from './visuals.js';
+import { sansVraiePhoto } from './sans-vraie-photo.js';
 import { visualKeyOf } from '../data.js';
 import { TACT_ITEMS, VERBS, PERSONAL_QUESTIONS, RHYMES, ASSOCIATIONS } from './content.js';
 import { CATALOG, attendSonMot, isConceptHidden } from './catalog.js';
@@ -47,7 +48,8 @@ const cardLabel = (card, ctx) => h('span', { class: 'label' }, cardWord(card, ct
 function cardImage(card) {
   const key = visualKeyOf(card);
   const item = { visualKey: key, emoji: card.emoji || '📷', label: card.fr, gram: card.gram, lexicon: card.lexicon };
-  if (!card.photo || hasPhoto(key)) return renderVisual(item); // une photo mise avec 📷 passe en premier
+  // « Toilettes » : la photo de la famille se change et s'enlève dans Parler. Ici, pas de bouton : l'enlever la ferait disparaître de Parler aussi.
+  if (!card.photo || hasPhoto(key)) return renderVisual(item, { button: !sansVraiePhoto(key) }); // une photo mise avec 📷 passe en premier
   const img = photoVisual(URL.createObjectURL(card.photo), { key, item });
   img.onload = () => URL.revokeObjectURL(img.src);
   return h('span', { class: 'visual has-photo' }, img);
