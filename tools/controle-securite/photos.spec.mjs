@@ -117,7 +117,7 @@ for (const [l, reglages] of LANGUES) {
     // La vraie fonction de l'écran ABC, posée dans la page : le bouton qui y mène change selon la langue.
     const titres = await page.evaluate(async () => { const abc = await import('/modules/ex-abc.js'); const z = document.querySelector('#view') || document.querySelector('main'); const e = abc.abcScreen({ back() {}, go() {}, openGoal() {}, onCleanup() {}, home() {} }); z.replaceChildren(await e); return true; }).catch((e) => e.message);
     await page.waitForTimeout(900); const boite = page.locator('.tsara-box').first(); noter(info, `écran ABC : ${titres} ; boîte : ${await boite.count()}`);
-    if (await boite.count()) { await boite.evaluate((el) => { el.open = true; }); await page.waitForTimeout(300); noter(info, `fiches : ${(await page.locator('.tsara-card strong').allTextContents()).join(' | ')}`); await page.locator('.tsara-card').last().evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, '60-fiches-reflexes'); }
+    if (await boite.count()) { await boite.evaluate((el) => { el.open = true; }); await page.waitForTimeout(300); noter(info, `fiches : ${(await page.locator('.tsara-card strong').allTextContents()).join(' | ')}`); await page.locator('.tsara-card').last().evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, '60-fiches-reflexes'); await page.locator('.tsara-card').first().evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, '61-fiches-phrase'); }
   });
   // ---------- 01/01/2027 : les trois points ----------
   const onglet = async (page, n) => { await page.locator('.exercise-body .seg button').nth(n).click(); await page.waitForTimeout(400); };
@@ -136,7 +136,11 @@ for (const [l, reglages] of LANGUES) {
   un('trois points, toilettes', async (page, info) => {
     await ouvrir(page, info); await unlockParent(page); await jeu(page, 'X.2'); await onglet(page, 2); await page.locator('.exercise-body .btn.primary.wide').click(); await page.waitForTimeout(300); await photo(page, info, '85-toilettes-etape');
     for (let i = 0; i < 3; i += 1) await page.locator('.exercise-body .btn.primary.wide').click(); await page.waitForTimeout(300); noter(info, `toilettes, cinquième étape : ${await boutons(page, '.toilet-now .visual')}`); await photo(page, info, '86-toilettes-chasse');
-    await jeu(page, 'U.1'); noter(info, `tee-shirt : ${await boutons(page, '.step .visual')}`); await photo(page, info, '87-tee-shirt');
+    await jeu(page, 'U.1'); noter(info, `tee-shirt : ${await boutons(page, '.step .visual')}`); await milieu(page, '.exercise-body .step:nth-child(3)'); await photo(page, info, '87-tee-shirt');
+    await jeu(page, 'X.4'); noter(info, `X.4, adulte : ${await boutons(page, '.exercise-body .visual')}`); await milieu(page, '.exercise-body .visual'); await photo(page, info, '94-toilettes-seul-adulte');
+    await jeu(page, 'F.1'); const choix = page.locator('.exercise-body select').first(); noter(info, `F.1, cartes : ${await choix.locator('option').allTextContents().catch(() => '')}`);
+    const bain = await choix.locator('option').evaluateAll((l) => l.find((o) => o.textContent.includes('🛁') || /bain/i.test(o.value))?.value).catch(() => null); if (bain) { await choix.selectOption(bain); await page.waitForTimeout(500); }
+    noter(info, `F.1 : ${await boutons(page, '.exercise-body .visual')}`); await milieu(page, '.exercise-body .visual'); await photo(page, info, '95-carte-bain-adulte');
   });
   un('trois points, journee', async (page, info) => {
     await ouvrir(page, info); await unlockParent(page); await page.locator('#spaces [data-space="day"], #spaces [data-space="schedule"], #spaces [data-space="routines"]').first().dispatchEvent('click'); await expect(page.locator('.sched-tab').first()).toBeVisible();
@@ -144,7 +148,7 @@ for (const [l, reglages] of LANGUES) {
     await page.locator('.sched-row[data-step="s-douche"] .sched-step').click(); await page.waitForTimeout(600); noter(info, `petites étapes : ${await boutons(page, '.sched-dialog .step .visual')}`); await photo(page, info, '89-journee-petites-etapes'); await page.evaluate(() => document.querySelector('.sched-dialog')?.close?.());
     const mot = await page.evaluate(async (l2) => (await import('/modules/section-i18n.js')).tx('editRoutine', l2), reglages.lang); noter(info, `bouton de l'éditeur : ${mot}`);
     await page.locator('.sched-parent .row button').nth(1).click(); await page.waitForTimeout(900);
-    if (await page.locator('.ed-step').count()) { await page.locator('.ed-step .ed-grid input').nth(1).fill('Prendre le bain'); await page.waitForTimeout(300); noter(info, `éditeur, « Prendre le bain » : ${(await boutons(page, '.ed-step .visual'))[0]}`); await page.evaluate(() => document.querySelector('.ed-step').scrollIntoView({ block: 'center' })); await photo(page, info, '90-editeur'); } else noter(info, 'éditeur pas ouvert');
+    if (await page.locator('.ed-step').count()) { await page.locator('.ed-step .ed-grid input').nth(1).fill('Prendre le bain'); await page.waitForTimeout(300); noter(info, `éditeur, « Prendre le bain » : ${(await boutons(page, '.ed-step .visual'))[0]}`); await milieu(page, '.ed-step .visual'); await photo(page, info, '90-editeur'); } else noter(info, 'éditeur pas ouvert');
   });
   un('trois points, photos', async (page, info) => {
     await ouvrir(page, info); await unlockParent(page);
