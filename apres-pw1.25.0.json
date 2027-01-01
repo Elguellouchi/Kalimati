@@ -1,0 +1,96 @@
+{
+ "nom": "apres-pw1.25.0",
+ "moteur": "16.0",
+ "langues": {
+  "fr": {
+   "etapes": [
+    [
+     "question",
+     "sous les yeux",
+     "Il y a des photos ou des voix à vous dans Kalimati. Les ajouter à la sauvegarde ?Oui, avec les photos et les voixNon, sans les photos ni les voix",
+     "✅ Dernière sauvegarde : il y a 2 jours.",
+     "dépasse de 0"
+    ],
+    [
+     "fabriqué",
+     "sous les yeux",
+     "La sauvegarde n’est pas encore finie : il reste deux gestes.Touchez « Télécharger le fichier » : il ira dans ce téléphone.Télécharger le fichierAnnuler cette sauvegardeCe fichier contient vos photos et vos voix. Gardez-l",
+     "⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "La sauvegarde n’est pas encore finie : il reste un geste.Kalimati a donné ce fichier au téléphone : kalimati-sauvegarde-2027-01-01.jsonVérifiez qu’il est bien là : cherchez-le dans « Téléchargements » ou « Fichiers ».Vou",
+     "⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ Sauvegarde faite. Gardez aussi une copie ailleurs que sur ce téléphone.Les photos et les voix des cartes sont dedans.Après de nouvelles photos ou de nouvelles voix, refaites une sauvegarde.",
+     "✅ Sauvegardé aujourd’hui.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-01.json",
+   "note": {
+    "contenu": {
+     "at": 1798835886164,
+     "medias": true,
+     "mediasAt": 1798835886164
+    },
+    "attente": null
+   }
+  },
+  "dr": {
+   "etapes": [
+    [
+     "question",
+     "sous les yeux",
+     "كاينين تصاور ولا أصوات ديالكم فكلماتي. بغيتو تزيدوهم فالنسخة؟إيه، بالتصاور والأصواتلا، بلا تصاور وبلا أصوات",
+     "✅ آخر نسخة: هادي يوماين.",
+     "dépasse de 0"
+    ],
+    [
+     "fabriqué",
+     "sous les yeux",
+     "النسخة مازال ما سالات: باقيين جوج خطوات.ضغطو على « نزّلو الملف »: غادي يمشي لهاد التيليفون.نزّلو الملفإلغاء هاد النسخةهاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه.شنو كاين ",
+     "⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "النسخة مازال ما سالات: باقا خطوة وحدة.كلماتي عطات هاد الملف للتيليفون: kalimati-sauvegarde-2027-01-01.jsonتأكدو أنه كاين: قلبو عليه ف « التنزيلات » ولا « الملفات ».شفتوه؟ ضغطو على « لقيتو ». عاد غادي يتبدل التاريخ.لقيتوم",
+     "⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ النسخة واجدة. خليو حتى نسخة فبلاصة أخرى، ماشي غير فهاد التيليفون.التصاور والأصوات ديال البطاقات فيه.إلا زدتو تصاور ولا أصوات جداد، عاودو النسخة.",
+     "✅ تم إنشاء نسخة احتياطية اليوم.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-01.json",
+   "note": {
+    "contenu": {
+     "at": 1798835902754,
+     "medias": true,
+     "mediasAt": 1798835902754
+    },
+    "attente": null
+   }
+  }
+ },
+ "erreurs": [
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-toilettes.mp3?h=a2c61fee due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-dormir.mp3?h=5bff9ba2 due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-calin.mp3?h=3a67e97a due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-bain.mp3?h=a53bcf58 due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-changer.mp3?h=b6009220 due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-calme.mp3?h=96ea2218 due to access control checks."
+ ]
+}

@@ -1,0 +1,207 @@
+Unable to find image 'mcr.microsoft.com/playwright:v1.25.0-focal' locally
+v1.25.0-focal: Pulling from playwright
+3b65ec22a9e9: Pulling fs layer
+43ab87a94364: Pulling fs layer
+8d5cd7262e89: Pulling fs layer
+561647d1a96d: Pulling fs layer
+561647d1a96d: Waiting
+8d5cd7262e89: Verifying Checksum
+8d5cd7262e89: Download complete
+3b65ec22a9e9: Verifying Checksum
+3b65ec22a9e9: Download complete
+3b65ec22a9e9: Pull complete
+43ab87a94364: Verifying Checksum
+43ab87a94364: Download complete
+43ab87a94364: Pull complete
+8d5cd7262e89: Pull complete
+561647d1a96d: Verifying Checksum
+561647d1a96d: Download complete
+561647d1a96d: Pull complete
+Digest: sha256:b9f45da0e102e5e40c206fc48f65035999e74f6e73b8e5f191f73c1159fbc14e
+Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.25.0-focal
+npm notice 
+npm notice New major version of npm available! 8.11.0 -> 12.2.3
+npm notice Changelog: <https://github.com/npm/cli/releases/tag/v12.2.3>
+npm notice Run `npm install -g npm@12.2.3` to update!
+npm notice 
+{
+ "nom": "avant-pw1.25.0",
+ "moteur": "16.0",
+ "langues": {
+  "fr": {
+   "etapes": [
+    [
+     "fabriqué",
+     "hors de l’écran (885 à 949 sur 568)",
+     "✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder.Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix.Jama",
+     "✅ Dernière sauvegarde : il y a 2 jours.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "Kalimati a donné ce fichier au téléphone : kalimati-sauvegarde-2027-01-01.jsonVérifiez qu’il est bien là : cherchez-le dans « Téléchargements » ou « Fichiers ».Les photos et les voix ne sont pas dedans.Je l’ai trouvéJe n",
+     "✅ Dernière sauvegarde : il y a 2 jours.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ Sauvegarde faite. Gardez aussi une copie ailleurs que sur ce téléphone.Les photos et les voix ne sont pas dedans.",
+     "✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-01.json",
+   "note": {
+    "contenu": {
+     "at": 1798835859953,
+     "medias": false,
+     "mediasAt": 1798663049598
+    }
+   }
+  },
+  "dr": {
+   "etapes": [
+    [
+     "fabriqué",
+     "hors de l’écran (797 à 861 sur 568)",
+     "✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها.بلا تصاور، بلا أصوات، بلا فيديوات وبلا الورقة « عليا ». باش تخليوهم، علّمو على الخانة ديال التصاور والأصوات.لا توجد أبدا في ا",
+     "✅ آخر نسخة: هادي يوماين.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "كلماتي عطات هاد الملف للتيليفون: kalimati-sauvegarde-2027-01-01.jsonتأكدو أنه كاين: قلبو عليه ف « التنزيلات » ولا « الملفات ».التصاور والأصوات ما كاينينش فيه.لقيتوما لقيتوش، نعاودو",
+     "✅ آخر نسخة: هادي يوماين.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ النسخة واجدة. خليو حتى نسخة فبلاصة أخرى، ماشي غير فهاد التيليفون.التصاور والأصوات ما كاينينش فيه.",
+     "✅ آخر نسخة: اليوم. التصاور والأصوات: هادي يوماين.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-01.json",
+   "note": {
+    "contenu": {
+     "at": 1798835873740,
+     "medias": false,
+     "mediasAt": 1798663062830
+    }
+   }
+  }
+ },
+ "erreurs": [
+  "dr : /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks."
+ ]
+}
+{
+ "nom": "apres-pw1.25.0",
+ "moteur": "16.0",
+ "langues": {
+  "fr": {
+   "etapes": [
+    [
+     "question",
+     "sous les yeux",
+     "Il y a des photos ou des voix à vous dans Kalimati. Les ajouter à la sauvegarde ?Oui, avec les photos et les voixNon, sans les photos ni les voix",
+     "✅ Dernière sauvegarde : il y a 2 jours.",
+     "dépasse de 0"
+    ],
+    [
+     "fabriqué",
+     "sous les yeux",
+     "La sauvegarde n’est pas encore finie : il reste deux gestes.Touchez « Télécharger le fichier » : il ira dans ce téléphone.Télécharger le fichierAnnuler cette sauvegardeCe fichier contient vos photos et vos voix. Gardez-l",
+     "⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "La sauvegarde n’est pas encore finie : il reste un geste.Kalimati a donné ce fichier au téléphone : kalimati-sauvegarde-2027-01-01.jsonVérifiez qu’il est bien là : cherchez-le dans « Téléchargements » ou « Fichiers ».Vou",
+     "⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ Sauvegarde faite. Gardez aussi une copie ailleurs que sur ce téléphone.Les photos et les voix des cartes sont dedans.Après de nouvelles photos ou de nouvelles voix, refaites une sauvegarde.",
+     "✅ Sauvegardé aujourd’hui.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-01.json",
+   "note": {
+    "contenu": {
+     "at": 1798835886164,
+     "medias": true,
+     "mediasAt": 1798835886164
+    },
+    "attente": null
+   }
+  },
+  "dr": {
+   "etapes": [
+    [
+     "question",
+     "sous les yeux",
+     "كاينين تصاور ولا أصوات ديالكم فكلماتي. بغيتو تزيدوهم فالنسخة؟إيه، بالتصاور والأصواتلا، بلا تصاور وبلا أصوات",
+     "✅ آخر نسخة: هادي يوماين.",
+     "dépasse de 0"
+    ],
+    [
+     "fabriqué",
+     "sous les yeux",
+     "النسخة مازال ما سالات: باقيين جوج خطوات.ضغطو على « نزّلو الملف »: غادي يمشي لهاد التيليفون.نزّلو الملفإلغاء هاد النسخةهاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه.شنو كاين ",
+     "⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "النسخة مازال ما سالات: باقا خطوة وحدة.كلماتي عطات هاد الملف للتيليفون: kalimati-sauvegarde-2027-01-01.jsonتأكدو أنه كاين: قلبو عليه ف « التنزيلات » ولا « الملفات ».شفتوه؟ ضغطو على « لقيتو ». عاد غادي يتبدل التاريخ.لقيتوم",
+     "⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ النسخة واجدة. خليو حتى نسخة فبلاصة أخرى، ماشي غير فهاد التيليفون.التصاور والأصوات ديال البطاقات فيه.إلا زدتو تصاور ولا أصوات جداد، عاودو النسخة.",
+     "✅ تم إنشاء نسخة احتياطية اليوم.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-01.json",
+   "note": {
+    "contenu": {
+     "at": 1798835902754,
+     "medias": true,
+     "mediasAt": 1798835902754
+    },
+    "attente": null
+   }
+  }
+ },
+ "erreurs": [
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-toilettes.mp3?h=a2c61fee due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-dormir.mp3?h=5bff9ba2 due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-calin.mp3?h=3a67e97a due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-bain.mp3?h=a53bcf58 due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-changer.mp3?h=b6009220 due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-calme.mp3?h=96ea2218 due to access control checks."
+ ]
+}
