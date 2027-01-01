@@ -865,6 +865,13 @@ await essai('G', 'le modèle en vidéo (G.2) : « se lave » et « s’habille �
   for (const id of VERBES) { await choisir(id); await voir(enlever, 'enlever'); assert.equal(enlever().textContent, ENLEVER); await toucher(enlever()); assert.equal(await videos(id), 1, 'un toucher n’efface rien'); assert.equal(enlever().textContent, 'Supprimer ?'); await toucher(enlever()); await voir(() => !enlever(), 'le bouton part'); assert.equal(await videos(id), 0); assert.ok(!vue.querySelector('video') && filmer() === 0); } assert.equal(await videos('mange'), 1);
 });
 
+await essai('G', 'la fenêtre dit la même chose que le bouton touché, même quand une autre image de la même étape, plus haut, montre encore l’ancien texte', async () => {
+  await visuals.setVisual('step:e-lever', new Blob(['x'], { type: 'image/jpeg' })); await journee({ editeur: true }); await toucher(ongletsDuJour()[2]); await toucher(bouton(/Ma voix étape par étape/)); assert.equal(cleDe(vue.querySelector('.voice-wizard .visual')), 'step:e-lever', 'la même étape est montrée plus haut');
+  const etape = () => vue.querySelectorAll('.ed-step').find((x) => cleDe(x.querySelector('.visual')) === 'step:e-lever'); const image = () => etape().querySelector('.visual'); const champs = etape().querySelectorAll('.ed-grid input'); await toucher(boutonDe(image())); verifierFenetre('step:e-lever', false, 'fr', 'arabe').close();
+  remplir(champs[1], 'Etape'); remplir(champs[2], ''); remplir(champs[3], 'ندوش'); assert.equal(boutonDe(image()).textContent, '↺'); await toucher(boutonDe(image())); verifierFenetre('step:e-lever', true, 'fr', 'arabe').close();
+  remplir(champs[3], 'ننوض'); assert.equal(boutonDe(image()).textContent, '📷'); await toucher(boutonDe(image())); verifierFenetre('step:e-lever', false, 'fr', 'arabe').close();
+});
+
 // ==================== H. « 🤕 Auto-agression » : pas de raison proposée ====================
 const LIBRE = 'Auto-agression : Kalimati ne propose pas de raison. L’enfant a peut-être mal. Choisissez vous-même, ou laissez vide :'; const PROPOSEE = 'Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :';
 const carnet = async () => { const { abcScreen } = await M('modules/ex-abc.js'); vue.replaceChildren(abcScreen({ back() {} })); await fini(); };

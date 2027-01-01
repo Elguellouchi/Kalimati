@@ -360,7 +360,7 @@ export function renderVisual(item, { button = true, cls = '' } = {}) {
   } });
   const label = item.label || item.fr || '';
   const sansPhoto = sansVraiePhoto(key, item.emoji, label, ...(item.textes || []));
-  const ouvrir = (e) => { e.stopPropagation(); e.preventDefault(); openPhotoPickerModal(key, label); };
+  const ouvrir = (e) => { e.stopPropagation(); e.preventDefault(); openPhotoPickerModal(key, label, { sansPhoto }); };
   infos.set(box, { sansPhoto, bouton: button ? h('span', { class: 'photo-btn', role: 'button', tabindex: '0', title: sansPhoto ? ENLEVER_PHOTO : 'Mettre une photo', onclick: ouvrir,
     onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') ouvrir(e); } }, sansPhoto ? '↺' : '📷') : null }); // Lot AL (A11-34) : au clavier aussi
   fill(box);
@@ -455,7 +455,8 @@ function photoPickerSources({ error, results, query, save }) {
   return { fileInput, search };
 }
 
-export function openPhotoPickerModal(visualKey, label, onSaved) {
+// sansPhoto : la réponse du bouton touché. Sans bouton (une case de « Nos vraies photos »), la règle, puis l'image de même clé à l'écran.
+export function openPhotoPickerModal(visualKey, label, { onSaved = null, sansPhoto: reponse } = {}) {
   let dialog = document.getElementById('photo-picker');
   if (!dialog) { dialog = sansDoubleToucher(h('dialog', { id: 'photo-picker' })); document.body.append(dialog); } // Lot 1 (T2) : « Revenir à l'image par défaut » retire la photo tout de suite
   const error = h('p', { class: 'hint', role: 'alert' });
@@ -475,7 +476,7 @@ export function openPhotoPickerModal(visualKey, label, onSaved) {
   };
   const query = h('input', { value: label || '', placeholder: 'Mot à chercher' });
   const { fileInput, search } = photoPickerSources({ error, results, query, save });
-  const sansPhoto = sansVraiePhoto(visualKey, label) || Boolean(infos.get(source)?.sansPhoto);
+  const sansPhoto = reponse ?? (sansVraiePhoto(visualKey, label) || Boolean(infos.get(source)?.sansPhoto));
   dialog.replaceChildren(h('div', { class: 'editor' },
     h('h2', {}, sansPhoto ? label || '🎨' : `📷 Photo${label ? ` : ${label}` : ''}`), preview,
     sansPhoto ? h('p', { class: 'note' }, PAS_DE_VRAIE_PHOTO) : [
