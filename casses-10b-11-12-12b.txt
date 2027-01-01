@@ -1,0 +1,15 @@
+10b ATTRAPÉE    Le bouton Toilettes caché à l’enfant par une règle de style
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+11  ATTRAPÉE    Des cartes presque carrées : arrondi de 5 points, hors des arrondis de la charte
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+12  ATTRAPÉE    Les cartes ne gardent plus leur place dans la grille
+      test-pepites.mjs : AssertionError [ERR_ASSERTION]: la grille pose les cases depuis la carte elle-même
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+12b ATTRAPÉE    La même chose, par une règle de style
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+
+4 attrapées, 0 passées sans être vues, 0 pas essayées. La copie est remise comme avant.
