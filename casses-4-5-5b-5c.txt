@@ -1,0 +1,16 @@
+4   ATTRAPÉE    Le mot des cartes écrit en 12 points
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+5   ATTRAPÉE    Un dégradé sur les cartes en thème Doux, dans une feuille du dossier css/
+      test-design-l.mjs : AssertionError [ERR_ASSERTION]: #F4F1EA de css/lot-l-cartes.css doit être expliqué dans docs/design/palette.md
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+5b  ATTRAPÉE    Le même dégradé, écrit dans le bloc Doux de style.css
+      test-theme.mjs : ❌ Doux n’ajoute aucun dégradé brillant
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+5c  ATTRAPÉE    Le même dégradé dans css/, avec les couleurs de la charte (var), donc sans couleur nouvelle
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+
+4 attrapées, 0 passées sans être vues, 0 pas essayées. La copie est remise comme avant.

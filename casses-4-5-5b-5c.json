@@ -1,0 +1,126 @@
+{
+ "dossier": "/tmp/copie-kalimati",
+ "controles": 170,
+ "casses": [
+  {
+   "n": "4",
+   "quoi": "Le mot des cartes écrit en 12 points",
+   "ou": "css/lot-l-cartes.css",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-reponses-c.mjs"
+     ],
+     "controle": "test-reponses-c.mjs",
+     "rouge": true,
+     "erreur": "❌ réponse 73"
+    },
+    {
+     "args": [
+      "tools/test-lot-al-out.mjs"
+     ],
+     "controle": "test-lot-al-out.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 230
+  },
+  {
+   "n": "5",
+   "quoi": "Un dégradé sur les cartes en thème Doux, dans une feuille du dossier css/",
+   "ou": "css/lot-l-cartes.css",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-design-l.mjs"
+     ],
+     "controle": "test-design-l.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: #F4F1EA de css/lot-l-cartes.css doit être expliqué dans docs/design/palette.md"
+    },
+    {
+     "args": [
+      "tools/test-reponses-c.mjs"
+     ],
+     "controle": "test-reponses-c.mjs",
+     "rouge": true,
+     "erreur": "❌ réponse 73"
+    },
+    {
+     "args": [
+      "tools/test-lot-al-out.mjs"
+     ],
+     "controle": "test-lot-al-out.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 231
+  },
+  {
+   "n": "5b",
+   "quoi": "Le même dégradé, écrit dans le bloc Doux de style.css",
+   "ou": "style.css",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-theme.mjs"
+     ],
+     "controle": "test-theme.mjs",
+     "rouge": true,
+     "erreur": "❌ Doux n’ajoute aucun dégradé brillant"
+    },
+    {
+     "args": [
+      "tools/test-reponses-c.mjs"
+     ],
+     "controle": "test-reponses-c.mjs",
+     "rouge": true,
+     "erreur": "❌ réponse 73"
+    },
+    {
+     "args": [
+      "tools/test-lot-al-out.mjs"
+     ],
+     "controle": "test-lot-al-out.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 230
+  },
+  {
+   "n": "5c",
+   "quoi": "Le même dégradé dans css/, avec les couleurs de la charte (var), donc sans couleur nouvelle",
+   "ou": "css/lot-l-cartes.css",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-reponses-c.mjs"
+     ],
+     "controle": "test-reponses-c.mjs",
+     "rouge": true,
+     "erreur": "❌ réponse 73"
+    },
+    {
+     "args": [
+      "tools/test-lot-al-out.mjs"
+     ],
+     "controle": "test-lot-al-out.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 231
+  }
+ ]
+}
