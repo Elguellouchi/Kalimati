@@ -96,9 +96,9 @@ export const TOUTES_LES_CONSIGNES_DOUBLES = [
   'Donne-moi la balle et assieds-toi', 'Prends le crayon et viens ici', 'Touche ta tête et tape des mains',
   'Ferme la porte et assieds-toi', 'Range le jouet et lève les bras', 'Range le crayon et assieds-toi',
 ];
-// 01/01/2027 : quatre consignes neuves. Les mots sont acceptés (phrases 628 à 631), le son en darija n'est pas encore rangé. Une phrase de cette
-// liste n'est proposée par aucun jeu, dans aucune langue. Son son arrivé, sa ligne part d'ici (test-securite-enfant.mjs le demande).
-export const CONSIGNES_SANS_SON = new Set(['Ouvre le livre', 'Tourne sur toi-même', 'Donne la main pour traverser', 'Range le crayon et assieds-toi']);
+// 01/01/2027 : les quatre consignes neuves (phrases 628 à 631) ont leur son accepté, 19e passage. La liste est vide. Une consigne neuve sans son en darija
+// s'écrit ici en attendant : aucun jeu ne la propose, dans aucune langue. Son son rangé, sa ligne part (test-securite-enfant.mjs le demande).
+export const CONSIGNES_SANS_SON = new Set([]);
 // 31/12/2026, sécurité de l'enfant : une séance se fait porte ouverte. « Range le crayon et assieds-toi » remplace la consigne retirée.
 export const doublesDesJeux = (sansSon) => TOUTES_LES_CONSIGNES_DOUBLES.filter((texte) => texte !== 'Ferme la porte et assieds-toi' && !sansSon.has(texte));
 export const TWO_STEP_REAL = doublesDesJeux(CONSIGNES_SANS_SON);
