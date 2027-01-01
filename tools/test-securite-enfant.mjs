@@ -323,7 +323,7 @@ await essai('B', 'V.1 sans mouvement : le bord touché prend une couleur de la c
       assert.ok(!vertFranc(touche) && !interdites.includes(touche), `${quand} : ${touche} ressemble à « bravo »`); assert.notEqual(touche, auRepos, `${quand} : le bord ne change pas`); if (contraste(touche, auRepos) < 2) proches.add(quand);
     }
   }
-  assert.deepEqual([...proches], ['contraste, jour', 'contraste, nuit'], 'au moins 2 pour 1 entre le bord touché et le bord au repos. Seul « Noir et blanc » est encore trop proche (blanc sur beige, 1,3 pour 1) : le jour où il est réparé, vider cette liste');
+  assert.deepEqual([...proches], [], 'au moins 2 pour 1 entre le bord touché et le bord au repos, dans chaque thème, de jour et de nuit');
 });
 
 await essai('B', 'V.2 : l’assiette vide reste vide ; un toucher de l’enfant remet les cinq morceaux, au doigt, au clavier et au contacteur', async () => {
