@@ -226,8 +226,9 @@ await essai('A', 'un jeu futur ne peut pas ressortir un ordre retiré sans le vo
 const REPAS = ['V.1', 'V.2', 'V.3'];
 const NOTE_REUSSI = '.rate-plus';
 const RECOMPENSES = ['.tokens', '.token', '.token-board', '.star-bar', '.kid-star', '.kid-level', '.level-chip', '.level-bar', '.friend-reward-slot'];
-// Tout ce que l'enfant peut gagner : étoiles, autocollants, amis, niveaux ; et tout ce qui le fête : petits sons, bandeau, fenêtre.
-const gains = async () => ({ etoiles: recompenses.rewardState(), amis: (await db.getSetting('friendsAlbum')) || null, niveaux: (await db.getSetting('levels')) || {}, sons: media.getSoundPlayedCount(),
+// Tout ce que l'enfant peut gagner : étoiles, autocollants, amis, niveaux ; et tout ce qui le fête : petits sons, bandeau, fenêtre, téléphone qui vibre.
+let vibrations = 0; navigator.vibrate = () => { vibrations += 1; return true; };
+const gains = async () => ({ vibrations, etoiles: recompenses.rewardState(), amis: (await db.getSetting('friendsAlbum')) || null, niveaux: (await db.getSetting('levels')) || {}, sons: media.getSoundPlayedCount(),
   fetes: document.body.querySelectorAll('.level-toast, dialog, .kid-overlay, .friend-reward-slot > *, .praise, .session-end-card').length, dits: journal.filter((x) => /bravo|jeton|برافو|أحسنت|gagn/i.test(x.texte)).map((x) => x.texte) });
 const manger = async (id, fois) => {
   for (let i = 0; i < fois; i += 1) {
@@ -277,6 +278,7 @@ await essai('B', 'à l’écran du repas : aucune étoile, aucun jeton, aucun ni
 // La feuille de style, sans ses commentaires : les règles écrites pour ce sélecteur exact, celles d'un @media à part.
 const STYLE = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8').replace(/\/\*[^]*?\*\//g, '');
 const reglesDe = (selecteur, feuille = STYLE) => [...feuille.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].trim() === selecteur).map((m) => m[2]).join(';');
+const TOUS_LES_STYLES = [STYLE, ...fs.readdirSync(path.join(ROOT, 'css')).filter((f) => f.endsWith('.css')).map((f) => fs.readFileSync(path.join(ROOT, 'css', f), 'utf8').replace(/\/\*[^]*?\*\//g, ''))].join('\n');
 const enMedia = (condition) => [...STYLE.matchAll(/@media ([^{]+)\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)].filter((m) => m[1].trim() === condition).map((m) => m[2]).join('\n'); const HORS_MEDIA = STYLE.replace(/@media [^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
 await essai('B', 'V.1 : chaque toucher se voit, le trentième comme le premier : la marque revient à chaque fois, part toute seule, et le style en fait un mouvement', async () => {
   await ouvrir('V.1'); const assiette = vue.querySelector('.plate'); const marquee = () => assiette.classList.contains('pressed'); const touche = () => { F.avancerHeure(2000); assiette.click(); }; assert.ok(!marquee());
@@ -285,6 +287,7 @@ await essai('B', 'V.1 : chaque toucher se voit, le trentième comme le premier :
   // Visible sans animation : le thème de départ (« doux ») coupe toutes les transitions. Et sans mouvement pour qui n'en veut pas : là, c'est le bord qui change.
   const appui = reglesDe('.plate.pressed', HORS_MEDIA); const taille = Number(/transform:\s*scale\(([\d.]+)\)/.exec(appui)?.[1]); assert.ok(taille >= 0.85 && taille <= 0.96, `l’assiette se serre pour de vrai (« ${appui.trim()} »)`); assert.doesNotMatch(appui, /animation/, 'rien qui clignote');
   for (const [dire, regle] of [['réglage « Mouvement réduit »', reglesDe('html.motion-reduced .plate.pressed', HORS_MEDIA)], ['téléphone en mouvement réduit', reglesDe('.plate.pressed', enMedia('(prefers-reduced-motion: reduce)'))]]) { assert.match(regle, /transform:\s*none/, `${dire} : rien ne bouge`); assert.match(regle, /border-color:\s*(?!#E6E0D4)[^;]+/i, `${dire} : le bord répond`); }
+  const bougent = [...TOUS_LES_STYLES.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /(transform|scale|zoom)\s*:/.test(m[2])).flatMap((m) => m[1].split(',').map((x) => x.trim())).filter((x) => /\.plate(?![\w-])[^\s>+~]*$/.test(x)); assert.deepEqual(bougent.sort(), ['.plate.pressed', '.plate.pressed', 'html.motion-reduced .plate.pressed'], 'aucune autre règle, dans aucun thème, ne défait ce mouvement');
 });
 
 await essai('B', 'V.2 : l’assiette vide reste vide ; un toucher de l’enfant remet les cinq morceaux, au doigt, au clavier et au contacteur', async () => {
@@ -402,7 +405,7 @@ await essai('D', 'cadenas fermé : l’enfant voit et entend exactement la même
 });
 
 await essai('D', 'cadenas fermé, un écran plus loin : la liste « Je parle » est la même après cinq silences ou cinq sons, et le jeu n’a ni étoile ni niveau à montrer ; l’adulte, lui, garde sa pastille', async () => {
-  const lire = async (parent) => { const r = []; for (const [l, ecriture] of LANGUES) { await langue(l, ecriture); await ouvrirListe('🗣️', { parent }); const ligne = ligneDe('F.3', l); assert.ok(ligne, l); r.push(ligne.textContent); if (!parent) assert.ok(ligneDe('F.1', l).querySelector('.chip'), `${l} : les autres jeux gardent la leur`); } return r; };
+  const lire = async (parent) => { const r = []; for (const [l, ecriture] of LANGUES) { await langue(l, ecriture); await ouvrirListe('🗣️', { parent }); const ligne = ligneDe('F.3', l); assert.ok(ligne, l); r.push(visible(ligne)); if (!parent) assert.ok(ligneDe('F.1', l).querySelector('.chip'), `${l} : les autres jeux gardent la leur`); } return r; };
   const vus = {}; for (const [nom, f] of [['silences', silence], ['sons', unSon]]) { await vider(); await garder(Array.from({ length: 5 }, () => f({ ts: Date.now() - JOUR }))); vus[nom] = [await lire(false), await lire(true)]; }
   assert.deepEqual(vus.sons[0], vus.silences[0], 'l’enfant lit la même ligne'); assert.notDeepEqual(vus.sons[1], vus.silences[1], 'l’adulte voit « En cours », puis « Atteint »');
   for (const parent of [false, true]) { await ouvrir('F.3', { parent }); for (const c of RECOMPENSES) assert.equal(vue.querySelectorAll(c).length, 0, `F.3, cadenas ${parent ? 'ouvert' : 'fermé'} : ${c}`); }
@@ -563,9 +566,9 @@ await essai('D', 'un silence, corrigé ou non, passe par la sauvegarde et par la
 const BOUTONS_TOILETTES = { 'X.1': [/Demande spontanée observée/, /Demande après rappel/], 'X.3': [/Passage sec/, /Demande spontanée/, /Accident/], 'X.4': [/Aux toilettes sans rappel/, /Avec un rappel/] };
 await essai('E', 'les trois écrans, tous leurs vrais boutons, douze fois chacun : ni niveau, ni bravo, ni applaudissement, ni ami, ni étoile ; un accident se dit gentiment, et les notes de l’adulte avancent comme avant', async () => {
   for (const [l, ecriture] of [['fr', 'arabe'], ['dr', 'arabe'], ['ar', 'arabe']]) for (const parent of [false, true]) for (const [id, boutons] of Object.entries(BOUTONS_TOILETTES)) {
-    await vider(); await langue(l, ecriture); const avant = await gains(); await ouvrir(id, { parent }); const dire = `${id} en ${l}, cadenas ${parent ? 'ouvert' : 'fermé'}`;
+    await vider(); await langue(l, ecriture); const avant = await gains(); await ouvrir(id, { parent }); const dire = `${id} en ${l}, cadenas ${parent ? 'ouvert' : 'fermé'}`; const images = () => [...new Set(vue.textContent.match(/\p{Extended_Pictographic}/gu))]; const images0 = images();
     for (const c of RECOMPENSES) assert.equal(vue.querySelectorAll(c).length, 0, `${dire} : ${c}`);
-    for (const re of boutons) for (let i = 0; i < 12; i += 1) await toucher(bouton(re)); await repos();
+    for (const re of boutons) for (let i = 0; i < 12; i += 1) await toucher(bouton(re)); await repos(); if (!parent) assert.deepEqual(images().filter((x) => !images0.includes(x)), ['✔'], `${dire} : aucune image neuve, seulement « Noté ✔ »`);
     assert.deepEqual(await gains(), avant, dire); const dits = [...new Set(journal.map((x) => x.texte))]; assert.equal(dits.length, id === 'X.3' ? 1 : 0, `${dire}, dit : ${dits.join(' / ')}`); assert.equal(journal.length, id === 'X.3' ? 12 : 0, `${dire} : seulement après un accident`);
     if (id === 'X.3' && l === 'fr') assert.match(dits[0], /Ce n.est pas grave/); const notes = await essaisDe(id); assert.equal(notes.length, 12 * boutons.length, `${dire} : chaque toucher est noté`);
     if (id === 'X.3') { assert.deepEqual([...new Set(notes.map((t) => t.result))], ['log']); assert.equal((await essaisDe('X.1')).filter((t) => t.result === 'plus').length, 12, 'une demande du journal compte aussi pour X.1'); } else assert.match(evaluate(goalById(id), notes, notes).detail, /12\/4/, `${dire} : les douze passages restent comptés pour l’adulte`);
@@ -602,8 +605,9 @@ async function vraieApplication(lang, quoi) {
   app.state.parent = false; app.renderAll(); if (quoi === 'assiette') { console.log(`RENDU ${JSON.stringify(await assietteAuDoigt(P, app, calme))}`); return; }
   app.openSpace('talk'); await calme(); P.entendu.length = 0; const sons = media.getSoundPlayedCount();
   const fetes = () => document.body.querySelectorAll('.level-toast, .praise, .kid-overlay, dialog, .friend-reward-slot'); const dejaLa = new Set(fetes()); const bandeaux = new Set(); // ce qui s'ajoute à la page pendant les douze demandes
-  for (let i = 0; i < 12; i += 1) { avance += 61000; document.getElementById('toilet').click(); for (let fin = false; !fin;) { fin = ![...attente.values()].some((ms) => ms <= 4000); for (const n of fetes()) if (!dejaLa.has(n)) bandeaux.add(n.textContent); await new Promise((ok) => { poser(ok, 0); }); } }
-  const essais = [...(P.magasins.trials?.values() || [])]; console.log(`RENDU ${JSON.stringify({ dits: P.entendu.map((x) => x.texte), sons: media.getSoundPlayedCount() - sons, bandeaux: [...bandeaux], niveau: levelOf('X.1').currentLevel, notes: essais.map((t) => [t.goalId, t.result, t.meta?.source]) })}`);
+  const haut = document.getElementById('toilet'); const bouton = []; const classe = haut.className;
+  for (let i = 0; i < 12; i += 1) { avance += 61000; haut.click(); for (let fin = false; !fin;) { fin = ![...attente.values()].some((ms) => ms <= 4000); for (const n of fetes()) if (!dejaLa.has(n)) bandeaux.add(n.textContent); await new Promise((ok) => { poser(ok, 0); }); } bouton.push([document.getElementById('toilet-count').textContent, haut.className === classe]); }
+  const essais = [...(P.magasins.trials?.values() || [])]; console.log(`RENDU ${JSON.stringify({ dits: P.entendu.map((x) => x.texte), sons: media.getSoundPlayedCount() - sons, bandeaux: [...bandeaux], bouton, niveau: levelOf('X.1').currentLevel, notes: essais.map((t) => [t.goalId, t.result, t.meta?.source]) })}`);
 }
 // L'assiette de V.2 sous un vrai doigt : le toucher tombe sur ce qui est dessous À CE MOMENT, comme sur un téléphone.
 async function assietteAuDoigt(P, app, calme) {
@@ -625,7 +629,7 @@ async function assietteAuDoigt(P, app, calme) {
 }
 function lancerLApplication(lang, quoi = 'toilettes') { const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'application', lang, quoi], { encoding: 'utf8', timeout: 120000 }); const m = /^RENDU (.*)$/m.exec(r.stdout); assert.ok(m, `l’application s’ouvre (${r.stderr.slice(-400)})`); return JSON.parse(m[1]); }
 await essai('E', 'le bouton 🚽 du haut, dans la vraie application : douze demandes disent douze fois le mot, et rien d’autre : ni bravo, ni son, ni bandeau, ni niveau ; douze demandes sont notées', async () => {
-  for (const [lang, mot] of [['fr', /^Toilettes$/], ['dr', /طواليط/]]) { const r = lancerLApplication(lang); assert.equal(r.dits.length, 12, `${lang} : ${r.dits.join(' / ')}`); for (const d of r.dits) assert.match(d, mot, lang); assert.deepEqual([r.sons, r.bandeaux, r.niveau], [0, [], 1], lang); assert.deepEqual(r.notes, Array.from({ length: 12 }, () => ['X.1', 'plus', 'bouton']), lang); }
+  for (const [lang, mot] of [['fr', /^Toilettes$/], ['dr', /طواليط/]]) { const r = lancerLApplication(lang); assert.equal(r.dits.length, 12, `${lang} : ${r.dits.join(' / ')}`); for (const d of r.dits) assert.match(d, mot, lang); assert.deepEqual([r.sons, r.bandeaux, r.niveau], [0, [], 1], lang); assert.deepEqual(r.bouton, Array.from({ length: 12 }, (_, i) => [`${i + 1}/4`, true]), `${lang} : le bouton dit seulement le nombre, sans fête`); assert.deepEqual(r.notes, Array.from({ length: 12 }, () => ['X.1', 'plus', 'bouton']), lang); }
 });
 
 // ---------- « Bonjour » (L.1) : cinq secondes sans réponse, c'est une mesure pour l'adulte. L'enfant ne la lit pas, et 👋 lui répond toujours. Le niveau,
