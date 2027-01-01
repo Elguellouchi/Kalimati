@@ -1,0 +1,48 @@
+211-C3-avec-internet, cadenas fermé : onglets [📱 Sur l’écran | 🧍 En vrai]
+photo 211-C3-avec-internet-1
+211-C3-avec-internet, « En vrai », 5 consignes : Donne-moi la balle et assieds-toi | Prends le crayon et viens ici | Touche ta tête et tape des mains | Range le jouet et lève les bras | Range le crayon et assieds-toi
+211-C3-avec-internet, la dernière consigne : son demandé aucun ; voix du téléphone []
+photo 211-C3-avec-internet-2
+201-proposee : boutons [S · Sensoriel / Automatique | E · Échappement / Évitement | A · Attention | T · Tangible / Accès | Je ne sais pas] ; allumé [A · Attention] ; phrase « Fonction supposée (suggérée automatiquement d’après A + C, modifiable) : »
+photo 201-proposee
+202-raison-touchee : boutons [S · Sensoriel / Automatique | E · Échappement / Évitement | A · Attention | T · Tangible / Accès | Je ne sais pas] ; allumé [A · Attention] ; phrase « Fonction supposée : »
+photo 202-raison-touchee
+202b-touchee-encore : boutons [S · Sensoriel / Automatique | E · Échappement / Évitement | A · Attention | T · Tangible / Accès | Je ne sais pas] ; allumé [A · Attention] ; phrase « Fonction supposée : »
+photo 202b-touchee-encore
+212-Q1-avec-internet, cadenas fermé : onglets [👉 Montre-moi | 🗣️ Nomme]
+photo 212-Q1-avec-internet-1
+« Je ne sais pas » : là
+203-je-ne-sais-pas : boutons [S · Sensoriel / Automatique | E · Échappement / Évitement | A · Attention | T · Tangible / Accès | Je ne sais pas] ; allumé [Je ne sais pas] ; phrase « Fonction supposée : »
+photo 203-je-ne-sais-pas
+photo 212-Q1-avec-internet-2
+211-C3-sans-internet, cadenas fermé : onglets [📱 Sur l’écran | 🧍 En vrai]
+photo 211-C3-sans-internet-1
+211-C3-sans-internet, « En vrai », 5 consignes : Donne-moi la balle et assieds-toi | Prends le crayon et viens ici | Touche ta tête et tape des mains | Range le jouet et lève les bras | Range le crayon et assieds-toi
+204-douleur : boutons [S · Sensoriel / Automatique | E · Échappement / Évitement | A · Attention | T · Tangible / Accès | Je ne sais pas] ; allumé [] ; phrase « Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide : »
+photo 204-douleur
+205-douleur-je-ne-sais-pas : boutons [S · Sensoriel / Automatique | E · Échappement / Évitement | A · Attention | T · Tangible / Accès | Je ne sais pas] ; allumé [Je ne sais pas] ; phrase « Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide : »
+211-C3-sans-internet, la dernière consigne : son demandé aucun ; voix du téléphone []
+photo 205-douleur-je-ne-sais-pas
+boutons coupés ou hors de l’écran : 0 
+photo 211-C3-sans-internet-2
+212-Q1-sans-internet, cadenas fermé : onglets [👉 Montre-moi | 🗣️ Nomme]
+photo 212-Q1-sans-internet-1
+photo 212-Q1-sans-internet-2
+221-C3-avec-internet, cadenas ouvert : onglets [📱 Sur l’écran | 🧍 En vrai]
+photo 221-C3-avec-internet-1
+221-C3-avec-internet, « En vrai », 5 consignes : Donne-moi la balle et assieds-toi | Prends le crayon et viens ici | Touche ta tête et tape des mains | Range le jouet et lève les bras | Range le crayon et assieds-toi
+221-C3-avec-internet, la dernière consigne : son demandé aucun ; voix du téléphone []
+photo 221-C3-avec-internet-2
+221-C3-avec-internet, après six réussites : onglet ouvert « 🧍 En vrai », niveau 1
+222-Q1-avec-internet, cadenas ouvert : onglets [👉 Montre-moi | 🗣️ Nomme]
+photo 222-Q1-avec-internet-1
+photo 222-Q1-avec-internet-2
+222-Q1-avec-internet, après six réussites : onglet ouvert « 🗣️ Nomme », niveau 1
+221-C3-sans-internet, cadenas ouvert : onglets [📱 Sur l’écran | 🧍 En vrai]
+photo 221-C3-sans-internet-1
+221-C3-sans-internet, « En vrai », 5 consignes : Donne-moi la balle et assieds-toi | Prends le crayon et viens ici | Touche ta tête et tape des mains | Range le jouet et lève les bras | Range le crayon et assieds-toi
+221-C3-sans-internet, la dernière consigne : son demandé aucun ; voix du téléphone []
+photo 221-C3-sans-internet-2
+222-Q1-sans-internet, cadenas ouvert : onglets [👉 Montre-moi | 🗣️ Nomme]
+photo 222-Q1-sans-internet-1
+photo 222-Q1-sans-internet-2
