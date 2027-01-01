@@ -1,0 +1,29 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+arm64
+Xcode 16.4
+Build version 16F6
+--- demander iOS 15.5
+Mounting DMG
+Installing Runtime
+Deleting Archive
+Finished
+
+real	6m25.614s
+user	1m22.386s
+sys	0m41.176s
+iOS 15.5 (15.5 - 19F70) - com.apple.CoreSimulator.SimRuntime.iOS-15-5
+iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+iOS 18.6 (18.6 - 22G86) - com.apple.CoreSimulator.SimRuntime.iOS-18-6
+iOS 26.0 (26.0.1 - 23A8464) - com.apple.CoreSimulator.SimRuntime.iOS-26-0
+iOS 26.1 (26.1 - 23B86) - com.apple.CoreSimulator.SimRuntime.iOS-26-1
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+/dev/disk2s1s1   320Gi    10Gi    30Gi    26%    426k  317M    0%   /
+--- iOS 15.5 : com.apple.CoreSimulator.SimRuntime.iOS-15-5
+
+tools/controle-securite/simulateur.sh: line 12: 14504 Terminated: 15          node "$MOI/serveur-journal.mjs" $P $J "/tmp/out/journal-ios$1-$N.txt"
+
+
+tools/controle-securite/simulateur.sh: line 12: 29937 Terminated: 15          node "$MOI/serveur-journal.mjs" $P $J "/tmp/out/journal-ios$1-$N.txt"
+
