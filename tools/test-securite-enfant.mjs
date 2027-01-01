@@ -2,7 +2,8 @@
 // test-securite-enfant.mjs — 31/12/2026, « sécurité de l'enfant » : aucun jeu ne demande à l'enfant de donner son corps, d'obéir en silence ou de
 // manger pour gagner. Se taire n'est pas une erreur.
 //   A : les ordres sortis des jeux ;  B : manger ne fait rien gagner ;  C : la fiche de crise cachée ;  D : F.3, se taire est un simple passage ;
-//   E : les toilettes, un besoin et pas un jeu ; et « Bonjour » (L.1), où 👋 répond toujours.
+//   E : les toilettes, un besoin et pas un jeu ; et « Bonjour » (L.1), où 👋 répond toujours ;
+//   F : les repères des fiches.
 // Les vrais jeux sont ouverts dans la fausse page. Node seul, sans dépendance. Enfant inventé, aucune donnée de famille.
 // Aucune attente n'est une durée : chacune regarde un état (« fini », « repos », « voir »). Une machine chargée va moins vite, c'est tout.
 // RACINE=/autre/copie essaie une autre version de l'application (l'ancienne doit être rouge). PARTIE=A,C n'essaie que ces parties.
@@ -73,7 +74,7 @@ const { perChildKey } = await M('modules/child-profiles.js'); const recompensesV
 const pageNue = () => { for (const n of [document.documentElement, document.body]) { n.className = ''; for (const k of Object.keys(n.dataset)) delete n.dataset[k]; } };
 const vider = async () => { nav.leave(); W.stopAllChoiceTimers(); await choisirAutocollant(); await repos(); recompensesVides(); pageNue(); for (const t of tables.values()) t.clear(); state.parent = false; await visuals.loadVisuals(); await niveaux.loadLevels(); await langue('fr'); journal.length = 0; };
 
-const parties = (process.env.PARTIE || 'A,B,C,D,E').split(',');
+const parties = (process.env.PARTIE || 'A,B,C,D,E,F').split(',');
 let bons = 0; const rates = [];
 async function essai(partie, nom, fn) {
   if (!parties.includes(partie)) return;
@@ -389,7 +390,7 @@ await essai('C', 'la fiche est cachée partout, les quatre autres sont là, mot 
     const page = nu(vue.textContent); for (const t of cachees) assert.ok(!page.includes(t), `${l} : ${t}`); textes.add(boite.textContent);
     assert.ok(cartes.every((c) => c.querySelectorAll('p').length === 3), 'à chaud, à éviter, prévention');
   }
-  assert.equal(textes.size, 1); assert.match([...textes][0], /Repères rapides relus pour les parents et l’AVS/, 'la phrase du haut ne change pas');
+  assert.equal(textes.size, 1); assert.match([...textes][0], /Repères rapides pour les parents et l’AVS/, 'la phrase du haut');
 });
 
 // ==================== D. F.3 : se taire n'est plus une erreur ====================
@@ -708,6 +709,20 @@ await essai('E', '« Bonjour » : l’enfant répond avec sa voix, l’adulte co
     }
   }
   assert.ok(vus.size > 20, `${vus.size} niveaux différents traversés`);
+});
+
+// ==================== F. Les fiches « Que faire à chaud ? » : des repères rapides ====================
+const CINQ = [['fr', 'arabe'], ['ar', 'arabe'], ['dr', 'arabe'], ['dr', 'latin'], ['en', 'arabe']]; // les quatre écritures, et une langue du monde
+// Une phrase de l'adulte, comme l'écran l'écrit : rien en français en arabe et en darija, rien en lettres arabes en lettres latines.
+const lisible = (t, l, ecriture) => { const lu = E.texteEcran(t); if (l === 'ar' || (l === 'dr' && ecriture === 'arabe')) assert.doesNotMatch(lu, /[A-Za-zÀ-ÿ]/, lu); else if (l === 'dr') { assert.doesNotMatch(lu, /[\u0600-\u06FF]/, lu); assert.notEqual(lu, t); } else assert.equal(lu, t); return lu; };
+await essai('F', 'la phrase du haut ne parle plus de relecture, dans aucune langue, et aucun autre texte de l’écran non plus ; aucun son ne la disait', async () => {
+  const { abcScreen } = await M('modules/ex-abc.js'); const lues = new Set();
+  for (const [l, ecriture] of LANGUES) {
+    await langue(l, ecriture); vue.replaceChildren(abcScreen({ back() {} })); await fini(); const phrase = vue.querySelector('.tsara-box .note').textContent; assert.equal(phrase, 'Repères rapides pour les parents et l’AVS face aux situations sensibles :'); lues.add(lisible(phrase, l, ecriture));
+    for (const t of morceaux(vue)) assert.doesNotMatch(`${t} ${E.texteEcran(t)}`, /\brelue?s?\b|مراجع|راجع(?!وا)|moraj/i, `${l} : ${t}`);
+  }
+  assert.deepEqual([...lues].slice(0, 9).length, lues.size); assert.ok(lues.has('نصائح سريعة للوالدين والمرافق المدرسي في المواقف الحساسة:') && lues.has('نصائح سريعة للوالدين والمرافق المدرسي فالمواقف الصعيبة:'));
+  for (const f of fs.readdirSync(path.join(ROOT, 'voix')).filter((x) => x.endsWith('.json'))) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'voix', f), 'utf8'), /Repères rapides|نصائح سريعة/, f);
 });
 
 nav.leave();

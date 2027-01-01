@@ -19,7 +19,7 @@ export const TEXTES = [
   ["Donner immédiatement l'objet ou arrêter définitivement la demande si la fonction est Tangible/Échappement.","إعطاء الشيء فورا أو إلغاء الطلب نهائيا إذا كان السبب هو الحصول على شيء أو التجنب."],
   ["Analyser les facteurs contextuels (douleur, fatigue, faim) dans le journal ABC et enseigner « Aide-moi ».","ابحثوا عن الأسباب المحيطة (ألم، تعب، جوع) في سجل السلوك وعلموا الطفل «ساعدني»."],
   ["🛟 Fiches réflexes : Que faire à chaud ? (méthode TSARA)","🛟 أوراق سريعة: ماذا نفعل في اللحظة الصعبة؟ (طريقة تسارا)"],
-  ["Repères rapides relus pour les parents et l'AVS face aux situations sensibles :","نصائح سريعة تمت مراجعتها، للوالدين والمرافق المدرسي في المواقف الحساسة:"],
+  ["Repères rapides pour les parents et l'AVS face aux situations sensibles :","نصائح سريعة للوالدين والمرافق المدرسي في المواقف الحساسة:","نصائح سريعة للوالدين والمرافق المدرسي فالمواقف الصعيبة:"],
   ["1. À chaud :","1. في اللحظة نفسها:"],
   ["2. À éviter :","2. ما يجب تجنبه:"],
   ["3. Prévention :","3. الوقاية:"],
