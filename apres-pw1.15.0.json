@@ -1,0 +1,42 @@
+{
+ "nom": "apres-pw1.15.0",
+ "moteur": "15.0",
+ "saitFaire": {
+  "regarderDerriere": false,
+  "at": true,
+  "hasOwn": true,
+  "showModal": false,
+  "inert": false,
+  "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Safari/605.1.15"
+ },
+ "accueil": true,
+ "texte": "Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soir. Trois minutes, sans compte. Vos données restent dans ce téléphone. Commencer maintenant Les photos et la voix de votre enfant restent dans ce téléphone. Sans",
+ "erreursOuverture": [
+  "console : Unrecognized Content-Security-Policy directive 'worker-src'.\n"
+ ],
+ "espaces": {
+  "talk": 617,
+  "session": 295,
+  "routines": 364,
+  "emotions": 272
+ },
+ "accueil_dr_arabe": true,
+ "jeux_dr": {
+  "ouverts": 134,
+  "sur": 134,
+  "vides": [],
+  "rates": []
+ },
+ "accueil_dr_latin": true,
+ "accueil_ar_arabe": true,
+ "jeux_ar": {
+  "ouverts": 134,
+  "sur": 134,
+  "vides": [],
+  "rates": []
+ },
+ "erreursApres": [
+  "rechargement : page.reload: Frame load interrupted",
+  "console : Unrecognized Content-Security-Policy directive 'worker-src'.\n"
+ ]
+}
