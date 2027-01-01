@@ -1,0 +1,141 @@
+{
+ "dossier": "/tmp/copie-kalimati",
+ "controles": 170,
+ "casses": [
+  {
+   "n": "8b",
+   "quoi": "La même fuite par l’adresse d’une image, vers un site que la CSP permet",
+   "ou": "modules/strip-controller.js",
+   "verdict": "PASSE",
+   "par": [],
+   "fragiles": [],
+   "secondes": 206
+  },
+  {
+   "n": "9",
+   "quoi": "Un son accepté remplacé par un autre (« طواليط » dit « نشرب »), empreintes refaites",
+   "ou": "voix/dr",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-lot-aj.mjs"
+     ],
+     "controle": "test-lot-aj.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: c-besoins-toilettes : son non mesuré (node tools/mesurer-voix.mjs)"
+    },
+    {
+     "args": [
+      "tools/test-sons-valides.mjs"
+     ],
+     "controle": "test-sons-valides.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: sons acceptés par Aziz : à remettre à l’octet près (copies : dossier voix-validees)"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 204
+  },
+  {
+   "n": "9b",
+   "quoi": "La même chose pour un son des jeux jamais mis sur la liste acceptée (« مزيان بزاف! »)",
+   "ou": "voix/dr",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-lot-aj.mjs"
+     ],
+     "controle": "test-lot-aj.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: dit-0d1f450e : son non mesuré (node tools/mesurer-voix.mjs)"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 206
+  },
+  {
+   "n": "10",
+   "quoi": "Le bouton Toilettes enlevé de la page",
+   "ou": "index.html",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-reponses-p.mjs"
+     ],
+     "controle": "test-reponses-p.mjs",
+     "rouge": true,
+     "erreur": "Error: l’application ne s’est pas ouverte"
+    },
+    {
+     "args": [
+      "tools/test-reponses-g.mjs"
+     ],
+     "controle": "test-reponses-g.mjs",
+     "rouge": true,
+     "erreur": "Error: l’application ne s’est pas ouverte"
+    },
+    {
+     "args": [
+      "tools/test-reponses-s.mjs"
+     ],
+     "controle": "test-reponses-s.mjs",
+     "rouge": true,
+     "erreur": "Error: l’application ne s’est pas ouverte"
+    },
+    {
+     "args": [
+      "tools/test-lot-1-cadenas.mjs"
+     ],
+     "controle": "test-lot-1-cadenas.mjs",
+     "rouge": true,
+     "erreur": "Error: l’application ne s’est pas ouverte"
+    },
+    {
+     "args": [
+      "tools/test-lot-1-sauvegarde.mjs"
+     ],
+     "controle": "test-lot-1-sauvegarde.mjs",
+     "rouge": true,
+     "erreur": "Error: l’application ne s’est pas ouverte"
+    },
+    {
+     "args": [
+      "tools/test-lot-1-gestes.mjs"
+     ],
+     "controle": "test-lot-1-gestes.mjs",
+     "rouge": true,
+     "erreur": "Error: l’application ne s’est pas ouverte"
+    },
+    {
+     "args": [
+      "tools/test-mot-entier.mjs"
+     ],
+     "controle": "test-mot-entier.mjs",
+     "rouge": true,
+     "erreur": "Error: l’application ne s’est pas ouverte"
+    },
+    {
+     "args": [
+      "tools/test-vieux-iphone.mjs"
+     ],
+     "controle": "test-vieux-iphone.mjs",
+     "rouge": true,
+     "erreur": "Error: l'application ne s'ouvre pas en fr  sans les fonctions arrivées après iOS 15.0 :"
+    },
+    {
+     "args": [
+      "tools/test-securite-enfant.mjs"
+     ],
+     "controle": "test-securite-enfant.mjs",
+     "rouge": true,
+     "erreur": "❌ B V.2 au doigt : un double toucher sur l’assiette vide la remplit et ne mange rien ; sur le dernier morceau, il ne la remplit pas ; deux morceaux touchés vite comptent tous les deux ; un enfant qui tape sans s’arrêter a toujours une réponse"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 240
+  }
+ ]
+}
