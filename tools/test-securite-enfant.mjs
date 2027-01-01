@@ -3,7 +3,7 @@
 // manger pour gagner. Se taire n'est pas une erreur.
 //   A : les ordres sortis des jeux ;  B : manger ne fait rien gagner ;  C : la fiche de crise cachée ;  D : F.3, se taire est un simple passage ;
 //   E : les toilettes, un besoin et pas un jeu ; et « Bonjour » (L.1), où 👋 répond toujours ;
-//   F : les repères des fiches ;  G : les étapes sans vraie photo.
+//   F : les repères des fiches ;  G : les étapes sans vraie photo ;  H : « 🤕 », pas de raison proposée.
 // Les vrais jeux sont ouverts dans la fausse page. Node seul, sans dépendance. Enfant inventé, aucune donnée de famille.
 // Aucune attente n'est une durée : chacune regarde un état (« fini », « repos », « voir »). Une machine chargée va moins vite, c'est tout.
 // RACINE=/autre/copie essaie une autre version de l'application (l'ancienne doit être rouge). PARTIE=A,C n'essaie que ces parties.
@@ -74,7 +74,7 @@ const { perChildKey } = await M('modules/child-profiles.js'); const recompensesV
 const pageNue = () => { for (const n of [document.documentElement, document.body]) { n.className = ''; for (const k of Object.keys(n.dataset)) delete n.dataset[k]; } };
 const vider = async () => { nav.leave(); W.stopAllChoiceTimers(); await choisirAutocollant(); await repos(); recompensesVides(); pageNue(); for (const t of tables.values()) t.clear(); state.parent = false; await visuals.loadVisuals(); await niveaux.loadLevels(); await langue('fr'); journal.length = 0; };
 
-const parties = (process.env.PARTIE || 'A,B,C,D,E,F,G').split(',');
+const parties = (process.env.PARTIE || 'A,B,C,D,E,F,G,H').split(',');
 let bons = 0; const rates = [];
 async function essai(partie, nom, fn) {
   if (!parties.includes(partie)) return;
@@ -863,6 +863,43 @@ await essai('G', 'le modèle en vidéo (G.2) : « se lave » et « s’habille �
   await langue('fr'); for (const id of [...VERBES, 'mange']) await film(id);
   for (const parent of [false, true]) { await ouvrir('G.2', { parent }); for (const id of [...VERBES, 'mange']) { await choisir(id); await voir(() => vue.querySelector('video'), `${id} : la vidéo se voit`); assert.equal(Boolean(enlever()), parent && id !== 'mange', `${id}, cadenas ${parent ? 'ouvert' : 'fermé'}`); } }
   for (const id of VERBES) { await choisir(id); await voir(enlever, 'enlever'); assert.equal(enlever().textContent, ENLEVER); await toucher(enlever()); assert.equal(await videos(id), 1, 'un toucher n’efface rien'); assert.equal(enlever().textContent, 'Supprimer ?'); await toucher(enlever()); await voir(() => !enlever(), 'le bouton part'); assert.equal(await videos(id), 0); assert.ok(!vue.querySelector('video') && filmer() === 0); } assert.equal(await videos('mange'), 1);
+});
+
+// ==================== H. « 🤕 Auto-agression » : pas de raison proposée ====================
+const LIBRE = 'Auto-agression : Kalimati ne propose pas de raison. L’enfant a peut-être mal. Choisissez vous-même, ou laissez vide :'; const PROPOSEE = 'Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :';
+const carnet = async () => { const { abcScreen } = await M('modules/ex-abc.js'); vue.replaceChildren(abcScreen({ back() {} })); await fini(); };
+const puce = (debut) => { const b = vue.querySelectorAll('.abc-chip').find((x) => x.textContent.startsWith(debut)); assert.ok(b, debut); return b; }; const poser = async (...l) => { for (const x of l) await toucher(puce(x)); };
+const RAISONS = ['S · ', 'E · ', 'A · ', 'T · ']; const raison = () => RAISONS.filter((r) => puce(r).classList.contains('on')).map((r) => r[0]).join('') || null; const phraseRaison = () => vue.querySelectorAll('small').map((x) => x.textContent).filter((t) => [LIBRE, PROPOSEE].includes(t));
+const [TACHE, ARRET, COUPS, CRIS, JET] = ['📚', '🛑 Tâche', '🤕 Auto', '🗣️ Cris', '💥']; const enregistrer = async () => { await toucher(bouton(/Enregistrer l’observation/)); await voir(() => vue.querySelectorAll('.note').some((x) => /enregistrée ✅/.test(x.textContent)), 'enregistrée'); await repos(); };
+const notesAbc = async () => (await db.getAllAbcLogs()).sort((a, b) => a.ts - b.ts); const ancienne = (id, behavior, fn) => ({ id, ts: Date.now() - 3600000, day: jourDe(Date.now() - 3600000), place: 'home', intervenant: 'parents', setting: [], antecedents: ['demand'], behavior, intensity: 2, durationSec: 0, consequences: ['escape_given'], fn, replacement: '', note: '' });
+const modifier = async () => toucher(bouton(/Modifier/));
+await essai('H', 'les six ordres de toucher : avec « 🤕 », aucune raison n’est cochée ; la phrase le dit, dans cinq écritures ; la note s’écrit sans raison', async () => {
+  for (const [l, ecriture] of CINQ) for (const ordre of [[TACHE, COUPS, ARRET], [TACHE, ARRET, COUPS], [COUPS, TACHE, ARRET], [COUPS, ARRET, TACHE], [ARRET, COUPS, TACHE], [ARRET, TACHE, COUPS]]) {
+    await langue(l, ecriture); await carnet(); assert.deepEqual(phraseRaison(), [PROPOSEE]); for (const x of ordre) { await poser(x); const coups = puce(COUPS).classList.contains('on'); if (coups) assert.equal(raison(), null, `${l}, ${ordre.join(' → ')}, à ${x}`); assert.deepEqual(phraseRaison(), [coups ? LIBRE : PROPOSEE]); } assert.equal(raison(), null);
+  }
+  for (const [l, ecriture] of CINQ) { await langue(l, ecriture); lisible(LIBRE, l, ecriture); } await langue('fr'); await carnet(); await poser(TACHE, COUPS, ARRET, '3 · '); await enregistrer(); assert.deepEqual((await notesAbc()).map((x) => [x.behavior, x.fn, x.antecedents, x.consequences]), [['sib', '', ['demand'], ['escape_given']]]); assert.deepEqual(phraseRaison(), [PROPOSEE], 'la note suivante repart comme avant'); await poser(TACHE); assert.equal(raison(), 'E');
+});
+
+await essai('H', 'de « 🤕 » à un autre comportement, la proposition revient, et repart ; une raison touchée par l’adulte reste toujours ; touchée une deuxième fois, elle s’enlève', async () => {
+  await carnet(); await poser(TACHE, CRIS); assert.equal(raison(), 'E', 'comme avant pour les autres'); await poser(COUPS); assert.equal(raison(), null); await poser(JET); assert.equal(raison(), 'E', 'elle revient'); await poser(COUPS, '🎁'); assert.equal(raison(), null); await poser(CRIS); assert.equal(raison(), 'T', 'avec ce qui a été touché entre-temps');
+  await poser(COUPS, 'S · '); assert.equal(raison(), 'S'); await poser(ARRET, TACHE, TACHE); assert.equal(raison(), 'S', 'la sienne ne bouge plus'); await poser(JET, COUPS); assert.equal(raison(), 'S'); await poser('S · '); assert.equal(raison(), null, 'et s’enlève'); await poser(TACHE, TACHE); assert.equal(raison(), null, 'rien ne revient'); await poser('A · ', 'E · '); assert.equal(raison(), 'E', 'changer d’avis'); await poser('E · '); assert.equal(raison(), null);
+  await carnet(); await poser(CRIS, 'A · ', COUPS); assert.equal(raison(), 'A', 'touchée avant « 🤕 », elle reste aussi'); await carnet(); await poser(CRIS, TACHE, 'E · ', COUPS); assert.equal(raison(), 'E', 'une proposition que l’adulte a touchée est devenue son choix'); await carnet(); await poser(CRIS, TACHE, 'S · ', 'S · '); assert.equal(raison(), 'E', 'pour les autres comportements, la proposition revient');
+});
+
+await essai('H', 'les anciennes notes : « 🤕 » garde sa raison ; « Cris » corrigé en « 🤕 » la vide, et elle revient avec « Cris » ; « Annuler » rend la note intacte ; rien ne passe d’une note à l’autre', async () => {
+  const ouvrirNote = async (...x) => { for (const n of await db.getAllAbcLogs()) await db.deleteAbcLog(n.id); await db.addAbcLog(ancienne(...x)); await carnet(); await modifier(); }; const fin = async () => { await enregistrer(); return (await notesAbc())[0].fn; };
+  await ouvrirNote('n1', 'sib', 'E'); assert.equal(raison(), 'E'); assert.deepEqual(phraseRaison(), [LIBRE]); await poser(TACHE, '🎁'); assert.equal(raison(), 'E', 'elle ne bouge pas'); await poser(CRIS); assert.equal(raison(), 'E'); await poser(COUPS); assert.equal(raison(), 'E'); assert.equal(await fin(), 'E');
+  await ouvrirNote('n2', 'sib', 'E'); await poser('E · '); assert.equal(raison(), null, 'l’adulte peut l’enlever'); await poser(TACHE); assert.equal(raison(), null); assert.equal(await fin(), '');
+  await ouvrirNote('n3', 'scream', 'T'); await poser(COUPS); assert.equal(raison(), null); await poser(ARRET); assert.equal(raison(), null); await poser(CRIS); assert.equal(raison(), 'T', 'elle revient'); await poser(JET); assert.equal(raison(), 'T'); await poser(COUPS); assert.equal(await fin(), ''); assert.equal((await notesAbc())[0].behavior, 'sib');
+  await ouvrirNote('n4', 'scream', 'T'); await poser(COUPS, 'S · '); assert.equal(raison(), 'S'); await poser(CRIS); assert.equal(raison(), 'S'); assert.equal(await fin(), 'S');
+  await ouvrirNote('n5', 'scream', 'T'); const avant = await notesAbc(); await poser(COUPS); await toucher(bouton(/^Annuler$/)); assert.deepEqual(await notesAbc(), avant, 'intacte'); await poser(TACHE, CRIS); assert.equal(raison(), 'E', 'la note neuve ne sait rien de l’ancienne');
+  // Un brouillon mis de côté pendant « Modifier » revient tel quel.
+  await carnet(); await poser(TACHE, COUPS); await modifier(); assert.equal(raison(), 'T'); await toucher(bouton(/^Annuler$/)); assert.equal(raison(), null); await poser(JET); assert.equal(raison(), 'E');
+});
+
+await essai('H', 'Progrès : « fonction dom. » ne donne pas une raison quand les notes sans raison sont les plus nombreuses', async () => {
+  const { abcSummaryCard } = await M('modules/ex-abc.js'); const lire = (l) => { const k = abcSummaryCard(l.map(([b, f], i) => ancienne(`s${i}`, b, f)), () => {}).querySelectorAll('.kpi').at(-1); return [k.querySelector('strong').textContent, k.querySelector('span').textContent]; }; const coups = Array.from({ length: 5 }, () => ['sib', '']);
+  assert.deepEqual(lire([...coups, ['scream', 'T']]), ['—', 'fonction dom.']); assert.deepEqual(lire([...coups, ...Array.from({ length: 6 }, () => ['scream', 'T'])]), ['T', 'Tangible']); assert.deepEqual(lire([['scream', 'E'], ['throw', 'E'], ['sib', '']]), ['E', 'Échappement']); assert.deepEqual(lire([]), ['—', 'fonction dom.']);
 });
 
 nav.leave();
