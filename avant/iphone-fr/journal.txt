@@ -1,0 +1,14 @@
+103-carnet-proposee, coché : 🗣️ Orthophoniste | 💬 Réconfort / réprimande / attention | A · Attention
+103-carnet-proposee, la phrase : Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :
+photo 103-carnet-proposee
+photo 100-carnet-case
+101-carnet-douleur, coché : 🗣️ Orthophoniste | 🤕 Douleur / inconfort | 💬 Réconfort / réprimande / attention | A · Attention
+101-carnet-douleur, la phrase : Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :
+104-carnet-enlevee, coché : 🗣️ Orthophoniste | 💬 Réconfort / réprimande / attention | A · Attention
+104-carnet-enlevee, la phrase : Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :
+photo 101-carnet-douleur
+photo 104-carnet-enlevee
+bouton touché : Tous
+la note gardée : []
+« Se sécher » : step:s-devoirs 📷
+photo 105-journee-se-secher
