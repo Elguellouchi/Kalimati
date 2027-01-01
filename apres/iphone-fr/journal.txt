@@ -1,0 +1,29 @@
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks.
+photo 01-accueil ; dépasse de 0 point(s)
+boutons de la boîte : 
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+la question : bouton à toucher sous les yeux = true ; panneau « Il y a des photos ou des voix à vous dans Kalimati. Les ajouter à la sauvegarde ? Oui, avec les photos et les voix Non, sans les photos ni les voix » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 03-question ; dépasse de 0 point(s)
+photo 31-chiffree-feuille-fermee ; dépasse de 0 point(s)
+chiffrée, feuille fermée : boîte « 🔐 Sauvegarde chiffrée La sauvegarde est chiffrée avec la clé de ce téléphone. Gardez la clé : elle sert à ouvrir la sauvegarde sur un autre appareil. 🔐 Exporter la sauvegarde chiffrée 🔓 Restaurer une sauvegarde chiffrée 🪄 Assistant de configuration La sauvegarde n’est pas encore finie : il reste une étape. Aucun endroit n’a été choisi : le fichier n’est pas gardé. Touchez « Choisir où garder le fichier », puis choisissez un endroit, par exemple Drive ou Fichiers. Choisir où garder le fichier Annuler cette sauvegarde Ce fichier contient vos photos et vos voix. Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance. ⚠️ Fichier chiffré : gardez le mot de passe séparément, sinon il est illisible. Ce qui est dans le fichier, et ce qui n’y est pas Clé de ce téléphone : KALI-AES-ER4J-AHK3-FNRB 💡 Envoyer un retour Bêta ou signaler un bug » ; fenêtres ["🔐 Clé de chiffrement AES-256 pour protéger cette sauvegarde PC / Cloud :\n(Conservez cette clé pour pouvoir restaurer le fichier sur un autre appareil)"] ; date ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie.
+fabriqué : bouton à toucher sous les yeux = true ; panneau « La sauvegarde n’est pas encore finie : il reste une étape. Touchez « Choisir où garder le fichier », puis choisissez un endroit, par exemple Drive ou Fichiers. Choisir où garder le fichier Annuler cette sauvegarde Ce fichier contient vos photos et vos voix. Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance. Ce qui est dans le fichier, et ce qui n’y est pas » ; date « ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie. »
+photo 04-fabrique ; dépasse de 0 point(s)
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « La sauvegarde n’est pas encore finie : il reste une étape. Aucun endroit n’a été choisi : le fichier n’est pas gardé. Touchez « Choisir où garder le fichier », puis choisissez un endroit, par exemple Drive ou Fichiers. Choisir où garder le fichier Annuler cette sauvegarde Ce fichier contient vos photos et vos voix. Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance. Ce qui est dans le fichier, et ce qui n’y est pas » ; date « ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie. »
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ Sauvegarde faite. Gardez aussi une copie ailleurs que sur ce téléphone. Ce fichier contient vos photos et vos voix. Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance. Après de nouvelles cartes, photos ou voix, refaites une sauvegarde. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. » ; date « ✅ Sauvegardé aujourd’hui. »
+revenue : bouton à toucher sous les yeux = true ; panneau « Une sauvegarde est commencée, pas finie. Vous l’avez commencée aujourd’hui. Kalimati ne sait pas si le fichier est gardé. Il vaut mieux recommencer. Recommencer la sauvegarde Annuler cette sauvegarde » ; date « ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798839119844,"medias":true,"mediasAt":1798839119844}
+photo 12-revenue-reglages ; dépasse de 0 point(s)

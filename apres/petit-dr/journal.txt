@@ -1,0 +1,39 @@
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-papa.mp3?h=5e0f2a53 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-maman.mp3?h=c56cf4d7 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-maitresse.mp3?h=6328b807 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-mamie.mp3?h=25b4e100 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-papi.mp3?h=85a9c7c9 due to access control checks.
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+la question : bouton à toucher sous les yeux = true ; panneau « كاينين تصاور ولا أصوات ديالكم فكلماتي. بغيتو تزيدوهم فالنسخة؟ إيه، بالتصاور والأصوات لا، بلا تصاور وبلا أصوات » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 03-question ; dépasse de 0 point(s)
+fabriqué : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقية خطوة وحدة. ضغطو على « ختارو فين تحطو الملف »، من بعد ختارو بلاصة، مثلا درايف ولا الملفات. ختارو فين تحطو الملف إلغاء هاد النسخة هاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه. شنو كاين فالملف وشنو ما كاينش » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 04-fabrique ; dépasse de 0 point(s)
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقيين جوج خطوات. من بعد اللولة، رجعو لكلماتي. ضغطو على « نزّلو الملف »: غادي يمشي لهاد التيليفون. نزّلو الملف إلغاء هاد النسخة بلا تصاور وبلا أصوات شنو كاين فالملف وشنو ما كاينش » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقية خطوة وحدة. ما ختارتو حتى بلاصة: الملف ما تحفظش. ضغطو على « ختارو فين تحطو الملف »، من بعد ختارو بلاصة، مثلا درايف ولا الملفات. ختارو فين تحطو الملف إلغاء هاد النسخة هاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه. شنو كاين فالملف وشنو ما كاينش » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 41-sans-photo ; dépasse de 0 point(s)
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+photo 42-detail-ouvert ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ النسخة واجدة. خليو حتى نسخة فبلاصة أخرى، ماشي غير فهاد التيليفون. هاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه. إلا زدتو بطاقات، تصاور ولا أصوات جداد، عاودو النسخة. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. » ; date « ✅ تم إنشاء نسخة احتياطية اليوم. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798839385879,"medias":true,"mediasAt":1798839385879}
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+revenue : bouton à toucher sous les yeux = true ; panneau « كاينة نسخة بديتوها ومازال ما سالات. بديتوها اليوم. كلماتي ما عرفاتش واش الملف تحفظ. حسن تعاودو. عاودو النسخة إلغاء هاد النسخة » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+deux jours après : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقية خطوة وحدة. بديتوها هادي يوماين، بهاد الملف: kalimati-sauvegarde-2026-12-30.json تأكدو أنه كاين: قلبو عليه ف « التنزيلات » ولا « الملفات ». شفتوه؟ ضغطو على « لقيتو ». التاريخ اللي غادي يتكتب هو ديال الملف: هادي يوماين. لقيتو ما لقيتوش، نعاودو هاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه. ⚠️ صور أو أصوات لا يمكن قراءتها في هذا الهاتف وغير موجودة في الملف: 2. ⚠️ الملف مقفل بكلمة سر: احفظوا كلمة السر في مكان آخر، وإلا لن تتمكنوا من قراءته. إلغاء هاد النسخة » ; date « ⚠️ آخر نسخة: هادي 9 أيام. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 61-deux-jours-apres ; dépasse de 0 point(s)
+deux jours après, fini : bouton à toucher sous les yeux = true ; panneau « ✅ النسخة واجدة. خليو حتى نسخة فبلاصة أخرى، ماشي غير فهاد التيليفون. هاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه. ⚠️ صور أو أصوات لا يمكن قراءتها في هذا الهاتف وغير موجودة في الملف: 2. ⚠️ الملف مقفل بكلمة سر: احفظوا كلمة السر في مكان آخر، وإلا لن تتمكنوا من قراءته. إلا زدتو بطاقات، تصاور ولا أصوات جداد، عاودو النسخة. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. » ; date « ✅ آخر نسخة: هادي يوماين. »
+jamais gardée : bouton à toucher sous les yeux = true ; panneau « كاينة نسخة بديتوها ومازال ما سالات. بديتوها البارح. كلماتي ما عرفاتش واش الملف تحفظ. حسن تعاودو. عاودو النسخة إلغاء هاد النسخة » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 62-deux-jours-apres-fini ; dépasse de 0 point(s)
+photo 63-jamais-gardee ; dépasse de 0 point(s)
+la question : bouton à toucher sous les yeux = true ; panneau « كاينين تصاور ولا أصوات ديالكم فكلماتي. بغيتو تزيدوهم فالنسخة؟ إيه، بالتصاور والأصوات لا، بلا تصاور وبلا أصوات » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 70-question ; dépasse de 0 point(s)
+photo 71-sans-les-photos ; dépasse de 0 point(s)
+photo 51-vingt-jours ; dépasse de 0 point(s)
+sans les photos, fini : bouton à toucher sous les yeux = true ; panneau « ✅ النسخة واجدة. خليو حتى نسخة فبلاصة أخرى، ماشي غير فهاد التيليفون. النسخة كاينة، بلا تصاور وبلا أصوات باش تخليوهم حتى هوما، عاودو النسخة وضغطو على « إيه، بالتصاور والأصوات ». لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. » ; date « ✅ آخر نسخة: اليوم. التصاور والأصوات: هادي يوماين. »
+photo 72-sans-les-photos-fini ; dépasse de 0 point(s)
+chiffrée, téléchargée : « Je l’ai trouvé » sous les yeux = true
+photo 81-chiffree-telechargee ; dépasse de 0 point(s)
+chiffrée quittée : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقية خطوة وحدة. بديتوها اليوم، بهاد الملف: kalimati-dossier-2027-01-01-21h36.kalimati.enc تأكدو أنه كاين: قلبو عليه ف « التنزيلات » ولا « الملفات ». شفتوه؟ ضغطو على « لقيتو ». عاد غادي يتبدل التاريخ. لقيتو ما لقيتوش، نعاودو هاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه. ⚠️ الملف مقفل بكلمة سر: احفظوا كلمة السر في مكان آخر، وإلا لن تتمكنوا من قراءته. إلغاء هاد النسخة » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 82-chiffree-dans-les-reglages ; dépasse de 0 point(s)
