@@ -228,12 +228,16 @@ const lostConnection = (err) => /InvalidStateError|closing|closed|lost|UnknownEr
 // de la redonner, backup-ui.js en fait une autre. Les réglages de la sauvegarde elle-même ne comptent pas.
 let ecritures = 0;
 export const nombreEcritures = () => ecritures;
-const DE_LA_SAUVEGARDE = new Set(['backupPending', 'lastBackupAt', 'lastBackupContent', 'backupMediaLaterAt']);
+// Ce que l'application note pour elle-même ne compte pas non plus : elle en écrit toute seule quatre secondes après l'ouverture, et « Sauvegarder »
+// retouché refaisait alors un fichier pour rien. Une clé inconnue compte : mieux vaut un fichier de trop qu'un ajout oublié.
+const SANS_AJOUT = new Set(['backupPending', 'lastBackupAt', 'lastBackupContent', 'backupMediaLaterAt',
+  'diagnosticLog', 'layoutFingerprint', 'idbEncryptionMigrated', 'lexiqueV1Initialized', 'seeded', 'v2migrated', 'v3migrated', 'v7migrated', 'v92migrated', 'v10.20migrated']);
+const RANGEMENTS_A_PART = new Set(['utterance_log', 'online_cache']); // le journal des mots se coche à part ; les images en ligne se retrouvent
 export const compterEcriture = () => { ecritures += 1; }; // rangé ailleurs que dans cette base, mais dans la sauvegarde : étoiles, dossiers du cabinet
-const compter = (mode, cles = null) => { if (mode === 'readwrite' && !(cles && cles.every((cle) => DE_LA_SAUVEGARDE.has(cle)))) ecritures += 1; };
+const compter = (mode, cles = null) => { if (mode === 'readwrite' && !(cles && cles.every((cle) => SANS_AJOUT.has(cle)))) ecritures += 1; };
 
 function run(storeName, mode, action, cles = null) {
-  compter(mode, cles);
+  if (!RANGEMENTS_A_PART.has(storeName)) compter(mode, cles);
   return runOnce(storeName, mode, action).catch((err) => {
     if (!lostConnection(err)) throw err;
     dbPromise = null;
@@ -718,7 +722,7 @@ export function getLifeBookSizes() {
 }
 
 // === [DEBUT MODIF v10.5 : S9 / S12 — Suppression d'un réglage, place utilisée] ===
-export const deleteSetting = (key) => run('settings', 'readwrite', (s) => s.delete(key));
+export const deleteSetting = (key) => run('settings', 'readwrite', (s) => s.delete(key), [key]);
 
 // v10.7 : place utilisée par Kalimati dans le téléphone (en Mo), ou null si le navigateur ne le dit pas.
 export async function storageEstimate() {
@@ -756,7 +760,7 @@ export async function encryptSensitiveAtRest({ onProgress } = {}) {
   }
   // Une fiche a refusé : les autres sont faites, et celle-ci sera reprise au prochain démarrage (le drapeau n'est pas posé).
   if (left) throw firstError;
-  await run('settings', 'readwrite', (s) => s.put(true, 'idbEncryptionMigrated'));
+  await run('settings', 'readwrite', (s) => s.put(true, 'idbEncryptionMigrated'), ['idbEncryptionMigrated']);
   return { migrated: true };
 }
 
