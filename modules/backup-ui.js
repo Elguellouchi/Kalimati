@@ -343,7 +343,7 @@ export function createBackupUi(app) {
     let finieA = 0; // l'heure du dernier ✅ : une autre qui attend ne le remplace pas aussitôt
     let fermee = 0; // la dernière finie ou annulée : une lecture partie juste avant la montrerait encore « à finir »
     const poser = () => panel.replaceChildren(...dessin().filter(Boolean));
-    const montrer = (nom, morceaux, copie = null) => { phase = nom; dessin = morceaux; ouverte = copie; poseeA = Date.now(); poser(); panel.hidden = false; };
+    const montrer = (nom, morceaux, copie = null) => { phase = nom; dessin = morceaux; ouverte = copie; poseeA = Date.now(); finieA = 0; poser(); panel.hidden = false; };
     const dire = (phrase) => montrer('dite', () => etapeDite(phrase));
     const cacher = () => { phase = 'vide'; dessin = null; ouverte = null; panel.replaceChildren(); panel.hidden = true; };
     repeindrePanneau = () => { if (dessin && !panel.hidden) poser(); };
@@ -359,7 +359,11 @@ export function createBackupUi(app) {
     const SECOURS = 'Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.';
     const OCCUPE = '⏳ Préparation…';
     // Le rappel « pas finie », la pastille du haut : ce qui reste à faire vient sous les yeux.
-    const relire = async () => { finieA = 0; if (!ouverte || unAutreJour()) await refreshBackupReminder().catch(() => {}); };
+    const relire = async () => {
+      finieA = 0;
+      if (!ouverte || unAutreJour()) await refreshBackupReminder().catch(() => {});
+      else poser(); // déjà ouverte : redessinée, elle dit si quelque chose a été ajouté depuis
+    };
     versLaFin = async () => { ouvrirSection(); await relire(); mettreEnVue(panel); };
     document.addEventListener('kalimati-voir-sauvegarde', async () => { if (!state.parent) return; await relire(); if (ouverte) mettreEnVue(panel); });
     // L'application revient à l'écran un autre jour, cadenas resté ouvert.
@@ -478,8 +482,9 @@ export function createBackupUi(app) {
       let datee = true;
       // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde. Mais il est dit.
       try { await noterSauvegarde(copie, copie.at); } catch { datee = false; failed('backup_date_failed'); }
-      if (datee) { fermee = copie.at; finieA = Date.now(); }
+      if (datee) fermee = copie.at;
       montrer('dite', () => (datee ? etapeFinie({ copie, manque }) : etapeDateRatee({ copie })));
+      if (datee) finieA = Date.now();
       mettreEnVue(panel);
     }
     async function annuler(copie) {

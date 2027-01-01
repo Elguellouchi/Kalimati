@@ -70,7 +70,7 @@ export async function noterSauvegarde({ medias, illisibles = 0 }, fabriquee = Da
   if (ancienne) { if (avant && typeof avant === 'object') ecrire.lastBackupContent = { ...avant, mediasAt }; }
   else Object.assign(ecrire, { lastBackupAt: at, lastBackupContent: { at, medias: medias && illisibles ? null : Boolean(medias), mediasAt: complet ? at : Number(avant?.mediasAt) || null } });
   await db.setSettings(ecrire);
-  document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-faite', { detail: { at: fabriquee, medias: complet, illisibles: Number(illisibles) || 0 } }));
+  document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-faite', { detail: { at: fabriquee, medias: complet, illisibles: medias ? Number(illisibles) || 0 : 0 } }));
 }
 // Le fichier est fabriqué (« prete »), ou donné au téléphone (« donnee »), mais l'adulte n'a pas fini. Jamais un prénom ni un mot de passe ici.
 const prevenir = (fiche) => document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-commencee', { detail: { fiche } }));
