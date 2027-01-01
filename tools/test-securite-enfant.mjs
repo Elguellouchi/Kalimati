@@ -1185,5 +1185,6 @@ await essai('I', 'aucune étoile sur les trois écrans des toilettes, dans toute
 
 nav.leave();
 assert.deepEqual(rejets.map(String), [], 'aucune erreur cachée');
+assert.ok(F.heureAvancee() < 16 * 3600000, `l'heure d'essai a avancé de ${(F.heureAvancee() / 3600000).toFixed(1)} h : au-delà de 16 h, un essai finirait le lendemain`);
 console.log(`BONS ${bons} RATES ${rates.length}`);
 process.exit(rates.length ? 1 : 0);
