@@ -4,8 +4,9 @@ import { test, expect } from '@playwright/test';
 import { unlockParent } from '../e2e/support.mjs';
 const V = process.env.VERSION_PHOTO || 'apres'; const D = process.env.DOSSIER_PHOTOS || '/tmp/out';
 test.use({ serviceWorkers: 'block' });
-const LANGUES = [['fr', { lang: 'fr' }], ['dr', { lang: 'dr', darijaScript: 'arabe' }]];
-const TUILE = { A: '🤝', B: '👀', C: '👀', D: '🙌', F: '🗣️', L: '🤝', V: '🍽️', X: '🍽️' };
+const LANGUES = [['fr', { lang: 'fr' }], ['dr', { lang: 'dr', darijaScript: 'arabe' }], ['dl', { lang: 'dr', darijaScript: 'latin' }]];
+const NEUVES = ['trois points, douche', 'trois points, toilettes', 'trois points, journee', 'trois points, photos', 'trois points, carnet', 'fiche de crise', 'toilettes']; // en lettres latines, seulement celles-ci
+const TUILE = { A: '🤝', B: '👀', C: '👀', D: '🙌', F: '🗣️', L: '🤝', V: '🍽️', X: '🍽️', U: '🍽️', W: '🍽️' };
 for (const [l, reglages] of LANGUES) {
   const ici = (info) => { const d = `${D}/${V}/${info.project.name}-${l}`; mkdirSync(d, { recursive: true }); return d; };
   const noter = (info, mot) => appendFileSync(`${ici(info)}/journal.txt`, `${mot}\n`);
@@ -40,7 +41,7 @@ for (const [l, reglages] of LANGUES) {
   };
   // Le plus petit côté de l'assiette, relevé à chaque image de l'écran pendant 0,6 seconde.
   const mouvement = (page, sel) => page.evaluate((s) => new Promise((fin) => { const el = document.querySelector(s); const debut = performance.now(); const vu = []; el.click(); const lire = () => { const r = el.getBoundingClientRect(); vu.push([Math.round(performance.now() - debut), Math.round(r.width * 10) / 10]); if (performance.now() - debut < 600) requestAnimationFrame(lire); else fin(vu); }; requestAnimationFrame(lire); }), sel);
-  const un = (nom, fn) => test(`${nom} ${l}`, async ({ page }, info) => { if (info.project.name === 'android') test.skip(); await fn(page, info); });
+  const un = (nom, fn) => test(`${nom} ${l}`, async ({ page }, info) => { if (info.project.name === 'android' || (l === 'dl' && !NEUVES.includes(nom))) test.skip(); await fn(page, info); });
 
   un('repas', async (page, info) => {
     await ouvrir(page, info);
@@ -84,8 +85,8 @@ for (const [l, reglages] of LANGUES) {
     noter(info, `C.3, listes : ${(await page.locator('.exercise-body option').allTextContents()).join(' | ')}`); noter(info, `C.3, texte : ${(await page.locator('.exercise-body').textContent()).slice(0, 600)}`);
   });
   un('toilettes', async (page, info) => {
-    await ouvrir(page, info); await jeu(page, 'X.4'); await photo(page, info, '30-X4-debut'); const b = page.locator('.exercise-body button').filter({ hasText: '🌟' }).first();
-    for (let i = 0; i < 10; i += 1) { await page.locator('.exercise-body button').filter({ hasText: '🌟' }).first().click().catch((e) => noter(info, `X.4 toucher ${i} : ${e.message.split('\n')[0]}`)); await page.waitForTimeout(i === 9 ? 350 : 750); }
+    await ouvrir(page, info); await jeu(page, 'X.4'); await photo(page, info, '30-X4-debut'); const b = page.locator('.exercise-body .btn.primary.wide').first();
+    for (let i = 0; i < 10; i += 1) { await page.locator('.exercise-body .btn.primary.wide').first().click().catch((e) => noter(info, `X.4 toucher ${i} : ${e.message.split('\n')[0]}`)); await page.waitForTimeout(i === 9 ? 350 : 750); }
     await photo(page, info, '31-X4-dixieme'); noter(info, `X.4, au dixième : ${await page.locator('.level-toast').allTextContents()}`); await b.count();
     await jeu(page, 'X.1'); await photo(page, info, '32-X1'); await jeu(page, 'X.3'); await photo(page, info, '33-X3');
   });
@@ -118,8 +119,46 @@ for (const [l, reglages] of LANGUES) {
     await page.waitForTimeout(900); const boite = page.locator('.tsara-box').first(); noter(info, `écran ABC : ${titres} ; boîte : ${await boite.count()}`);
     if (await boite.count()) { await boite.evaluate((el) => { el.open = true; }); await page.waitForTimeout(300); noter(info, `fiches : ${(await page.locator('.tsara-card strong').allTextContents()).join(' | ')}`); await page.locator('.tsara-card').last().evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, '60-fiches-reflexes'); }
   });
+  // ---------- 01/01/2027 : les trois points ----------
+  const onglet = async (page, n) => { await page.locator('.exercise-body .seg button').nth(n).click(); await page.waitForTimeout(400); };
+  // Une « photo » inventée : un dessin fait ici, jamais une vraie personne.
+  const mettrePhoto = (page, cle) => page.evaluate(async (k) => { const c = document.createElement('canvas'); c.width = 400; c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#CFE3F5'; g.fillRect(0, 0, 400, 400); g.fillStyle = '#3F6B86'; g.font = 'bold 54px sans-serif'; g.textAlign = 'center'; g.fillText('PHOTO', 200, 190); g.fillText('D’ESSAI', 200, 260); const b = await new Promise((f) => c.toBlob(f, 'image/jpeg')); await (await import('/modules/visuals.js')).setVisual(k, b, { source: 'camera' }); }, cle);
+  const boutons = (page, sel) => page.locator(sel).evaluateAll((l) => l.map((x) => `${x.dataset.vkey} ${x.querySelector('.photo-btn')?.textContent || 'sans bouton'}`));
+  const fenetre = async (page, info, nom) => { await expect(page.locator('#photo-picker[open]')).toBeVisible(); await page.waitForTimeout(300); noter(info, `${nom}, la fenêtre : ${(await page.locator('#photo-picker').innerText()).replace(/\s+/g, ' ')} ; choisir un fichier : ${await page.locator('#photo-picker input[type="file"]').count()}`); await photo(page, info, nom); await page.evaluate(() => document.querySelector('#photo-picker').close()); };
+  un('trois points, douche', async (page, info) => {
+    await ouvrir(page, info); await unlockParent(page); await jeu(page, 'W.4'); await page.locator('.section-tile').nth(1).click(); await page.waitForTimeout(500); await photo(page, info, '80-douche-haut');
+    noter(info, `douche, l'aide : ${(await page.locator('.exercise-body .card-box').first().innerText()).replace(/\s+/g, ' ')}`);
+    for (let i = 0; i < 10; i += 1) { noter(info, `douche, étape ${i + 1} : ${await boutons(page, '.toilet-now .visual')}`); if (i < 9) await page.locator('.exercise-body .order-slot').nth(i + 1).click(); }
+    await page.locator('.exercise-body .order-slot').nth(3).click(); await page.waitForTimeout(300); await milieu(page, '.toilet-now'); await photo(page, info, '81-douche-etape');
+    await mettrePhoto(page, 'hyg:douche:mouiller'); await page.waitForTimeout(400); await photo(page, info, '82-douche-photo-deja-mise'); await page.locator('.toilet-now .photo-btn').click(); await fenetre(page, info, '83-douche-fenetre');
+    await page.locator('.toilet-now .photo-btn').click(); await page.locator('#photo-picker .ed-row.end button').first().click(); await page.waitForTimeout(500); noter(info, `photo enlevée : ${await boutons(page, '.toilet-now .visual')}`); await photo(page, info, '84-douche-photo-enlevee');
+  });
+  un('trois points, toilettes', async (page, info) => {
+    await ouvrir(page, info); await unlockParent(page); await jeu(page, 'X.2'); await onglet(page, 2); await page.locator('.exercise-body .btn.primary.wide').click(); await page.waitForTimeout(300); await photo(page, info, '85-toilettes-etape');
+    for (let i = 0; i < 3; i += 1) await page.locator('.exercise-body .btn.primary.wide').click(); await page.waitForTimeout(300); noter(info, `toilettes, cinquième étape : ${await boutons(page, '.toilet-now .visual')}`); await photo(page, info, '86-toilettes-chasse');
+    await jeu(page, 'U.1'); noter(info, `tee-shirt : ${await boutons(page, '.step .visual')}`); await photo(page, info, '87-tee-shirt');
+  });
+  un('trois points, journee', async (page, info) => {
+    await ouvrir(page, info); await unlockParent(page); await page.locator('#spaces [data-space="day"], #spaces [data-space="schedule"], #spaces [data-space="routines"]').first().dispatchEvent('click'); await expect(page.locator('.sched-tab').first()).toBeVisible();
+    await page.locator('.sched-tab').nth(1).click(); await page.waitForTimeout(500); noter(info, `soir : ${await boutons(page, '.sched-row .visual')}`); await page.evaluate(() => document.querySelector('.sched-row[data-step="s-douche"]').scrollIntoView({ block: 'center' })); await photo(page, info, '88-journee-soir');
+    await page.locator('.sched-row[data-step="s-douche"] .sched-step').click(); await page.waitForTimeout(600); noter(info, `petites étapes : ${await boutons(page, '.sched-dialog .step .visual')}`); await photo(page, info, '89-journee-petites-etapes'); await page.evaluate(() => document.querySelector('.sched-dialog')?.close?.());
+    const mot = await page.evaluate(async (l2) => (await import('/modules/section-i18n.js')).tx('editRoutine', l2), reglages.lang); noter(info, `bouton de l'éditeur : ${mot}`);
+    await page.locator('.sched-parent .row button').nth(1).click(); await page.waitForTimeout(900);
+    if (await page.locator('.ed-step').count()) { await page.locator('.ed-step .ed-grid input').nth(1).fill('Prendre le bain'); await page.waitForTimeout(300); noter(info, `éditeur, « Prendre le bain » : ${(await boutons(page, '.ed-step .visual'))[0]}`); await page.evaluate(() => document.querySelector('.ed-step').scrollIntoView({ block: 'center' })); await photo(page, info, '90-editeur'); } else noter(info, 'éditeur pas ouvert');
+  });
+  un('trois points, photos', async (page, info) => {
+    await ouvrir(page, info); await unlockParent(page);
+    await page.evaluate(async () => { const z = document.querySelector('#view') || document.querySelector('main'); z.replaceChildren((await import('/modules/ex-emotions.js')).photoGallery()); }); await page.waitForTimeout(900);
+    const tuile = page.locator('.gallery-tile').filter({ has: page.locator('[data-vkey="obj:s-asseoir-sur-les-toilettes"]') }).first(); await tuile.evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, '91-nos-photos'); await tuile.click(); await fenetre(page, info, '92-nos-photos-fenetre');
+  });
+  un('trois points, carnet', async (page, info) => {
+    await ouvrir(page, info); await unlockParent(page);
+    await page.evaluate(async () => { const abc = await import('/modules/ex-abc.js'); const z = document.querySelector('#view') || document.querySelector('main'); z.replaceChildren(await abc.abcScreen({ back() {} })); }); await page.waitForTimeout(900);
+    const puce = (t) => page.locator('.abc-chip').filter({ hasText: t }); await puce('📚').first().click(); await puce('🤕').nth(1).click(); await puce('🛑').last().click(); await page.waitForTimeout(300);
+    const groupe2 = page.locator('.abc-chip').filter({ hasText: /^S · / }).first(); await groupe2.evaluate((el) => el.parentElement.scrollIntoView({ block: 'center' })); noter(info, `« 🤕 », raisons cochées : ${await page.locator('.abc-chip.on').allTextContents()}`); noter(info, `la phrase : ${await groupe2.evaluate((el) => el.parentElement.previousElementSibling.textContent)}`); await photo(page, info, '93-carnet');
+  });
   test(`F.3 ${l}`, async ({ page }, info) => {
-    if (info.project.name !== 'android') test.skip();
+    if (info.project.name !== 'android' || l === 'dl') test.skip();
     await ouvrir(page, info); await jeu(page, 'F.3'); await photo(page, info, '70-F3-debut'); const c = await page.locator('.pecs-card').boundingBox(); const m = await page.locator('.pecs-hand').boundingBox();
     await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await page.mouse.down(); await page.mouse.move(m.x + m.width / 2, m.y + m.height / 2, { steps: 12 }); await page.mouse.up();
     await page.waitForTimeout(12_000); await photo(page, info, `71-F3-fin-${process.env.NOM_MICRO || 'silence'}`);
