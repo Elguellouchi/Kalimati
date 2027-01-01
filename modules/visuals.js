@@ -1,7 +1,8 @@
 // visuals.js — Système visuel unifié.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, deux-touchers.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js, sans-vraie-photo.js.
-// API exportée : loadVisuals, setVisualStyle, keyFor, renderVisual, setVisual, clearVisual, openPhotoPickerModal, fillWithArasaac, VISUAL_STYLES, getVisualStyle…
+// Dépendances : db.js, deux-touchers.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js, sans-vraie-photo.js,
+//   catalog.js, contenu-arabe.js (les anciennes photos des verbes).
+// API exportée : loadVisuals, setVisualStyle, keyFor, renderVisual, setVisual, clearVisual, anciennesClesDuVerbe, openPhotoPickerModal, fillWithArasaac, VISUAL_STYLES, getVisualStyle…
 // État partagé : photos de la famille (adresses en mémoire), style d'images choisi, listes d'images libres.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : tools/test-lot-al-a11.mjs et les e2e généraux.
@@ -17,6 +18,8 @@ import { emojiForItem, getEmojiSkinTone } from './emoji-skin-tone.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { fetchWithTimeout } from './net-fetch.js';
 import { sansVraiePhoto, PAS_DE_VRAIE_PHOTO } from './sans-vraie-photo.js';
+import { CATALOG } from './catalog.js';
+import { verbesAvant } from './contenu-arabe.js';
 
 const PHOTO_MAX_SIDE = 800;
 const photos = new Map(); // visualKey → URL de la photo
@@ -172,6 +175,15 @@ export function cleDuMot(text) {
   return cle ? `${CLE_COMMUNE}${cle}` : '';
 }
 export const hasPhoto = (key) => photos.has(key);
+
+// Lot AL (A11-24, A15-11) : les verbes ont leur propre clé (« verb:mange »). Avant, leur photo était rangée sous leur mot, français ou arabe
+// (« obj:mange »). Rend ces anciennes clés. Un mot qui est aussi un objet (« porte ») n'en a pas : rien ne dit si la photo est celle de la
+// porte ou du verbe. La même règle sert à reprendre la photo (ex-emotions.js) et à l'enlever (clearVisual).
+let clesDesObjets = null; // faite une seule fois
+export function anciennesClesDuVerbe(id) {
+  clesDesObjets = clesDesObjets || new Set(CATALOG.map((c) => cleDuMot(c.fr)));
+  return verbesAvant(id).map(cleDuMot).filter((cle) => !clesDesObjets.has(cle));
+}
 
 // Clé d'un item : explicite (visualKey / vkey), sinon dérivée du mot, sinon de l'emoji.
 export function keyFor(item) {
@@ -399,6 +411,8 @@ export async function photoGardee(key) {
 }
 
 export async function clearVisual(key) {
+  // La photo d'un verbe : l'ancienne part d'abord, sinon « Nos vraies photos » la remettrait.
+  if (key.startsWith('verb:')) for (const ancienne of anciennesClesDuVerbe(key.slice(5)).filter(hasPhoto)) await clearVisual(ancienne);
   await db.deleteVisualOverride(key);
   // La photo de ce mot peut être celle de l'ancienne clé commune (voir rangerPhotos) : sinon elle reviendrait au prochain démarrage.
   if (key === motDeLaPhotoCommune) { await db.deleteVisualOverride(CLE_COMMUNE); motDeLaPhotoCommune = null; }

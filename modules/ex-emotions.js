@@ -16,13 +16,12 @@ import { firstName, people, midName, ofName, midSister } from './aba.js';
 import { enTete } from './articles-fr.js';
 import { choiceBoard, bigCard, praise, autoNext } from './widgets.js';
 import { trialLoop } from './ex-visual.js';
-import { EMOTIONS, B1_OBJECTS, renderVisual, setVisual, clearVisual, hasPhoto, openPhotoPickerModal, fillWithArasaac, keyFor, cleDuMot, photoGardee } from './visuals.js';
+import { EMOTIONS, B1_OBJECTS, renderVisual, setVisual, clearVisual, hasPhoto, openPhotoPickerModal, fillWithArasaac, keyFor, anciennesClesDuVerbe, photoGardee } from './visuals.js';
 import { PAS_DE_VRAIE_PHOTO } from './sans-vraie-photo.js';
 import { SITUATIONS, SEQUENCES, TACT_ITEMS, VERBS, PAIRS, FUNCTION_BASKETS, CATEGORY_BOXES, ECHO_WORDS, RHYMES, ASSOCIATIONS, REINFORCERS, GESTURE_SEQUENCE, TOUS_LES_GESTES, TWO_STEP_OBJECTS } from './content.js';
 import { answerKey } from './ex-verbal.js';
-import { verbAvant, verbForAdult } from './contenu-arabe.js';
+import { verbForAdult } from './contenu-arabe.js';
 import { motEmotion } from './section-i18n-emotions.js';
-import { CATALOG } from './catalog.js';
 import { requireTeamMode } from './network-policy.js';
 import { noter } from './texte-dit.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -264,14 +263,11 @@ function groups() {
   ];
 }
 
-// Lot AL (A11-24, A15-11) : les verbes ont leur propre clé, celle que lisent les jeux G.1 et G.2. Une photo déjà mise sur un
-// verbe était rangée sous son mot (« obj:mange ») : elle est recopiée, sans effacer l'ancienne. Un mot qui est aussi un
-// objet (« porte ») n'est pas recopié : rien ne dit si la photo est celle de la porte ou du verbe.
+// Lot AL (A11-24, A15-11) : une photo mise autrefois sur un verbe est recopiée sous la clé que lisent les jeux G.1 et G.2, sans effacer
+// l'ancienne (anciennesClesDuVerbe, visuals.js). Enlever la photo du verbe enlève les deux (clearVisual).
 async function reprendrePhotosDesVerbes() {
-  const objets = new Set(CATALOG.map((c) => cleDuMot(c.fr)));
   for (const v of VERBS) {
-    // Lot AL (A11-23) : en arabe et en darija, la photo était rangée sous le nom arabe du verbe.
-    const ancienne = [v.fr, verbAvant(v)].map(cleDuMot).find((cle) => hasPhoto(cle) && !objets.has(cle));
+    const ancienne = anciennesClesDuVerbe(v.id).find(hasPhoto);
     const nouvelle = `verb:${v.id}`;
     if (hasPhoto(nouvelle) || !ancienne) continue;
     try {
