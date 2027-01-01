@@ -1,0 +1,113 @@
+photo 01-je-fais-seul
+V.1, moins d'animations : [[16,210],[64,210],[112,210],[160,210],[209,210],[257,210],[305,210],[353,210],[401,210],[449,210],[498,210],[546,210],[594,210]]
+photo 02-V1-debut
+film 14-V1-calme-film : 30, 31, 30, 30, 30, 30 ms par image
+V.1, toucher 1, largeur de l'assiette : [[15,197.4],[57,197.4],[108,197.4],[156,197.4],[204,210],[252,210],[300,210],[349,210],[397,210],[446,210],[494,210],[542,210],[590,210]]
+film 15-V1-calme-noir-et-blanc-film : 22, 28, 30, 27, 26, 27 ms par image
+V.1, toucher 2, largeur de l'assiette : [[12,197.4],[60,197.4],[109,197.4],[157,197.4],[205,210],[253,210],[302,210],[351,210],[399,210],[448,210],[496,210],[544,210],[592,210]]
+V.1, toucher 3, largeur de l'assiette : [[12,197.4],[61,197.4],[109,197.4],[157,197.4],[205,210],[253,210],[302,210],[350,210],[398,210],[446,210],[494,210],[543,210],[592,210]]
+film 16-V1-calme-doux-nuit-film : 23, 27, 28, 30, 34, 37 ms par image
+film 03-V1-film : 48, 60, 32, 33, 38, 57 ms par image
+photo 04-V1-apres-quatre
+photo 05-V1-apres-cinq
+photo 06-V2-debut
+C.1 : 39 consignes ; 1. Tape des mains | 2. Touche ta tête | 3. Donne-moi le crayon | 4. Assieds-toi | 5. Lève-toi | 6. Viens ici | 8. Range le jouet | 9. Montre ton nez | 10. Fais coucou | 11. Lève les bras | 12. Touche tes pieds | 13. Tape sur la table | 16. Montre tes mains | 17. Touche ton ventre | 18. Saute | 20. Assieds-toi par terre | 21. Donne-moi la balle | 22. Donne-moi le livre | 23. Prends le verre | 25. Allume la lumière | 26. Éteins la lumière | 27. Mets ton manteau | 29. Range le crayon | 30. Jette dans la poubelle | 31. Va chercher ton sac | 32. Donne la main | 35. Dis au revoir | 36. Montre tes yeux | 37. Montre ta bouche | 38. Touche tes oreilles | 39. Croise les bras | 40. Lève un pied | 41. Tape des pieds | 42. Frotte tes mains | 43. Souffle | 45. Pointe la fenêtre | 46. Mets la main sur la tête | 48. Arrête-toi | 49. Marche doucement
+photo 20-C1
+photo 07-V2-trois
+photo 21-C1-consigne
+D.1 : 1📷Lever les bras | 2📷Faire coucou | 3📷Toucher son ventre
+photo 22-D1
+photo 08-V2-vide
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-trampoline.mp3?h=1ffa667a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-ballon.mp3?h=3c4a4123 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-tablette.mp3?h=2312264b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-dessin-anime.mp3?h=2c9a39ce due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-poupee.mp3?h=42c3f504 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-musique.mp3?h=bd8dc56e due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-balancoire.mp3?h=79703a71 due to access control checks.
+photo 23-C3
+photo 09-V2-vide-trois-secondes-apres
+photo 24-C3-en-vrai
+C.3, listes : Donne-moi la balle et assieds-toi | Prends le crayon et viens ici | Touche ta tête et tape des mains | Range le jouet et lève les bras
+C.3, texte : 📱 Sur l’écran🧍 En vraiDonne-moi la balle et assieds-toiPrends le crayon et viens iciTouche ta tête et tape des mainsRange le jouet et lève les bras🔊 Dire la consigneDeux éléments, bon ordre ✅👉 GuidéOrdre faux / incomplet 🌱GestuelVerbalPartielPhysiqueAujourd'hui : aucun essai noté Cotation détailléeSeulAvec aideNon réussi↩︎ Annuler la dernière note
+V.2, douze touchers rapides au même endroit sur l'assiette vide, morceaux visibles : 5 5 5 5 4 3 3 3 3 3 3 3
+photo 10-V2-apres-touchers-rapides
+photo 11-V3-debut
+photo 30-X4-debut
+photo 12-V3-deux-gorgees
+photo 13-V3-vide
+photo 31-X4-dixieme
+X.4, au dixième : 
+photo 32-X1
+photo 33-X3
+photo 40-L1-deux-secondes
+photo 50-je-parle-enfant
+photo 51-je-fais-seul-enfant
+Progrès, F.3 : F.3
+Vocaliser pendant l’échange PECS
+Meilleure suite : 1/10 échanges avec un son (but 5/10) · 20 essais
+🔄 En cours
+photo 52-progres-F.3
+Progrès, V.1 : V.1
+Repas complet à la cuillère
+6/6 réussis (but 8/10) · 1/8 jours différents · 6 essais
+🔄 En cours 13 %
+photo 41-L1-silence
+photo 52-progres-V.1
+Progrès par objectif, F.3 : Objectif F.3 Meilleure suite : 1/10 échanges avec un son (but 5/10) · 20 essais
+photo 53-courbe-F3
+fiches réflexes sur cette page : 0
+photo 42-L1-repond-tard
+L.1, après une réponse tardive : Qui dit bonjour ? Sœur / Frère Papa Maman Thérapeute La maîtresse Un camarade ▶ Dire bonjour Sœur / Frère dit : « Bonjour mon enfant ! » 👋 Bonjour / Salam Bonjour ! Dans la vraie vie (quelqu’un dit bonjour)
+écran ABC : true ; boîte : 1
+fiches : 🔀 Crise lors d’un changement / transition | 🔊 Surcharge sensorielle (bruit, foule, lumière) | 💅 Refus des soins (ongles, douche, dents) | ⏳ Impatience / crise d’attente
+photo 60-fiches-reflexes
+photo 80-douche-haut
+douche, l'aide : 🚿 Prendre sa douche 10 étapes complètes du déshabillage au séchage 💡 Adaptation sensorielle : vérifier la température de l’eau sur la main avant d’entrer, lumière douce, gant doux et serviette chaude. 📷 Mode parent : touchez le petit 📷 d’une étape dans « En vrai » pour mettre votre vraie photo. Pas de vraie photo pour une étape où l’enfant est déshabillé.
+douche, étape 1 : hyg:douche:preparer 📷
+douche, étape 2 : hyg:douche:deshabiller sans bouton
+douche, étape 3 : hyg:douche:temperature sans bouton
+douche, étape 4 : hyg:douche:mouiller sans bouton
+douche, étape 5 : hyg:douche:savon sans bouton
+douche, étape 6 : hyg:douche:haut_corps sans bouton
+douche, étape 7 : hyg:douche:bas_corps sans bouton
+douche, étape 8 : hyg:douche:rincer_corps sans bouton
+douche, étape 9 : hyg:douche:fermer_eau sans bouton
+douche, étape 10 : hyg:douche:secher sans bouton
+photo 43-L1-adulte-silence
+photo 81-douche-etape
+photo 44-L1-adulte-repond-tard
+photo 82-douche-photo-deja-mise
+83-douche-fenetre, la fenêtre : Mouiller tout mon corps sous la douche Pas de vraie photo pour une étape où l’enfant est déshabillé. 🎨 Chercher une image ARASAAC ↺ Revenir à l’image par défaut Fermer ; choisir un fichier : 0
+photo 83-douche-fenetre
+photo enlevée : hyg:douche:mouiller sans bouton
+photo 84-douche-photo-enlevee
+photo 85-toilettes-etape
+toilettes, cinquième étape : toilet:chasse 📷
+photo 86-toilettes-chasse
+soir : step:s-devoirs 📷,step:s-jouer 📷,step:s-douche sans bouton,step:s-diner 📷,step:s-dents 📷,step:s-priere 📷,step:s-histoire 📷,step:s-coucher 📷
+tee-shirt : obj:prendre-le-tee-shirt 📷,obj:passer-la-tete sans bouton,obj:passer-un-bras sans bouton,obj:passer-l-autre-bras sans bouton,obj:tirer-en-bas sans bouton
+photo 88-journee-soir
+photo 87-tee-shirt
+petites étapes : obj:preparer-ma-serviette-et-mes-habits-propres 📷,obj:enlever-mes-vetements-sales sans bouton,obj:verifier-que-l-eau-est-tiede-avec-la-main sans bouton,obj:mouiller-tout-mon-corps sans bouton,obj:mettre-le-savon-sur-le-gant sans bouton,obj:laver-le-cou-les-bras-et-le-ventre sans bouton,obj:laver-les-jambes-et-les-pieds sans bouton,obj:rincer-toute-la-mousse sans bouton,obj:fermer-le-robinet sans bouton,obj:bien-me-secher-avec-ma-serviette sans bouton
+photo 89-journee-petites-etapes
+bouton de l'éditeur : ✏️ Modifier toute la routine
+éditeur, « Prendre le bain » : step:s-devoirs sans bouton
+photo 90-editeur
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks.
+photo 91-nos-photos
+92-nos-photos-fenetre, la fenêtre : S’asseoir sur les toilettes Pas de vraie photo pour une étape où l’enfant est déshabillé. 🎨 Chercher une image ARASAAC Fermer ; choisir un fichier : 0
+photo 92-nos-photos-fenetre
+« 🤕 », raisons cochées : 📚 Consigne / tâche difficile,🤕 Auto-agression (taper tête/corps),🛑 Tâche arrêtée / allégée
+la phrase : Auto-agression : Kalimati ne propose pas de raison. L’enfant a peut-être mal. Choisissez vous-même, ou laissez vide :
+photo 93-carnet
