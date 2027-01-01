@@ -1,7 +1,7 @@
 // choice-trial.js — Branchement du moteur pur (trial-engine.js) sur les plateaux de choix et les essais.
 // Lot R (v10.88) : positions équilibrées (L R-04), aides par cible (L R-05, R-06), latence et méta (L R-01),
 // filtre anti-tremblement (L R-29), célébrations (L R-09, R-11), mot cible après la réponse (L R-12).
-// Dépendances : db.js, util.js, error-log.js, trial-engine.js, groupe-actif.js, temps-acces.js.
+// Dépendances : db.js, util.js, error-log.js, trial-engine.js, groupe-actif.js, temps-acces.js, essais-comptes.js.
 // État partagé : état des essais par jeu (réglage trialState:<objectif>, borné à MAX_TARGETS cibles), plateaux affichés,
 //   et copies des réglages « longueur de séance », « type d'aide », « interrupteurs » et « bravo égal ».
 // Lot AL (A10-01) : un état n'est JAMAIS écrit avant d'avoir été lu. Ce qui se passe avant la fin de la lecture est
@@ -18,7 +18,7 @@ import {
 } from './trial-engine.js';
 import { TAILLE_GROUPE, auHasard, groupeActif, tirerDansGroupe, revisionsDues } from './groupe-actif.js';
 import { attenteAcces } from './temps-acces.js';
-import { toucheLeJeu } from './essais-comptes.js';
+import { horsEcran, toucheLeJeu } from './essais-comptes.js';
 
 const states = new Map();
 const loaded = new Set(); // jeux dont l'état a vraiment été lu dans le téléphone (ou dont on sait qu'il n'existe pas)
@@ -162,7 +162,7 @@ async function completerMemoire(id, raw) {
   try {
     const state = normalizeTrialState(raw);
     const parImage = new Map();
-    (await db.getTrialsOf(id)).filter((t) => t && t.day && ['plus', 'prompt', 'minus'].includes(t.result) && estDuJeu(t))
+    (await db.getTrialsOf(id)).filter((t) => t && t.day && ['plus', 'prompt', 'minus'].includes(t.result) && resteEnMemoire(t))
       .sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach((t) => {
         const image = trialTargetId(t);
         if (!image || state.targets[image]) return;
@@ -238,12 +238,13 @@ export function clearStageReviewSuggestion(goalId) {
 // Lot AL (A10-12) : un essai a été corrigé, ou annulé (`removed`) : la mémoire de son image est refaite.
 export async function rebuildTarget(goalId, trial, { removed = false } = {}) {
   const id = String(goalId || 'default');
-  if (!estDuJeu(trial)) return; // jamais entré dans cette mémoire : rien à en retirer
   try {
-    const trials = (await db.getTrialsOf(id)).filter(estDuJeu);
+    const trials = (await db.getTrialsOf(id)).filter(resteEnMemoire);
     await loadTrialState(id);
     if (!loaded.has(id)) return;
-    changeState(id, (state) => replayTarget(state, trial, trials, { removed }));
+    // Une note qui n'est jamais entrée dans la mémoire n'en est pas décomptée ; une ancienne y était entrée (avant le 01/01/2027) : elle en sort.
+    const entree = (state) => resteEnMemoire(trial) || state.recentOutcomes.some((o) => o && o.ts === trial.ts);
+    changeState(id, (state) => replayTarget(state, trial, trials, { removed: removed && entree(state) }));
     persistState(id);
   } catch {
     noter('caught_correction_memoire_image');
@@ -528,12 +529,14 @@ export function sessionMeta(goalId, day, targetId = null) {
 export const HORS_JEU = new Set(['planning', 'replace-step', 'waiting-board']);
 // 01/01/2027 (n° 61) : pareil pour « Nomme » et « En vrai » (essais-comptes.js). Une seule question, posée partout où un essai entre dans le jeu.
 export const estDuJeu = (trial) => !HORS_JEU.has(trial?.meta?.source) && toucheLeJeu(trial);
+// La mémoire des images : en plus, un mot pas encore dit, ou un soin pas encore fait seul, ne fait oublier aucune image apprise à l'écran (H.2, H.3, soins).
+const resteEnMemoire = (trial) => estDuJeu(trial) && !(horsEcran(trial) && trial.result !== 'plus');
 
 // Enregistre l'essai dans l'état de la cible et calcule la célébration (LR-09, R-11).
 export function observeRecordedTrial(trial) {
   if (!trial || !trial.goalId) return null;
   const meta = trial.meta && typeof trial.meta === 'object' ? trial.meta : {};
-  if (!estDuJeu(trial)) return null;
+  if (!resteEnMemoire(trial)) return null;
   const id = String(trial.goalId);
   const targetId = cleanTargetId(meta.target) || cleanTargetId(trial.item);
   const day = trial.day || dayKey();

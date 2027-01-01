@@ -31,8 +31,12 @@ export const horsEcran = (trial) => HORS_ECRAN.includes(trial?.meta?.mode);
 const A_PART = ['Q.1', 'C.3'];
 export const toucheLeJeu = (trial) => !(horsEcran(trial) && A_PART.includes(trial.goalId));
 // Partout ailleurs (soins, toilettes, « Bonjour », comptines, associations), une réussite hors de l'écran fait avancer comme avant ; le reste ne fait
-// plus retomber. Pareil pour la bonne image choisie dans H.2 et H.3 : elle s'écrit « avec aide », parce que l'image aide, et trois de suite faisaient retomber.
-export const peutFaireRetomber = (trial) => trial?.result !== 'plus' && !horsEcran(trial) && trial?.meta?.aide !== 'choix-visuel';
+// plus retomber. Pareil pour la bonne image choisie dans H.2 et H.3 : elle s'écrit « avec aide », parce que l'image aide, et trois de suite faisaient
+// retomber (`avant` : l'adulte a ensuite précisé l'aide).
+// Exprès, deux jeux restent comme avant : les syllabes (Q.3) et les gestes (D.1). Là, la note de l'adulte est celle du jeu lui-même ; c'est un atelier à
+// côté (aimants, miroir) qui écrit dans le même objectif. Si la lecture devient trop dure, « pas encore » doit la rendre plus facile.
+const bonneImage = (trial) => trial?.result === 'prompt' && [trial.meta?.aide, trial.meta?.avant?.aide].includes('choix-visuel');
+export const peutFaireRetomber = (trial) => trial?.result !== 'plus' && !horsEcran(trial) && !bonneImage(trial);
 
 // F.3 n'a pas de pourcentage non plus, pour l'adulte. Un silence n'est pas un essai : il ne resterait que les sons, et un son en vingt échanges se lirait
 // « 100 % ». Ses échanges, anciens silences compris, n'entrent donc dans aucun taux, aucune courbe, aucun total d'essais notés. Il reste la phrase

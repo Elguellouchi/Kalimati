@@ -4,6 +4,7 @@
 //   A : « Nomme » (Q.1) et « En vrai » (C.3) ne touchent plus le jeu, dans aucun sens ;  B : l'objectif des lettres ;
 //   C : soins, toilettes, « Bonjour », comptines, associations : la réussite fait avancer comme avant, le reste ne fait plus retomber ;
 //   D : tous les jeux ouverts un par un : un jeu nouveau qui mélange les deux sortes de notes se voit.
+//       (Deux ateliers, « Aimants syllabes » et « Miroir », écrivent aussi dans Q.3 et D.1 : ils ne s'ouvrent pas ici, voir essais-comptes.js.)
 // Les vrais écrans sont ouverts et touchés dans la fausse page. Node seul. Enfant inventé, aucune donnée de famille.
 // RACINE=/autre/copie essaie une autre version (celle d'avant doit être rouge). PARTIE=A,B n'essaie que ces parties.
 import assert from 'node:assert/strict';
@@ -46,7 +47,8 @@ let numero = 0; const note = (goalId, result, item, meta, ecart = 0) => { numero
 const ECRAN = { 'Q.1': { mode: 'receptif' }, 'C.3': { mode: 'ecran' }, 'X.2': { game: 'next' }, 'W.1': { game: 'next' }, 'W.2': { game: 'next' }, 'W.3': { game: 'next' }, 'W.4': { game: 'next' }, 'L.1': { mode: 'simulateur' }, 'H.2': {}, 'H.3': {} };
 const ecran = async (id, n, { erred = false } = {}) => { for (let i = 0; i < n; i += 1) await rateFromOutcome(id, { erred, helped: false }, { item: `e${i % 10}`, meta: ECRAN[id] }); await attendre(2); };
 const niveau = (id) => niveaux.levelOf(id).currentLevel;
-const photo = async (id) => JSON.parse(JSON.stringify({ niveau: niveaux.levelOf(id), garde: (await db.getSetting('levels'))?.[id], images: images.getTrialState(id), imagesGardees: await db.getSetting(`trialState:${id}`) }));
+const photo = async (id) => JSON.parse(JSON.stringify({ niveau: niveaux.levelOf(id), garde: (await db.getSetting('levels'))?.[id], images: images.getTrialState(id), imagesGardees: sansPlaces(await db.getSetting(`trialState:${id}`)) }));
+const sansPlaces = (garde) => garde && { ...garde, recentPositions: undefined }; // où la dernière question a posé ses images : rien de ce que l'enfant a appris
 // L'adulte note : la note est écrite, et le panneau est prêt pour la suivante (il ne répond pas tant qu'il écrit).
 const combien = () => tables.get('trials').size;
 const noter = async (sorte, panneau = corps()) => {
@@ -118,6 +120,42 @@ await essai('A', 'l’application rouverte : d’anciens « pas encore » d’av
   }
 });
 
+await essai('A', 'l’application rouverte entre des notes : l’enfant monte avec ses dix dernières réponses à l’écran ; les notes de l’adulte prises entre-temps n’y sont pas', async () => {
+  for (const [id, , mode] of DEUX) {
+    await vider(); await ecran(id, 5); for (let i = 0; i < 12; i += 1) await aba.recordTrial(id, 'minus', { item: 'x', meta: { mode } }); await oublier(); await ecran(id, 5); assert.equal(niveau(id), 11, id);
+    await vider(); for (let i = 0; i < 12; i += 1) await aba.recordTrial(id, 'plus', { item: `x${i % 9}`, meta: { mode } }); await ecran(id, 2); await aba.corrigerEssai((await essais(id)).at(-1), 'prompt'); await attendre(5);
+    assert.equal(niveau(id), 1, `${id} : refaire le calcul du jour ne compte pas non plus les notes de l’adulte`);
+  }
+});
+await essai('A', 'les jours suivants, « Nomme » propose d’autres lettres, pas toujours les mêmes dans le même ordre', async () => {
+  for (const enLigne of [false, true]) {
+    await vider(); const jours = []; const lettres = new Set(); for (let j = 0; j < 4; j += 1) {
+      await oublier(); await niveaux.setLevel('Q.1', 1); /* le tirage repart, comme à l'ouverture */ await ouvrir('Q.1', { enLigne, onglet: /Nomme/ }); const vus = [];
+      for (let i = 0; i < 10; i += 1) { await noter('minus'); vus.push((await essais('Q.1')).at(-1).item); lettres.add(vus.at(-1)); } jours.push(vus.join(' '));
+    }
+    assert.ok(new Set(jours).size === 4 && lettres.size > 6, `quatre ouvertures, ${enLigne ? 'avec' : 'sans'} internet :\n${jours.join('\n')}`);
+  }
+});
+await essai('A', 'le jour de la mise à jour : le matin, l’ancienne version a fait monter avec des notes de l’adulte ; corriger une note de l’écran l’après-midi ne fait pas tomber', async () => {
+  for (const [id, , mode] of DEUX) {
+    await vider(); const debut = JSON.parse(JSON.stringify(niveaux.levelOf(id))); delete debut.debutJour; const at = Date.now();
+    for (let i = 0; i < 15; i += 1) await db.addTrial(note(id, 'plus', `x${i % 9}`, { mode, engine: 'R1' })); await attendre(3); await ecran(id, 2);
+    await db.setSetting('levels', { [id]: { ...debut, currentLevel: 50, maxLevelReached: 50, debutJour: { day: jourDe(at), at, state: debut } } }); await oublier(); assert.equal(niveau(id), 50);
+    await aba.corrigerEssai((await essais(id)).find((t) => t.item === 'e1'), 'prompt'); await attendre(5); assert.equal(niveau(id), 50, `${id} : ce jour-là, le niveau reste`);
+  }
+});
+await essai('A', 'Q.1 avec internet, « par quelle lettre commence… » : c’est un jeu de l’écran, il fait monter et redescendre', async () => {
+  const jouer = async (n, erred) => { for (let i = 0; i < n; i += 1) await rateFromOutcome('Q.1', { erred, helped: false }, { item: `e${i}`, meta: { mode: 'initiale' } }); await attendre(2); };
+  await jouer(10, false); assert.equal(niveau('Q.1'), 11); await jouer(3, true); assert.equal(niveau('Q.1'), 1);
+});
+await essai('A', 'une ancienne note de l’adulte, entrée dans la mémoire des images avant la réparation, puis annulée : l’image oubliée à cause d’elle revient', async () => {
+  for (const [id, , mode] of DEUX) {
+    await vider(); await ecran(id, 10); const sans = images.getTrialState(id).targets.e1; const ancienne = { ...note(id, 'minus', 'e1', { mode, engine: 'R1', target: 'e1' }) }; await db.addTrial(ancienne);
+    const garde = JSON.parse(JSON.stringify(images.getTrialState(id))); garde.targets.e1 = { ...garde.targets.e1, aloneStreak: 0, errorStreak: 1 }; await db.setSetting(`trialState:${id}`, garde); await oublier(); await images.loadTrialState(id); assert.equal(images.getTrialState(id).targets.e1.aloneStreak, 0);
+    await aba.corrigerEssai(ancienne, 'prompt'); await attendre(5); assert.deepEqual({ ...images.getTrialState(id).targets.e1 }, { ...sans }, id);
+  }
+});
+
 // ==================== B. L'objectif des lettres ====================
 const Q1 = GOALS.find((g) => g.id === 'Q.1'); const LETTRES = ['A', 'M', 'S', 'I', 'R', 'O', 'L', 'U', 'F', 'N', 'B', 'D', 'E'];
 const montre = (x, jour, result = 'plus') => note('Q.1', result, x, { mode: 'receptif', auto: true }, -jour * JOUR); const nomme = (x, jour, result) => note('Q.1', result, x, { mode: 'expressif' }, -jour * JOUR);
@@ -146,6 +184,17 @@ await essai('B', 'un jour où l’adulte demande seulement de nommer, et où rie
   const liste = [...deuxSeances(), ...LETTRES.slice(0, 9).map((x) => nomme(x, 0, 'minus'))]; assert.match(lire(liste).detail, /2\/3 séances réussies/);
   const ratee = [...deuxSeances(), ...LETTRES.slice(0, 9).map((x) => montre(x, 0, 'minus'))]; assert.match(lire(ratee).detail, /0\/3 séances réussies/, 'une séance ratée à l’écran compte comme avant');
   const nommees = [...[2, 1].flatMap((j) => LETTRES.slice(0, 9).map((x) => nomme(x, j, 'plus'))), ...LETTRES.slice(0, 9).map((x) => nomme(x, 0, 'minus'))]; assert.match(lire(nommees).detail, /0\/3 séances réussies/, 'qui fait seulement nommer garde la règle d’avant : l’objectif n’est pas devenu plus facile');
+});
+await essai('B', 'une seule séance montrée à l’écran ne suffit pas à tenir la série pour celui qui ne nomme pas encore : les séances nommées ratées effacent les séances nommées, jamais la séance montrée', async () => {
+  const neuf = LETTRES.slice(0, 9); const jours = (...suite) => suite.flatMap((r, i) => neuf.map((x) => (r === 'vu' ? montre(x, suite.length - 1 - i) : nomme(x, suite.length - 1 - i, r))));
+  const serie = (...suite) => { const r = lire(jours(...suite)); return [/(\d)\/3 séances réussies/.exec(r.detail)[1], r.done].join(' '); };
+  assert.equal(serie('vu', 'minus', 'minus', 'minus', 'plus', 'minus', 'minus', 'minus', 'plus'), '2 false'); assert.equal(serie('vu', 'minus', 'minus', 'plus', 'plus'), '3 true', 'une séance montrée et deux nommées de suite : atteint');
+  assert.equal(serie('plus', 'plus', 'minus', 'vu'), '1 false'); assert.equal(serie('vu', 'plus', 'minus'), '1 false');
+  const petite = [...LETTRES.slice(0, 9).map((x) => nomme(x, 2, 'plus')), ...LETTRES.slice(0, 9).map((x) => montre(x, 1)), ...LETTRES.slice(0, 5).map((x) => montre(x, 0)), ...LETTRES.slice(0, 4).map((x) => nomme(x, 0, 'minus'))];
+  assert.match(lire(petite).detail, /2\/3 séances réussies/, 'aujourd’hui, cinq lettres montrées ; quatre « pas encore » sur ces mêmes lettres n’en font pas une séance ratée');
+});
+await essai('B', 'le détail lu par l’adulte parle de la dernière séance : une petite séance à l’écran d’il y a deux mois ne cache pas les lettres nommées aujourd’hui', async () => {
+  const r = lire([...LETTRES.slice(0, 5).map((x) => montre(x, 60)), ...LETTRES.slice(0, 10).map((x) => nomme(x, 0, 'plus'))]); assert.match(r.detail, /10\/10/); assert.equal(r.done, false);
 });
 await essai('B', 'mille histoires tirées au sort : jamais moins avancé qu’avant, jamais moins que l’écran seul ; qui fait seulement l’un des deux est compté comme avant', async () => {
   let graine = 61; const hasard = () => { graine = (graine * 1103515245 + 12345) % 2147483648; return graine / 2147483648; }; const un = (l) => l[Math.floor(hasard() * l.length)];
@@ -197,7 +246,7 @@ await essai('C', 'la réussite hors de l’écran fait avancer exactement comme 
   // La règle d'avant ne regardait pas la marque : W.2 reçoit les mêmes notes sans elle. Tant que rien ne retombe, les deux jeux restent ensemble.
   let graine = 7; const hasard = () => { graine = (graine * 1103515245 + 12345) % 2147483648; return graine / 2147483648; }; let montees = 0; let ecarts = 0;
   for (let n = 0; n < 12; n += 1) {
-    await vider(); let ensemble = true; let bien = false; let reste = 0; // des suites de réussites, puis un à quatre « pas encore » ou « avec aide »
+    await vider(); if (n % 2) for (const id of ['W.1', 'W.2']) await niveaux.setLevel(id, 41); /* et près d'un changement d'étape */ let ensemble = true; let bien = false; let reste = 0; // des suites de réussites, puis un à quatre « pas encore » ou « avec aide »
     for (let i = 0; i < 40; i += 1) {
       if (!reste) { bien = !bien; reste = 1 + Math.floor(hasard() * (bien ? 14 : 4)); } reste -= 1; const r = bien ? 'plus' : hasard() < 0.5 ? 'minus' : 'prompt'; const avant = niveau('W.2');
       await aba.recordTrial('W.1', r, { item: `x${i % 6}`, meta: { mode: 'reel' } }); await aba.recordTrial('W.2', r, { item: `x${i % 6}`, meta: {} }); await attendre(0);
@@ -225,6 +274,22 @@ await essai('C', 'comptines et associations : trois bonnes images choisies de su
     }
     assert.equal(niveau(id), bonne ? 11 : 1, `${id}, ${bonne ? 'bonnes' : 'mauvaises'} images`);
   }
+});
+await essai('C', 'la bonne image « avec aide », dont l’adulte précise ensuite l’aide : refaire le calcul du jour ne fait pas retomber non plus', async () => {
+  for (const id of ['H.2', 'H.3']) {
+    await vider(); await ecran(id, 10); for (let i = 0; i < 3; i += 1) await aba.recordTrial(id, 'prompt', { item: `b${i}`, meta: { aide: 'choix-visuel' } }); await attendre(3); assert.equal(niveau(id), 11);
+    for (const t of (await essais(id)).slice(-3)) await aba.corrigerEssai(t, 'prompt', {}, { prompt: 'verbal' });
+    await ecran(id, 1, { erred: true }); await aba.corrigerEssai((await essais(id)).at(-1), 'plus'); await attendre(5); assert.equal(niveau(id), 11, id); // cette correction-là refait le calcul du jour
+  }
+});
+await essai('C', 'un mot pas encore dit, un soin pas encore fait seul : l’image apprise à l’écran n’est pas oubliée, et le délai des dix essais n’avance pas', async () => {
+  for (const [id, mode] of [['H.2', 'expressif'], ['H.3', 'expressif'], ['W.1', 'reel'], ['X.2', 'reel']]) {
+    await vider(); await ecran(id, 10); const avant = await photo(id); for (const r of ['minus', 'minus', 'prompt']) await aba.recordTrial(id, r, { item: 'e0', meta: { mode, target: 'e0' } }); await attendre(3);
+    const apres = await photo(id); assert.deepEqual(apres.images.targets, avant.images.targets, id); assert.equal(apres.niveau.depuisChangement, avant.niveau.depuisChangement, `${id} : le délai`);
+  }
+});
+await essai('C', 'à l’écran, rien n’a changé : trois erreurs juste après une montée ramènent, dans chacun de ces jeux', async () => {
+  for (const id of aEssayer) { await vider(); await ecran(id, 10); assert.equal(niveau(id), 11, id); await ecran(id, 3, { erred: true }); assert.equal(niveau(id), 1, id); }
 });
 
 // ==================== D. Tous les jeux ====================

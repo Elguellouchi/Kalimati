@@ -147,7 +147,7 @@ await essai('D', 'un objectif atteint sans l’onglet de l’adulte le reste, av
 
 // ==================== E. La montée de niveau ====================
 // 01/01/2027 (n° 61) : les notes de l'adulte ne font plus monter le niveau. Il monte encore pendant qu'il est dans son onglet : la dernière réussite de
-// l'enfant à l'écran vient d'être notée, ou une note de l'écran vient d'être corrigée, ou reçue d'un autre téléphone.
+// l'enfant à l'écran vient d'être notée, ou l'adulte corrige une note de l'écran depuis son panneau.
 const monterAEcran = async (id, { calme = true } = {}) => { const debut = niveaux.levelOf(id).currentLevel; for (let i = 0; i < 60 && niveaux.levelOf(id).currentLevel === debut; i += 1) await rateFromOutcome(id, { erred: false, helped: false }, { item: `e${i % 10}`, meta: { mode: id === 'C.3' ? 'ecran' : 'receptif' } }); await fini(); if (calme) await repos(); };
 await essai('E', 'une montée de niveau pendant « En vrai » ou « Nomme » laisse l’adulte dans son onglet, avec la consigne choisie, sans parler à sa place ; l’autre onglet prend le nouveau niveau', async () => {
   for (const id of Object.keys(DEUX)) for (const enLigne of [false, true]) {

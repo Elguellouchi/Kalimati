@@ -143,17 +143,17 @@ const RULES = {
     };
     const days = [...groupBy(trials, 'day').entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, list]) => ({ day, ...mark(list) }));
     let run = 0;
-    let montre = false; // une séance de la série est réussie à l'écran : une séance où il fallait nommer ne la casse pas
+    let aEcran = 0; // les séances de la série réussies à l'écran : une séance ratée en nommant les laisse, et n'enlève que les séances nommées
     for (const jour of days) {
-      if (jour.part >= 1) { run += 1; montre = montre || jour.ecran.part >= 1; }
-      else if (jour.ecran.n >= rule.perSession || (jour.total >= rule.perSession && !montre)) { run = 0; montre = false; }
+      if (jour.ecran.part >= 1) aEcran += 1; else if (jour.ecran.n >= rule.perSession) aEcran = 0;
+      if (jour.part >= 1) run += 1; else if (jour.total >= rule.perSession || jour.ecran.n >= rule.perSession) run = aEcran;
     }
     // La dernière séance réussie est déjà dans la série : elle ne s'ajoute pas une deuxième fois (A16-06).
     const reste = (jour) => (jour && jour.part < 1 ? jour.part : 0);
-    // Un jour où l'enfant a seulement nommé ne cache pas la séance commencée à l'écran juste avant, si elle est plus avancée.
-    const aEcran = [...days].reverse().find((jour) => jour.ecran.n);
-    const fin = days[days.length - 1] || { day: '', good: 0, seen: 0, n: 0, part: 0 };
-    const last = reste(aEcran) > reste(fin) ? aEcran : fin;
+    // Un jour où l'enfant a seulement nommé, sans réussir la séance, ne cache pas la dernière séance commencée à l'écran, si elle est plus avancée.
+    const fin = days[days.length - 1] || { day: '', good: 0, seen: 0, n: 0, part: 0, ecran: {} };
+    const commencee = fin.part < 1 && !fin.ecran.n ? [...days].reverse().find((jour) => jour.ecran.n) : null;
+    const last = reste(commencee) > reste(fin) ? commencee : fin;
     const open = last.day === dayKey() && last.n < rule.perSession;
     const extra = reste(last);
     const score = rule.of ? `${last.good}/${last.seen} réussies (but ${rule.perSession}/${rule.of})` : `${last.good}/${rule.perSession}`;

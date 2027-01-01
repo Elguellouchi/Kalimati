@@ -10,7 +10,8 @@
 // État partagé : niveaux de tous les jeux (réglage « levels »), derniers essais par jeu, numéro d'essai du tirage.
 // Champs ajoutés par le Lot AL dans l'état d'un jeu :
 //   depuisChangement : essais comptés depuis le dernier changement de niveau (délai de 10 essais, L R-17) ;
-//   debutJour { day, at, state } : le niveau avant le premier essai du jour, pour refaire le calcul après une correction.
+//   debutJour { day, at, state, regle } : le niveau avant le premier essai du jour, pour refaire le calcul après une correction ; regle dit avec quelle
+//     règle il a été posé (REGLE : les notes de « Nomme » et « En vrai » sont à part, 01/01/2027).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (réglages ou essais illisibles, niveau non enregistré).
 // Tests : tools/test-lot-p, q, r, s (moteur pur), tools/test-lot-al-a10.mjs, tools/test-note-de-l-adulte.mjs (n° 61) et e2e.
 import * as db from '../db.js';
@@ -26,7 +27,7 @@ import {
   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, levelParams,
   previousStageStart, nextStageStart, followsLevel, LEVEL_STEPS_IDS, normalizeLevelState, applyLevelTrial, jumpLevelState, stageOf,
 } from './level-engine.js';
-import { compteAuBut, faitMonter, peutFaireRetomber } from './essais-comptes.js';
+import { compteAuBut, faitMonter, peutFaireRetomber, toucheLeJeu } from './essais-comptes.js';
 import { levelGate, stageGate, stepDown, countDistinctTargets, stageReviewSuggestion } from './trial-engine.js';
 import { getTrialState, trialSwitchesFor, loadTrialState, rebuildTarget, clearStageReviewSuggestion, estDuJeu } from './choice-trial.js';
 
@@ -45,6 +46,8 @@ const attempts = new Map(); // numéro du prochain tirage par jeu (voir nextTria
 const listeners = new Set();
 const recentByGoal = new Map(); // 60 derniers essais comptés par jeu (L R-15, R-16, R-20)
 const essaisVus = new Map(); // compteur d'essais par jeu : un essai arrivé pendant un recalcul le relance
+const aPart = new Map(); // notes de « Nomme » et « En vrai » par jeu : hors du jeu, mais elles font avancer le tirage (voir nextTrialRandom)
+const noterAPart = (trial) => { if (trial?.goalId && !toucheLeJeu(trial)) aPart.set(trial.goalId, (aPart.get(trial.goalId) || 0) + 1); };
 const noter = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/levels.js', sev: 'warn' });
 // Lot S (L S-08) : échauffement, transfert, révision et sonde ne comptent jamais pour les étoiles,
 // les portes de niveau/palier ni la descente. Ils restent enregistrés dans la base.
@@ -58,6 +61,7 @@ const gatesEnabledFor = (goalId) => {
     return true;
   }
 };
+const REGLE = 61; // debutJour.regle
 // Suggestion adulte « À essayer en vrai… » après un passage d'étape réussi (jamais en mode enfant).
 const realWorldByGoal = new Map();
 
@@ -72,7 +76,10 @@ export async function loadLevels() {
   Object.keys(poses).forEach((goalId) => { delete poses[goalId]; });
   try {
     const last = new Map();
-    ((await db.getAllTrials()) || []).filter((t) => t && t.goalId && estNote(t) && countsForLevel(t)).sort(parHeure).forEach((t) => {
+    const tous = (await db.getAllTrials()) || [];
+    aPart.clear();
+    tous.forEach(noterAPart);
+    tous.filter((t) => t && t.goalId && estNote(t) && countsForLevel(t)).sort(parHeure).forEach((t) => {
       if (!last.has(t.goalId)) last.set(t.goalId, []);
       last.get(t.goalId).push(t);
     });
@@ -117,7 +124,7 @@ const sansDepart = (state) => { const copie = JSON.parse(JSON.stringify(state));
 // Saut de l'adulte : le jour repart de ce niveau (une correction ne rejoue que les essais faits après).
 export function setLevel(goalId, level) {
   const state = { ...sansDepart(jumpLevelState(levelOf(goalId), level)), depuisChangement: 0 };
-  levels = { ...levels, [goalId]: { ...state, debutJour: { day: dayKey(), at: Date.now(), state } } };
+  levels = { ...levels, [goalId]: { ...state, debutJour: { day: dayKey(), at: Date.now(), state, regle: REGLE } } };
   if (!levelsRead) poses[goalId] = levels[goalId];
   realWorldByGoal.delete(goalId);
   attempts.delete(goalId);
@@ -163,8 +170,8 @@ function avancer(goalId, current, trial, list) {
   const gatesOn = gatesEnabledFor(goalId);
   const gate = levelGate(list);
   const { result, meta } = trial;
-  // 01/01/2027 (n° 61) : « pas encore » noté hors de l'écran (soins, « Bonjour »…). La suite de réussites s'arrête, comme avant, et la porte des 80 % le
-  // compte ; mais il n'entre ni dans le filet de sécurité, ni dans le retour en arrière : le jeu de l'écran ne redescend pas à cause de lui.
+  // 01/01/2027 (n° 61) : « pas encore » noté hors de l'écran (soins, « Bonjour »…). La suite de réussites s'arrête, comme avant, et les portes (80 % sur dix
+  // essais, 90 % pour changer d'étape) le comptent, comme avant ; mais il n'entre ni dans le filet de sécurité, ni dans le retour en arrière : le jeu de l'écran ne redescend pas à cause de lui.
   if (result !== 'plus' && !peutFaireRetomber(trial)) return { state: { ...current, cleanRun: 0 }, event: 'trial', from: undefined, next: undefined };
   const outcome = applyLevelTrial(current, result, { fastClimb: isFastClimbEnabled(), canFinishLevel: gatesOn ? gate.canFinishLevel : true, hardDay: Boolean(meta && meta.hardDay === true) });
   let { state, event, next } = outcome;
@@ -236,7 +243,7 @@ function applyOne(goalId, trial) {
   const current = levelOf(goalId);
   const day = trial.day || dayKey();
   const debutJour = current.debutJour && current.debutJour.day === day ? current.debutJour
-    : { day, at: trial.ts || Date.now(), state: sansDepart(current) };
+    : { day, at: trial.ts || Date.now(), state: sansDepart(current), regle: REGLE };
   const { state, event, from, next } = avancer(goalId, current, trial, remember(goalId, trial));
   levels = { ...levels, [goalId]: { ...state, debutJour } };
   // Lot AL (A10-05) : à la porte d'une étape (« hold-stage »), le tirage continue ; avant, la même question revenait en boucle.
@@ -248,6 +255,7 @@ function applyOne(goalId, trial) {
 
 onTrial((trial) => {
   if (!trial || !trial.goalId) return;
+  noterAPart(trial);
   if (!countsForLevel(trial)) { notify(trial.goalId, 'suggestion'); return; } // L S-08 : hors étoiles, portes et descente.
   if (!levelsRead) { enAttente.push(trial); relireNiveaux(); return; }
   applyOne(trial.goalId, trial);
@@ -259,15 +267,20 @@ onTrial((trial) => {
 // ou fait avant cette version), le niveau n'est pas touché.
 async function rejouer(goalId) {
   let vus;
+  let tous;
   let trials;
   do {
     vus = essaisVus.get(goalId) || 0;
-    trials = (await db.getTrialsOf(goalId)).filter((t) => t && estNote(t) && countsForLevel(t)).sort(parHeure);
+    tous = await db.getTrialsOf(goalId);
+    trials = tous.filter((t) => t && estNote(t) && countsForLevel(t)).sort(parHeure);
   } while (vus !== (essaisVus.get(goalId) || 0));
   recentByGoal.set(goalId, trials.slice(-60));
   const avant = levelOf(goalId);
   const { debutJour } = avant;
   if (!levelsRead || !debutJour || !debutJour.state) return null;
+  // Le jour de la mise à jour : ce matin, l'ancienne version a fait monter l'enfant aussi avec des notes qui ne comptent plus. Refaire le calcul sans elles
+  // le ferait tomber : le niveau n'est pas touché. Le lendemain, tout est recalculé comme d'habitude.
+  if (debutJour.regle !== REGLE && tous.some((t) => t && (t.ts || 0) >= debutJour.at && !toucheLeJeu(t))) return null;
   let state = normalizeLevelState(debutJour.state);
   trials.forEach((t, i) => {
     if ((t.ts || 0) >= debutJour.at) state = avancer(goalId, state, t, trials.slice(Math.max(0, i - 59), i + 1)).state;
@@ -317,9 +330,10 @@ export function seeded(seedText) {
 // Générateur de l'essai suivant : varie à chaque essai, sans répétition à l'intérieur d'un niveau.
 // Lot AL (A10-20) : à l'ouverture de l'application et à chaque nouveau niveau, on repart du nombre d'essais déjà faits
 // (gardé dans le téléphone) ; avant, chaque ouverture reposait les mêmes questions dans le même ordre.
+// 01/01/2027 (n° 61) : les notes de « Nomme » n'entrent plus dans ce nombre ; elles s'y ajoutent ici, sinon les mêmes lettres reviendraient chaque jour.
 export function nextTrialRandom(goalId) {
   const level = levelOf(goalId).currentLevel;
-  const n = attempts.has(goalId) ? attempts.get(goalId) : getTrialState(goalId).trialCount || 0;
+  const n = attempts.has(goalId) ? attempts.get(goalId) : (getTrialState(goalId).trialCount || 0) + (aPart.get(goalId) || 0);
   attempts.set(goalId, n + 1);
   return seeded(`${goalId}|${level}|${n}`);
 }
