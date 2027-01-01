@@ -37,6 +37,7 @@ export function setupShellPills() {
       const exportBtn = document.getElementById('export');
       const section = exportBtn && exportBtn.closest('details');
       if (section && !section.open) section.querySelector('summary')?.click();
+      document.dispatchEvent(new CustomEvent('kalimati-voir-sauvegarde')); // backup-ui.js y remet l'étape qui reste, s'il y en a une
       const panneau = document.getElementById('backup-panel'); // une sauvegarde pas finie : le geste qui reste d'abord
       if (panneau && !panneau.hidden) { mettreEnVue(panneau); return; }
       if (exportBtn) { exportBtn.scrollIntoView({ block: 'center' }); exportBtn.focus({ preventScroll: true }); }

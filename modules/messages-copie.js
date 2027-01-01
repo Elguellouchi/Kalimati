@@ -35,10 +35,10 @@ export const MESSAGES_COPIE = {
     '7ellou t-tatbi9 fin 7ettitouh, w t2ekkdou annaho kayn temma.',
     'حلو التطبيق فين حطيتوه، وتأكدو أنه كاين تما.',
     'افتحوا التطبيق الذي وضعتموه فيه، وتأكدوا من وجوده هناك.'),
-  copie_date_ratee: t('Le fichier est gardé, mais ce téléphone n’a pas pu écrire la date. Kalimati dira encore que la sauvegarde n’est pas finie.',
-    'L-milf kayn, walakin t-tarikh ma tktebch f had t-tilifoun. Kalimati ghadi tb9a tgoul belli n-nouskha ma salatch.',
-    'الملف كاين، ولكن التاريخ ما تكتبش فهاد التيليفون. كلماتي غادي تبقى تڭول بلي النسخة ما سالاتش.',
-    'الملف موجود، لكن لم نتمكن من كتابة التاريخ في هذا الهاتف. سيظل كلماتي يقول إن النسخة لم تنته.'),
+  copie_date_ratee: t('Le fichier est gardé, mais ce téléphone n’a pas pu écrire la date. La date ne changera pas.',
+    'L-milf kayn, walakin t-tarikh ma tktebch f had t-tilifoun. Ma ghadich ytbeddel.',
+    'الملف كاين، ولكن التاريخ ما تكتبش فهاد التيليفون. ما غاديش يتبدل.',
+    'الملف موجود، لكن لم نتمكن من كتابة التاريخ في هذا الهاتف. لن يتغير التاريخ.'),
 
   // ---------- Les photos et les voix : l'adulte choisit ----------
   copie_question: t('Il y a des photos ou des voix à vous dans Kalimati. Les ajouter à la sauvegarde ?',

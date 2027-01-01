@@ -2,7 +2,7 @@
 // Rôle : l'écran disait « ✅ Sauvegarde prête » alors que rien n'était encore gardé. Un parent s'arrêtait là, et la vieille date restait, sans un mot.
 //   Chaque étape dit trois choses : est-ce fini, quel bouton reste à toucher, les photos sont-elles dedans. Le bouton vient juste après la phrase,
 //   avant le détail : il ne passe plus sous l'écran. Le ✅ vient seulement à la dernière étape.
-// `copie` : { nom, fichier, medias, illisibles, motDePasse, chiffree, application, jours }, la sauvegarde ouverte ou la fiche « commencée »
+// `copie` : { nom, fichier, medias, illisibles, motDePasse, chiffree, application, jours, repere }, la sauvegarde ouverte ou la fiche « commencée »
 //   (etat-sauvegarde.js). Ce qui met en garde (des photos manquent, un mot de passe à garder) se lit à CHAQUE étape, la dernière comprise.
 // Dépendances : util.js, fichier-donne.js, messages-adultes.js, child-profiles.js, backup.js (ce que fait ce téléphone), etat-sauvegarde.js (le jour).
 // API exportée : etapePhotos, etapeGarder, etapeTrouver, etapeReprise, etapeFinie, etapeDateRatee, etapeDite, noteIllisibles, NOTE_JAMAIS, NOTE_MOT_DE_PASSE.
@@ -39,7 +39,9 @@ function detail(notes = []) {
 }
 
 // Avant de fabriquer le fichier : la famille a des photos ou des voix, et la case est vide. Deux réponses de même poids, aucune choisie d'avance.
-export const etapePhotos = ({ onAvec, onSans }) => [titre(msg('copie_question')), gestes(bouton('copie_avec', onAvec), bouton('copie_sans', onSans))];
+// `onFinir` : une autre attendait déjà son dernier geste ; touché par erreur, « Sauvegarder » la cachait sans retour.
+export const etapePhotos = ({ onAvec, onSans, onFinir = null }) => [titre(msg('copie_question')), gestes(bouton('copie_avec', onAvec), bouton('copie_sans', onSans)),
+  ...(onFinir ? [ligne(msg('copie_commencee')), gestes(bouton('copie_finir', onFinir))] : [])];
 
 // Le fichier est fabriqué, rien n'est gardé. Le nom du bouton dit ce que ce téléphone va faire. `avis` : pourquoi on redemande.
 export function etapeGarder({ copie, notes = [], avis = '', id = null, onGarder, onAnnuler }) {
@@ -52,9 +54,11 @@ export function etapeGarder({ copie, notes = [], avis = '', id = null, onGarder,
 }
 
 // Le fichier est parti. Téléchargé, ou donné à une application d'Android : Kalimati ne sait pas s'il est gardé. L'adulte regarde.
+// `repere` : plusieurs enfants, le nom du fichier porte un numéro ; c'est en le cherchant qu'il faut savoir lequel (11.07, réponse 71).
+const numero = ({ repere }) => (repere ? ligne(repere) : null);
 export const etapeTrouver = ({ copie, onTrouve, onEncore, onAnnuler }) => [titre(msg('copie_un_geste')),
   ligne(msg(copie.application ? 'copie_appli' : 'donne'), ' ', nomDuFichier(copie.nom)), ligne(msg(copie.application ? 'copie_appli_voir' : 'donne_chercher')),
-  ligne(msg('copie_trouver')), boutonsTrouve({ onTrouve, onEncore }), ...contenu(copie), gestes(bouton('copie_annuler', onAnnuler))];
+  boutonsTrouve({ onTrouve, onEncore }), ligne(msg('copie_trouver')), numero(copie), ...contenu(copie), gestes(bouton('copie_annuler', onAnnuler))]; // dans Progrès, à 320 points, une phrase de plus avant le bouton le coupait
 
 // En revenant : une sauvegarde commencée, pas finie. Trouvée un autre jour, la date écrite est celle du fichier, et c'est dit avant.
 export function etapeReprise({ fiche, onTrouve, onRecommencer, onAnnuler }) {
@@ -62,7 +66,7 @@ export function etapeReprise({ fiche, onTrouve, onRecommencer, onAnnuler }) {
   if (fiche.etape !== 'donnee') return [titre(msg('copie_commencee')), ligne(msg('copie_perdue', jour)), gestes(bouton('copie_recommencer', onRecommencer, 'primary'), bouton('copie_annuler', onAnnuler))];
   return [titre(msg('copie_un_geste')), ligne(msg('copie_reprise', jour), ' ', nomDuFichier(fiche.nom)), ligne(msg(fiche.application ? 'copie_appli_voir' : 'donne_chercher')),
     ligne(fiche.jours ? msg('copie_trouver_date', jour) : msg('copie_trouver')),
-    boutonsTrouve({ onTrouve, onEncore: onRecommencer }), ...contenu(fiche), gestes(bouton('copie_annuler', onAnnuler))]; // sinon « pas finie » reste deux semaines
+    boutonsTrouve({ onTrouve, onEncore: onRecommencer }), numero(fiche), ...contenu(fiche), gestes(bouton('copie_annuler', onAnnuler))]; // sinon « pas finie » reste deux semaines
 }
 
 // Fini. `manque` : ce que cette famille a et que ce fichier n'a pas ('medias', 'fiche' pour la seule fiche « Sur moi », ou 'rien').

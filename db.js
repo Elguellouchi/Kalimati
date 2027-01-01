@@ -224,7 +224,15 @@ function runOnce(storeName, mode, action) {
 
 // v10.5.2 : si la connexion est perdue (bug connu de Safari sur iPhone), on la rouvre et on réessaie une fois.
 const lostConnection = (err) => /InvalidStateError|closing|closed|lost|UnknownError/i.test(`${err?.name || ''} ${err?.message || ''}`);
-function run(storeName, mode, action) {
+// 01/01/2027 : combien de fois quelque chose a été écrit depuis l'ouverture de la page. Une sauvegarde fabriquée avant un ajout ne l'a pas : au lieu
+// de la redonner, backup-ui.js en fait une autre. Les réglages de la sauvegarde elle-même ne comptent pas.
+let ecritures = 0;
+export const nombreEcritures = () => ecritures;
+const DE_LA_SAUVEGARDE = new Set(['backupPending', 'lastBackupAt', 'lastBackupContent', 'backupMediaLaterAt']);
+const compter = (mode, cles = null) => { if (mode === 'readwrite' && !(cles && cles.every((cle) => DE_LA_SAUVEGARDE.has(cle)))) ecritures += 1; };
+
+function run(storeName, mode, action, cles = null) {
+  compter(mode, cles);
   return runOnce(storeName, mode, action).catch((err) => {
     if (!lostConnection(err)) throw err;
     dbPromise = null;
@@ -256,6 +264,7 @@ function inStoresOnce(storeNames, mode, action) {
   }));
 }
 function inStores(storeNames, mode, action) {
+  compter(mode);
   return inStoresOnce(storeNames, mode, action).catch((err) => {
     if (!lostConnection(err)) throw err;
     dbPromise = null;
@@ -488,11 +497,12 @@ export const clearCards = () => ifCardsOpen(() => inOrder('cards', () => run('ca
 // ---------- Réglages ----------
 // Les fichiers rangés ici (photo de scène, vidéo modèle, voix d'une histoire) ne sont pas chiffrés : voir idb-crypto.js (A02-24).
 export const getSetting = (key) => run('settings', 'readonly', (s) => s.get(key));
-export const setSetting = (key, value) => run('settings', 'readwrite', (s) => s.put(value, key));
+export const setSetting = (key, value) => run('settings', 'readwrite', (s) => s.put(value, key), [key]);
 // Lot AL : lire PUIS écrire un réglage dans une seule transaction. `change(ancien)` reçoit la valeur gardée
 // (undefined si absente) et rend la nouvelle ; rendre undefined = ne rien écrire. Si la lecture échoue, rien n'est
 // écrit et l'erreur remonte : une lecture ratée n'est jamais prise pour « liste vide » (A21-01, A10-03, A20-03).
 export function updateSetting(key, change) {
+  compter('readwrite', [key]);
   const once = () => openDb().then((db) => new Promise((resolve, reject) => {
     const transaction = db.transaction('settings', 'readwrite');
     const store = transaction.objectStore('settings');
@@ -548,10 +558,13 @@ function runSettingsBatch(mode, action) {
 // getSettings(['lang', 'cols']) → [valeurLang, valeurCols], dans le même ordre.
 export const getSettings = (keys) => runSettingsBatch('readonly', (s) => keys.map((key) => s.get(key)));
 // setSettings({ lang: 'ar', cols: 3 }) → tout est écrit dans une seule transaction.
-export const setSettings = (entries) => runSettingsBatch('readwrite', (s) => {
-  for (const [key, value] of Object.entries(entries || {})) s.put(value, key);
-  return null;
-});
+export const setSettings = (entries) => {
+  compter('readwrite', Object.keys(entries || {}));
+  return runSettingsBatch('readwrite', (s) => {
+    for (const [key, value] of Object.entries(entries || {})) s.put(value, key);
+    return null;
+  });
+};
 // Lot AL (A02-08) : toutes les clés de réglage, pour sauvegarder les familles de clés comme « trialState:… ».
 export const getSettingKeys = () => run('settings', 'readonly', (s) => s.getAllKeys());
 

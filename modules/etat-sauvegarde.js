@@ -70,14 +70,17 @@ export async function noterSauvegarde({ medias, illisibles = 0 }, fabriquee = Da
   if (ancienne) { if (avant && typeof avant === 'object') ecrire.lastBackupContent = { ...avant, mediasAt }; }
   else Object.assign(ecrire, { lastBackupAt: at, lastBackupContent: { at, medias: medias && illisibles ? null : Boolean(medias), mediasAt: complet ? at : Number(avant?.mediasAt) || null } });
   await db.setSettings(ecrire);
-  document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-faite'));
+  document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-faite', { detail: { at: fabriquee, medias: complet } }));
 }
 // Le fichier est fabriqué (« prete »), ou donné au téléphone (« donnee »), mais l'adulte n'a pas fini. Jamais un prénom ni un mot de passe ici.
 const prevenir = (fiche) => document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-commencee', { detail: { fiche } }));
 export async function noterCommencee({ at, nom, etape, medias = false, illisibles = 0, motDePasse = false, journal = false, chiffree = false, application = false }) {
   const fiche = { at, nom, etape, medias: Boolean(medias), illisibles, motDePasse: Boolean(motDePasse), journal: Boolean(journal), chiffree: Boolean(chiffree), application: Boolean(application) };
-  await db.setSetting('backupPending', fiche);
-  prevenir(fiche);
+  // Une autre, commencée depuis (la chiffrée, dans Progrès), passe devant : il n'y a qu'une place, et c'est la plus récente qui a tout.
+  const [deja] = await db.getSettings(['backupPending']).catch(() => []);
+  const plusRecente = Number(deja?.at) > at && Number(deja.at) <= Date.now() ? deja : null;
+  if (!plusRecente) await db.setSetting('backupPending', fiche);
+  prevenir(plusRecente || fiche);
 }
 // `at` : celle qu'on annule. Une autre, commencée depuis ailleurs (la chiffrée, dans Progrès), reste à finir.
 export async function oublierCommencee(at = null) {

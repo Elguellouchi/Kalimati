@@ -500,7 +500,8 @@ export async function exportEncryptedBackup({ zone = h('div', {}), montrer = nul
   if (isFallbackMode()) { window.alert('Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.'); return false; }
   const poser = montrer || ((morceaux) => { zone.replaceChildren(...morceaux().filter(Boolean)); mettreEnVue(zone); }); // avec ses boutons : sur un petit téléphone, « Je l'ai trouvé » passait sous l'écran
   const note = (code, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/admin-files.js', sev });
-  chiffrement = true;
+  const celleCi = {}; // un seul fichier à la fois, le temps de le fabriquer
+  chiffrement = celleCi;
   try {
     const key = await cleFamille();
     const pass = window.prompt(
@@ -510,18 +511,19 @@ export async function exportEncryptedBackup({ zone = h('div', {}), montrer = nul
     if (!pass) return false;
     poser(() => etapeDite('⏳ Préparation…'));
     const at = Date.now(); // ce que la famille ajoute après cet instant n'est pas dans le fichier
+    const ecritures = db.nombreEcritures();
     const content = await collectBackup({ includeMedia: true });
     const sealed = await encryptBackupFile(await buildBackupFile(content), pass);
     // 11.07 (réponse 71) : le contenu est chiffré, le nom du fichier ne l'est pas. Les anciens fichiers, avec le prénom, s'ouvrent toujours.
     const file = new File([sealed], `kalimati-dossier-${dateHeure()}${repereEnfant()}.kalimati.enc`, { type: 'application/json' });
-    const copie = { fichier: file, nom: file.name, at, medias: true, illisibles: db.unreadableCount(), chiffree: true };
-    const notes = [noteRepere(profile.name), ...backupNotes(content, copie.illisibles)];
+    const copie = { fichier: file, nom: file.name, at, ecritures, medias: true, illisibles: db.unreadableCount(), chiffree: true, repere: noteRepere(profile.name) };
+    const notes = [copie.repere, ...backupNotes(content, copie.illisibles)];
     let annulee = false;
     const commencer = (etape) => { copie.etape = etape; return noterCommencee(copie).catch(() => note('backup_pending_save_failed')); };
     const finir = async () => {
       if (copie.finie) return;
       copie.finie = true;
-      // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde. Mais il est dit : l'écran dira encore « pas finie ».
+      // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde. Mais il est dit.
       const datee = await noterSauvegarde(copie, at).then(() => true, () => { note('backup_date_failed'); return false; });
       poser(() => (datee ? etapeFinie({ copie }) : etapeDateRatee({ copie })), { fini: true });
     };
@@ -530,7 +532,7 @@ export async function exportEncryptedBackup({ zone = h('div', {}), montrer = nul
       poser(() => etapeDite(msg('copie_annulee')), { fini: true });
       await oublierCommencee(at).catch(() => note('backup_pending_clear_failed'));
     };
-    const aGarder = (avis = () => '') => poser(() => etapeGarder({ copie, notes, avis: avis(), onGarder: donner, onAnnuler: annuler }));
+    const aGarder = (avis = () => '') => poser(() => etapeGarder({ copie, notes, avis: avis(), onGarder: donner, onAnnuler: annuler }), { copie });
     const donner = async () => {
       if (copie.enRoute) return;
       copie.enRoute = true;
@@ -545,14 +547,16 @@ export async function exportEncryptedBackup({ zone = h('div', {}), montrer = nul
       copie.application = result === 'shared'; // Android : une application s'est ouverte, rien ne dit que le fichier y est
       await commencer('donnee');
       if (copie.application && partageProuve()) { await finir(); return; }
-      poser(() => etapeTrouver({ copie, onTrouve: finir, onEncore: donner, onAnnuler: annuler }));
+      poser(() => etapeTrouver({ copie, onTrouve: finir, onEncore: donner, onAnnuler: annuler }), { copie });
     };
     await commencer('prete');
+    aGarder(); // si la feuille de partage ne répond jamais, les boutons sont là
+    chiffrement = null;
     await donner();
   } catch (err) {
     note('encrypted_backup_failed', 'error');
     poser(() => etapeDite(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${err?.message || 'erreur inconnue'})`), { fini: true });
-  } finally { chiffrement = false; }
+  } finally { if (chiffrement === celleCi) chiffrement = null; }
   return true;
 }
 
