@@ -94,7 +94,7 @@ const AVANT = ['Tape des mains', 'Touche ta tête', 'Donne-moi le crayon', 'Assi
 const RETIREES = [7, 14, 15, 19, 24, 28, 33, 34, 44, 47, 50].map((n) => AVANT[n - 1]);
 const DOUBLE_RETIREE = 'Ferme la porte et assieds-toi';
 // 01/01/2027 : les consignes qui remplacent trois d'entre elles et la double retirée. Les mots acceptés (phrases 628 à 631) sont recopiés ici ; leur numéro
-// est neuf et ne changera jamais. Une consigne sans son en darija n'est dans aucun jeu : ATTENDENT est la liste d'aujourd'hui, lue dans content.js.
+// est neuf et ne changera jamais. Une consigne sans son en darija n'est dans aucun jeu : CONSIGNES_SANS_SON (content.js) dit lesquelles attendent encore.
 const NEUVES = [['cmd51', 'Ouvre le livre', 'نفتح الكتاب', 'نحلو الكتاب', 'N7ellou l-ktab'], ['cmd52', 'Tourne sur toi-même', 'ندور في مكاننا', 'ندورو', 'Ndouro'],
   ['cmd53', 'Donne la main pour traverser', 'نمسك اليد في اليد لنعبر الطريق', 'نشدو يد فيد باش نقطعو الطريق', 'Ncheddou yedd f yedd bach n9et3ou t-tri9']];
 const DOUBLE_NEUVE = ['', 'Range le crayon et assieds-toi', 'نرتب القلم ونجلس', 'نجمعو القلم ونجلسو', 'Njem3o l-9lem w njelsou'];
@@ -106,7 +106,8 @@ const GESTE_RETIRE = 'Envoyer un bisou';
 const CLE_BISOU = 'obj:envoyer-un-bisou';
 // Une consigne retirée, dans toutes les écritures où l'application sait l'écrire.
 const enToutesLettres = (fr) => [fr, E.arabicText(fr, 'ar'), E.arabicText(fr, 'dr')].map(nu);
-const INTERDITS = new Set([...RETIREES.map((c) => c.fr), DOUBLE_RETIREE, GESTE_RETIRE].flatMap(enToutesLettres));
+const SANS_SON = [...NEUVES, DOUBLE_NEUVE].map(([, fr]) => fr).filter(attendSonSon); // encore interdites partout : ni montrées, ni dites
+const INTERDITS = new Set([...RETIREES.map((c) => c.fr), DOUBLE_RETIREE, GESTE_RETIRE, ...SANS_SON].flatMap(enToutesLettres));
 const options = (select) => select.querySelectorAll('option').map((o) => ({ id: o.value, numero: o.childNodes[0].textContent.trim(), fr: o.childNodes[1]?.textContent ?? o.textContent }));
 
 await essai('A', 'les consignes gardées ont exactement leur numéro d’avant, et la liste complète reste dans le code, les neuves à la fin', async () => {
@@ -126,7 +127,7 @@ await essai('A', 'les quatre consignes neuves : les mots acceptés, et aucune da
   }
   // Une seule vérité : la phrase attend dans le jeu exactement tant que son son n'est pas accepté, et la liste des sons à faire nomme les mêmes.
   const sansSon = QUATRE.filter(([, , , dr]) => !ACCEPTES.has(net(dr)));
-  assert.deepEqual([...contenu.CONSIGNES_SANS_SON].sort(), sansSon.map(([, fr]) => fr).sort(), 'un son est accepté : enlever sa ligne de CONSIGNES_SANS_SON (modules/content.js)');
+  assert.deepEqual([...contenu.CONSIGNES_SANS_SON].sort(), sansSon.map(([, fr]) => fr).sort(), 'CONSIGNES_SANS_SON (modules/content.js) nomme exactement les phrases sans son accepté : en enlever une quand son son est rangé, jamais avant');
   for (const [, fr, , dr] of QUATRE) assert.equal(EN_ATTENTE.includes(net(dr)), contenu.CONSIGNES_SANS_SON.has(fr), fr);
   for (const [, fr] of sansSon) { assert.ok(!contenu.COMMANDS.some((c) => c.fr === fr), fr); assert.ok(!contenu.TWO_STEP_REAL.includes(fr), fr); }
   // « Donne la main » et la phrase qui la remplace : toujours une des deux, jamais les deux. Les autres arrivent chacune avec son son.
@@ -163,7 +164,7 @@ await essai('A', 'C.1 : le numéro écrit devant la phrase est celui de la consi
 });
 
 await essai('A', 'les notes déjà écrites sur une consigne retirée restent, et comptent pour l’objectif C.1 comme avant', async () => {
-  const acquis = [...AVANT.slice(0, 6), ...RETIREES.slice(1, 5)]; assert.equal(new Set(acquis).size, 10); // six gardées et quatre retirées : dix consignes acquises
+  const acquis = [...AVANT.slice(0, 6), AVANT[31], ...RETIREES.slice(1, 4)]; assert.equal(new Set(acquis).size, 10); // six gardées, « Donne la main » et trois retirées : dix consignes acquises
   const notes = acquis.flatMap((c) => Array.from({ length: 10 }, () => note('C.1', 'plus', { item: c.id }))); await garder(notes);
   await ouvrir('C.1', { parent: true }); nav.leave(); const lus = await essaisDe('C.1'); assert.deepEqual(lus, [...notes].sort((a, b) => a.ts - b.ts), 'aucune note changée ni effacée');
   const r = evaluate(goalById('C.1'), lus, lus); assert.equal(r.status, 'done'); assert.match(r.detail, /^10\/10 /);
@@ -186,7 +187,7 @@ await essai('A', 'C.3 en vrai : les consignes doubles sûres, jamais « Ferme la
   for (const [l, ecriture] of LANGUES) {
     await langue(l, ecriture); await ouvrir('C.3', { parent: true }); let select = null;
     for (const b of vue.querySelectorAll('.exercise-body .seg button')) { await toucher(b); select ||= vue.querySelectorAll('.exercise-body select').find((s) => s.querySelectorAll('option').some((o) => contenu.TWO_STEP_REAL.includes(o.value))) || null; if (select) break; }
-    assert.ok(select, `${l} : l’onglet « en vrai »`); const liste = select.querySelectorAll('option').map((o) => o.value); assert.equal(liste.length, DOUBLES_SURES, l); assert.ok(!liste.includes(DOUBLE_RETIREE));
+    assert.ok(select, `${l} : l’onglet « en vrai »`); const liste = select.querySelectorAll('option').map((o) => o.value); assert.equal(liste.length, DOUBLES_SURES, l); assert.ok(!liste.includes(DOUBLE_RETIREE)); assert.deepEqual(liste.filter((t) => SANS_SON.includes(t)), [], l);
   }
 });
 
@@ -225,9 +226,9 @@ await essai('A', 'aucune liste de contenu, sous aucun nom, ne donne à un jeu un
   // Les seules listes où ils restent : complètes, pour relire d'anciennes notes ou photos.
   const COMPLETES = { 'content.js': ['TOUTES_LES_CONSIGNES', 'TOUS_LES_GESTES', 'TOUTES_LES_CONSIGNES_DOUBLES'], 'content-plus.js': ['MORE_COMMANDS', 'MORE_GESTURES'], 'contenu-niveaux.js': [] };
   const mots = (x, vus = new Set()) => (typeof x === 'string' ? [x] : !x || typeof x !== 'object' || vus.has(x) ? [] : (vus.add(x), (x instanceof Map || x instanceof Set ? [...x] : Object.values(x)).flatMap((y) => mots(y, vus))));
-  for (const [f, completes] of Object.entries(COMPLETES)) { const listes = Object.entries(await M(`modules/${f}`)); assert.ok(listes.length >= 5, f); let lus = 0; for (const [nom, liste] of listes) { const tous = mots(liste); lus += tous.length; const ordres = tous.filter(contientUnInterdit); if (completes.includes(nom)) assert.ok(ordres.length, `${nom} garde les anciens`); else assert.deepEqual(ordres, [], `${f}, ${nom}`); } assert.ok(lus > 150, `${f} : ${lus} textes lus`); }
+  for (const [f, completes] of Object.entries(COMPLETES)) { const listes = Object.entries(await M(`modules/${f}`)); assert.ok(listes.length >= 5, f); let lus = 0; for (const [nom, liste] of listes) { if (nom === 'CONSIGNES_SANS_SON') continue; const tous = mots(liste); lus += tous.length; const ordres = tous.filter(contientUnInterdit); if (completes.includes(nom)) assert.ok(ordres.length, `${nom} garde les anciens`); else assert.deepEqual(ordres, [], `${f}, ${nom}`); } assert.ok(lus > 150, `${f} : ${lus} textes lus`); }
   // Et écrit à la main dans un jeu ? Un texte du code qui commence par un de ces ordres n'existe, en français, que dans ces deux listes et dans les dictionnaires.
-  const ordres = [...RETIREES.map((c) => c.fr), DOUBLE_RETIREE, GESTE_RETIRE].map((t) => t.toLowerCase()); const servis = ['.', 'modules'].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith('.js')).map((f) => path.join(d, f)));
+  const ordres = [...RETIREES.map((c) => c.fr), DOUBLE_RETIREE, GESTE_RETIRE, ...SANS_SON].map((t) => t.toLowerCase()); const servis = ['.', 'modules'].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith('.js')).map((f) => path.join(d, f)));
   const ecrits = servis.filter((f) => { const code = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\/.*$/gm, '').replace(/\\?'/g, '’').toLowerCase(); return ordres.some((o) => ['’', '"', '`', '« ', '«\u00a0'].some((debut) => code.includes(debut + o))); }).map((f) => path.basename(f)); assert.ok(servis.length > 200, `${servis.length} fichiers lus`);
   assert.deepEqual(ecrits.filter((f) => !/^textes-ar-\d+\.js$/.test(f)).sort(), ['content-plus.js', 'content.js'], 'aucun autre fichier ne les écrit');
 });
@@ -244,7 +245,7 @@ await essai('A', 'tous les jeux, ouverts un par un en français, en darija et en
 });
 
 await essai('A', 'un jeu futur ne peut pas ressortir un ordre retiré sans le vouloir : les listes complètes ne servent qu’aux fichiers nommés ici', async () => {
-  const PERMIS = { TOUTES_LES_CONSIGNES: [], TOUS_LES_GESTES: ['ex-emotions.js'], TOUTES_LES_CONSIGNES_DOUBLES: [], MORE_COMMANDS: ['content-plus.js'], MORE_GESTURES: ['content-plus.js'] };
+  const PERMIS = { TOUTES_LES_CONSIGNES: [], CONSIGNES_SANS_SON: [], TOUS_LES_GESTES: ['ex-emotions.js'], TOUTES_LES_CONSIGNES_DOUBLES: [], MORE_COMMANDS: ['content-plus.js'], MORE_GESTURES: ['content-plus.js'] };
   for (const [nom, permis] of Object.entries(PERMIS)) {
     const lus = fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => f.endsWith('.js') && new RegExp(`\\b${nom}\\b`).test(fs.readFileSync(path.join(ROOT, 'modules', f), 'utf8')));
     assert.ok(lus.includes('content.js'), `${nom} existe`); assert.deepEqual(lus.filter((f) => f !== 'content.js'), permis, nom);

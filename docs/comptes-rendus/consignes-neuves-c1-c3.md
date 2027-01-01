@@ -1,6 +1,6 @@
 # Quatre consignes neuves pour C.1 et C.3 (1er janvier 2027)
 
-Branche à part, `consignes-628-a-631`, posée sur `securite-enfant-vieux-iphone` (f08777a1). Rien n'est réuni, rien n'est publié.
+Branche à part, `consignes-628-a-631`, posée sur `securite-enfant-vieux-iphone` (d75379ea). Rien n'est réuni, rien n'est publié.
 
 | Phrase | Place | Français | Remplace |
 | --- | --- | --- | --- |
@@ -17,7 +17,8 @@ Une seule chose change déjà, en darija et en lettres latines : « Donne la mai
 « l-ktab » (avant « l-kteb »), comme sur la carte du mot et dans les autres jeux.
 
 ## Le jour où les sons sont acceptés
-1. Ranger les sons avec l'outil habituel. Il enlève tout seul leurs lignes de `tools/voix-en-fabrication.json`.
+1. Ranger les sons avec l'outil habituel. Il enlève tout seul leurs lignes de `tools/voix-en-fabrication.json`. Puis lancer
+   `node tools/empreintes-voix.mjs` et `node tools/mesurer-voix.mjs`.
 2. Enlever les mêmes phrases de `CONSIGNES_SANS_SON`, dans `modules/content.js`. Tant que ce n'est pas fait, `tools/test-securite-enfant.mjs` est rouge.
 3. Chaque phrase entre avec son son, même si une autre attend encore. Quand les quatre sont là : 41 consignes dans C.1, 5 dans C.3. « Donne la main » laisse
    alors sa place ; les notes des familles sur cette consigne restent et comptent toujours.
