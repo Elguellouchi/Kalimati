@@ -114,8 +114,8 @@ test('la note de l’adulte reste possible à côté de la cotation automatique'
   await preparerEssaiSansAide(page);
   await deverrouillerParent(page);
 
-  // L’ancien test visait l’onglet « Nomme » de Q.1, remplacé en ligne par un exercice
-  // sans panneau. Même contrôle testé : la note manuelle.
+  // L’ancien test visait l’onglet « Nomme » de Q.1, qui manquait en ligne jusqu’au 01/01/2027
+  // (test-jeux-deux-versions.mjs). Même contrôle testé : la note manuelle.
   await ouvrirD1(page);
 
   const panneau = page.locator('.rating');

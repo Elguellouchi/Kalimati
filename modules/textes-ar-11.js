@@ -253,7 +253,7 @@ export const TEXTES = [
   ["Pas de vraie photo pour une étape où l'enfant est déshabillé.", 'لا نضع صورة حقيقية لخطوة يكون فيها الطفل بدون ملابس.', 'ما كنديروش تصويرة حقيقية للخطوة اللي كيكون فيها الطفل بلا حوايج.'],
   ["Auto-agression : Kalimati ne propose pas de raison. L'enfant a peut-être mal. Choisissez vous-même, ou laissez vide :", 'ضرب النفس: كلماتي لا يقترح سببا. ربما يشعر الطفل بألم. اختاروا بأنفسكم، أو اتركوا الخانة فارغة:', 'ضرب النفس: كلماتي ما كيقترحش السبب. يمكن شي حاجة كتضرو. ختارو نتوما، ولا خليوها خاوية:'],
   ["Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide :", 'ألم أو مرض: كلماتي لا يقترح سببا. اختاروا بأنفسكم، أو اتركوا الخانة فارغة:', 'شي حاجة كتضرو ولا هو مريض: كلماتي ما كيقترحش السبب. ختارو نتوما، ولا خليوها خاوية:'],
-  ['Fonction supposée :', 'السبب المحتمل:'], // n° 641 : le début de la phrase d'avant, quand Kalimati ne propose rien
+  ['Fonction supposée :', 'السبب المحتمل:'], // n° 640 : le début de la phrase d'avant, quand Kalimati ne propose rien
   // 31/12/2026 (F.3, sécurité de l'enfant) : phrase neuve pour l'adulte, à lire par Aziz
   ['Meilleure suite : {0}/{1} échanges avec un son (but {2}/{3})', 'أفضل سلسلة: {0}/{1} فيها صوت (الهدف {2}/{3})', 'أحسن سلسلة: {0}/{1} فيها الصوت (الهدف {2}/{3})'],
   ['{0}/{1} lieux', '{0}/{1} أماكن'],
