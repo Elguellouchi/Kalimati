@@ -65,7 +65,13 @@ const jourDe = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
 let numero = 0;
 const note = (goalId, result, { item = null, meta = {}, ts = Date.now() - 40 * JOUR } = {}) => { numero += 1; const quand = ts + numero; return { id: `n${numero}`, goalId, result, item, prompt: null, ts: quand, day: jourDe(quand), week: '2026-W01', meta, intervenant: 'parents', environment: 'home', reinforcer: null }; };
 const garder = async (liste) => { for (const t of liste) await db.addTrial(t); };
-const vider = async () => { nav.leave(); W.stopAllChoiceTimers(); await repos(); for (const t of tables.values()) t.clear(); state.parent = false; await visuals.loadVisuals(); await niveaux.loadLevels(); await langue('fr'); journal.length = 0; };
+// L'enfant choisit son autocollant : la fenêtre se ferme, et les étoiles repartent. Restée ouverte d'un essai à l'autre, elle les bloquait toutes, et le
+// « rien gagné » de l'essai suivant ne prouvait rien : chaque essai part donc d'étoiles et d'un jardin vides, et vérifie qu'une étoile peut être gagnée.
+const choisirAutocollant = async () => { await repos(); const f = document.body.querySelector('.kid-overlay'); if (!f) return; for (const c of ['.theme-tile', '.sticker-pick']) await toucher(f.querySelector(c)); await toucher(f.querySelectorAll('.picker-body button').at(-1)); await repos(); };
+const { perChildKey } = await M('modules/child-profiles.js'); const recompensesVides = () => { globalThis.KalimatiStorage.setItem(perChildKey('kalimati-rewards-v1'), '{}'); const { stars, total, stickers, garden } = recompenses.rewardState(); assert.deepEqual([stars, total, stickers.length, garden], [0, 0, 0, { stage: 0, lastGrowDay: null }]); F.avancerHeure(2000); assert.ok(recompenses.addStar(), 'une étoile peut être gagnée ici'); globalThis.KalimatiStorage.setItem(perChildKey('kalimati-rewards-v1'), '{}'); F.avancerHeure(2000); };
+// Une marque posée sur la page elle-même (« fête ») y restait d'un essai à l'autre : l'essai suivant la voyait des deux côtés, donc ne la voyait pas.
+const pageNue = () => { for (const n of [document.documentElement, document.body]) { n.className = ''; for (const k of Object.keys(n.dataset)) delete n.dataset[k]; } };
+const vider = async () => { nav.leave(); W.stopAllChoiceTimers(); await choisirAutocollant(); await repos(); recompensesVides(); pageNue(); for (const t of tables.values()) t.clear(); state.parent = false; await visuals.loadVisuals(); await niveaux.loadLevels(); await langue('fr'); journal.length = 0; };
 
 const parties = (process.env.PARTIE || 'A,B,C,D,E').split(',');
 let bons = 0; const rates = [];
@@ -275,7 +281,7 @@ const enMedia = (condition) => [...STYLE.matchAll(/@media ([^{]+)\{((?:[^{}]*\{[
 await essai('B', 'V.1 : chaque toucher se voit, le trentième comme le premier : la marque revient à chaque fois, part toute seule, et le style en fait un mouvement', async () => {
   await ouvrir('V.1'); const assiette = vue.querySelector('.plate'); const marquee = () => assiette.classList.contains('pressed'); const touche = () => { F.avancerHeure(2000); assiette.click(); }; assert.ok(!marquee());
   for (let i = 1; i <= 30; i += 1) { touche(); assert.ok(marquee(), `toucher n° ${i} : la marque est là`); await repos(); assert.ok(!marquee(), `toucher n° ${i} : la marque part toute seule, sinon le toucher suivant ne se voit pas`); }
-  touche(); touche(); assert.ok(marquee()); assert.equal(minuteurs.size, 1, 'deux touchers rapprochés : le deuxième tient l’assiette serrée aussi longtemps que le premier'); await repos(); assert.ok(!marquee());
+  touche(); touche(); assert.ok(marquee()); assert.equal(minuteurs.size, 1, 'deux touchers rapprochés : le deuxième tient l’assiette serrée aussi longtemps que le premier'); const [duree] = minuteurs.values(); assert.ok(duree >= 100 && duree <= 300, `elle part vite (${duree} ms demandées) : le toucher d’après se voit aussi`); await repos(); assert.ok(!marquee());
   // Visible sans animation : le thème de départ (« doux ») coupe toutes les transitions. Et sans mouvement pour qui n'en veut pas : là, c'est le bord qui change.
   const appui = reglesDe('.plate.pressed', HORS_MEDIA); const taille = Number(/transform:\s*scale\(([\d.]+)\)/.exec(appui)?.[1]); assert.ok(taille >= 0.85 && taille <= 0.96, `l’assiette se serre pour de vrai (« ${appui.trim()} »)`); assert.doesNotMatch(appui, /animation/, 'rien qui clignote');
   for (const [dire, regle] of [['réglage « Mouvement réduit »', reglesDe('html.motion-reduced .plate.pressed', HORS_MEDIA)], ['téléphone en mouvement réduit', reglesDe('.plate.pressed', enMedia('(prefers-reduced-motion: reduce)'))]]) { assert.match(regle, /transform:\s*none/, `${dire} : rien ne bouge`); assert.match(regle, /border-color:\s*(?!#E6E0D4)[^;]+/i, `${dire} : le bord répond`); }
@@ -317,8 +323,6 @@ await essai('B', 'la liste « Je fais seul » ne montre à l’enfant ni réussi
   }
 });
 
-// L'enfant choisit son autocollant : la fenêtre se ferme, et les étoiles repartent.
-const choisirAutocollant = async () => { await repos(); const f = document.body.querySelector('.kid-overlay'); if (!f) return; for (const c of ['.theme-tile', '.sticker-pick']) await toucher(f.querySelector(c)); await toucher(f.querySelectorAll('.picker-body button').at(-1)); await repos(); };
 await essai('B', 'les autres jeux gagnent toujours : une note « réussi » donne une étoile, cinq un ami, dix un niveau avec son bravo', async () => {
   for (const id of ['Z.1', 'V.4']) {
     await ouvrir(id); const avant = await gains(); for (const c of ['.star-bar', '.kid-level', '.level-chip']) assert.ok(vue.querySelector(c), `${id} : ${c}`);
@@ -382,11 +386,11 @@ await essai('D', 'un son est noté « réussi » comme avant, avec le micro ou p
   await ouvrir('F.3'); for (const avecMicro of [true, false]) { const t = await echange({ son: true, avecMicro }); assert.equal(t.result, 'plus'); assert.equal(t.meta.vocalized, true); assert.equal(t.meta.micro, avecMicro); }
 });
 
+// Ce qui reste visible quand le cadenas est fermé : tout, sauf la zone de l'adulte (.rating-adult, cachée par le style).
+// Les classes, les attributs et le style comptent aussi : une fête peut être une image ou une couleur. Le sable du sablier, lui, a le droit de couler.
+const signes = (n) => (n.tagName === '#TEXT' || n.classList.contains('hourglass-fill') ? '' : JSON.stringify([n.tagName, n.className, n.attributes, n.dataset, Object.entries(n.style).filter(([, v]) => typeof v !== 'function')]));
+const visible = (n) => (n.classList?.contains('rating-adult') || n.hidden ? '' : `${signes(n)}${n.childNodes.length ? n.childNodes.map(visible).join('') : n.textContent}|`);
 await essai('D', 'cadenas fermé : l’enfant voit et entend exactement la même chose, qu’il ait fait un son ou non, même au cinquième son', async () => {
-  // Ce qui reste visible quand le cadenas est fermé : tout, sauf la zone de l'adulte (.rating-adult, cachée par le style).
-  // Les classes, les attributs et le style comptent aussi : une fête peut être une image ou une couleur.
-  const signes = (n) => (n.tagName === '#TEXT' ? '' : JSON.stringify([n.tagName, n.className, n.attributes, n.dataset, Object.entries(n.style).filter(([, v]) => typeof v !== 'function')]));
-  const visible = (n) => (n.classList?.contains('rating-adult') || n.hidden ? '' : `${signes(n)}${n.childNodes.length ? n.childNodes.map(visible).join('') : n.textContent}|`);
   const vu = {}; for (const [l, avecMicro] of [['fr', true], ['fr', false], ['dr', true]]) for (const son of [false, true]) {
     await vider(); await langue(l); await ouvrir('F.3'); const ecrans = []; for (let i = 0; i < 6; i += 1) { journal.length = 0; const sons = media.getSoundPlayedCount(); await echange({ son, avecMicro }); ecrans.push([visible(document.documentElement), journal.map((x) => x.texte), media.getSoundPlayedCount() - sons]); }
     const cle = `${l} ${avecMicro}`; if (!son) { vu[cle] = ecrans; assert.ok(ecrans[0][1].length >= 2, `${cle} : « Je veux », puis le mot`); assert.doesNotMatch(ecrans.join(), /ocalisation/); } else assert.deepEqual(ecrans, vu[cle], cle);
