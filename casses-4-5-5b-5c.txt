@@ -1,0 +1,8 @@
+4   PASSE       Le mot des cartes écrit en 12 points
+5   ATTRAPÉE    Un dégradé sur les cartes en thème Doux, dans une feuille du dossier css/
+      test-design-l.mjs : AssertionError [ERR_ASSERTION]: #F4F1EA de css/lot-l-cartes.css doit être expliqué dans docs/design/palette.md
+5b  ATTRAPÉE    Le même dégradé, écrit dans le bloc Doux de style.css
+      test-theme.mjs : ❌ Doux n’ajoute aucun dégradé brillant
+5c  PASSE       Le même dégradé dans css/, avec les couleurs de la charte (var), donc sans couleur nouvelle
+
+2 attrapées, 2 passées sans être vues, 0 pas essayées. La copie est remise comme avant.
