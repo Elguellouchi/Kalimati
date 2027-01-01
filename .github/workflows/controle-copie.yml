@@ -1,0 +1,84 @@
+name: Contrôle « copie claire »
+# Branche de contrôle, à ne jamais fusionner. Ne publie rien, n'ouvre pas le site en ligne.
+on:
+  push:
+    branches: [controle-copie-claire]
+permissions:
+  contents: write
+env:
+  AVANT: 2bbbc6ab71ce8768f8134ce5b9c86cabe92d1e59
+  JETON: ${{ secrets.GITHUB_TOKEN }}
+jobs:
+  photos:
+    if: ${{ !contains(github.event.head_commit.message, '[sans photos]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [avant, apres]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit chromium
+      - name: Les deux codes, chacun dans son dossier
+        run: git worktree add -q --detach ../avant "$AVANT" && ln -s "$PWD/node_modules" ../avant/node_modules
+      - name: Photos
+        continue-on-error: true
+        env: { VERSION_PHOTO: "${{ matrix.version }}", DOSSIER_PHOTOS: /tmp/out }
+        run: |
+          mkdir -p /tmp/out/$VERSION_PHOTO
+          if [ "$VERSION_PHOTO" = avant ]; then (cd ../avant && node tools/serve.mjs --artifact > /tmp/serveur.txt 2>&1 &); else (node tools/serve.mjs --artifact > /tmp/serveur.txt 2>&1 &); fi
+          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:4173/ && break; sleep 1; done
+          npx playwright test -c tools/controle-copie/playwright.config.mjs 2>&1 | tail -150 | tee /tmp/out/$VERSION_PHOTO/sortie.txt
+      - run: sh tools/controle-copie/ranger.sh /tmp/out preuves-copie-photos-${{ matrix.version }}-${{ github.run_number }}
+  rouge-avant:
+    # Les essais neufs des navigateurs, sur le code d'avant : chacun doit échouer.
+    if: ${{ !contains(github.event.head_commit.message, '[sans rouge]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit chromium
+      - name: Essais neufs, ancien code
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/out; git worktree add -q --detach ../avant "$AVANT"; cp tools/e2e/copie-claire.spec.mjs ../avant/tools/e2e/; cp -r node_modules ../avant/; cd ../avant
+          timeout 1500 npx playwright test copie-claire --reporter=list --trace off 2>&1 | grep -vE "^\s+at |^$" | cut -c1-260 | tail -400 > /tmp/out/rouge-avant.txt; tail -60 /tmp/out/rouge-avant.txt
+      - run: sh tools/controle-copie/ranger.sh /tmp/out preuves-copie-rouge-${{ github.run_number }}
+  vieux-moteurs:
+    if: ${{ !contains(github.event.head_commit.message, '[sans moteurs]') }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        pw: ['1.15.0', '1.22.0', '1.25.0', '1.28.0']
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Les deux codes, chacun sur son port
+        run: |
+          git worktree add -q --detach ../avant "$AVANT"
+          (cd ../avant && PORT=4173 node tools/serve.mjs --artifact > /tmp/s1.txt 2>&1 &)
+          (PORT=4174 node tools/serve.mjs --artifact > /tmp/s2.txt 2>&1 &)
+          for p in 4173 4174; do for i in $(seq 90); do curl -sf -o /dev/null http://127.0.0.1:$p/ && break; sleep 1; done; done
+      - name: Un vrai moteur Safari d'avant
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/out; cp tools/controle-copie/vieux-copie.cjs /tmp/
+          docker run --rm --network host --ipc host -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 -v /tmp/out:/out -v /tmp/vieux-copie.cjs:/w/vieux.cjs mcr.microsoft.com/playwright:v${{ matrix.pw }}-focal sh -c '
+            cd /w && npm init -y > /dev/null && npm i --no-audit --no-fund playwright@${{ matrix.pw }} > /dev/null
+            timeout 300 node vieux.cjs http://127.0.0.1:4173/ avant-pw${{ matrix.pw }} /out
+            timeout 300 node vieux.cjs http://127.0.0.1:4174/ apres-pw${{ matrix.pw }} /out' 2>&1 | tee /tmp/out/sortie-pw${{ matrix.pw }}.txt
+          sudo chown -R "$USER" /tmp/out
+      - run: sh tools/controle-copie/ranger.sh /tmp/out preuves-copie-moteur-${{ matrix.pw }}-${{ github.run_number }}

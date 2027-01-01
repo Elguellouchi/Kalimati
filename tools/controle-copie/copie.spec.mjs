@@ -1,0 +1,61 @@
+// 01/01/2027, « copie claire » : le parcours d'une maman, sans jamais faire glisser la page à sa place. Une photo de l'écran après chaque toucher,
+// et dans le journal : le bouton qui reste à toucher est-il sous les yeux ? Enfant inventé, voix inventée.
+import { mkdirSync, appendFileSync } from 'node:fs';
+import { test, expect } from '@playwright/test';
+import { unlockParent } from '../e2e/support.mjs';
+const V = process.env.VERSION_PHOTO || 'apres'; const D = process.env.DOSSIER_PHOTOS || '/tmp/out';
+test.use({ serviceWorkers: 'block' });
+const LANGUES = [['fr', { lang: 'fr' }], ['dr', { lang: 'dr', darijaScript: 'arabe' }], ['dl', { lang: 'dr', darijaScript: 'latin' }], ['ar', { lang: 'ar' }]];
+const dansLEcran = (l) => l.evaluate((el) => { const r = el.getBoundingClientRect(); const d = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && Boolean(d && el.contains(d)); }).catch(() => 'absent');
+for (const [l, reglages] of LANGUES) {
+  const ici = (info) => { const d = `${D}/${V}/${info.project.name}-${l}`; mkdirSync(d, { recursive: true }); return d; };
+  const noter = (info, mot) => appendFileSync(`${ici(info)}/journal.txt`, `${mot}\n`);
+  const photo = async (page, info, nom) => { await page.waitForTimeout(700); await page.screenshot({ path: `${ici(info)}/${nom}.png` }); noter(info, `photo ${nom} ; dépasse de ${await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)} point(s)`); };
+  const reglage = (page, k) => page.evaluate(async (c) => (await import('/db.js')).getSetting(c), k);
+  const ouvrir = async (page, info, { magasin = null, iphone = false, jours = 2, enAttente = null, photos = true } = {}) => {
+    page.on('pageerror', (e) => noter(info, `ERREUR DE PAGE ${e.message}`));
+    if (iphone) await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true }); Object.defineProperty(navigator, 'share', { configurable: true, value: async () => { if (!globalThis.__garde) throw new DOMException('annulé', 'AbortError'); } }); });
+    if (magasin) await page.addInitScript((p) => { globalThis.Capacitor = { isNativePlatform: () => true, getPlatform: () => p, isPluginAvailable: () => true, nativePromise: async (plugin, methode, o) => { if (plugin === 'Filesystem') return { uri: `file:///cache/${o.path}` }; if (plugin === 'Share' && !globalThis.__garde) throw new Error('Share canceled'); return {}; } }; }, magasin);
+    await page.goto('/'); await expect(page.locator('.home-grid .tile-talk')).toBeVisible({ timeout: 30_000 });
+    await page.evaluate(async ({ r, jours: j, enAttente: a, photos: p }) => {
+      const db = await import('/db.js'); const at = Date.now() - j * 86400000; const eau = (await db.getAllCards()).find((c) => c.id === 'c-boire-eau'); if (p) await db.putCard({ ...eau, audios: { fr: new Blob(['voix inventée'], { type: 'audio/webm' }) } });
+      for (const [k, v] of Object.entries({ ...r, lastBackupAt: at, lastBackupContent: { at, medias: true, mediasAt: at }, ...(a ? { backupPending: { ...a, at: Date.now() - a.avant } } : {}) })) await db.setSetting(k, v);
+    }, { r: reglages, jours, enAttente, photos });
+    await page.reload(); await expect(page.locator('.home-grid .tile-talk')).toBeVisible({ timeout: 30_000 }); await page.waitForTimeout(700); await unlockParent(page); await page.locator('#spaces [data-space="home"]').click(); await page.waitForTimeout(600);
+  };
+  const un = (nom, options, fn, seulement = null) => test(`${nom} ${l}`, async ({ page }, info) => { test.skip(Boolean(seulement) && !seulement.includes(info.project.name)); await ouvrir(page, info, typeof options === 'function' ? options(info) : options); await fn(page, info); });
+  const panneau = (page) => page.locator('#backup-panel'); const suivant = (page) => page.locator('#backup-save'); const trouve = (page) => page.locator('#backup-panel .fichier-trouve');
+  const dire = async (page, info, quoi, bouton) => noter(info, `${quoi} : bouton à toucher sous les yeux = ${await dansLEcran(bouton)} ; panneau « ${(await panneau(page).innerText().catch(() => '')).replace(/\s+/g, ' ')} » ; date « ${(await page.locator('#backup-age').textContent())} »`);
+  const sauver = async (page) => { // comme une maman : la pastille du haut, puis « Sauvegarder »
+    await page.locator('#backup-pill').click(); await page.waitForTimeout(900);
+  };
+  const reponse = async (page, info, rang, nom) => { const b = panneau(page).locator('.backup-actions .btn'); if (await suivant(page).count() && await suivant(page).isVisible()) return; await expect(b.first()).toBeVisible(); await dire(page, info, 'la question', b.first()); await photo(page, info, nom); await page.waitForTimeout(700); await b.nth(rang).click(); };
+
+  un('le parcours', (info) => ({ iphone: info.project.name !== 'android' }), async (page, info) => {
+    await photo(page, info, '01-accueil'); await sauver(page); await photo(page, info, '02-apres-la-pastille'); noter(info, `« Sauvegarder » sous les yeux = ${await dansLEcran(page.locator('#export'))}`);
+    await page.locator('#export').click(); await page.waitForTimeout(1200); await reponse(page, info, 0, '03-question'); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(900); await dire(page, info, 'fabriqué', suivant(page)); await photo(page, info, '04-fabrique');
+    await suivant(page).click(); await page.waitForTimeout(1200);
+    if (info.project.name !== 'android') { await dire(page, info, 'feuille fermée', suivant(page)); await photo(page, info, '05-feuille-fermee'); await page.evaluate(() => { globalThis.__garde = true; }); await page.waitForTimeout(700); await suivant(page).click(); } else { await expect(trouve(page)).toBeVisible(); await dire(page, info, 'téléchargé', trouve(page)); await photo(page, info, '05-telecharge'); await page.waitForTimeout(700); await trouve(page).click(); }
+    await page.waitForTimeout(1500); await dire(page, info, 'fini', panneau(page)); await photo(page, info, '06-fini'); noter(info, `contenu noté : ${JSON.stringify(await reglage(page, 'lastBackupContent'))}`);
+  });
+  // Elle s'arrête après le premier bouton, puis revient plus tard.
+  un('partie avant la fin', (info) => ({ iphone: info.project.name !== 'android' }), async (page, info) => {
+    await sauver(page); await page.locator('#export').click(); await page.waitForTimeout(1200); const b = panneau(page).locator('.backup-actions .btn'); if (!(await suivant(page).count())) { await page.waitForTimeout(700); await b.first().click(); } await expect(suivant(page)).toBeVisible();
+    if (info.project.name === 'android') { await page.waitForTimeout(900); await suivant(page).click(); await expect(trouve(page)).toBeVisible(); } await page.waitForTimeout(800);
+    await page.reload(); await expect(page.locator('.home-grid .tile-talk')).toBeVisible({ timeout: 30_000 }); await page.waitForTimeout(900); await unlockParent(page); await page.locator('#spaces [data-space="home"]').click(); await page.waitForTimeout(600); await photo(page, info, '11-revenue-accueil');
+    await page.locator('#backup-pill').click(); await page.waitForTimeout(900); await dire(page, info, 'revenue', info.project.name === 'android' ? trouve(page) : panneau(page).locator('.btn').first()); await photo(page, info, '12-revenue-reglages');
+  });
+  // L'application Android des magasins : une application s'est ouverte, rien ne prouve que le fichier est gardé.
+  un('application Android', { magasin: 'android' }, async (page, info) => {
+    await sauver(page); await page.locator('#export').click(); await page.waitForTimeout(1200); await reponse(page, info, 1, '20-question'); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(800); await dire(page, info, 'application Android, fabriqué', suivant(page)); await photo(page, info, '21-appli-fabrique');
+    await page.evaluate(() => { globalThis.__garde = true; }); await suivant(page).click(); await page.waitForTimeout(1400); await dire(page, info, 'application Android, donné', trouve(page)); await photo(page, info, '22-appli-donne');
+  }, ['android']);
+  // La sauvegarde chiffrée de Progrès, feuille fermée.
+  un('chiffrée', { iphone: true }, async (page, info) => {
+    const dits = []; page.on('dialog', async (d) => { dits.push(d.message().slice(0, 160)); if (d.type() === 'prompt') await d.accept('balancoire-verte-2026'); else await d.accept(); });
+    await page.locator('#spaces [data-space="progress"]').click(); const boite = page.locator('.beta-parent-box'); await expect(boite).toBeVisible({ timeout: 20_000 }); const bouton = boite.locator('button').filter({ hasText: /PC|Cloud|chiffr|مشف|mchaff|🔐|💾/i }).first(); noter(info, `boutons de la boîte : ${(await boite.locator('button').allTextContents()).join(' | ')}`);
+    await bouton.scrollIntoViewIfNeeded(); await bouton.click(); await page.waitForTimeout(3500); await photo(page, info, '31-chiffree-feuille-fermee'); noter(info, `chiffrée, feuille fermée : boîte « ${(await boite.innerText()).replace(/\s+/g, ' ').slice(0, 900)} » ; fenêtres ${JSON.stringify(dits)} ; date ${(await page.locator('#backup-age').textContent())}`);
+  }, ['iphone']);
+  un('sans photo à elle', { photos: false }, async (page, info) => { await sauver(page); await page.locator('#export').click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(900); await dire(page, info, 'sans photo à elle, fabriqué', suivant(page)); await photo(page, info, '41-sans-photo'); await panneau(page).locator('summary').first().click().catch(() => {}); await photo(page, info, '42-detail-ouvert'); }, ['android', 'petit']);
+  un('ancienne de 20 jours', { jours: 20 }, async (page, info) => { await page.locator('#pb-toggle').click(); await page.waitForTimeout(900); await photo(page, info, '51-vingt-jours'); }, ['petit']);
+}
