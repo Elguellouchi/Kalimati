@@ -539,10 +539,10 @@ export async function exportEncryptedBackup({ zone = h('div', {}), montrer = nul
       let result;
       try { result = await deliverBackup(file); } catch (err) {
         note('encrypted_backup_failed', 'error');
-        if (!annulee) aGarder(() => `⚠️ L’enregistrement n’a pas marché. Réessayez. (${err?.message || 'erreur inconnue'})`);
+        if (!annulee && !copie.finie) aGarder(() => `⚠️ L’enregistrement n’a pas marché. Réessayez. (${err?.message || 'erreur inconnue'})`);
         return;
       } finally { copie.enRoute = 0; }
-      if (annulee) return; // annulée pendant que la feuille était ouverte
+      if (annulee || copie.finie) return; // annulée, ou déjà finie par une autre réponse, pendant que la feuille était ouverte
       if (result === 'cancelled') { aGarder(() => msg('copie_annule_partage')); return; }
       copie.application = result === 'shared'; // Android : une application s'est ouverte, rien ne dit que le fichier y est
       await commencer('donnee');

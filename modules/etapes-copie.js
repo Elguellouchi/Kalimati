@@ -73,7 +73,7 @@ export function etapeReprise({ fiche, onTrouve, onRecommencer, onAnnuler }) {
 
 // Fini. `manque` : ce que cette famille a et que ce fichier n'a pas ('medias', 'fiche' pour la seule fiche « Sur moi », ou 'rien').
 export const etapeFinie = ({ copie, manque = 'rien' }) => [titre(msg('donne_fait')), ...contenu(copie, manque === 'fiche' ? 'sauv_sans_fiche' : 'sauv_sans'),
-  ligne(msg(copie.depasse?.() ? 'copie_ajouts' : !copie.medias && manque === 'medias' ? 'copie_garder_aussi' : 'copie_refaire')), ligne(NOTE_JAMAIS)];
+  depuis(copie), !copie.medias && manque === 'medias' ? ligne(msg('copie_garder_aussi')) : copie.depasse?.() ? null : ligne(msg('copie_refaire')), ligne(NOTE_JAMAIS)];
 // Le fichier est là, mais la date n'a pas pu s'écrire : sans ces mots, la vieille date restait sous un ✅.
 export const etapeDateRatee = ({ copie }) => [titre(msg('copie_date_ratee')), ...contenu(copie)];
 // Une seule phrase (annulée, en préparation, mode secours, erreur).
