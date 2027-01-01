@@ -1,0 +1,24 @@
+
+Running 18 tests using 2 workers
+
+  ✓   1 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, enlever fr (12.5s)
+  ✓   2 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, douleur fr (15.0s)
+  ✓   3 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › journée, se sécher fr (8.5s)
+  ✓   4 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, douleur dr (12.9s)
+  ✓   5 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, enlever dr (10.4s)
+  ✓   6 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › journée, se sécher dr (8.7s)
+  ✓   7 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, douleur dl (12.8s)
+  ✓   8 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, enlever dl (10.4s)
+  -  10 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, douleur fr
+  -  11 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, enlever fr
+  -  12 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › journée, se sécher fr
+  -  13 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, douleur dr
+  -  14 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, enlever dr
+  -  15 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › journée, se sécher dr
+  -  16 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, douleur dl
+  -  17 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › carnet, enlever dl
+  -  18 [android] › tools/controle-securite/carnet.spec.mjs:26:27 › journée, se sécher dl
+  ✓   9 [iphone] › tools/controle-securite/carnet.spec.mjs:26:27 › journée, se sécher dl (8.5s)
+
+  9 skipped
+  9 passed (54.2s)
