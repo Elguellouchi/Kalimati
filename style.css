@@ -450,6 +450,7 @@ html.motion-reduced .plate.pressed { transform: none; border-color: var(--line-s
 /* Noir et blanc : le trait fort y est blanc, comme l'assiette. Le bord touché prend le noir de la page. */
 html.motion-reduced[data-theme="contraste"] .plate.pressed { border-color: var(--bg); }
 @media (prefers-reduced-motion: reduce) { :root[data-theme="contraste"] .plate.pressed { border-color: var(--bg); } }
+:root[data-theme] .plate .visual { border-radius: 50%; } /* « Noir et blanc », et Doux de nuit : le carré clair du dessin mordait sur le bord de l'assiette ronde */
 .fork-plate { position: relative; align-self: center; width: min(92vw, 360px); min-height: 150px; border-radius: 90px; border: 10px solid #E6E0D4; background: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 16px; }
 .piece { border: 0; background: transparent; padding: 4px; transition: opacity .6s ease, transform .6s ease; }
 .piece .visual { --vs: 52px; }
