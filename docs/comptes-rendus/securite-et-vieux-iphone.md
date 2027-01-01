@@ -2,12 +2,13 @@
 
 **Préparées seulement, sur la branche `securite-enfant-vieux-iphone`.** Rien n'est en ligne. Le numéro de version ne change pas (11.21). Une mise en ligne demande un nouveau oui écrit d'Aziz.
 
-Partie de la 11.21 préparée (1cc24cd8). Aucun son neuf. Aucune phrase neuve pour l'enfant. Quelques phrases neuves pour l'adulte attendent la lecture d'Aziz.
+Partie de la 11.21 préparée (1cc24cd8). Quatre sons neufs, acceptés par Aziz le 1er janvier (19e passage). Quelques phrases neuves pour l'adulte attendent la lecture d'Aziz.
 
 ## Ce qui change pour l'enfant
-- **Onze ordres sortent du jeu « 10 consignes simples » (C.1)** : Ouvre la bouche, Ferme les yeux, Tourne-toi, Couche-toi, Fais un bisou, Fais un câlin, Enlève ta chaussure, Ouvre la porte, Ferme la porte, Chut (doigt sur la bouche), Viens t'asseoir à côté de moi. Il reste 39 consignes. « Ferme la porte » (n° 24) n'était pas dans la liste acceptée : c'est une demande du gardien de l'enfant, et une seule ligne la remet.
+- **Onze ordres sortent du jeu « 10 consignes simples » (C.1)** : Ouvre la bouche, Ferme les yeux, Tourne-toi, Couche-toi, Fais un bisou, Fais un câlin, Enlève ta chaussure, Ouvre la porte, Ferme la porte, Chut (doigt sur la bouche), Viens t'asseoir à côté de moi. Il en restait 39 ; avec les trois neuves, et « Donne la main » remplacée, il y en a 41. « Ferme la porte » (n° 24) n'était pas dans la liste acceptée : c'est une demande du gardien de l'enfant, et une seule ligne la remet.
+- **Quatre consignes neuves**, phrases 628 à 631, avec leur son en darija : « Ouvre le livre », « Tourne sur toi-même » et « Donne la main pour traverser » dans C.1 ; « Range le crayon et assieds-toi » dans C.3, onglet « En vrai ». Détail : `consignes-neuves-c1-c3.md` dans le dépôt.
 - **Le geste « bisou » sort des jeux de gestes (D.1 et D.4).** Il reste 19 gestes.
-- **« Ferme la porte et assieds-toi » sort de « Consigne à deux éléments » (C.3).** Il reste 4 consignes doubles. Elle était dans la liste acceptée.
+- **« Ferme la porte et assieds-toi » sort de « Consigne à deux éléments » (C.3).** Avec « Range le crayon et assieds-toi », il y a 5 consignes doubles. Elle était dans la liste acceptée.
 - **Les anciennes notes restent et comptent.** Dans le fichier exporté, un ordre retiré n'a plus que son numéro (cmd33).
 - **Dans les trois jeux du repas (V.1, V.2, V.3), manger ne fait plus rien gagner** : ni étoile, ni jeton, ni niveau, ni applaudissement. Dans V.1, l'assiette répond à chaque toucher. Dans V.2, l'assiette vide reste vide ; l'enfant la touche pour la remplir.
 - **Dans les trois écrans des toilettes (X.1, X.3, X.4) et avec le bouton 🚽, même règle.** « Ce n'est pas grave » reste après un accident.
@@ -38,6 +39,8 @@ Le moteur 16.4 essayé sur ordinateur ne connaît pas encore cette écriture : c
 **Pas prouvé :** un vrai vieil iPhone. Les deux outils pour iOS 15.0 à 15.3 sont essayés en simulation seulement, car le moteur 15.0 les avait déjà. L'application de l'App Store demande iOS 16.0 au moins ; elle n'a pas été construite ici.
 
 ## Comment c'est vérifié
+- **Dernier code, 74cbef31 : 170 contrôles sur 170 ; navigateurs de GitHub, 1 380 essais bons, 0 rouge, sept groupes sur sept (passage 53178981313).** Quatre vieux moteurs de Safari : 134 jeux sur 134 (passage 53178986576). Sur un code du même après-midi (95d23d3a), un essai ancien et fragile, `demenagement-cloudflare.spec.mjs:130`, a été rouge une fois ; cause pas trouvée. Sept tours de relecture de plus le 1er janvier après-midi ; le dernier donne son accord. Les lignes qui suivent parlent du code d'avant (761b6289).
+- Un contrôle devenait rouge le soir : l'heure de l'essai avançait d'un côté et pas de l'autre. Réparé dans l'outil d'essai. L'application n'était pas en cause.
 - 170 contrôles sur 170, sur le dernier code.
 - Navigateurs de GitHub : 1 380 essais bons, 0 rouge, sept groupes sur sept, sur le dernier code (761b6289, passage 53143519671). Les trois codes d'avant aussi : sept sur sept (passages 53124529963, 53134575119, 53139620184). Un passage de la nuit, sur un texte seul (53092891748), avait un rouge : un essai ancien et fragile, pas touché par ce travail. Sa cause n'est pas trouvée.
 - `tools/test-securite-enfant.mjs` : 72 essais. Les 23 derniers sont du 1er janvier. Chacun a été vu rouge avant la réparation, ou devant une faute faite exprès.
@@ -46,8 +49,8 @@ Le moteur 16.4 essayé sur ordinateur ne connaît pas encore cette écriture : c
 - Contrôle du design : aucun nombre ne monte.
 - Relectures par des personnes qui n'avaient pas codé : six de la nuit, puis sept le 1er janvier : quatre pour le code, trois pour l'enfant. Les refus sont levés. Ces « personnes » sont Claude, pas des professionnels de santé.
 
-## Défauts connus qui restent : 48
-**Les n° 1 à 3 sont réparés. Les n° 37 à 51 sont écrits dans l'exemplaire d'Aziz.**
+## Défauts connus qui restent : 54
+**Les n° 1 à 3 et 38 sont réparés. Les n° 37 à 51 sont écrits dans l'exemplaire d'Aziz, les n° 52 à 58 plus bas.**
 
 
 **Les numéros 4 à 36 étaient déjà connus cette nuit :**
@@ -84,6 +87,14 @@ Le moteur 16.4 essayé sur ordinateur ne connaît pas encore cette écriture : c
 34. « Bonjour » : la réponse de Nour est cachée sous la barre du bas, sur un petit écran.
 35. Darija, V.2 : deux mots pour la fourchette sur le même écran, « فرشيطة » et « شوكتي ».
 36. iOS 16.0, site seulement : la toute première ouverture a pris de 45 à 105 secondes sur l'iPhone simulé, avec le message « Kalimati met du temps à s'ouvrir ». Le site range d'abord sa copie sans internet, et ce rangement y est lent. Les fois suivantes, il s'ouvre normalement. Cette attente (120 secondes au plus) existe depuis la 11.13. Conseil : ne pas attendre plus de 20 secondes. iOS 16.1 à 16.3 : pas essayés.
+
+52. C.3, avec internet : l'onglet « En vrai » n'existe pas. Les 5 consignes doubles, dont la neuve, se voient seulement sans internet. Même cause pour « Nomme » dans Q.1. Ancien, depuis la 10.22.
+53. Carnet : toucher la raison proposée l'enlève, et rien ne le dit. Un parent peut la toucher pour confirmer. *Vient de cette réparation.*
+54. Carnet : la ligne « suggérée automatiquement » reste écrite quand l'adulte a tout enlevé.
+55. Carnet, en darija : les noms des cases sont en arabe de l'école.
+56. Carnet : une douleur écrite seulement dans le texte de la note n'empêche pas Kalimati de proposer une raison.
+57. C.1, en lettres latines, petit téléphone : la liste coupe « Donne la main pour traverser ». « Texte pour l'adulte » la montre en entier.
+58. Carnet : une case cochée par erreur et retouchée en moins de 0,6 seconde reste cochée.
 
 Cette liste n'est pas complète : elle contient ce que les relectures ont trouvé autour de ces réparations. Le reste de l'application n'a pas été relu ici.
 
