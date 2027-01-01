@@ -34,19 +34,19 @@ const DENTS_DU_SOIR = ['Se brosser les dents / Aller aux toilettes', 'Nghsel sna
 const IMAGES = /[\u{1F6BF}\u{1F6C1}\u{1F6C0}\u{1F6BD}\u{1FA72}\u{1F459}\u{1F9D6}]/u; // 🚿 🛁 🛀 🚽 🩲 👙 🧖
 const AU_LIT = / (?:me|te|se) couche | couche toi /g; // « Je me couche » n'est pas une couche
 const LATIN = [
-  / (?:douches?|doucher|bains?|baignoire|baigner|toilettes?|wc|pipi|caca|couches?|slips?|culottes?|pyjamas?|hammam|shampooing|shampoing|habiller?|deshabill[a-z]*|rhabill[a-z]*|nue?s?|fesses|zizi|corps) /,
-  / (?:sur le|au) pot | (?:me|te|se) changer |^ changer $| faire (?:mes |tes |ses )?besoins | (?:laver|rincer) (?:les |mes |ses )?cheveux /,
-  / (?:enlever?|retirer?|oter|mettre|mets|met|enfiler?|changer?) (?:.* )?(?:habits?|vetements?|pantalon|short|jean|tee ?shirt|t shirt|chemise|robe|jupe|pull) /,
+  / (?:douches?|doucher|bains?|baignoire|baigner|toilettes?|toilets?|wc|pipi|caca|uriner|pampers|couches?|slips?|culottes?|pyjamas?|hammam|shampooing|shampoing|habiller?|deshabill[a-z]*|rhabill[a-z]*|nue?s?|fesses|zizi|corps) /,
+  / (?:sur le|au) pot | (?:me|te|se) changer |^ changer $| fai(?:re|s|t) (?:mes |tes |ses )?besoins | (?:laver|rincer) (?:les |mes |ses )?cheveux /,
+  / (?:enlever?|retirer?|oter|mettre|mets|met|enfiler?|changer?|baisser?|remonter?) (?:(?:.* )?(?:mon|ton|son|le|un) jean |(?:.* )?(?:habits?|vetements?|pantalon|culotte|short|tee ?shirt|t shirt|chemise|robe|jupe|pull) )/,
   / (?:me|te|se) (?:laver?|savonner?) (?!(?:bien |tout )?(?:les |le |la |l )?(?:mains?|dents?|visage|figure|menton|oreilles?|nez|bouche|pieds?|bras) )/,
   // La darija en lettres latines
-  / (?:l|(?:ka)?[nty])?d+(?:ou|o|u)?w*e?ch(?:ou?|i)? | (?:l |l)?[7h][ae]?m+am | l?t?[ow]+alit | twalet | l?bit l ?ma | likouch | l?[bp]ijama | champouing | 3e?r[ei]?yan[ae]? | jismi |^ nbeddel $/,
-  / (?:ka)?n?(?:[7h][ei]?y+e?d|le?be?ss?|be?dd?e?l)(?:ou?)? (?:.* )?l?[7h]a?waye?j[a-z]* /,
+  / (?:l|(?:ka)?[nty])?d+(?:ou|o|u)?w*e?ch(?:ou?|i)? | (?:l |l)?[7h][ae]?m+am | l?t?[ow]+alit | twalet | l?bit l ?ma | likouch | l?koucha | ltoilett?e? | libampers | l?[bp]ijama | champouing | 3e?r[ei]?yan[ae]? | jismi |^ nbeddel $| (?:ka)?nt?[7h]em+e?m /,
+  / (?:ka)?n?(?:[7h][ei]?y+e?d|le?be?ss?|be?dd?e?l)(?:ou?)? (?:.* )?(?:l?[7h]a?waye?j[a-z]*|s?se?rwal[a-z]*) /,
   / (?:ka)?n?ghe?ss?e?l(?:ou?)? (?:cha3r|ras|jism|la?7m)[a-z]* /,
 ];
 const ARABE = [
-  / (?:لل|[وفبلك]?(?:ال)?)(?:دوش|حمام|طواليط|تواليت|مرحاض|بيبي|پيپي|كاكا|ليكوش|كوش|حفاض|حفاضة|حفاظة|سليپ|سليب|كيلوط|كيلوت|بيجاما|پيجاما|بيجامتي|منامة|شامبوان|شامبو|استحمام|اغتسال|تبول|تبرز|عريان|عريانة|عاري|عارية|عار|جسم|جسمي|جسدي) /,
-  / (?:[لفب]?بيت الما|دورة المياه|بلا حوايج|بدون ملابس|ملابس داخلية|الملابس الداخلية) |^ نبدل $| و?ك?[نتي]?دوش[وي]? | و?[انيت]?ا?ستحم | و?ك?[انتي]?(?:تحمم|غتسل|بول)[وي]? /,
-  / و?ك?[انتي]?(?:حيد|لبس|بدل|خلع|نزع|رتدي|ارتداء|غير|تغيير)[وي]? (?:.* )?(?:ال)?(?:حوايج|ملابس|ثياب|سروال|قميص|تيشورت|تريكو)(?:ي|و|نا|ها|ه|ك)? /,
+  / (?:لل|[وفبلك]?(?:ال)?)(?:دوش|حمام|طواليط|تواليت|مرحاض|بيبي|پيپي|كاكا|ليكوش|كوش|حفاض|حفاضة|حفاظة|ليبامبرز|بامبرز|سليپ|سليب|كيلوط|كيلوت|بيجاما|پيجاما|بيجامتي|منامة|شامبوان|شامبو|استحمام|اغتسال|تبول|تبرز|عريان|عريانة|عاري|عارية|عار|جسم|جسمي|جسدي) /,
+  / (?:[لفب]?بيت الما|دورة المياه|بلا حوايج|بدون ملابس|ملابس داخلية|الملابس الداخلية) |^ نبدل $| و?ك?[نتي]?دوش[وي]? | و?[انيت]?ا?ستحم | و?ك?[انتي](?:تحمم|غتسل|بول)[وي]? /,
+  / و?ك?[انتي]?(?:حيد|هبط|طلع|لبس|بدل|خلع|نزع|رتدي|ارتداء|غير|تغيير)[وي]? (?:.* )?(?:ال)?(?:حوايج|ملابس|ثياب|سروال|قميص|تيشورت|تريكو)(?:ي|و|نا|ها|ه|ك)? /,
   / و?ك?[انتي]?غسل[وي]? (?:.* )?(?:ال)?(?:شعر|راس|لحم|ذات|جسم)(?:ي|و|نا|ها|ه|ك)? /,
 ];
 // Chaque mot entre deux espaces, sans accent ni voyelle : pas besoin de « regarder derrière », qu'un vieil iPhone ne lit pas.
