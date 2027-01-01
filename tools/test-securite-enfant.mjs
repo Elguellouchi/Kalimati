@@ -290,6 +290,42 @@ await essai('B', 'V.1 : chaque toucher se voit, le trentième comme le premier :
   const bougent = [...TOUS_LES_STYLES.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /(transform|scale|zoom)\s*:/.test(m[2])).flatMap((m) => m[1].split(',').map((x) => x.trim())).filter((x) => /\.plate(?![\w-])[^\s>+~]*$/.test(x)); assert.deepEqual(bougent.sort(), ['.plate.pressed', '.plate.pressed', 'html.motion-reduced .plate.pressed'], 'aucune autre règle, dans aucun thème, ne défait ce mouvement');
 });
 
+// La couleur du bord, cherchée comme le fait le téléphone : toutes les feuilles dans l'ordre de la page, le thème, le jour ou la nuit, la règle la plus précise.
+const DECLARATIONS = [...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/rel="stylesheet" href="([^"]+)"/g)].flatMap(([, feuille]) => {
+  const sorties = []; const pile = []; let mot = '';
+  for (const [c] of fs.readFileSync(path.join(ROOT, feuille), 'utf8').replace(/\/\*[^]*?\*\//g, '').matchAll(/"[^"]*"|'[^']*'|\([^()]*\)|[^]/g)) {
+    if (c === '{') { pile.push(mot.trim().replace(/\s+/g, ' ')); mot = ''; } else if (c === ';' || c === '}') {
+      const m = /^\s*([\w-]+)\s*:\s*([^]+?)\s*$/.exec(mot); const dans = (oui) => pile.filter((x) => x.startsWith('@') === oui).join(' '); if (m) sorties.push({ selecteur: dans(false), media: dans(true), prop: m[1], valeur: m[2] }); mot = ''; if (c === '}') pile.pop();
+    } else mot += c;
+  }
+  return sorties;
+});
+const poids = (s) => (s.match(/[.[:]/g) || []).length * 10 + (/^html/.test(s) ? 1 : 0);
+const quiGagne = (prop, selecteurs, medias) => DECLARATIONS.filter((d) => prop.test(d.prop) && medias.includes(d.media)).flatMap((d) => d.selecteur.split(',').map((x) => x.trim()).filter((x) => selecteurs.includes(x)).map((x) => ({ ...d, poids: poids(x) }))).sort((a, b) => a.poids - b.poids).at(-1)?.valeur;
+const clair = (hex) => hex.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3').match(/../g).map((x) => parseInt(x, 16) / 255); const lumiere = (hex) => clair(hex).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contraste = (a, b) => { const [x, y] = [lumiere(a), lumiere(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+// Un vert qui se voit : le vert domine, ou il est à égalité avec le bleu (la sarcelle), et la couleur n'est pas un gris.
+const vertFranc = (hex) => { const [r, v, b] = clair(hex); const haut = Math.max(r, v, b); return v >= b - 0.1 && v > r && (haut - Math.min(r, v, b)) / haut > 0.2; };
+const VERTS = ['--success', '--success-fill', '--success-ink', '--brand', '--brand-dark', '--brand-soft', '--soft', '--accent-soft', '--plus'];
+await essai('B', 'V.1 sans mouvement : le bord touché prend une couleur de la charte, par son rôle, jamais celle de « bravo » ; dans chaque thème, de jour et de nuit, ce n’est pas le bord au repos', async () => {
+  assert.ok(DECLARATIONS.length > 10000, `${DECLARATIONS.length} déclarations lues`); assert.ok(vertFranc('#4FC3B8') && vertFranc('#2C7A63') && !vertFranc('#8C8371') && !vertFranc('#7E8C86'), 'la sarcelle et le vert de réussite sont bien reconnus');
+  const themes = (await M('modules/about.js')).THEMES.map((t) => t.id); for (const id of ['doux', 'scolaire', 'simple', 'contraste']) assert.ok(themes.includes(id), id);
+  const NUIT = '@media (prefers-color-scheme: dark)'; const SANS_MOUVEMENT = '@media (prefers-reduced-motion: reduce)'; const BORD = /^border(-color)?$/; const proches = new Set();
+  const auTelephone = (id) => ['.plate', '.plate.pressed', `:root[data-theme="${id}"] .plate.pressed`]; const auReglage = (id) => [...auTelephone(id), 'html.motion-reduced .plate.pressed', `html.motion-reduced[data-theme="${id}"] .plate.pressed`];
+  const inconnues = DECLARATIONS.filter((d) => /^border(?!-radius)/.test(d.prop) && d.selecteur.split(',').map((x) => x.trim()).some((x) => /\.plate(?![\w-])[^\s>+~]*$/.test(x) && !(BORD.test(d.prop) && ['', NUIT, SANS_MOUVEMENT].includes(d.media) && themes.some((id) => auReglage(id).includes(x)))));
+  assert.deepEqual(inconnues, [], 'une règle que cet essai ne sait pas lire change le bord de l’assiette : la lui apprendre');
+  for (const id of themes) for (const nuit of [false, true]) {
+    const quand = `${id}, ${nuit ? 'nuit' : 'jour'}`; const medias = nuit ? ['', NUIT] : [''];
+    const couleur = (v) => { const role = /^var\((--[\w-]+)\)$/.exec(v)?.[1]; if (!role) return v.toUpperCase(); const dit = quiGagne(new RegExp(`^${role}$`), [':root', `:root[data-theme="${id}"]`], medias); assert.ok(dit, `${quand} : le rôle ${role} n’existe pas`); return couleur(dit); };
+    const auRepos = couleur(/#\w+$|var\([^)]+\)$/.exec(quiGagne(BORD, ['.plate'], medias))[0]); const interdites = VERTS.map((r) => couleur(`var(${r})`));
+    for (const [dire, ecrit] of [['réglage « Mouvement réduit »', quiGagne(BORD, auReglage(id), medias)], ['téléphone en mouvement réduit', quiGagne(BORD, auTelephone(id), [...medias, SANS_MOUVEMENT])]]) {
+      assert.match(ecrit, /^var\(--[\w-]+\)$/, `${dire} : le bord touché passe par un rôle de la charte (« ${ecrit} »)`); const touche = couleur(ecrit);
+      assert.ok(!vertFranc(touche) && !interdites.includes(touche), `${quand} : ${touche} ressemble à « bravo »`); assert.notEqual(touche, auRepos, `${quand} : le bord ne change pas`); if (contraste(touche, auRepos) < 2) proches.add(quand);
+    }
+  }
+  assert.deepEqual([...proches], [], 'au moins 2 pour 1 entre le bord touché et le bord au repos, dans chaque thème, de jour et de nuit');
+});
+
 await essai('B', 'V.2 : l’assiette vide reste vide ; un toucher de l’enfant remet les cinq morceaux, au doigt, au clavier et au contacteur', async () => {
   await ouvrir('V.2'); const assiette = vue.querySelector('.fork-plate'); const morceaux = () => assiette.querySelectorAll('.piece:not(.eaten)').length; const actifs = () => assiette.querySelectorAll('button').filter((b) => !b.disabled);
   assert.equal(morceaux(), 5);
