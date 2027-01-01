@@ -3,7 +3,7 @@
 // API exportée : ATTEINTS_KEY, marquerDepart, chercherAtteints, avecDates. La réunion de deux téléphones : fusionnerAtteints (donnees-famille.js).
 // État partagé : aucun ; tout est dans le réglage « goalsReached » (sauvegardé et synchronisé).
 // Journal erreurs : dates illisibles ou non enregistrées (JS_RUNTIME).
-// Tests : tools/test-reponses-m.mjs.
+// Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (la date de F.3).
 //
 // Le réglage : { v: 1, depuis, vus, jour, lus, atteints: { 'F.2': { jour: '2026-10-24' }, 'U.1': { jour: '2026-11-12', avant: true } } }
 //   depuis   : heure de la première ouverture avec cette version (la 11.07) ; les essais d'avant sont jugés aussi avec la règle d'avant.
@@ -54,7 +54,10 @@ export function chercherAtteints(garde, essais, { jour = dayKey() } = {}) {
     const siens = parObjectif.get(goal.id);
     const seul = !['reinforcers', 'envSkills', 'interveners'].includes(goal.rule.type); // calculé avec ses seuls essais
     if (seul && !siens.length) continue;
-    if (revoir) {
+    // 31/12/2026 (F.3) : cette règle est plus large que celle d'avant. Une famille a pu la remplir il y a longtemps : le vrai premier jour se cherche
+    // depuis le début, jamais depuis le dernier jour examiné (« Atteint le » donnait un jour où l'enfant s'était tu).
+    const depuisLeDebut = goal.rule.meilleureSuite === true;
+    if (revoir && !depuisLeDebut) {
       // Ce que la famille voyait « Atteint » avant la mise à jour le reste, avec le premier jour où c'était vrai.
       const depart = dayKey(new Date(etat.depuis));
       if (evaluer1106(goal, siens.filter((t) => (t.ts || 0) <= etat.depuis), seul ? [] : anciens, { day: depart }).status === 'done') {
@@ -62,7 +65,7 @@ export function chercherAtteints(garde, essais, { jour = dayKey() } = {}) {
         continue;
       }
     }
-    const trouve = reachedDayOf(goal.id, seul ? siens : essais, evaluate, jour, { from });
+    const trouve = reachedDayOf(goal.id, seul ? siens : essais, evaluate, jour, { from: depuisLeDebut ? null : from });
     if (trouve) atteints[goal.id] = { jour: trouve };
   }
   if (from === jour && Object.keys(atteints).length === Object.keys(etat.atteints).length) return null;

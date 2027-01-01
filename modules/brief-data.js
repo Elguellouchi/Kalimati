@@ -1,7 +1,7 @@
 // Fichier : modules/brief-data.js
 // Rôle : Lot X — logique pure du résumé « 60 secondes » (8 semaines, repères, comptes, veille).
 // Version : v10.93 (Lot X, L X-08 à L X-11, L X-16, L X-18).
-// Dépendances : carnet.js, focus-goals.js, tips-cards.js, goals.js.
+// Dépendances : carnet.js, focus-goals.js, tips-cards.js, goals.js, essais-comptes.js.
 // API exportée : reachedDayOf, buildBrief, normalizeBrief, watchGoals, helpWeeksFor, promptTrend, activityDaysOf, weekKeyOfDay, weekStartOf.
 // État partagé : aucun. Aucune date cachée : le jour est toujours passé en paramètre.
 // Journal erreurs : aucun.
@@ -12,6 +12,7 @@ import { CARNET_TAGS, CARNET_MARKS, marksOf, tagCountsOf, normalizeCarnet } from
 import { FOCUS_FREQ, FOCUS_PLACE, activeFocus, activePinned } from './focus-goals.js';
 import { TIP_IDS } from './tips-cards.js';
 import { GOALS } from './goals.js';
+import { dansUnTaux } from './essais-comptes.js';
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const WEEK_RE = /^\d{4}-W\d{2}$/;
@@ -22,7 +23,6 @@ const MARK_SET = new Set(CARNET_MARKS);
 const TAG_SET = new Set(CARNET_TAGS);
 const PROMPT_KEYS = ['verbal', 'gestuel', 'partiel', 'physique', 'appli'];
 const PROMPT_VALUES = ['verbal', 'gestuel', 'partiel', 'physique'];
-const SCORED = ['plus', 'prompt', 'minus'];
 const pad = (n) => String(n).padStart(2, '0');
 // Lot AL (A05-31) : « 2026-02-30 » a la bonne forme mais n'existe pas.
 const validDay = (value) => {
@@ -169,7 +169,7 @@ export function reachedDayOf(goalId, trials, evaluate, day, { from = null } = {}
 }
 
 function scoredTrials(trials) {
-  return (Array.isArray(trials) ? trials : []).filter((t) => t && t.day && SCORED.includes(t.result));
+  return (Array.isArray(trials) ? trials : []).filter((t) => t && t.day && dansUnTaux(t));
 }
 
 // Calcule le résumé complet à partir des données déjà chargées. Aucune requête, aucune horloge cachée.
@@ -306,7 +306,7 @@ export function helpWeeksFor(trials, goalId, { day, environment = null, interven
     plus: 0, verbal: 0, gestuel: 0, partiel: 0, physique: 0, appli: 0,
     prompts: { verbal: 0, gestuel: 0, partiel: 0, physique: 0, appli: 0 },
   }]));
-  const pool = (Array.isArray(trials) ? trials : []).filter((t) => t && t.day && SCORED.includes(t.result)
+  const pool = (Array.isArray(trials) ? trials : []).filter((t) => t && t.day && dansUnTaux(t)
     && (!goalId || t.goalId === goalId)
     && (!environment || t.environment === environment)
     && (!intervenant || t.intervenant === intervenant)

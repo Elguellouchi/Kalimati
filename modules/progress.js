@@ -10,7 +10,7 @@
 import { REINFORCERS } from './content.js';
 import { INTERVENANTS, ENVIRONMENTS } from './aba.js';
 import { addDays, dayKey, percent } from './util.js';
-import { compteAuBut, noteParAdulte } from './essais-comptes.js';
+import { aUnTaux, compteAuBut, dansUnTaux, noteParAdulte } from './essais-comptes.js';
 
 const isScored = (t) => t.result === 'plus' || t.result === 'prompt' || t.result === 'minus';
 const isPlus = (t) => t.result === 'plus';
@@ -239,7 +239,7 @@ export function accidentSentence(stats) {
 // A.2 : efficacité de chaque renforçateur = taux de réussite des essais faits pendant qu'il était actif.
 export function reinforcerStats(allTrials) {
   return REINFORCERS.map((r) => {
-    const list = allTrials.filter((t) => t.reinforcer === r.id && isScored(t));
+    const list = allTrials.filter((t) => t.reinforcer === r.id && dansUnTaux(t));
     const rate = list.length ? list.filter(isPlus).length / list.length : 0;
     return { ...r, trials: list.length, rate, effective: list.length >= 5 && rate >= 0.7 };
   });
@@ -264,7 +264,7 @@ export function competencesParLieu(allTrials, env, day = dayKey()) {
 
 // P.3 : tableau croisé lieu × intervenant. 11.07 (réponse 50) : les mêmes essais que l'objectif « 80 % avec chacun ».
 export function matrix(allTrials) {
-  const scored = allTrials.filter((t) => isScored(t) && compteAuBut(t) && !t.goalId.startsWith('P.'));
+  const scored = allTrials.filter((t) => dansUnTaux(t) && compteAuBut(t) && !t.goalId.startsWith('P.'));
   // Lot AL (A21-12) : des essais notés « santé » ou « autre » depuis le carnet n'étaient dans aucune colonne ; ils ont la leur.
   const connu = (id) => INTERVENANTS.some((who) => who.id === id);
   const columns = scored.every((t) => connu(t.intervenant)) ? INTERVENANTS : [...INTERVENANTS, { id: 'autre', label: 'Autre' }];
@@ -285,7 +285,7 @@ export function evaluate(goal, goalTrials, allTrials, { day = dayKey() } = {}) {
     const stats = reinforcerStats(allTrials);
     const social = stats.filter((s) => s.kind === 'social' && s.effective).length;
     const tangible = stats.filter((s) => s.kind === 'tangible' && s.effective).length;
-    const jours = new Set(allTrials.filter((t) => t.reinforcer && t.day && isScored(t)).map((t) => t.day)).size; // 11.07 (réponse 47)
+    const jours = new Set(allTrials.filter((t) => t.reinforcer && t.day && dansUnTaux(t)).map((t) => t.day)).size; // 11.07 (réponse 47)
     result = {
       done: social >= goal.rule.social && tangible >= goal.rule.tangible && jours >= goal.rule.minDays,
       pct: least((Math.min(social, 3) + Math.min(tangible, 3)) / 6, jours / goal.rule.minDays), detail: `${social}/3 sociaux · ${tangible}/3 tangibles efficaces · ${joursDits(jours, goal.rule.minDays)}`,
@@ -301,7 +301,7 @@ export function evaluate(goal, goalTrials, allTrials, { day = dayKey() } = {}) {
     trials.filter(isPlus).forEach((t) => skills.add(String(t.item)));
     result = { done: skills.size >= goal.rule.min, pct: clamp((100 * skills.size) / goal.rule.min), detail: `${skills.size}/${goal.rule.min} compétences réussies ici` };
   } else if (goal.rule.type === 'interveners') {
-    const scored = allTrials.filter((t) => isScored(t) && compteAuBut(t) && !t.goalId.startsWith('P.'));
+    const scored = allTrials.filter((t) => dansUnTaux(t) && compteAuBut(t) && !t.goalId.startsWith('P.'));
     const rows = INTERVENANTS.map((who) => {
       const list = scored.filter((t) => t.intervenant === who.id);
       return { n: list.length, ratio: list.length ? list.filter(isPlus).length / list.length : 0 };
@@ -323,5 +323,5 @@ export function evaluate(goal, goalTrials, allTrials, { day = dayKey() } = {}) {
   if (!result.done) result.pct = Math.min(99, result.pct); // Lot AL (A16-07) : « 100 % » seulement quand tout est rempli
   // Lot AL (A16-12) : P.1 à P.4 et A.2 se calculent avec les essais des autres jeux ; dès qu'ils avancent, ils sont « en cours ».
   const status = result.done ? 'done' : (goalTrials.length || result.pct > 0 ? 'progress' : 'todo');
-  return { ...result, status, count: goalTrials.length };
+  return { ...result, status, count: goalTrials.length, ...(aUnTaux(goal.id) ? {} : { sansTaux: true }) }; // sansTaux : l'écran n'écrit pas de « % » (F.3)
 }

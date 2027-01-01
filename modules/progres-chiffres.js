@@ -1,13 +1,14 @@
 // progres-chiffres.js — Lot AL (A16) : les calculs de l'écran Progrès, sans écran, pour pouvoir les vérifier à la main.
-// Dépendances : util.js (addDays), compte-messages.js (messages et relectures).
+// Dépendances : util.js (addDays), compte-messages.js (messages et relectures), essais-comptes.js.
 // API exportée : septJours, motsDe, semaineDesMots, moyenneParJour.
 // État partagé : aucun. Le jour est toujours passé en paramètre.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a16.mjs, tools/test-relecture-11.11.mjs.
 import { addDays } from './util.js';
 import { trierMessages } from './compte-messages.js';
+import { dansUnTaux } from './essais-comptes.js';
 
-const compte = (t, day) => Boolean(t) && t.day === day && (t.result === 'plus' || t.result === 'prompt' || t.result === 'minus');
+const compte = (t, day) => Boolean(t) && t.day === day && dansUnTaux(t);
 
 // Essais des 7 derniers jours, aujourd'hui compris. maximum : le vrai plus grand nombre d'essais d'un jour (A16-36).
 export function septJours(trials, today) {

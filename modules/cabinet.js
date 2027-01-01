@@ -16,6 +16,7 @@ import { GOALS, SECTIONS } from './goals.js';
 import {
   summaryOf, weatherBetween, collectiveKpis, avsRows, seriesOf, shortDay, newFollowupCode, parseFollowupText, latestCard, previousCard, cardDeLEspace, completerDetails, isFutureDay, goalStateText, CODE_RE,
 } from './followup-schema.js';
+import { aUnTaux } from './essais-comptes.js';
 import { CODE_INTERDIT, codeProblem, readFollowupFile } from './followup.js';
 import { TYPES_ACCEPTES, expliquer, montrerLignes } from './fichier-recu.js'; // Lot 1 (1.b)
 import { msg } from './messages-adultes.js';
@@ -615,12 +616,13 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         h('summary', {}, `${section.emoji} ${section.id}. ${section.name}`, h('small', {}, ` · ${cardsById.size} travaillé${cardsById.size > 1 ? 's' : ''}, ${done} atteint${done > 1 ? 's' : ''}`)),
         shown.map((goal) => {
           const result = cardsById.get(goal.id) || { status: 'todo', pct: 0, count: 0 };
-          const label = goalStateText(result, `${result.pct} %`);
+          const taux = aUnTaux(goal.id); // F.3 : ni pourcentage, ni barre
+          const label = goalStateText(result, taux ? `${result.pct} %` : undefined);
           return h('div', { class: 'cab-goal-row' },
             h('strong', {}, goal.id),
             h('span', { class: 'cab-goal-title' }, goal.title),
             h('span', { class: `chip ${result.status}` }, label),
-            h('div', { class: 'progress-bar' }, h('span', { style: { width: `${result.pct}%` } })));
+            taux ? h('div', { class: 'progress-bar' }, h('span', { style: { width: `${result.pct}%` } })) : null);
         }));
     }).filter(Boolean);
     const toggle = btn(showAllGoals ? 'Voir seulement les objectifs travaillés' : 'Voir aussi les objectifs non commencés', () => {
@@ -769,7 +771,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
           h('thead', {}, h('tr', {}, h('th', {}, 'Code'), h('th', {}, 'Statut'), h('th', {}, 'Progression'), h('th', {}, 'Essais'))),
           h('tbody', {}, goals.map((goal) => {
             const title = GOALS.find((entry) => entry.id === goal.id)?.title || '';
-            return h('tr', {}, h('td', {}, goal.id), h('td', {}, `${title} — ${goalStateText(goal)}`), h('td', {}, `${goal.pct} %`), h('td', {}, String(goal.count)));
+            return h('tr', {}, h('td', {}, goal.id), h('td', {}, `${title} — ${goalStateText(goal)}`), h('td', {}, aUnTaux(goal.id) ? `${goal.pct} %` : '—'), h('td', {}, String(goal.count)));
           }))) : h('p', {}, 'Aucun objectif travaillé.'),
         latest ? h('p', { class: 'print-note' }, `Accompagnement : ${latest.intervenants.map((row) => `${roleName(row.id)} ${row.autonomy === null ? '—' : `${row.autonomy} %`}`).join(' · ') || '—'}. Routines : ${latest.routines.autonomous}/${latest.routines.logs} réussies sans aide.`) : null,
       ];

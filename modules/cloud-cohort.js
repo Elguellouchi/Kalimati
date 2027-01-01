@@ -21,6 +21,7 @@ import { getUnifiedAtecList, getCloudSyncConfig, saveCloudSyncConfig, syncNowWit
 import { ACCORD_ETUDE, ACCORD_ETUDE_KEY, JETON_ETUDE_KEY, accordEtude, copieRetiree, jetonEtude, jetonFamilial, oublierSalon, salonsEnAttente } from './sync-oubli.js';
 import { appBaseUrl } from './app-address.js';
 import { ageYearsOf } from './followup-schema.js';
+import { dansUnTaux } from './essais-comptes.js';
 import { isStoreApp, storeTextsForPage } from './store-app.js';
 import { deuxTouchers } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -219,7 +220,7 @@ export async function computeClinicalCohortMetrics() {
   const { firstAtec, latestAtec, atecDelta, daysSinceLastAtec } = clinicalAtecSummary(atecList);
   const { earlyMlu, recentMlu } = clinicalMluBaselines(orthoLogs);
 
-  const scoredTrials = trials.filter((t) => ['plus', 'prompt', 'minus'].includes(t.result)).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  const scoredTrials = trials.filter(dansUnTaux).sort((a, b) => (a.ts || 0) - (b.ts || 0));
   const autonomyRate = scoredTrials.length
     ? percent(scoredTrials.filter((t) => t.result === 'plus').length, scoredTrials.length)
     : null;

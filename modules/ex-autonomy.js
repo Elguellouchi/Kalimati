@@ -32,7 +32,7 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_${code}:${error?.name || 'error'}`, { module: 'modules/ex-autonomy.js', sev: 'warn' });
 
 // ---------- V : « À table en famille » ----------
-// 31/12/2026, sécurité de l'enfant : V.1, V.2 et V.3 ne comptent rien et ne font rien gagner (essais-comptes.js, JEUX_DU_REPAS). L'enfant touche s'il
+// 31/12/2026, sécurité de l'enfant : V.1, V.2 et V.3 ne comptent rien et ne font rien gagner (essais-comptes.js, faitMonter). L'enfant touche s'il
 // veut ; l'assiette, les morceaux et le verre répondent doucement, sans son. Rien ne se remplit tout seul : c'est lui qui en redemande.
 export const mealTitle = () => `À table en famille (avec Papa, Maman et ${midSister()})`;
 
@@ -51,11 +51,13 @@ function mealShell(game, goalId, ratingOptions, ctx) {
     // === [FIN MODIF v10.5 : 4.18 · G-03 & 4.21 · F07] ===
 }
 
-// V.1 : l'assiette (photo du vrai plat possible) bouge à chaque bouchée.
+// V.1 : l'assiette (photo du vrai plat possible) se serre sous le doigt à chaque bouchée, puis revient toute seule.
+const APPUI_MS = 200; // court : un enfant qui touche vite voit chaque toucher
 function mealSpoon(ctx) {
   const plate = h('button', { type: 'button', class: 'plate', 'aria-label': 'Une bouchée' },
     renderVisual({ vkey: 'meal:plat', emoji: '🍛', label: 'Mon plat' }), h('span', { class: 'cutlery' }, '🥄'));
-  plate.onclick = () => { plate.classList.remove('pressed'); void plate.offsetWidth; plate.classList.add('pressed'); };
+  let relacher = 0;
+  plate.onclick = () => { clearTimeout(relacher); plate.classList.add('pressed'); relacher = setTimeout(() => plate.classList.remove('pressed'), APPUI_MS); };
   return mealShell(h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Une bouchée avec ma cuillère : je touche mon assiette !'), plate),
     'V.1', { item: 'cuillere', labels: { plus: 'Repas à la cuillère, sans les doigts ✅' } }, ctx);
 }
@@ -63,9 +65,9 @@ function mealSpoon(ctx) {
 // V.2 : piquer chaque morceau avec la fourchette. L'assiette vide reste vide ; un toucher (au doigt, au clavier, au contacteur) remet les morceaux.
 const PIECES = [['🥕', 'carotte'], ['🥦', 'brocoli'], ['🍗', 'poulet'], ['🥔', 'pomme de terre'], ['🍅', 'tomate']];
 function mealFork(ctx) {
-  const plate = h('div', { class: 'fork-plate' });
-  // Un double toucher sur le dernier morceau ne remplit pas l'assiette.
-  const vide = sansDoubleToucher(h('button', { type: 'button', class: 'plate-vide', 'aria-label': 'Assiette' }));
+  // Un double toucher sur le dernier morceau ne remplit pas l'assiette ; sur l'assiette vide, il la remplit sans rien manger.
+  const plate = sansDoubleToucher(h('div', { class: 'fork-plate' }));
+  const vide = h('button', { type: 'button', class: 'plate-vide', 'aria-label': 'Assiette' });
   const fill = () => plate.replaceChildren(...PIECES.map(([emoji, fr]) => {
     const piece = h('button', { type: 'button', class: 'piece' }, renderVisual({ emoji, fr }, { button: false }));
     piece.onclick = () => {
@@ -194,7 +196,7 @@ function toiletPlan(ctx) {
   const log = (kind, label, cls) => {
     let avant = null;
     return boutonObservation(label, cls, statut, () => { avant = rappel; return logToilet(kind); }, async (etat) => {
-      if (etat === 'note') speak(kind === 'accident' ? 'Ce n’est pas grave.' : 'Bravo !');
+      if (etat === 'note' && kind === 'accident') speak('Ce n’est pas grave.'); // 31/12/2026 : ni bravo ni fête aux toilettes, un besoin n'est pas un jeu
       // Note annulée : le rappel reprend l'heure qu'il avait avant.
       if (etat === 'annule' && avant?.next && rappel?.next && rappel.interval === avant.interval) await db.setSetting('toiletReminder', avant).catch((error) => noter('rappel_toilettes_non_relance', error));
       drawStats(); lire();

@@ -21,6 +21,7 @@ import { SECTIONS, GOALS, goalsOf, sortedGoals } from './goals.js';
 import { formatNumber, formatTime, formatDate, localeFor } from './intl-format.js';
 import { calculateUtteranceStats } from './utterance-stats.js';
 import { reinforcerStats, accidentStats, accidentSentence } from './progress.js';
+import { dansUnTaux, faitMonter } from './essais-comptes.js';
 import { evaluateAll, statusChip, statusText } from './spaces.js';
 import { matrixTable } from './ex-social.js';
 import { levelOf } from './levels.js';
@@ -280,7 +281,8 @@ function goalFilters(results, lang) {
 function kpiBlock(title, goals, results, today = null, lang = 'fr', period = '') {
   const done = goals.filter((g) => results.get(g.id).status === 'done').length;
   const started = goals.filter((g) => results.get(g.id).status === 'progress').length;
-  const meanLevel = Math.round(goals.reduce((sum, g) => sum + levelOf(g.id).currentLevel, 0) / goals.length);
+  const avecNiveau = goals.filter((g) => faitMonter(g.id)); // 31/12/2026 : le repas, les toilettes et F.3 n'ont pas de niveau, ici non plus
+  const meanLevel = Math.round(avecNiveau.reduce((sum, g) => sum + levelOf(g.id).currentLevel, 0) / avecNiveau.length);
   return h('section', { class: 'card-box kpi-block' }, h('h3', {}, title),
     period ? h('p', { class: 'kpi-period' }, period) : null,
     h('div', { class: 'kpis' },
@@ -312,8 +314,8 @@ function printPeiReport(results, atecHistory, orthoLogs, abcLogs) {
         h('tbody', {}, worked.map((g) => {
           const r = results.get(g.id);
           return h('tr', {}, h('td', {}, g.id), h('td', {}, g.title),
-            h('td', {}, r.status === 'done' ? statusText(r).replace('✅ ', '') : r.status === 'progress' ? `${r.pct} %` : 'À commencer'),
-            h('td', {}, `${r.detail} (${r.count} essais, niv. ${levelOf(g.id).currentLevel})`));
+            h('td', {}, r.status === 'done' ? statusText(r).replace('✅ ', '') : r.status === 'progress' ? (r.sansTaux ? 'En cours' : `${r.pct} %`) : 'À commencer'),
+            h('td', {}, faitMonter(g.id) ? `${r.detail} (${r.count} essais, niv. ${levelOf(g.id).currentLevel})` : `${r.detail} (${r.count} essais)`));
         }))) : h('p', {}, 'Aucun essai noté pour le moment.'),
       h('p', { class: 'print-note' }, 'Rapport créé sur le téléphone avec Kalimati. Rien n’a été envoyé sur internet.')));
   return imprimerFeuille(area, { titre: `kalimati-bilan-${dayKey()}` }); // Lot AL (A08-61) : partagée en fichier dans l'application des stores
@@ -460,12 +462,12 @@ export function dashboardScreen(nav) {
     const peiGoals = GOALS.filter((g) => g.phase !== 'next');
     // Lot AL (A16-37) : dans le bloc PEI, « essais aujourd'hui » ne compte que les objectifs du PEI.
     const peiIds = new Set(peiGoals.map((g) => g.id));
-    const today = all.filter((t) => t.day === dayKey() && t.result !== 'log' && peiIds.has(t.goalId)).length;
+    const today = all.filter((t) => t.day === dayKey() && dansUnTaux(t) && peiIds.has(t.goalId)).length;
     // Lot O (réponse Aziz) : repère « auto » discret pour distinguer les essais remplis par un
     // atelier des essais cotés par l'adulte. Aucun calcul nouveau : meta.auto est déjà écrit.
     const autoByGoal = new Map();
     for (const t of all) {
-      if (t && t.meta && t.meta.auto === true && (t.result === 'plus' || t.result === 'prompt' || t.result === 'minus')) {
+      if (t && t.meta && t.meta.auto === true && dansUnTaux(t)) {
         autoByGoal.set(t.goalId, (autoByGoal.get(t.goalId) || 0) + 1);
       }
     }
@@ -533,11 +535,12 @@ export function dashboardScreen(nav) {
             const divider = g.phase === 'next' && (i === 0 || list[i - 1].phase !== 'next') ? h('p', { class: 'phase-title small' }, '🚀 Prochains niveaux') : null;
             return [divider, h('button', { type: 'button', class: 'dash-row', 'data-status': r.status, 'data-phase': g.phase || 'pei', onclick: () => nav.openGoal(g.id, self) },
               h('strong', {}, g.id), h('span', { class: 'goal-title' }, g.title,
-                h('small', {}, `${r.detail} · ${formatNumber(r.count, lang)} essai(s) · 🌟 niveau ${formatNumber(levelOf(g.id).currentLevel, lang)}`),
+                h('small', {}, faitMonter(g.id) ? `${r.detail} · ${formatNumber(r.count, lang)} essai(s) · 🌟 niveau ${formatNumber(levelOf(g.id).currentLevel, lang)}`
+                  : `${r.detail} · ${formatNumber(r.count, lang)} essai${r.count > 1 ? 's' : ''}`),
                 autoByGoal.get(g.id)
                   ? h('small', { class: 'auto-mark', title: 'Essais remplis par un atelier, sans cotation de l’adulte' }, `auto ${formatNumber(autoByGoal.get(g.id), lang)}`)
                   : null),
-              statusChip(r), h('div', { class: 'progress-bar' }, h('span', { style: { width: `${r.pct}%` } })))];
+              statusChip(r), r.sansTaux ? null : h('div', { class: 'progress-bar' }, h('span', { style: { width: `${r.pct}%` } })))];
           }),
           h('p', { class: 'note dash-vide', hidden: true }, 'Aucun objectif ici avec ce filtre. Touchez « Tous » pour voir tous les jeux.'));
       })) : []),

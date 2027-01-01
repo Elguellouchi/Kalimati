@@ -568,13 +568,13 @@ const v4 = () => {
   return h('div', { class: 'stack' }, ecrire(consigne, { debut: exTx('Assiette, verre, cuillère, fourchette', getActiveLang()) }), table, out, ratingPanel('V.4', { item: 'table', labels: { plus: 'Table mise sans aide ✅' } }));
 };
 const w4 = (ctx) => hygieneHubScreen(ctx);
-// Lot AL (A13-52, A16-22) : un toucher = une note, et « Annuler » l'enlève.
+// Lot AL (A13-52, A16-22) : un toucher = une note, et « Annuler » l'enlève. 31/12/2026 : sans applaudissement, un besoin n'est pas un jeu.
 const x4 = () => {
   const statut = ligneStatut();
   const noterPassage = (result, item) => () => recordTrial('X.4', result, { item });
   return h('div', { class: 'stack' }, bigCard('🚽', 'Sans aide, sans rappel'),
     h('p', { class: 'note' }, 'Touchez à chaque fois que l’enfant va aux toilettes sans aide et sans rappel.'),
-    boutonObservation('🌟 Aux toilettes sans rappel', 'primary wide', statut, noterPassage('plus', 'seule'), (etat) => { if (etat === 'note' && statut.isConnected) playClap(); }),
+    boutonObservation('🌟 Aux toilettes sans rappel', 'primary wide', statut, noterPassage('plus', 'seule'), () => {}),
     boutonObservation('Avec un rappel de l’adulte', 'ghost', statut, noterPassage('prompt', 'rappel'), () => {}), statut);
 };
 const y4 = coachGame('Y.4', () => ({ item: 'parcours-5', body: suiteRejouable([['🦩', 'Cloche-pied'], ['⭕', 'Sauter dans les cerceaux'], ['🤸', 'Rouler'], ['🪵', 'Marcher en équilibre'], ['🏀', 'Lancer dans le panier']]), labels: { plus: 'Parcours complet sans aide ✅' } }));
