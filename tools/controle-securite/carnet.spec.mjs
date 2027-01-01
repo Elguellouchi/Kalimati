@@ -43,7 +43,8 @@ for (const [l, reglages] of LANGUES) {
       const champs = page.locator('.ed-step').nth(n).locator('.ed-grid input'); await champs.nth(0).fill(n ? '🫧' : '🧺'); for (const i of [1, 2, 3]) await champs.nth(i).fill(''); await champs.nth(rang).fill(mot); await page.waitForTimeout(400);
       noter(info, `« ${mot} » : ${await page.locator('.ed-step').nth(n).locator('.visual').first().evaluate((x) => `${x.dataset.vkey} ${x.querySelector('.photo-btn')?.textContent || 'sans bouton'}`)}`);
     }
-    await page.evaluate(() => document.activeElement?.blur()); await page.locator('.ed-step').first().locator('.ed-grid input').nth(0).evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, '105-journee-se-secher'); await page.locator('.ed-step').first().locator('.ed-grid input').nth(rang).evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, '105b-journee-plus-bas');
+    await page.evaluate(() => document.activeElement?.blur()); await page.locator('.ed-step').first().locator('.ed-grid input').nth(0).evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, '105-journee-se-secher'); await page.setViewportSize({ width: 390, height: 1500 }); const carte = page.locator('.ed-step').first(); await carte.evaluate((el) => el.scrollIntoView({ block: 'center' })); await page.waitForTimeout(500);
+    const r = await carte.boundingBox(); await page.screenshot({ path: `${ici(info)}/105c-journee-carte.png`, clip: { x: 0, y: r.y - 12, width: 390, height: r.height + 24 } }); noter(info, `photo 105c, carte ${Math.round(r.y)} ${Math.round(r.height)}`);
   });
   // 01/01/2027 : les quatre consignes neuves. Ce que l'écran écrit, le son demandé, et aucune voix du téléphone.
   un('consignes neuves', async (page, info) => {
