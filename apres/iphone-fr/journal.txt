@@ -1,0 +1,28 @@
+103-carnet-proposee, coché : 🗣️ Cris / pleurs intenses | 💬 Réconfort / réprimande / attention | A · Attention
+103-carnet-proposee, la phrase : Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :
+photo 103-carnet-proposee
+104-carnet-enlevee, coché : 🗣️ Cris / pleurs intenses | 💬 Réconfort / réprimande / attention
+104-carnet-enlevee, la phrase : Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :
+photo 100-carnet-case
+101-carnet-douleur, coché : 🤕 Douleur / inconfort | 🗣️ Cris / pleurs intenses | 💬 Réconfort / réprimande / attention
+101-carnet-douleur, la phrase : Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide :
+photo 104-carnet-enlevee
+photo 101-carnet-douleur
+bouton touché :  Enregistrer l’observation ABC
+la note gardée : [["scream",["pain"],["attention_given"],""]]
+ce que lit le professionnel : 🗣️ Cris / pleurs intenses 1 fois Juste avant pas encore noté Juste après 💬 Réconfort / réprimande / attention 1 Ce jour-là 🤕 Douleur / inconfort 1 Durée moyenne — Force Modérée 1 Message utilisé à la place pas encore observé ✍️ Ma lecture Il sert surtout à Cette lecture est D’après Une cause de santé
+photo 102-professionnel
+« Se sécher » : step:s-devoirs sans bouton
+« Se laver les mains » : step:s-jouer 📷
+photo 105-journee-se-secher
+C.1, 41 consignes, les dernières : cmd49 cmd51 cmd52 cmd53 ; cmd32 « Donne la main » partie
+C.1 cmd51 : « Ouvre le livre » ; son demandé : aucun ; voix du téléphone : []
+photo 106-C1-cmd51
+C.1 cmd52 : « Tourne sur toi-même » ; son demandé : aucun ; voix du téléphone : []
+photo 107-C1-cmd52
+C.1 cmd53 : « Donne la main pour traverser » ; son demandé : aucun ; voix du téléphone : []
+photo 108-C1-cmd53
+C.3 avec internet, onglet « En vrai » : absent
+C.3, 5 consignes : Donne-moi la balle et assieds-toi | Prends le crayon et viens ici | Touche ta tête et tape des mains | Range le jouet et lève les bras | Range le crayon et assieds-toi
+C.3 la dernière : « Range le crayon et assieds-toi » ; son demandé : aucun ; voix du téléphone : []
+photo 109-C3-en-vrai

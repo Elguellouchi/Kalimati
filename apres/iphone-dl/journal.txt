@@ -1,0 +1,28 @@
+photo 100-carnet-case
+101-carnet-douleur, coché : 🤕 Alam / 3adam irtiya7 | 🗣️ Sorakh / boka2 chadid | 💬 Mowassat / tawbikh / intibah
+101-carnet-douleur, la phrase : Chi 7aja katderrou wla houwa mrid : Kalimati ma kay9tare7ch s-⁠sabab. Khtarou ntouma, wla khelliwha khawya :
+photo 101-carnet-douleur
+bouton touché :  7ifd l-⁠mola7ada
+la note gardée : [["scream",["pain"],["attention_given"],""]]
+ce que lit le professionnel : 🗣️ Sorakh / boka2 chadid 3adad l-⁠merrat : 1 9ablah mobacharatan lam ysejjel be3d Ba3dah mobacharatan 💬 Mowassat / tawbikh / intibah 1 Fi dalik l-⁠youm 🤕 Alam / 3adam irtiya7 1 L-⁠modda l-⁠motawassita — Ch-⁠chidda Motawassita 1 R-⁠rissala l-⁠mosta3mala beddel s-⁠solouk lam yola7id be3d ✍️ 9ira2ati Wadifatoh l-⁠assassiya Hadihi l-⁠9ira2a Bina2 3la Sabab si77i
+photo 102-professionnel
+103-carnet-proposee, coché : 🗣️ Sorakh / boka2 chadid | 💬 Mowassat / tawbikh / intibah | A · redd l-⁠bal
+103-carnet-proposee, la phrase : S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) :
+photo 103-carnet-proposee
+104-carnet-enlevee, coché : 🗣️ Sorakh / boka2 chadid | 💬 Mowassat / tawbikh / intibah
+104-carnet-enlevee, la phrase : S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) :
+photo 104-carnet-enlevee
+« Nnechef mzyan » : step:s-devoirs sans bouton
+« Nghsel yeddi » : step:s-jouer 📷
+photo 105-journee-se-secher
+C.1, 41 consignes, les dernières : cmd49 cmd51 cmd52 cmd53 ; cmd32 « Donne la main » partie
+C.1 cmd51 : « N7ellou l-⁠ktab » ; son demandé : dr/dit-fda79b8a.mp3 dr/dit-fda79b8a.mp3 ; voix du téléphone : []
+photo 106-C1-cmd51
+C.1 cmd52 : « Ndouro » ; son demandé : dr/dit-4db41ec5.mp3 dr/dit-4db41ec5.mp3 ; voix du téléphone : []
+photo 107-C1-cmd52
+C.1 cmd53 : « Ncheddou yedd f yedd bach n9et3ou t-⁠tri9 » ; son demandé : dr/dit-4a475e67.mp3 dr/dit-4a475e67.mp3 ; voix du téléphone : []
+photo 108-C1-cmd53
+C.3 avec internet, onglet « En vrai » : absent
+C.3, 5 consignes : 3tini l-koura w njelsou | Nakhdou l-9lem w njiw l hna | N9issou rasna w nseff9ou b yeddina | Njem3o l-le3ba w nhezzou yeddina l-fou9 | Njem3o l-9lem w njelsou
+C.3 la dernière : « Njem3o l-9lem w njelsou » ; son demandé : dr/dit-6132c871.mp3 dr/dit-6132c871.mp3 ; voix du téléphone : []
+photo 109-C3-en-vrai
