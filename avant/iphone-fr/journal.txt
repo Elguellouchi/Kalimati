@@ -1,0 +1,20 @@
+103-carnet-proposee, coché : 🗣️ Cris / pleurs intenses | 💬 Réconfort / réprimande / attention | A · Attention
+103-carnet-proposee, la phrase : Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :
+photo 103-carnet-proposee
+104-carnet-enlevee, coché : 🗣️ Cris / pleurs intenses | 💬 Réconfort / réprimande / attention | A · Attention
+104-carnet-enlevee, la phrase : Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :
+photo 100-carnet-case
+101-carnet-douleur, coché : 🤕 Douleur / inconfort | 🗣️ Cris / pleurs intenses | 💬 Réconfort / réprimande / attention | A · Attention
+101-carnet-douleur, la phrase : Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :
+photo 104-carnet-enlevee
+photo 101-carnet-douleur
+bouton touché :  Enregistrer l’observation ABC
+la note gardée : [["scream",["pain"],["attention_given"],"A"]]
+ce que lit le professionnel : 🗣️ Cris / pleurs intenses 1 fois Juste avant pas encore noté Juste après 💬 Réconfort / réprimande / attention 1 Ce jour-là 🤕 Douleur / inconfort 1 Durée moyenne — Force Modérée 1 Message utilisé à la place pas encore observé Impression de la famille Attention 1 C’est une impression, pas une conclusion. ✍️ Ma lecture Il sert surtout à Cette lecture est D’après Une cause de santé
+photo 102-professionnel
+« Se sécher » : step:s-devoirs 📷
+« Se laver les mains » : step:s-jouer 📷
+photo 105-journee-se-secher
+C.1, 39 consignes, les dernières : cmd45 cmd46 cmd48 cmd49 ; cmd32 « Donne la main » dans la liste
+C.1 cmd32 : « Donne la main » ; son demandé : aucun ; voix du téléphone : []
+photo 106-C1-cmd32

@@ -1,0 +1,31 @@
+photo 100-carnet-case
+101-carnet-douleur, coché : 🤕 Alam / 3adam irtiya7 | 🗣️ Sorakh / boka2 chadid | 💬 Mowassat / tawbikh / intibah | A · redd l-⁠bal
+101-carnet-douleur, la phrase : S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) :
+photo 101-carnet-douleur
+bouton touché :  7ifd l-⁠mola7ada
+la note gardée : [["scream",["pain"],["attention_given"],"A"]]
+ce que lit le professionnel : 🗣️ Sorakh / boka2 chadid 3adad l-⁠merrat : 1 9ablah mobacharatan lam ysejjel be3d Ba3dah mobacharatan 💬 Mowassat / tawbikh / intibah 1 Fi dalik l-⁠youm 🤕 Alam / 3adam irtiya7 1 L-⁠modda l-⁠motawassita — Ch-⁠chidda Motawassita 1 R-⁠rissala l-⁠mosta3mala beddel s-⁠solouk lam yola7id be3d Intiba3 l-⁠osra Redd l-⁠bal 1 Hada intiba3 w laysa istintajan. ✍️ 9ira2ati Wadifatoh l-⁠assassiya Hadihi l-⁠9ira2a Bina2 3la Sabab si77i
+photo 102-professionnel
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks.
+103-carnet-proposee, coché : 🗣️ Sorakh / boka2 chadid | 💬 Mowassat / tawbikh / intibah | A · redd l-⁠bal
+103-carnet-proposee, la phrase : S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) :
+photo 103-carnet-proposee
+104-carnet-enlevee, coché : 🗣️ Sorakh / boka2 chadid | 💬 Mowassat / tawbikh / intibah | A · redd l-⁠bal
+104-carnet-enlevee, la phrase : S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) :
+photo 104-carnet-enlevee
+« Nnechef mzyan » : step:s-devoirs 📷
+« Nghsel yeddi » : step:s-jouer 📷
+photo 105-journee-se-secher
+C.1, 39 consignes, les dernières : cmd45 cmd46 cmd48 cmd49 ; cmd32 « Donne la main » dans la liste
+C.1 cmd32 : « Ncheddou yedd fayd » ; son demandé : dr/dit-b11176cd.mp3 dr/dit-b11176cd.mp3 ; voix du téléphone : []
+photo 106-C1-cmd32
