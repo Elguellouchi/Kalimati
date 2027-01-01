@@ -2,7 +2,7 @@
 
 **Préparées seulement, sur la branche `securite-enfant-vieux-iphone`.** Rien n'est en ligne. Le numéro de version ne change pas (11.21). Une mise en ligne demande un nouveau oui écrit d'Aziz.
 
-Partie de la 11.21 préparée (1cc24cd8). Quatre sons neufs, acceptés par Aziz le 1er janvier (19e passage). Les phrases n° 628 à 638 sont acceptées par Aziz depuis le 1er janvier. Seule la n° 639, pour l'adulte, attend sa lecture.
+Partie de la 11.21 préparée (1cc24cd8). Quatre sons neufs, acceptés par Aziz le 1er janvier (19e passage). Les phrases n° 628 à 638 sont acceptées par Aziz depuis le 1er janvier. La n° 639 est acceptée depuis le 1er janvier, 19 h 29, mot pour mot. Seule la n° 640, pour l'adulte, attend sa lecture.
 
 ## Ce qui change pour l'enfant
 - **Onze ordres sortent du jeu « 10 consignes simples » (C.1)** : Ouvre la bouche, Ferme les yeux, Tourne-toi, Couche-toi, Fais un bisou, Fais un câlin, Enlève ta chaussure, Ouvre la porte, Ferme la porte, Chut (doigt sur la bouche), Viens t'asseoir à côté de moi. Il en restait 39 ; avec les trois neuves, et « Donne la main » remplacée, il y en a 41. « Ferme la porte » (n° 24) n'était pas dans la liste acceptée : c'est une demande du gardien de l'enfant, et une seule ligne la remet.
@@ -14,6 +14,24 @@ Partie de la 11.21 préparée (1cc24cd8). Quatre sons neufs, acceptés par Aziz 
 - **Dans les trois écrans des toilettes (X.1, X.3, X.4) et avec le bouton 🚽, même règle.** « Ce n'est pas grave » reste après un accident.
 - **« Vocaliser pendant l'échange » (F.3)** : après l'écoute, l'enfant voit et entend la même chose, qu'il ait fait un son ou non. Pendant l'écoute, les bulles de la loutre montent encore avec sa voix. Son silence n'est plus compté contre lui, sauf le cas n° 25 plus bas.
 - **« Bonjour » (L.1)** : l'enfant ne lit plus qu'il s'est tu, et 👋 répond toujours. Trois silences de suite peuvent encore faire tomber son niveau, comme dans la version publique.
+
+## Les deux réparations du soir, après « Oui, répare les deux » (1er janvier, 19:18)
+**1. Le carnet (défauts n° 53 et 54).**
+- Toucher une raison la garde, toujours. Avant, un deuxième toucher l'enlevait sans le dire.
+- Un cinquième bouton, « Je ne sais pas », enlève la raison. Kalimati n'en remet jamais après un geste de l'adulte.
+- La phrase « suggérée automatiquement » s'affiche seulement quand Kalimati propose vraiment une raison. Sinon, l'écran dit « Fonction supposée : » (n° 640).
+- La phrase n° 639 reste vraie : ne rien toucher laisse vide, et « Je ne sais pas » aussi.
+- En darija, le bouton dit « معرفتوش », mot et voix déjà acceptés. Il n'y a donc rien à lire pour ce bouton.
+
+**2. Deux jeux avec internet (défaut n° 52).**
+- « En vrai » (C.3) et « Nomme » (Q.1) existent maintenant avec internet comme sans, cadenas ouvert ou fermé, dans toutes les langues.
+- Les notes comptent pareil dans les deux versions : pour l'objectif, l'étoile et le niveau.
+- Un objectif déjà atteint le reste, avec sa date. L'adulte peut lire « à consolider » si l'enfant ne nomme pas encore.
+- Une montée de niveau ne chasse plus l'adulte de son onglet. Ce défaut existait aussi sans internet.
+
+**Une faute faite en chemin, trouvée par la relecture.** Une traduction écrite pour le bouton avait fait perdre sa voix acceptée à la carte « Je ne sais pas » de l'enfant. Elle est retirée. Un contrôle neuf compare maintenant la voix de chaque mot du lexique.
+
+**À savoir.** En lettres latines, « livre » s'écrit « ktab » partout. Aziz avait accepté « kteb » (n° 61) ; un mot de lui le remet.
 
 ## Ce qui change pour l'adulte
 - Une des cinq fiches « Que faire à chaud ? » est cachée, pas effacée : « Auto-agression ou mise en danger ».
@@ -39,9 +57,12 @@ Le moteur 16.4 essayé sur ordinateur ne connaît pas encore cette écriture : c
 **Pas prouvé :** un vrai vieil iPhone. Les deux outils pour iOS 15.0 à 15.3 sont essayés en simulation seulement, car le moteur 15.0 les avait déjà. L'application de l'App Store demande iOS 16.0 au moins ; elle n'a pas été construite ici.
 
 ## Comment c'est vérifié
-- **Dernier code, 74cbef31 : 170 contrôles sur 170 ; navigateurs de GitHub, 1 380 essais bons, 0 rouge, sept groupes sur sept (passage 53178981313).** Quatre vieux moteurs de Safari : 134 jeux sur 134 (passage 53178986576). Sur un code du même après-midi (95d23d3a), un essai ancien et fragile, `demenagement-cloudflare.spec.mjs:130`, a été rouge une fois ; cause pas trouvée. Sept tours de relecture de plus le 1er janvier après-midi ; le dernier donne son accord. Les lignes qui suivent parlent du code d'avant (761b6289).
+- **Dernier code, 85b4cf5b : 172 contrôles sur 172. Navigateurs de GitHub : 1 380 essais bons, 0 rouge, sept groupes sur sept (passage 53197281352).** Quatre vieux moteurs de Safari : 134 jeux sur 134 (passage 53191505620 ; le code de l'application n'a pas changé depuis, seulement deux contrôles et un commentaire).
+- `tools/test-jeux-deux-versions.mjs`, neuf, compare les deux versions des quinze jeux : 10 essais. Sur le code d'avant, il est rouge. `tools/test-voix-du-lexique.mjs`, neuf, compare la voix des 1 028 mots du lexique.
+- Trois relectures et une vérification, par des personnes qui n'avaient pas codé. Les deux premières et la troisième ont refusé ; tout est corrigé ; la dernière donne son accord. Leurs fautes faites exprès sont vues, sauf une, sans effet pour l'enfant : chaque question relit déjà le niveau.
+- Les lignes qui suivent parlent des codes d'avant.
+- **Code du 1er janvier, 18 h 15 (74cbef31) : 170 contrôles sur 170 ; navigateurs de GitHub, 1 380 essais bons, 0 rouge, sept groupes sur sept (passage 53178981313).** Quatre vieux moteurs de Safari : 134 jeux sur 134 (passage 53178986576). Sur un code du même après-midi (95d23d3a), un essai ancien et fragile, `demenagement-cloudflare.spec.mjs:130`, a été rouge une fois ; cause pas trouvée. Sept tours de relecture de plus le 1er janvier après-midi ; le dernier donne son accord. Les lignes qui suivent parlent du code d'avant (761b6289).
 - Un contrôle devenait rouge le soir : l'heure de l'essai avançait d'un côté et pas de l'autre. Réparé dans l'outil d'essai. L'application n'était pas en cause.
-- 170 contrôles sur 170, sur le dernier code.
 - Navigateurs de GitHub : 1 380 essais bons, 0 rouge, sept groupes sur sept, sur le code du matin (761b6289, passage 53143519671). Les trois codes d'avant aussi : sept sur sept (passages 53124529963, 53134575119, 53139620184). Un passage de la nuit, sur un texte seul (53092891748), avait un rouge : un essai ancien et fragile, pas touché par ce travail. Sa cause n'est pas trouvée.
 - `tools/test-securite-enfant.mjs` : 72 essais. Les 23 derniers sont du 1er janvier. Chacun a été vu rouge avant la réparation, ou devant une faute faite exprès.
 - Fautes faites exprès par les relecteurs : celles qui passaient au premier tour sont maintenant vues. Au moins neuf autres passent encore l'essai de sécurité. Aucune n'est dans le code.
@@ -49,8 +70,8 @@ Le moteur 16.4 essayé sur ordinateur ne connaît pas encore cette écriture : c
 - Contrôle du design : aucun nombre ne monte.
 - Relectures par des personnes qui n'avaient pas codé : six de la nuit, puis sept le 1er janvier : quatre pour le code, trois pour l'enfant. Les refus sont levés. Ces « personnes » sont Claude, pas des professionnels de santé.
 
-## Défauts connus qui restent : 54
-**Les n° 1 à 3 et 38 sont réparés. Les n° 37 à 51 sont écrits dans l'exemplaire d'Aziz, les n° 52 à 58 plus bas.**
+## Défauts connus qui restent : 63
+**Réparés hors ligne : les n° 1 à 3, 38, 52, 53 et 54.** Les n° 37 à 51 sont écrits dans l'exemplaire d'Aziz, les n° 52 à 70 plus bas.
 
 
 **Les numéros 4 à 36 étaient déjà connus cette nuit :**
@@ -88,15 +109,31 @@ Le moteur 16.4 essayé sur ordinateur ne connaît pas encore cette écriture : c
 35. Darija, V.2 : deux mots pour la fourchette sur le même écran, « فرشيطة » et « شوكتي ».
 36. iOS 16.0, site seulement : la toute première ouverture a pris de 45 à 105 secondes sur l'iPhone simulé, avec le message « Kalimati met du temps à s'ouvrir ». Le site range d'abord sa copie sans internet, et ce rangement y est lent. Les fois suivantes, il s'ouvre normalement. Cette attente (120 secondes au plus) existe depuis la 11.13. Conseil : ne pas attendre plus de 20 secondes. iOS 16.1 à 16.3 : pas essayés.
 
-52. C.3, avec internet : l'onglet « En vrai » n'existe pas. Les 5 consignes doubles, dont la neuve, se voient seulement sans internet. Même cause pour « Nomme » dans Q.1. Ancien, depuis la 10.22.
-53. Carnet : toucher la raison proposée l'enlève, et rien ne le dit. Un parent peut la toucher pour confirmer. *Vient de cette réparation.*
-54. Carnet : la ligne « suggérée automatiquement » reste écrite quand l'adulte a tout enlevé.
+52. RÉPARÉ le 1er janvier au soir. « En vrai » (C.3) et « Nomme » (Q.1) n'existaient pas avec internet.
+53. RÉPARÉ le 1er janvier au soir. Carnet : toucher la raison proposée l'enlevait, et rien ne le disait.
+54. RÉPARÉ le 1er janvier au soir. Carnet : « suggérée automatiquement » restait écrit sans raison proposée.
 55. Carnet, en darija : les noms des cases sont en arabe de l'école.
 56. Carnet : une douleur écrite seulement dans le texte de la note n'empêche pas Kalimati de proposer une raison.
 57. C.1, en lettres latines, petit téléphone : la liste coupe « Donne la main pour traverser ». « Texte pour l'adulte » la montre en entier.
 58. Carnet : une case cochée par erreur et retouchée en moins de 0,6 seconde reste cochée.
 
+**Trouvés ou précisés pendant les deux réparations du soir, 12 :**
+59. Carnet : une note déjà écrite avec « Douleur » ou « Maladie » garde sa raison, peut-être devinée par Kalimati. Le professionnel la lit. Si on rouvre la note, l'écran dit « Kalimati ne propose pas de raison » au-dessus d'elle. Ancien.
+60. Avec internet, cinq jeux perdent un choix de l'adulte : B.2 (choisir le puzzle), B.3 (choisir la tour ou la suite de formes), R.1 (choisir le nombre à compter), T.2 et T.3 (choisir le mot). Ancien.
+61. Q.1, objectif pas encore atteint : si l'enfant montre bien les lettres mais ne les nomme pas encore, chaque « pas encore » dans « Nomme » compte. L'objectif peut reculer de 2 séances sur 3 à 0. C'est l'ancienne règle sans internet ; elle touche maintenant aussi les familles avec internet. *Vient de cette réparation.*
+62. Carnet : « Je ne sais pas » n'est pas gardé dans la note. Si on la rouvre, aucun bouton n'est allumé. Le professionnel ne sait pas que la famille a répondu cela. *Vient de cette réparation.*
+63. Carnet : une raison proposée que personne n'a touchée est encore lue par le professionnel comme « Impression de la famille ». Ancien.
+64. En darija, « À toi » et « Neuf » (le nombre) sont dits par la voix du téléphone. Leurs sons acceptés existent, mais une autre traduction les cache. Ancien.
+65. En darija, 18 mots du lexique sont dits avec un autre mot que celui qui est écrit (17 en lettres latines). Exemples : « Montre » (le bijou) dit « وري », « Console » dit « لوحة ». Certains sont peut-être voulus. Ancien.
+66. Changer le niveau à la main pendant « En vrai » ou « Nomme » ramène au premier onglet. Ancien.
+67. Q.1 : la petite démonstration peut être notée « vue » alors que l'adulte était dans « Nomme ». Ancien.
+68. Q.1 : en darija, les noms des onglets sont en arabe de l'école (« نشير », « نسمي »). Dans d'autres langues, ils restent en français. Ancien, mais visible maintenant avec internet.
+69. C.3 et Q.1, avec internet : les onglets font descendre les images d'une ligne, comme sans internet. Sur un petit écran, l'enfant en voit un peu moins. *Vient de cette réparation.*
+70. C.3 et Q.1 : la question n'est pas écrite pareil avec et sans internet (« Montre d'abord l'image « policier », puis « bol » » et « Montre d'abord le chat, puis montre la pomme »). Ancien.
+
 Cette liste n'est pas complète : elle contient ce que les relectures ont trouvé autour de ces réparations. Le reste de l'application n'a pas été relu ici.
+
+Ce qu'elle ne couvre pas ici : les 119 jeux qui n'existent qu'en une version n'ont pas été comparés ; les contenus des quinze autres l'ont été pour leurs boutons, leurs listes et leurs notes, pas pour chaque image ni chaque phrase ; la voix n'a été écoutée par personne dans ce passage ; aucun vrai téléphone, aucun parent, aucun professionnel.
 
 ## Pas vérifié
 - Aucun vrai téléphone, aucun vrai micro, aucune vraie voix qui lit l'écran.

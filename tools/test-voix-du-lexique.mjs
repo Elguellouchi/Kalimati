@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// test-voix-du-lexique.mjs — 01/01/2027 : en darija, un mot du lexique garde sa voix enregistrée et acceptée. Une traduction ajoutée ailleurs, pour un
+// test-voix-du-lexique.mjs — 01/01/2027 : en darija, un mot du lexique garde son mot et sa voix enregistrée (l'accord d'Aziz n'est vérifié ici que pour « Je ne sais pas »). Une traduction ajoutée ailleurs, pour un
 // bouton d'adulte, peut la lui prendre sans bruit : le 1er janvier, « ما عرفتش », écrit pour le carnet, faisait dire « Je ne sais pas » par la voix du
 // téléphone, à la place de « معرفتوش ». Les deux écritures. Node seul. RACINE=/autre/copie essaie une autre version de l'application.
 import assert from 'node:assert/strict';
