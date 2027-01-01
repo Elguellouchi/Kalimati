@@ -1,0 +1,46 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 04-fabrique ; dépasse de 0 point(s)
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail). Les photos et les voix ne sont pas dedans. » ; date « ✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798839417999,"medias":false,"mediasAt":1798666604077}
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks.
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+photo 41-sans-photo ; dépasse de 0 point(s)
+deux jours après : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 9 jours. »
+photo 61-deux-jours-apres ; dépasse de 0 point(s)
+photo 42-detail-ouvert ; dépasse de 0 point(s)
+revenue : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-papa.mp3?h=5e0f2a53 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-maman.mp3?h=c56cf4d7 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-maitresse.mp3?h=6328b807 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-mamie.mp3?h=25b4e100 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-papi.mp3?h=85a9c7c9 due to access control checks.
+deux jours après, fini : bouton à toucher sous les yeux = false ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 9 jours. »
+photo 62-deux-jours-apres-fini ; dépasse de 0 point(s)
+photo 71-sans-les-photos ; dépasse de 0 point(s)
+sans les photos, fini : bouton à toucher sous les yeux = true ; panneau « ✅ Sauvegarde faite. Gardez aussi une copie ailleurs que sur ce téléphone. Les photos et les voix ne sont pas dedans. » ; date « ✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours. »
+photo 72-sans-les-photos-fini ; dépasse de 0 point(s)
+jamais gardée : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 63-jamais-gardee ; dépasse de 0 point(s)
+chiffrée, téléchargée : « Je l’ai trouvé » sous les yeux = false
+photo 81-chiffree-telechargee ; dépasse de 0 point(s)
+photo 51-vingt-jours ; dépasse de 0 point(s)
+chiffrée quittée : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 82-chiffree-dans-les-reglages ; dépasse de 0 point(s)

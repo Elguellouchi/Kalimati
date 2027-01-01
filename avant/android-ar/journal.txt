@@ -1,0 +1,33 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. من دون الصور والأصوات والفيديوهات وورقة « عني ». للاحتفاظ بها، ضعوا علامة على خانة الصور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف إغلاق » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 04-fabrique ; dépasse de 0 point(s)
+téléchargé : bouton à toucher sous les yeux = true ; panneau « سلّم كلماتي هذا الملف إلى الهاتف: kalimati-sauvegarde-2027-01-01.json تأكدوا من وجوده: ابحثوا عنه في « التنزيلات » أو « الملفات ». الصور والأصوات غير موجودة فيه. وجدته لم أجده، إعادة المحاولة » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 05-telecharge ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ النسخة الاحتياطية جاهزة. احتفظوا أيضا بنسخة في مكان غير هذا الهاتف. الصور والأصوات غير موجودة فيه. » ; date « ✅ آخر نسخة احتياطية: اليوم. الصور والأصوات: منذ يومين. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798839359348,"medias":false,"mediasAt":1798666545860}
+application Android, fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. من دون الصور والأصوات والفيديوهات وورقة « عني ». للاحتفاظ بها، ضعوا علامة على خانة الصور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف إغلاق » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 21-appli-fabrique ; dépasse de 0 point(s)
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. من دون الصور والأصوات والفيديوهات وورقة « عني ». للاحتفاظ بها، ضعوا علامة على خانة الصور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف إغلاق » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 41-sans-photo ; dépasse de 0 point(s)
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+application Android, donné : bouton à toucher sous les yeux = absent ; panneau « ✅ تم إرسال النسخة الاحتياطية. احفظوا هذا الملف في مكان آمن (الملفات أو درايف أو البريد الإلكتروني). الصور والأصوات غير موجودة فيه. » ; date « ✅ آخر نسخة احتياطية: اليوم. الصور والأصوات: منذ يومين. »
+photo 22-appli-donne ; dépasse de 0 point(s)
+photo 42-detail-ouvert ; dépasse de 0 point(s)
+revenue : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+photo 71-sans-les-photos ; dépasse de 0 point(s)
+sans les photos, fini : bouton à toucher sous les yeux = true ; panneau « ✅ النسخة الاحتياطية جاهزة. احتفظوا أيضا بنسخة في مكان غير هذا الهاتف. الصور والأصوات غير موجودة فيه. » ; date « ✅ آخر نسخة احتياطية: اليوم. الصور والأصوات: منذ يومين. »
+photo 72-sans-les-photos-fini ; dépasse de 0 point(s)
+deux jours après : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة احتياطية: منذ 9 أيام. »
+jamais gardée : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 61-deux-jours-apres ; dépasse de 0 point(s)
+photo 63-jamais-gardee ; dépasse de 0 point(s)
+chiffrée, téléchargée : « Je l’ai trouvé » sous les yeux = true
+photo 81-chiffree-telechargee ; dépasse de 0 point(s)
+deux jours après, fini : bouton à toucher sous les yeux = false ; panneau «  » ; date « ✅ آخر نسخة احتياطية: منذ 9 أيام. »
+photo 62-deux-jours-apres-fini ; dépasse de 0 point(s)
+chiffrée quittée : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 82-chiffree-dans-les-reglages ; dépasse de 0 point(s)
