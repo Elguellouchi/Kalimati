@@ -1,0 +1,145 @@
+{
+ "note": "Dix-neuvième passage : les quatre consignes nouvelles, phrases 628 à 631.",
+ "textes": [
+  {
+   "cle": "c628a",
+   "texte": "نحلو الكتاب",
+   "dire": "نحلو الكتاب",
+   "guide": "\"n7ellou le-ktab\", we open the book. 7 = a strong breathy ح, the l of n7ellou is long; the last word starts with k then t, \"le-ktab\", never \"l-kitab\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-fda79b8a"
+   ],
+   "latin": "N7ellou lektab",
+   "fr": "Ouvre le livre",
+   "numero": 628
+  },
+  {
+   "cle": "c628b",
+   "texte": "نحلو الكتاب",
+   "dire": "نْحَلّو الكْتاب",
+   "guide": "\"n7ellou le-ktab\", we open the book. 7 = a strong breathy ح, the l of n7ellou is long; the last word starts with k then t, \"le-ktab\", never \"l-kitab\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-fda79b8a"
+   ],
+   "latin": "N7ellou lektab",
+   "fr": "Ouvre le livre",
+   "numero": 628
+  },
+  {
+   "cle": "c629a",
+   "texte": "ندورو",
+   "dire": "ندورو",
+   "guide": "\"ndouro\", we turn around on the spot. Two parts, \"ndou-ro\": first n, then d, a long \"ou\", the r is tapped, the final \"o\" is heard. One single word, one single breath, no gap inside it. Start softly: the first sound must be complete",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-4db41ec5"
+   ],
+   "latin": "Ndouro",
+   "fr": "Tourne sur toi-même",
+   "numero": 629
+  },
+  {
+   "cle": "c629b",
+   "texte": "ندورو",
+   "dire": "نْدورو",
+   "guide": "\"ndouro\", we turn around on the spot. Two parts, \"ndou-ro\": first n, then d, a long \"ou\", the r is tapped, the final \"o\" is heard. One single word, one single breath, no gap inside it. Start softly: the first sound must be complete",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-4db41ec5"
+   ],
+   "latin": "Ndouro",
+   "fr": "Tourne sur toi-même",
+   "numero": 629
+  },
+  {
+   "cle": "c630a",
+   "texte": "نشدو يد فيد باش نقطعو الطريق",
+   "dire": "نشدو يد فيد باش نقطعو الطريق",
+   "guide": "\"ncheddou yedd f yedd bach n9et3ou t-tri9\", we hold hands to cross the road. The three words \"yedd f yedd\" are all said. n9et3ou: 9 = a deep q (ق), one single t, never doubled, 3 = a clear ع. The last word \"t-tri9\" MUST be said, and its final deep q is heard. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-4a475e67"
+   ],
+   "latin": "Ncheddou yedd f yedd bach n9et3ou ttri9",
+   "fr": "Donne la main pour traverser",
+   "numero": 630
+  },
+  {
+   "cle": "c630b",
+   "texte": "نشدو يد فيد باش نقطعو الطريق",
+   "dire": "نْشَدّو يَدّ فْيَدّ باش نْقَطْعو الطّْريق",
+   "guide": "\"ncheddou yedd f yedd bach n9et3ou t-tri9\", we hold hands to cross the road. The three words \"yedd f yedd\" are all said. n9et3ou: 9 = a deep q (ق), one single t, never doubled, 3 = a clear ع. The last word \"t-tri9\" MUST be said, and its final deep q is heard. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-4a475e67"
+   ],
+   "latin": "Ncheddou yedd f yedd bach n9et3ou ttri9",
+   "fr": "Donne la main pour traverser",
+   "numero": 630
+  },
+  {
+   "cle": "c630c",
+   "texte": "نشدو يد فيد باش نقطعو الطريق",
+   "dire": "نشدو يد فيد، باش نقطعو الطريق",
+   "guide": "\"ncheddou yedd f yedd bach n9et3ou t-tri9\", we hold hands to cross the road. The three words \"yedd f yedd\" are all said. n9et3ou: 9 = a deep q (ق), one single t, never doubled, 3 = a clear ع. The last word \"t-tri9\" MUST be said, and its final deep q is heard. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-4a475e67"
+   ],
+   "latin": "Ncheddou yedd f yedd bach n9et3ou ttri9",
+   "fr": "Donne la main pour traverser",
+   "numero": 630
+  },
+  {
+   "cle": "c631a",
+   "texte": "نجمعو القلم ونجلسو",
+   "dire": "نجمعو القلم ونڭلسو",
+   "guide": "\"njem3o l-9lem w n-gelsou\", we put the pen away and we sit down. 3 = a clear ع; 9 = a deep q (ق); j as in the French word \"je\". The last word \"n-gelsou\" MUST be said, with a hard \"g\" as in \"go\", never \"j\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6132c871"
+   ],
+   "latin": "Njem3o l9lem w njelsou",
+   "fr": "Range le crayon et assieds-toi",
+   "numero": 631
+  },
+  {
+   "cle": "c631b",
+   "texte": "نجمعو القلم ونجلسو",
+   "dire": "نجمعو القلم ونْڭَلْسو",
+   "guide": "\"njem3o l-9lem w n-gelsou\", we put the pen away and we sit down. 3 = a clear ع; 9 = a deep q (ق); j as in the French word \"je\". The last word \"n-gelsou\" MUST be said, with a hard \"g\" as in \"go\", never \"j\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6132c871"
+   ],
+   "latin": "Njem3o l9lem w njelsou",
+   "fr": "Range le crayon et assieds-toi",
+   "numero": 631
+  },
+  {
+   "cle": "c631c",
+   "texte": "نجمعو القلم ونجلسو",
+   "dire": "نجمعو القلم ونجلسو",
+   "guide": "\"njem3o l-9lem w n-gelsou\", we put the pen away and we sit down. 3 = a clear ع; 9 = a deep q (ق); j as in the French word \"je\". The last word \"n-gelsou\" MUST be said, with a hard \"g\" as in \"go\", never \"j\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6132c871"
+   ],
+   "latin": "Njem3o l9lem w njelsou",
+   "fr": "Range le crayon et assieds-toi",
+   "numero": 631
+  }
+ ]
+}
