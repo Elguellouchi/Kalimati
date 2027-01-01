@@ -123,18 +123,18 @@ poser('Audio', class {
 });
 
 // ---------- La mémoire factice du téléphone ----------
-// Une écriture refusée (téléphone plein) annule toute la transaction, comme dans un vrai navigateur.
+// Une écriture refusée (téléphone plein) annule toute la transaction, comme dans un vrai navigateur : ce qu'elle avait déjà écrit est défait.
 export const magasins = {};
 class DemandeBase {}
 poser('IDBRequest', DemandeBase);
-const demande = (tx, action) => { const r = new DemandeBase(); tx.attente += 1; setTimeout(() => { if (tx.fini) return; try { r.result = action(); } catch (e) { tx.fini = true; tx.error = e; r.error = e; r.onerror?.({ target: r }); tx.onabort?.(); return; } r.onsuccess?.({ target: r }); tx.attente -= 1; if (!tx.attente) setTimeout(() => { if (!tx.fini && !tx.attente) { tx.fini = true; tx.oncomplete?.(); } }, 0); }, 0); return r; };
+const demande = (tx, action) => { const r = new DemandeBase(); tx.attente += 1; setTimeout(() => { if (tx.fini) return; try { r.result = action(); } catch (e) { tx.fini = true; for (const f of (tx.defaire || []).reverse()) f(); tx.error = e; r.error = e; r.onerror?.({ target: r }); tx.onabort?.(); return; } r.onsuccess?.({ target: r }); tx.attente -= 1; if (!tx.attente) setTimeout(() => { if (!tx.fini && !tx.attente) { tx.fini = true; tx.oncomplete?.(); } }, 0); }, 0); return r; };
 const magasin = (nom, tx) => {
   const m = magasins[nom] ||= new Map();
   const lu = { get: (k) => demande(tx, () => m.get(k)), getAll: () => demande(tx, () => [...m.values()]), getAllKeys: () => demande(tx, () => [...m.keys()]), count: () => demande(tx, () => m.size) };
   // Une fiche après l'autre : `continue` redemande la suivante.
   const openCursor = () => { const cles = [...m.keys()]; const r = new DemandeBase(); let i = -1; const suite = () => { const d = demande(tx, () => { i += 1; return i < cles.length ? { key: cles[i], value: m.get(cles[i]), continue: suite } : null; }); d.onsuccess = () => { r.result = d.result; r.onsuccess?.({ target: r }); }; }; suite(); return r; };
   return { ...lu, openCursor, index: () => lu, createIndex() {}, indexNames: { contains: () => true }, delete: (k) => demande(tx, () => { m.delete(k); }),
-    put: (v, k) => { return demande(tx, () => { m.set(k ?? v.key ?? v.id, v); return k; }); } };
+    put: (v, k) => { return demande(tx, () => { const cle = k ?? v.key ?? v.id; const [avait, avant] = [m.has(cle), m.get(cle)]; m.set(cle, v); (tx.defaire ||= []).push(() => (avait ? Map.prototype.set.call(m, cle, avant) : m.delete(cle))); return k; }); } };
 };
 poser('indexedDB', { open: () => { const r = {}; r.result = { objectStoreNames: { contains: () => true }, close() {}, transaction: () => { const tx = { attente: 0, objectStore: (nom) => magasin(nom, tx), abort() { if (tx.fini) return; tx.fini = true; setTimeout(() => tx.onabort?.(), 0); } }; return tx; } }; setTimeout(() => r.onsuccess?.(), 0); return r; } });
 export const regle = (k) => magasins.settings?.get(k);

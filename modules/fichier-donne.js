@@ -21,5 +21,5 @@ export function boutonsTrouve({ onTrouve, onEncore }) {
     h('button', { type: 'button', class: 'btn primary fichier-trouve', onclick: () => onTrouve() }, msg('donne_trouve')),
     h('button', { type: 'button', class: 'btn ghost fichier-encore', onclick: () => onEncore() }, msg('donne_encore')),
   ];
-  return sansDoubleToucher(h('div', { class: 'backup-actions' }, boutons)); // T2 : un double toucher sur « Enregistrer le fichier » disait « trouvé »
+  return sansDoubleToucher(h('div', { class: 'backup-actions' }, boutons)); // T2 : un double toucher sur le bouton d'avant disait « trouvé »
 }

@@ -63,12 +63,21 @@ test('Copie claire c — sur un iPhone, fermer la feuille de partage n’est pas
   });
   await openTalkGrid(page); await famille(page); await revenir(page); const avant = await reglage(page, 'lastBackupAt');
   await page.locator('#export').click(); await expect(suivant(page)).toHaveText('Choisir où garder le fichier'); await page.waitForTimeout(DOUBLE); await suivant(page).click();
-  await expect(panneau(page)).toContainText('Aucune place n’a été choisie'); await expect(panneau(page)).not.toContainText('✅'); await expect.poll(() => sousLesYeux(suivant(page)), 'le bouton pour recommencer est sous les yeux').toBe(true); expect(await reglage(page, 'lastBackupAt')).toBe(avant); await largeur(page, 'la feuille fermée');
+  await expect(panneau(page)).toContainText('Aucun endroit n’a été choisi'); await expect(panneau(page)).not.toContainText('✅'); await expect.poll(() => sousLesYeux(suivant(page)), 'le bouton pour recommencer est sous les yeux').toBe(true); expect(await reglage(page, 'lastBackupAt')).toBe(avant); await largeur(page, 'la feuille fermée');
   await page.evaluate(() => { window.feuilleGardee = true; }); await page.waitForTimeout(DOUBLE); await suivant(page).click(); await expect(panneau(page)).toContainText('✅'); await expect.poll(() => reglage(page, 'lastBackupAt')).toBeGreaterThan(avant);
 });
 
 test('Copie claire d — commencée hier, jamais gardée : recommencer ou annuler, et l’explication sous la date', async ({ page }) => {
   await openTalkGrid(page); await famille(page, { enAttente: { avant: 86400000, nom: 'kalimati-sauvegarde-essai.json', etape: 'prete', medias: false, illisibles: 0 } }); await revenir(page);
-  await page.locator('.hub-sauvegarde').evaluate((el) => { el.open = true; }); await expect(panneau(page)).toContainText('le fichier n’a pas été gardé'); const explique = page.locator('#backup-explique'); await expect(explique).toContainText('ne sauvegarde pas tout seul'); await largeur(page, 'le retour');
+  await page.locator('.hub-sauvegarde').evaluate((el) => { el.open = true; }); await expect(panneau(page)).toContainText('ne sait pas si le fichier est gardé'); const explique = page.locator('#backup-explique'); await expect(explique).toContainText('ne fait pas de sauvegarde tout seul'); await largeur(page, 'le retour');
   const avant = await reglage(page, 'lastBackupAt'); await panneau(page).getByRole('button', { name: 'Annuler cette sauvegarde' }).click(); await expect(panneau(page)).toContainText('Rien n’est effacé'); await expect(page.locator('#backup-reminder')).toHaveCount(0); await expect.poll(() => reglage(page, 'backupPending')).toBeNull(); expect(await reglage(page, 'lastBackupAt')).toBe(avant); await expect(page.locator('#backup-age')).toHaveText('✅ Dernière sauvegarde : il y a 2 jours.');
+});
+
+// La sauvegarde chiffrée, commencée dans Progrès puis laissée là : l'étape qui reste se retrouve dans les Réglages parent, sous les yeux.
+test('Copie claire e — la chiffrée quittée en route se finit dans les réglages ; « Sauvegarder » retouché n’efface pas l’étape', async ({ page }) => {
+  page.on('dialog', async (d) => { if (d.type() === 'prompt') await d.accept('balancoire-verte-2026'); else await d.accept(); });
+  await openTalkGrid(page); await famille(page); await revenir(page); await page.locator('#pb-toggle').click(); await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click();
+  const attente = page.waitForEvent('download'); await page.locator('.beta-parent-box').getByRole('button', { name: /Exporter la sauvegarde chiffrée/ }).click(); await attente; const dansProgres = page.locator('.beta-parent-box .fichier-trouve'); await expect(dansProgres).toBeVisible(); await expect.poll(() => sousLesYeux(dansProgres), 'dans Progrès aussi, le bouton est sous les yeux').toBe(true); await largeur(page, 'la chiffrée');
+  await page.locator('#spaces [data-space="home"]').click(); await page.locator('#backup-pill').click(); await expect.poll(() => sousLesYeux(trouve(page)), 'la pastille mène au geste qui reste').toBe(true); await expect(panneau(page)).toContainText('gardez le mot de passe');
+  await page.waitForTimeout(DOUBLE); await page.locator('#export').click(); await page.waitForTimeout(400); await expect(trouve(page), '« Sauvegarder » retouché').toBeVisible(); await trouve(page).click(); await expect(panneau(page)).toContainText('✅'); await expect.poll(() => reglage(page, 'backupPending')).toBeNull();
 });
