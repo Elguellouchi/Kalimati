@@ -1,0 +1,40 @@
+photo 100-carnet-case
+101-carnet-douleur, coché : 🤕 ألم / عدم ارتياح | 🗣️ صراخ / بكاء شديد | 💬 مواساة / توبيخ / انتباه
+101-carnet-douleur, la phrase : شي حاجة كتضرو ولا هو مريض: كلماتي ما كيقترحش السبب. ختارو نتوما، ولا خليوها خاوية:
+photo 101-carnet-douleur
+bouton touché :  حفظ الملاحظة
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks.
+la note gardée : [["scream",["pain"],["attention_given"],""]]
+ce que lit le professionnel : 🗣️ صراخ / بكاء شديد عدد المرات: 1 قبله مباشرة لم يُسجل بعد بعده مباشرة 💬 مواساة / توبيخ / انتباه 1 في ذلك اليوم 🤕 ألم / عدم ارتياح 1 المدة المتوسطة — الشدة متوسطة 1 الرسالة المستعملة بدل السلوك لم يُلاحظ بعد ✍️ قراءتي وظيفته الأساسية هذه القراءة بناء على سبب صحي
+photo 102-professionnel
+103-carnet-proposee, coché : 🗣️ صراخ / بكاء شديد | 💬 مواساة / توبيخ / انتباه | A · رد البال
+103-carnet-proposee, la phrase : السبب المحتمل (مقترح تلقائيا حسب ما قبل السلوك وما بعده، ويمكن تغييره):
+photo 103-carnet-proposee
+104-carnet-enlevee, coché : 🗣️ صراخ / بكاء شديد | 💬 مواساة / توبيخ / انتباه
+104-carnet-enlevee, la phrase : السبب المحتمل (مقترح تلقائيا حسب ما قبل السلوك وما بعده، ويمكن تغييره):
+photo 104-carnet-enlevee
+« نلبس البيجامة » : step:s-devoirs sans bouton
+« نغسل يديا » : step:s-jouer 📷
+photo 105-journee-se-secher
+photo 105b-journee-plus-bas
+C.1, 41 consignes, les dernières : cmd49 cmd51 cmd52 cmd53 ; cmd32 « Donne la main » partie
+C.1 cmd51 : « نحلو الكتاب » ; son demandé : dr/dit-fda79b8a.mp3 dr/dit-fda79b8a.mp3 ; voix du téléphone : []
+photo 106-C1-cmd51
+C.1 cmd52 : « ندورو » ; son demandé : dr/dit-4db41ec5.mp3 dr/dit-4db41ec5.mp3 ; voix du téléphone : []
+photo 107-C1-cmd52
+C.1 cmd53 : « نشدو يد فيد باش نقطعو الطريق » ; son demandé : dr/dit-4a475e67.mp3 dr/dit-4a475e67.mp3 ; voix du téléphone : []
+photo 108-C1-cmd53
+C.3 avec internet, onglet « En vrai » : absent
+C.3, 5 consignes : عطيني الكورة ونجلسو | ناخدو القلم ونجيو لهنا | نقيسو راسنا ونصفقو بيدينا | نجمعو اللعبة ونهزو يدينا الفوق | نجمعو القلم ونجلسو
+C.3 la dernière : « نجمعو القلم ونجلسو » ; son demandé : dr/dit-6132c871.mp3 dr/dit-6132c871.mp3 ; voix du téléphone : []
+photo 109-C3-en-vrai
