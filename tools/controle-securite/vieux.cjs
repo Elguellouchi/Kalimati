@@ -14,7 +14,7 @@ const { webkit } = require('playwright'); const fs = require('fs');
     R.espaces = {};
     for (const e of ['talk', 'session', 'routines', 'emotions']) { await page.evaluate((x) => document.querySelector(`#spaces [data-space="${x}"]`).click(), e); await page.waitForTimeout(1200); R.espaces[e] = (await page.evaluate(() => (document.querySelector('main') || document.body).innerText)).length; await page.screenshot({ path: `${dossier}/${nom}-${e}.png` }); }
     for (const [l, ecriture] of [['dr', 'arabe'], ['dr', 'latin'], ['ar', 'arabe']]) {
-      await page.evaluate(async ([a, b]) => { const db = await import('/db.js'); await db.setSetting('lang', a); await db.setSetting('darijaScript', b); }, [l, ecriture]); await page.reload();
+      await page.evaluate(async ([a, b]) => { const db = await import('/db.js'); await db.setSetting('lang', a); await db.setSetting('darijaScript', b); }, [l, ecriture]); await page.reload().catch(async (e) => { erreurs.push(`rechargement : ${e.message.split('\n')[0]}`); await page.waitForTimeout(3000); await page.goto(adresse).catch(() => {}); });
       const ok = await page.waitForSelector('.home-grid .tile-talk', { state: 'visible', timeout: 30000 }).then(() => true).catch(() => false); await page.waitForTimeout(1200); R[`accueil_${l}_${ecriture}`] = ok; await page.screenshot({ path: `${dossier}/${nom}-accueil-${l}-${ecriture}.png` });
       // Tous les jeux, un par un : ouverts sans erreur sur ce vieux moteur ?
       if (ok && !(l === 'dr' && ecriture === 'latin')) R[`jeux_${l}`] = await page.evaluate(async (lang) => {
