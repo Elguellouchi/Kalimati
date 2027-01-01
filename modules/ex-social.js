@@ -73,8 +73,8 @@ export function sequenceExercise(goalId, { fadeOption = false, intro = '' } = {}
 }
 
 // L.1 : une vraie personne de la vie de l'enfant dit bonjour ; l'enfant répond avec la carte 👋.
-// 31/12/2026, sécurité de l'enfant : les 5 secondes sont une mesure pour l'adulte. L'enfant ne lit pas qu'il s'est tu, son niveau ne descend pas
-// (estUnSilence, essais-comptes.js), et 👋 lui répond toujours, même tard. Une seule note par tour.
+// 31/12/2026, sécurité de l'enfant : les 5 secondes sont une mesure pour l'adulte. L'enfant ne lit pas qu'il s'est tu, et 👋 lui répond toujours,
+// même tard. Une seule note par tour.
 function l1(ctx) {
   const stage = h('div', { class: 'stack' });
   let who = people()[0];
@@ -88,15 +88,15 @@ function l1(ctx) {
   ctx?.onCleanup?.(() => { tour += 1; glass?.stop(); });
   const start = () => {
     let answered = false;
-    let mesure = false; // les 5 secondes sont passées, la note est écrite
+    let silence = null; // les 5 secondes sont passées : la note est écrite, et l'adulte lit « Pas de réponse » jusqu'à ce que l'enfant réponde
     tour += 1;
     const moi = tour;
     glass?.stop();
     glass = hourglass(5, () => {
       if (answered || moi !== tour) return;
-      mesure = true;
-      rateFromOutcome('L.1', { erred: true, helped: false, errors: 1 }, { item: who.id, meta: { mode: 'simulateur', silence: true } });
-      stage.append(h('p', { class: 'note rating-adult' }, 'Pas de réponse cette fois. On réessaie ?'));
+      rateFromOutcome('L.1', { erred: true, helped: false, errors: 1 }, { item: who.id, meta: { mode: 'simulateur' } });
+      silence = h('p', { class: 'note rating-adult' }, 'Pas de réponse cette fois. On réessaie ?');
+      stage.append(silence);
     });
     const hello = h('button', { type: 'button', class: 'big-card social-card', onclick: () => {
       if (moi !== tour) return;
@@ -104,7 +104,8 @@ function l1(ctx) {
       speak('Bonjour !');
       if (answered) return;
       answered = true;
-      if (!mesure) rateFromOutcome('L.1', { erred: false, helped: false }, { item: who.id, meta: { mode: 'simulateur' } });
+      if (silence) silence.remove();
+      else rateFromOutcome('L.1', { erred: false, helped: false }, { item: who.id, meta: { mode: 'simulateur' } });
       stage.append(praise('Bonjour !'));
     } }, h('span', { class: 'emoji' }, '👋'), h('span', { class: 'label' }, 'Bonjour / Salam'));
     stage.replaceChildren(bigCard('🙂', `${who.name} dit : « Bonjour ${midName()} ! »`, '', who.vkey), glass.element, hello);

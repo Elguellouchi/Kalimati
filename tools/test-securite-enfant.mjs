@@ -2,7 +2,7 @@
 // test-securite-enfant.mjs — 31/12/2026, « sécurité de l'enfant » : aucun jeu ne demande à l'enfant de donner son corps, d'obéir en silence ou de
 // manger pour gagner. Se taire n'est pas une erreur.
 //   A : les ordres sortis des jeux ;  B : manger ne fait rien gagner ;  C : la fiche de crise cachée ;  D : F.3, se taire est un simple passage ;
-//   E : les toilettes, un besoin et pas un jeu ; et « Bonjour » (L.1), où se taire ne fait rien perdre.
+//   E : les toilettes, un besoin et pas un jeu ; et « Bonjour » (L.1), où 👋 répond toujours.
 // Les vrais jeux sont ouverts dans la fausse page. Node seul, sans dépendance. Enfant inventé, aucune donnée de famille.
 // Aucune attente n'est une durée : chacune regarde un état (« fini », « repos », « voir »). Une machine chargée va moins vite, c'est tout.
 // RACINE=/autre/copie essaie une autre version de l'application (l'ancienne doit être rouge). PARTIE=A,C n'essaie que ces parties.
@@ -568,46 +568,43 @@ await essai('E', 'le bouton 🚽 du haut, dans la vraie application : douze dema
   for (const [lang, mot] of [['fr', /^Toilettes$/], ['dr', /طواليط/]]) { const r = lancerLApplication(lang); assert.equal(r.dits.length, 12, `${lang} : ${r.dits.join(' / ')}`); for (const d of r.dits) assert.match(d, mot, lang); assert.deepEqual([r.sons, r.bandeaux, r.niveau], [0, [], 1], lang); assert.deepEqual(r.notes, Array.from({ length: 12 }, () => ['X.1', 'plus', 'bouton']), lang); }
 });
 
-// ---------- « Bonjour » (L.1) : cinq secondes sans réponse, c'est une mesure pour l'adulte. L'enfant ne la lit pas, n'y perd rien, et 👋 lui répond toujours ----------
+// ---------- « Bonjour » (L.1) : cinq secondes sans réponse, c'est une mesure pour l'adulte. L'enfant ne la lit pas, et 👋 lui répond toujours. Le niveau,
+// lui, se calcule comme dans tous les autres jeux, comme avant (trois silences le font descendre) ----------
 const ECRITURES = [['fr', 'arabe', /^Bonjour/], ['ar', 'arabe', /السلام عليكم/], ['dr', 'arabe', /السلام عليكم/], ['dr', 'latin', /السلام عليكم/]]; const PAS_DE_REPONSE = 'Pas de réponse cette fois. On réessaie ?'; const SALUT = 'Bonjour mon enfant !'; const entendu = () => journal.map((x) => x.texte).join(' ');
-const lancer = () => { F.avancerHeure(2000); vue.querySelector('.exercise-body .btn.primary').click(); }; const coucou = () => vue.querySelector('.social-card');
+const lancer = () => { F.avancerHeure(2000); vue.querySelector('.exercise-body .btn.primary').click(); }; const coucou = () => vue.querySelector('.social-card'); const pasDeReponse = () => vue.querySelectorAll('.exercise-body .note').filter((x) => x.textContent === PAS_DE_REPONSE);
 const seTaire = async () => { lancer(); await repos(); }; const direBonjour = async () => { lancer(); coucou().click(); await repos(); }; // il répond pendant la phrase : aucune course avec le sablier
-const niveauL1 = () => { const { currentLevel, starsInLevel } = niveaux.levelOf('L.1'); return [currentLevel, starsInLevel]; };
+const niveauDe = (id) => { const { currentLevel, starsInLevel } = niveaux.levelOf(id); return [currentLevel, starsInLevel]; };
 
-await essai('E', '« Bonjour » : dix bonjours puis quatre silences, l’enfant garde son niveau, ne lit et n’entend rien sur son silence ; l’adulte garde exactement ses mesures', async () => {
+await essai('E', '« Bonjour » : l’enfant ne lit et n’entend rien sur son silence ; l’adulte garde exactement sa mesure', async () => {
   for (const [l, ecriture] of ECRITURES) {
-    await vider(); await langue(l, ecriture); await ouvrir('L.1'); for (let i = 0; i < 10; i += 1) await direBonjour(); const avant = niveauL1(); assert.ok(avant[0] >= 11, `${l} : dix bonjours, niveau ${avant[0]}`); const ligne = vue.querySelector('.kid-level').textContent;
-    for (let i = 1; i <= 4; i += 1) { journal.length = 0; lancer(); const pendant = visible(document.documentElement); const sons = media.getSoundPlayedCount(); await repos(); assert.equal(visible(document.documentElement), pendant, `${l} : silence ${i}, l’enfant voit la même chose`); assert.equal(media.getSoundPlayedCount(), sons, `${l} : aucun son`); assert.equal(nu(entendu()), nu(l === 'fr' ? SALUT : E.arabicText(SALUT, l)), `${l} : il n’entend que la personne qui dit bonjour`); assert.deepEqual(niveauL1(), avant, `${l} : silence ${i}, le niveau`); }
-    assert.equal(vue.querySelector('.kid-level').textContent, ligne, l);
+    await vider(); await langue(l, ecriture); await ouvrir('L.1'); for (let i = 0; i < 3; i += 1) await direBonjour();
+    for (let i = 1; i <= 2; i += 1) { journal.length = 0; lancer(); const jeu = vue.querySelector('.exercise-body'); const pendant = visible(jeu); const sons = media.getSoundPlayedCount(); await repos(); assert.equal(visible(jeu), pendant, `${l} : silence ${i}, l’enfant voit la même chose`); assert.equal(media.getSoundPlayedCount(), sons, `${l} : aucun son`); assert.equal(nu(entendu()), nu(l === 'fr' ? SALUT : E.arabicText(SALUT, l)), `${l} : il n’entend que la personne qui dit bonjour`); }
   }
-  // Pour l'adulte, rien ne change : même note, même objectif, mêmes totals, au chiffre près. Seule la marque « silence » est en plus.
-  const notes = await essaisDe('L.1'); assert.deepEqual(notes.map((t) => t.result), [...Array(10).fill('plus'), ...Array(4).fill('minus')]); for (const { meta: m } of notes.slice(10)) assert.deepEqual([m.silence, m.mode, m.auto, m.status, m.erred, m.errors, m.score], [true, 'simulateur', true, 'apres_erreur', true, 1, 0]); assert.ok(notes.slice(0, 10).every((t) => !('silence' in t.meta)));
-  const { buildFollowupCard } = await M('modules/followup.js'); const { evaluateAll } = await M('modules/spaces.js'); const chiffres = async () => { const f = await buildFollowupCard(); const { results } = await evaluateAll(); return [f.totals, f.autonomy, f.goals.find((g) => g.id === 'L.1'), results.get('L.1')]; };
-  const marques = await chiffres(); assert.deepEqual([marques[0].plus, marques[0].minus, marques[3].count], [10, 4, 14]); await garder(notes.map((t) => { const { silence: _, ...meta } = t.meta; return { ...t, meta }; })); assert.deepEqual(await chiffres(), marques);
+  const notes = await essaisDe('L.1'); assert.deepEqual(notes.map((t) => t.result), ['plus', 'plus', 'plus', 'minus', 'minus']); for (const { meta: m } of notes.slice(3)) assert.deepEqual([m.mode, m.auto, m.status, m.erred, m.errors, m.score], ['simulateur', true, 'apres_erreur', true, 1, 0], 'la note d’un silence est celle d’avant');
 });
 
-await essai('E', '« Bonjour » : 👋 répond toujours, à temps, en retard, et à chaque toucher ; une seule note par tour', async () => {
-  for (const [l, ecriture, mot] of ECRITURES) for (const enRetard of [true, false]) {
-    await vider(); await langue(l, ecriture); await ouvrir('L.1'); if (enRetard) { await seTaire(); F.avancerHeure(1000); } else lancer(); const quand = `${l}, ${enRetard ? 'à la sixième seconde' : 'à temps'}`;
-    for (let i = 1; i <= 3; i += 1) { journal.length = 0; await toucher(coucou()); assert.match(journal.at(-1)?.texte ?? 'rien', mot, `${quand}, toucher ${i} : 👋 répond`); if (enRetard || i > 1) assert.equal(journal.length, 1, entendu()); assert.equal(vue.querySelectorAll('.praise').length, 1, `${quand} : Nour salue une fois`); }
-    await repos(); assert.deepEqual((await essaisDe('L.1')).map((t) => t.result), [enRetard ? 'minus' : 'plus'], `${quand} : une seule note`);
+await essai('E', '« Bonjour » : 👋 répond toujours, à temps, en retard, et à chaque toucher ; « Pas de réponse » est pour l’adulte seul, et part dès que l’enfant répond ; une seule note par tour', async () => {
+  let enfin = null; for (const [l, ecriture, mot] of ECRITURES) for (const parent of [false, true]) for (const enRetard of [true, false]) {
+    await vider(); await langue(l, ecriture); await ouvrir('L.1', { parent }); const quand = `${l}, ${enRetard ? 'à la sixième seconde' : 'à temps'}, cadenas ${parent ? 'ouvert' : 'fermé'}`;
+    if (enRetard) { await seTaire(); F.avancerHeure(1000); const p = pasDeReponse(); assert.equal(p.length, 1, quand); assert.ok(p[0].classList.contains('rating-adult'), 'dans la zone de l’adulte'); const lu = E.texteEcran(PAS_DE_REPONSE); if (l !== 'fr') assert.doesNotMatch(lu, ecriture === 'latin' ? /[\u0600-\u06FF]|réponse/ : /[A-Za-zÀ-ÿ]/, lu); } else lancer();
+    for (let i = 1; i <= 3; i += 1) { journal.length = 0; await toucher(coucou()); assert.match(journal.at(-1)?.texte ?? 'rien', mot, `${quand}, toucher ${i} : 👋 répond`); if (enRetard || i > 1) assert.equal(journal.length, 1, entendu()); assert.equal(vue.querySelectorAll('.praise').length, 1, `${quand} : Nour salue une fois`); assert.equal(pasDeReponse().length, 0, `${quand} : il a répondu, la phrase est partie`); }
+    await repos(); assert.deepEqual((await essaisDe('L.1')).map((t) => t.result), [enRetard ? 'minus' : 'plus'], `${quand} : une seule note`); const ecran = visible(vue.querySelector('.exercise-body')); if (enRetard) enfin = ecran; else assert.equal(enfin, ecran, `${quand} : en retard ou à temps, l’enfant voit la même chose`);
     const vieux = coucou(); nav.leave(); journal.length = 0; vieux.click(); await repos(); assert.equal(journal.length, 0, 'écran quitté : plus rien');
   }
 });
 
-await essai('E', '« Bonjour » : cadenas ouvert, l’adulte lit toujours que l’enfant n’a pas répondu ; la phrase existe déjà dans toutes les langues', async () => {
-  for (const [l, ecriture] of ECRITURES) for (const parent of [false, true]) { await langue(l, ecriture); await ouvrir('L.1', { parent }); await seTaire(); const p = vue.querySelectorAll('.exercise-body .note').filter((x) => x.textContent === PAS_DE_REPONSE); assert.equal(p.length, 1, l); assert.ok(p[0].classList.contains('rating-adult'), 'dans la zone de l’adulte'); const lu = E.texteEcran(PAS_DE_REPONSE); if (l !== 'fr') assert.doesNotMatch(lu, ecriture === 'latin' ? /[\u0600-\u06FF]|réponse/ : /[A-Za-zÀ-ÿ]/, lu); }
-});
-
-await essai('E', '« Bonjour » : un silence ne compte pas non plus quand les niveaux sont recalculés : application rouverte, note corrigée deux fois, anciens silences sans marque ; une vraie note de l’adulte compte toujours', async () => {
-  // Corrigé en « Seul », puis remis : le niveau revient exactement où il était.
-  await ouvrir('L.1', { parent: true }); await direBonjour(); await direBonjour(); const deux = niveauL1(); await seTaire(); assert.deepEqual(niveauL1(), deux); await toucher(vue.querySelector('.n1-fix-plus')); await repos(); assert.deepEqual(niveauL1(), [deux[0], deux[1] + 1], 'corrigé en « Seul » : il compte'); await toucher(vue.querySelector('.n1-fix-minus')); await repos(); assert.deepEqual(niveauL1(), deux, 'remis en « Non réussi » : de nouveau un silence');
-  await direBonjour(); assert.deepEqual(niveauL1(), [deux[0], deux[1] + 1]); await toucher(vue.querySelector('.n1-fix-minus')); await repos(); assert.deepEqual(niveauL1(), deux, 'un bonjour que l’adulte range en « Non réussi » n’est pas un silence : il est recompté');
-  // Douze silences d'avant, sans marque, puis l'application rouverte : la première vraie note ne fait pas tomber l'enfant.
-  const AVANT_LUI = { currentLevel: 11, maxUnlocked: 11, starsInLevel: 0, totalCompleted: 10, depuisChangement: 12 }; const hier = (i) => Date.now() - JOUR + i * 1000; const douze = (meta) => [...Array.from({ length: 10 }, (_, i) => note('L.1', 'plus', { item: 'papa', ts: hier(i), meta: { auto: true, mode: 'simulateur' } })), ...Array.from({ length: 12 }, (_, i) => note('L.1', 'minus', { item: 'papa', ts: hier(20 + i), meta }))];
-  const rouvrir = async (meta) => { await vider(); await garder(douze(meta)); await db.setSetting('levels', { 'L.1': AVANT_LUI }); await niveaux.loadLevels(); await ouvrir('L.1', { parent: true }); await toucher(vue.querySelector('.rate-minus')); await repos(); return niveauL1()[0]; };
-  assert.equal(await rouvrir({ auto: true, erred: true, mode: 'simulateur' }), 11, 'anciens silences'); assert.equal(await rouvrir({ auto: true, erred: true, mode: 'simulateur', silence: true }), 11, 'silences marqués');
-  assert.ok(await rouvrir({ mode: 'reel' }) < 11, 'douze vraies notes « Pas encore » de l’adulte : le jeu redevient plus facile, comme avant');
+await essai('E', '« Bonjour » : l’enfant répond avec sa voix, l’adulte corrige en « Seul », et il avance ; un silence, une aide et une note corrigée comptent exactement comme dans un jeu ordinaire', async () => {
+  await ouvrir('L.1', { parent: true }); for (let i = 0; i < 10; i += 1) { await seTaire(); await toucher(vue.querySelector('.n1-fix-plus')); await repos(); await choisirAutocollant(); } assert.deepEqual((await essaisDe('L.1')).map((t) => t.result), Array(10).fill('plus')); assert.ok(niveauDe('L.1')[0] >= 11, `dix « salam » dits à voix haute : niveau ${niveauDe('L.1')}`);
+  // Les mêmes notes, au hasard, dans L.1 et dans un jeu ordinaire (Z.1) : écrites, corrigées, annulées. Le niveau et les étoiles du jeu restent égaux.
+  let graine = 11; const hasard = (n) => { graine = (graine * 1103515245 + 12345) % 2147483648; return Math.floor((graine / 2147483648) * n); }; const vus = new Set();
+  for (let suite = 0; suite < 8; suite += 1) {
+    await vider(); const paires = []; for (let i = 0; i < 40; i += 1) {
+      const geste = hasard(10); const r = ['plus', 'plus', 'plus', 'prompt', 'minus'][hasard(5)]; const k = hasard(paires.length || 1); F.avancerHeure(1000);
+      if (geste < 7 || !paires.length) { const o = { item: 'papa', meta: r === 'minus' ? { auto: true, erred: true, errors: 1, mode: 'simulateur' } : { auto: true, mode: 'simulateur' } }; paires.push([await aba.recordTrial('L.1', r, o), await aba.recordTrial('Z.1', r, o)]); } else if (geste < 9) { const [a, b] = paires[k]; paires[k] = [await aba.corrigerEssai(a, r), await aba.corrigerEssai(b, r)]; } else for (const t of paires.splice(k, 1)[0]) await aba.removeTrial(t);
+      await fini(); assert.deepEqual(niveaux.levelOf('L.1'), { ...niveaux.levelOf('Z.1'), debutJour: niveaux.levelOf('L.1').debutJour }, `suite ${suite}, geste ${i}`); vus.add(niveauDe('L.1').join());
+    }
+  }
+  assert.ok(vus.size > 20, `${vus.size} niveaux différents traversés`);
 });
 
 nav.leave();
