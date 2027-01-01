@@ -145,6 +145,7 @@ await essai('B', 'un « pas encore » en nommant une lettre montrée ne la retir
 await essai('B', 'un jour où l’adulte demande seulement de nommer, et où rien ne vient, n’efface pas les séances réussies à l’écran', async () => {
   const liste = [...deuxSeances(), ...LETTRES.slice(0, 9).map((x) => nomme(x, 0, 'minus'))]; assert.match(lire(liste).detail, /2\/3 séances réussies/);
   const ratee = [...deuxSeances(), ...LETTRES.slice(0, 9).map((x) => montre(x, 0, 'minus'))]; assert.match(lire(ratee).detail, /0\/3 séances réussies/, 'une séance ratée à l’écran compte comme avant');
+  const nommees = [...[2, 1].flatMap((j) => LETTRES.slice(0, 9).map((x) => nomme(x, j, 'plus'))), ...LETTRES.slice(0, 9).map((x) => nomme(x, 0, 'minus'))]; assert.match(lire(nommees).detail, /0\/3 séances réussies/, 'qui fait seulement nommer garde la règle d’avant : l’objectif n’est pas devenu plus facile');
 });
 await essai('B', 'mille histoires tirées au sort : jamais moins avancé qu’avant, jamais moins que l’écran seul ; qui fait seulement l’un des deux est compté comme avant', async () => {
   let graine = 61; const hasard = () => { graine = (graine * 1103515245 + 12345) % 2147483648; return graine / 2147483648; }; const un = (l) => l[Math.floor(hasard() * l.length)];
