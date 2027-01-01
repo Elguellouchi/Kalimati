@@ -1,0 +1,38 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ N-⁠nouskha l-⁠7tiyatiya jahiza (29 kilo, bidoun souwar wla aswat). Dghtou 3la « 7ifd l-⁠milf » l l-⁠i7tifad biha. Bla tsawer, bla aswat, bla fidyowat w bla l-⁠wer9a « 3liya ». Bach tkhelliwhom, 3llmou 3la l-⁠khana dyal t-⁠tsawer w l-⁠aswat. La toujad abadan fi l-⁠milf : tasjilat sout t-⁠tfel, dftar l-⁠7ayat, 7issass l-⁠9iyas, l-⁠vidyohat n-⁠namoudajiya, fidyo kelmat l-⁠osbou3 w l-⁠aswat l-⁠amazighiya. Teb9a fi hada l-⁠hatif. 📤 7ifd l-⁠milf Sdd » ; date « ✅ Akher nouskha: hadi youmayn. »
+photo 04-fabrique ; dépasse de 0 point(s)
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « ✅ N-⁠nouskha l-⁠7tiyatiya jahiza (29 kilo, bidoun souwar wla aswat). Dghtou 3la « 7ifd l-⁠milf » l l-⁠i7tifad biha. Bla tsawer, bla aswat, bla fidyowat w bla l-⁠wer9a « 3liya ». Bach tkhelliwhom, 3llmou 3la l-⁠khana dyal t-⁠tsawer w l-⁠aswat. La toujad abadan fi l-⁠milf : tasjilat sout t-⁠tfel, dftar l-⁠7ayat, 7issass l-⁠9iyas, l-⁠vidyohat n-⁠namoudajiya, fidyo kelmat l-⁠osbou3 w l-⁠aswat l-⁠amazighiya. Teb9a fi hada l-⁠hatif. 📤 7ifd l-⁠milf Sdd » ; date « ✅ Akher nouskha: hadi youmayn. »
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+boutons de la boîte : 
+fini : bouton à toucher sous les yeux = false ; panneau « ✅ Tamma irsal n-⁠nouskha l-⁠7tiyatiya. 7fdou hada l-⁠milf fi makan amin (l-⁠milaffat aw Drive aw l-⁠barid l-⁠ilektroni). T-⁠tsawer w l-⁠aswat ma kayninch fih. » ; date « ✅ Akher nouskha: l-⁠youm. T-⁠tsawer w l-⁠aswat: hadi youmayn. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798842242166,"medias":false,"mediasAt":1798669427750}
+photo 31-chiffree-feuille-fermee ; dépasse de 0 point(s)
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ N-⁠nouskha l-⁠7tiyatiya jahiza (29 kilo, bidoun souwar wla aswat). Dghtou 3la « 7ifd l-⁠milf » l l-⁠i7tifad biha. Bla tsawer, bla aswat, bla fidyowat w bla l-⁠wer9a « 3liya ». Bach tkhelliwhom, 3llmou 3la l-⁠khana dyal t-⁠tsawer w l-⁠aswat. La toujad abadan fi l-⁠milf : tasjilat sout t-⁠tfel, dftar l-⁠7ayat, 7issass l-⁠9iyas, l-⁠vidyohat n-⁠namoudajiya, fidyo kelmat l-⁠osbou3 w l-⁠aswat l-⁠amazighiya. Teb9a fi hada l-⁠hatif. 📤 7ifd l-⁠milf Sdd » ; date « ✅ Akher nouskha: hadi youmayn. »
+photo 41-sans-photo ; dépasse de 0 point(s)
+chiffrée, feuille fermée : bouton à toucher sous les yeux = absent
+chiffrée, feuille fermée : boîte « 🔐 Nouskha 7tiyatiya mochaffara N-⁠nouskha l-⁠7tiyatiya mochaffara b mifta7 hada l-⁠hatif. I7tafidou b l-⁠mifta7 : bih tafta7 n-⁠nouskha l-⁠7tiyatiya 3la jihaz akher. 🔐 Tasdir n-⁠nouskha l-⁠7tiyatiya l-⁠mochaffara 🔓 Istirja3 nouskha 7tiyatiya mochaffara 🪄 Mossa3id l-⁠i3dad Mifta7 hada l-⁠hatif : KALI-AES-HC8Z-QVV8-YFZ9 💡 Irsal ra2yikoum 7awla n-⁠nouskha t-⁠tajribiya aw l-⁠iblagh 3an khalal » ; fenêtres ["🔐 Mifta7 t-tachfir l 7imaya hadihi n-nouskha l-7tiyatiya 3la l-7assoub / l-internet : (i7tafidou b hada l-mifta7 l tatamakkanou mn istirja3 l-milf 3la jihaz ak"] ; date ✅ Akher nouskha: hadi youmayn.
+revenue : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Akher nouskha: hadi youmayn. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+photo 42-detail-ouvert ; dépasse de 0 point(s)
+deux jours après : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Akher nouskha: hadi 9 iyyam. »
+photo 61-deux-jours-apres ; dépasse de 0 point(s)
+photo 71-sans-les-photos ; dépasse de 0 point(s)
+sans les photos, fini : bouton à toucher sous les yeux = true ; panneau « ✅ N-⁠nouskha wajda. Khelliw 7tta nouskha f blassa khra, machi ghir f had t-⁠tilifoun. T-⁠tsawer w l-⁠aswat ma kayninch fih. » ; date « ✅ Akher nouskha: l-⁠youm. T-⁠tsawer w l-⁠aswat: hadi youmayn. »
+photo 72-sans-les-photos-fini ; dépasse de 0 point(s)
+jamais gardée : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Akher nouskha: hadi youmayn. »
+photo 63-jamais-gardee ; dépasse de 0 point(s)
+deux jours après, fini : bouton à toucher sous les yeux = false ; panneau «  » ; date « ✅ Akher nouskha: hadi 9 iyyam. »
+photo 62-deux-jours-apres-fini ; dépasse de 0 point(s)
+chiffrée, téléchargée : « Je l’ai trouvé » sous les yeux = false
+photo 81-chiffree-telechargee ; dépasse de 0 point(s)
+question par-dessus, première réponse : bouton à toucher sous les yeux = false ; panneau « ✅ N-⁠nouskha l-⁠7tiyatiya jahiza (29 kilo, bidoun souwar wla aswat). Dghtou 3la « 7ifd l-⁠milf » l l-⁠i7tifad biha. Bla tsawer, bla aswat, bla fidyowat w bla l-⁠wer9a « 3liya ». Bach tkhelliwhom, 3llmou 3la l-⁠khana dyal t-⁠tsawer w l-⁠aswat. La toujad abadan fi l-⁠milf : tasjilat sout t-⁠tfel, dftar l-⁠7ayat, 7issass l-⁠9iyas, l-⁠vidyohat n-⁠namoudajiya, fidyo kelmat l-⁠osbou3 w l-⁠aswat l-⁠amazighiya. Teb9a fi hada l-⁠hatif. 📤 7ifd l-⁠milf Sdd » ; date « ✅ Akher nouskha: hadi youmayn. »
+question par-dessus, seconde réponse : bouton à toucher sous les yeux = false ; panneau « ✅ N-⁠nouskha l-⁠7tiyatiya jahiza (29 kilo, bidoun souwar wla aswat). Dghtou 3la « 7ifd l-⁠milf » l l-⁠i7tifad biha. Bla tsawer, bla aswat, bla fidyowat w bla l-⁠wer9a « 3liya ». Bach tkhelliwhom, 3llmou 3la l-⁠khana dyal t-⁠tsawer w l-⁠aswat. La toujad abadan fi l-⁠milf : tasjilat sout t-⁠tfel, dftar l-⁠7ayat, 7issass l-⁠9iyas, l-⁠vidyohat n-⁠namoudajiya, fidyo kelmat l-⁠osbou3 w l-⁠aswat l-⁠amazighiya. Teb9a fi hada l-⁠hatif. 📤 7ifd l-⁠milf Sdd » ; date « ✅ Akher nouskha: hadi youmayn. »
+photo 51-vingt-jours ; dépasse de 0 point(s)
+chiffrée quittée : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Akher nouskha: hadi youmayn. »
+question par-dessus, revenir : bouton à toucher sous les yeux = absent ; panneau « ✅ N-⁠nouskha l-⁠7tiyatiya jahiza (29 kilo, bidoun souwar wla aswat). Dghtou 3la « 7ifd l-⁠milf » l l-⁠i7tifad biha. Bla tsawer, bla aswat, bla fidyowat w bla l-⁠wer9a « 3liya ». Bach tkhelliwhom, 3llmou 3la l-⁠khana dyal t-⁠tsawer w l-⁠aswat. La toujad abadan fi l-⁠milf : tasjilat sout t-⁠tfel, dftar l-⁠7ayat, 7issass l-⁠9iyas, l-⁠vidyohat n-⁠namoudajiya, fidyo kelmat l-⁠osbou3 w l-⁠aswat l-⁠amazighiya. Teb9a fi hada l-⁠hatif. 📤 7ifd l-⁠milf Sdd » ; date « ✅ Akher nouskha: hadi youmayn. »
+photo 82-chiffree-dans-les-reglages ; dépasse de 0 point(s)
+photo 91-question-par-dessus ; dépasse de 0 point(s)

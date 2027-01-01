@@ -1,0 +1,23 @@
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-emotions-content.mp3?h=d3616b93 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-emotions-triste.mp3?h=6b8c5036 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-emotions-en-colere.mp3?h=eed8c6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-emotions-peur.mp3?h=2860a56e due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-emotions-fatigue.mp3?h=cb45193c due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-emotions-fier.mp3?h=55b33058 due to access control checks.
+boutons de la boîte : 🔐 Exporter la sauvegarde chiffrée | 🪄 Assistant de configuration | 📨 Envoyer mon retour Bêta
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 31-chiffree-feuille-fermee ; dépasse de 0 point(s)
+photo 04-fabrique ; dépasse de 0 point(s)
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail). Les photos et les voix ne sont pas dedans. » ; date « ✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798841750889,"medias":false,"mediasAt":1798668935212}
+chiffrée, feuille fermée : bouton à toucher sous les yeux = absent
+chiffrée, feuille fermée : boîte « 🔐 Sauvegarde chiffrée La sauvegarde est chiffrée avec la clé de ce téléphone. Gardez la clé : elle sert à ouvrir la sauvegarde sur un autre appareil. 🔐 Exporter la sauvegarde chiffrée 🔓 Restaurer une sauvegarde chiffrée 🪄 Assistant de configuration Clé de ce téléphone : KALI-AES-99H7-R6TE-37EK 💡 Envoyer un retour Bêta ou signaler un bug » ; fenêtres ["🔐 Clé de chiffrement AES-256 pour protéger cette sauvegarde PC / Cloud :\n(Conservez cette clé pour pouvoir restaurer le fichier sur un autre appareil)"] ; date ✅ Dernière sauvegarde : il y a 2 jours.
+revenue : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)

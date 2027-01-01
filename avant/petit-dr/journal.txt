@@ -1,0 +1,38 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. بلا تصاور، بلا أصوات، بلا فيديوات وبلا الورقة « عليا ». باش تخليوهم، علّمو على الخانة ديال التصاور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف سد » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 04-fabrique ; dépasse de 0 point(s)
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. بلا تصاور، بلا أصوات، بلا فيديوات وبلا الورقة « عليا ». باش تخليوهم، علّمو على الخانة ديال التصاور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف سد » ; date « ✅ آخر نسخة: هادي يوماين. »
+boutons de la boîte : 
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = false ; panneau « ✅ تم إرسال النسخة الاحتياطية. احفظوا هذا الملف في مكان آمن (الملفات أو درايف أو البريد الإلكتروني). التصاور والأصوات ما كاينينش فيه. » ; date « ✅ آخر نسخة: اليوم. التصاور والأصوات: هادي يوماين. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798842172650,"medias":false,"mediasAt":1798669358127}
+photo 31-chiffree-feuille-fermee ; dépasse de 0 point(s)
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. بلا تصاور، بلا أصوات، بلا فيديوات وبلا الورقة « عليا ». باش تخليوهم، علّمو على الخانة ديال التصاور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف سد » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 41-sans-photo ; dépasse de 0 point(s)
+chiffrée, feuille fermée : bouton à toucher sous les yeux = absent
+chiffrée, feuille fermée : boîte « 🔐 نسخة احتياطية مشفرة النسخة الاحتياطية مشفرة بمفتاح هذا الهاتف. احتفظوا بالمفتاح: به تُفتح النسخة الاحتياطية على جهاز آخر. 🔐 تصدير النسخة الاحتياطية المشفرة 🔓 استرجاع نسخة احتياطية مشفرة 🪄 مساعد الإعداد مفتاح هذا الهاتف: KALI-AES-QDEH-9C3M-U6UM 💡 إرسال رأيكم حول النسخة التجريبية أو الإبلاغ عن خلل » ; fenêtres ["🔐 مفتاح التشفير لحماية هذه النسخة الاحتياطية على الحاسوب / الإنترنت: (احتفظوا بهذا المفتاح لتتمكنوا من استرجاع الملف على جهاز آخر)"] ; date ✅ آخر نسخة: هادي يوماين.
+revenue : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+photo 42-detail-ouvert ; dépasse de 0 point(s)
+deux jours après : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة: هادي 9 أيام. »
+photo 61-deux-jours-apres ; dépasse de 0 point(s)
+photo 71-sans-les-photos ; dépasse de 0 point(s)
+jamais gardée : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 63-jamais-gardee ; dépasse de 0 point(s)
+sans les photos, fini : bouton à toucher sous les yeux = true ; panneau « ✅ النسخة واجدة. خليو حتى نسخة فبلاصة أخرى، ماشي غير فهاد التيليفون. التصاور والأصوات ما كاينينش فيه. » ; date « ✅ آخر نسخة: اليوم. التصاور والأصوات: هادي يوماين. »
+photo 72-sans-les-photos-fini ; dépasse de 0 point(s)
+deux jours après, fini : bouton à toucher sous les yeux = false ; panneau «  » ; date « ✅ آخر نسخة: هادي 9 أيام. »
+photo 62-deux-jours-apres-fini ; dépasse de 0 point(s)
+chiffrée, téléchargée : « Je l’ai trouvé » sous les yeux = false
+photo 81-chiffree-telechargee ; dépasse de 0 point(s)
+question par-dessus, première réponse : bouton à toucher sous les yeux = false ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. بلا تصاور، بلا أصوات، بلا فيديوات وبلا الورقة « عليا ». باش تخليوهم، علّمو على الخانة ديال التصاور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف سد » ; date « ✅ آخر نسخة: هادي يوماين. »
+question par-dessus, seconde réponse : bouton à toucher sous les yeux = false ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. بلا تصاور، بلا أصوات، بلا فيديوات وبلا الورقة « عليا ». باش تخليوهم، علّمو على الخانة ديال التصاور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف سد » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 51-vingt-jours ; dépasse de 0 point(s)
+chiffrée quittée : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 82-chiffree-dans-les-reglages ; dépasse de 0 point(s)
+question par-dessus, revenir : bouton à toucher sous les yeux = absent ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. بلا تصاور، بلا أصوات، بلا فيديوات وبلا الورقة « عليا ». باش تخليوهم، علّمو على الخانة ديال التصاور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف سد » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 91-question-par-dessus ; dépasse de 0 point(s)
