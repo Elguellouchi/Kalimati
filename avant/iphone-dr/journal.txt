@@ -1,0 +1,17 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. بلا تصاور، بلا أصوات، بلا فيديوات وبلا الورقة « عليا ». باش تخليوهم، علّمو على الخانة ديال التصاور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف سد » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 04-fabrique ; dépasse de 0 point(s)
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. بلا تصاور، بلا أصوات، بلا فيديوات وبلا الورقة « عليا ». باش تخليوهم، علّمو على الخانة ديال التصاور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف سد » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+boutons de la boîte : 
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ تم إرسال النسخة الاحتياطية. احفظوا هذا الملف في مكان آمن (الملفات أو درايف أو البريد الإلكتروني). التصاور والأصوات ما كاينينش فيه. » ; date « ✅ آخر نسخة: اليوم. التصاور والأصوات: هادي يوماين. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798845798064,"medias":false,"mediasAt":1798672984309}
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+photo 31-chiffree-feuille-fermee ; dépasse de 0 point(s)
+revenue : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة: هادي يوماين. »
+chiffrée, feuille fermée : bouton à toucher sous les yeux = absent
+chiffrée, feuille fermée : boîte « 🔐 نسخة احتياطية مشفرة النسخة الاحتياطية مشفرة بمفتاح هذا الهاتف. احتفظوا بالمفتاح: به تُفتح النسخة الاحتياطية على جهاز آخر. 🔐 تصدير النسخة الاحتياطية المشفرة 🔓 استرجاع نسخة احتياطية مشفرة 🪄 مساعد الإعداد مفتاح هذا الهاتف: KALI-AES-2ZT8-NDXL-5RDM 💡 إرسال رأيكم حول النسخة التجريبية أو الإبلاغ عن خلل » ; fenêtres ["🔐 مفتاح التشفير لحماية هذه النسخة الاحتياطية على الحاسوب / الإنترنت: (احتفظوا بهذا المفتاح لتتمكنوا من استرجاع الملف على جهاز آخر)"] ; date ✅ آخر نسخة: هادي يوماين.
+photo 12-revenue-reglages ; dépasse de 0 point(s)
