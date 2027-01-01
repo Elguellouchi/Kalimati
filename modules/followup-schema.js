@@ -223,7 +223,7 @@ export function summaryOf(card, today = todayKey()) {
   const progress = card.goals.filter((g) => g.status === 'progress').length;
   const lastDay = card.totals.lastDay || [...card.days].reverse().find((d) => d.trials)?.day || card.day;
   return {
-    hasData: card.totals.scored > 0 || card.days.length > 0,
+    hasData: card.totals.scored > 0 || card.days.length > 0 || card.goals.some((g) => g.count > 0), // F.3 seul : aucun taux, mais la fiche est là
     autonomy: card.autonomy,
     trials: card.totals.scored,
     goalsDone: done,

@@ -508,6 +508,23 @@ await essai('D', 'à l’écran, F.3 se lit sans aucun « % » ni barre : Progr�
   } finally { document.body.className = ''; state.parent = false; }
 });
 
+// Un vrai dossier dans le vrai cabinet, avec les fiches données. Rend l'écran ; `onglet` ouvre les onglets un par un jusqu'à trouver.
+const cabinet = async (fiches) => {
+  const { cabinetScreen } = await M('modules/cabinet.js'); const { ouvrirEspace } = await M('modules/cabinet-espaces.js'); nav.leave(); state.parent = true; document.body.className = 'parent'; await db.putFollowup({ code: fiches[0].code, label: 'Lune', createdDay: fiches[0].day, updatedAt: Date.now(), snapshots: fiches });
+  ouvrirEspace('psy'); const cab = cabinetScreen({ parent: true, onClose() {} }); vue.replaceChildren(cab); await voir(() => cab.querySelector('.cab-patient'), 'le dossier est là'); return cab;
+};
+await essai('D', 'une famille qui ne joue qu’à F.3 : chez le professionnel la fiche est là, pas « En attente » ; Progrès n’écrit pas « Aucun essai noté » à côté de ses échanges, et n’en compte aucun comme essai', async () => {
+  const { buildFollowupCard } = await M('modules/followup.js'); const { dashboardScreen } = await M('modules/dashboard.js'); const RIEN = /Aucun essai noté sur|Pas encore d’essai noté|dès le premier essai/;
+  const progres = async () => { nav.leave(); state.parent = true; document.body.className = 'parent'; vue.replaceChildren(dashboardScreen(nav)); await voir(() => vue.querySelector('.dash-row'), 'Progrès s’ouvre'); await fini(); return vue; }; const kpi = (re) => vue.querySelectorAll('.kpi').find((k) => re.test(k.textContent)).querySelector('strong').textContent;
+  try {
+    await garder(Array.from({ length: 30 }, (_, i) => [unSon, silence, ancienSilence][i % 3]({ ts: Date.now() - (i % 6) * JOUR - 60000 })));
+    const cab = await cabinet([await buildFollowupCard()]); const carte = cab.querySelector('.cab-patient').textContent; assert.doesNotMatch(carte, /En attente|À revoir/, carte); assert.match(carte, /À jour/); assert.match(cab.textContent, /À revoir · 0/);
+    await progres(); assert.match(vue.textContent, /Meilleure suite/); assert.doesNotMatch(vue.textContent, RIEN); assert.equal(kpi(/essais aujourd’hui/), '0', 'un son de F.3 n’est pas un essai noté, aujourd’hui non plus');
+    // Rien du tout, ou seulement des échanges vieux de deux semaines : la phrase est vraie, elle reste. Une fiche vide est bien « En attente ».
+    for (const notes of [[], [unSon({ ts: Date.now() - 14 * JOUR })]]) { await vider(); await garder(notes); await progres(); assert.match(vue.textContent, /Aucun essai noté sur les 7 derniers jours/); if (!notes.length) { const vide = await cabinet([await buildFollowupCard()]); assert.match(vide.querySelector('.cab-patient').textContent, /À revoir/); assert.match(vide.textContent, /En attente de fiche/); } }
+  } finally { document.body.className = ''; state.parent = false; }
+});
+
 await essai('D', 'la phrase de l’adulte est vraie, et existe en français, en arabe et en darija dans les deux écritures', async () => {
   const L = Array.from({ length: 3 }, () => [silence(), unSon(), silence()]).flat(); const { detail } = juger(L); assert.equal(detail, 'Meilleure suite : 3/9 échanges avec un son (but 5/10)');
   assert.equal(juger([...Array.from({ length: 30 }, () => silence()), ...L]).detail, 'Meilleure suite : 3/10 échanges avec un son (but 5/10)');

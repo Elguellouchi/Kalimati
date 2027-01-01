@@ -21,7 +21,7 @@ import { SECTIONS, GOALS, goalsOf, sortedGoals } from './goals.js';
 import { formatNumber, formatTime, formatDate, localeFor } from './intl-format.js';
 import { calculateUtteranceStats } from './utterance-stats.js';
 import { reinforcerStats, accidentStats, accidentSentence } from './progress.js';
-import { dansUnTaux, faitMonter } from './essais-comptes.js';
+import { aUnTaux, dansUnTaux, faitMonter } from './essais-comptes.js';
 import { evaluateAll, statusChip, statusText } from './spaces.js';
 import { matrixTable } from './ex-social.js';
 import { levelOf } from './levels.js';
@@ -155,6 +155,8 @@ function weeklyTrendChart(all) {
   const byDay = jours.map((d) => ({ ...d, label: d.day.slice(8) + '/' + d.day.slice(5, 7) }));
   const echelle = Math.max(5, maxTotal); // hauteur du dessin ; le nombre écrit au-dessus est le vrai maximum (A16-36)
   const hasData = byDay.some((x) => x.total > 0);
+  // 31/12/2026 (F.3) : ses échanges n'ont pas de courbe. S'il n'y a qu'eux cette semaine, « Aucun essai noté » se lirait à côté de « 30 essais » : rien ici.
+  if (!hasData && all.some((t) => t && !aUnTaux(t.goalId) && byDay.some((x) => x.day === t.day))) return null;
   const w = 520; const hgt = 170; const padL = 32; const padB = 28; const padT = 18;
   const chartH = hgt - padB - padT;
   const colW = (w - padL - 16) / 7;
