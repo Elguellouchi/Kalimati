@@ -1,0 +1,110 @@
+photo 01-je-fais-seul
+photo 02-V1-debut
+V.1, toucher 1, largeur de l'assiette : [[16,206.8],[73,206.8],[121,206.8],[169,206.8],[217,206.8],[265,206.8],[314,206.8],[362,206.8],[410,206.8],[458,206.8],[507,206.8],[555,206.8],[603,206.8]]
+V.1, toucher 2, largeur de l'assiette : [[13,206.8],[94,206.8],[142,206.8],[193,206.8],[242,206.8],[290,206.8],[341,206.8],[387,206.8],[435,206.8],[485,206.8],[532,206.8],[581,206.8]]
+V.1, toucher 3, largeur de l'assiette : [[11,206.8],[77,206.8],[124,206.8],[172,206.8],[221,206.8],[269,206.8],[318,206.8],[368,206.8],[417,206.8],[465,206.8],[513,206.8],[562,206.8],[610,206.8]]
+film 03-V1-film : 37, 53, 57, 50, 53, 74 ms par image
+photo 04-V1-apres-quatre
+photo 05-V1-apres-cinq
+photo 06-V2-debut
+V.1, moins d'animations : [[15,206.8],[79,206.8],[127,206.8],[175,206.8],[223,206.8],[271,206.8],[320,206.8],[368,206.8],[416,206.8],[465,206.8],[513,206.8],[561,206.8],[609,206.8]]
+film 14-V1-calme-film : 35, 52, 38, 41, 40, 43 ms par image
+photo 07-V2-trois
+film 15-V1-calme-noir-et-blanc-film : 54, 38, 49, 38, 52, 39 ms par image
+film 16-V1-calme-doux-nuit-film : 43, 47, 42, 44, 49, 50 ms par image
+photo 08-V2-vide
+C.1 : 50 consignes ; 1. نصفقو بيدينا | 2. نقيسو راسنا | 3. عطيني القلم | 4. نجلسو | 5. نوقفو | 6. أجي هنا | 7. نحلو الباب | 8. نجمعو اللعبة | 9. نوريو نيفنا | 10. نسلمو بيدينا | 11. نهزو يدينا الفوق | 12. نقيسو رجلينا | 13. ندقو على الطابلة | 14. نسدو عينينا | 15. نحلو فمنا | 16. نوريو يدينا | 17. نقيسو كرشنا | 18. ننقزو | 19. دور | 20. نجلسو فالأرض | 21. عطيني الكورة | 22. عطيني الكتاب | 23. ناخدو الكاس | 24. نسدو الباب | 25. نشعلو الضو | 26. نطفيو الضو | 27. نلبسو المانطو | 28. نحيدو الصباط | 29. نجمعو القلم | 30. نرميو فالزبل | 31. نجيبو الشكارة | 32. نشدو يد فيد | 33. عطيني بوسة | 34. عطيني تعنيقة | 35. نقولو بسلامة | 36. نوريو عينينا | 37. نوريو فمنا | 38. نقيسو ودنينا | 39. نربعو يدينا | 40. نهزو رجل وحدة | 41. ندقو برجلينا | 42. نحكو يدينا | 43. ننفخو | 44. هس، الإصبع على الفم | 45. نشيرو للسرجم | 46. نحطو يدنا على راسنا | 47. نعس | 48. نحبسو | 49. نمشيو بشوية | 50. أجي نجلسو بجوج
+photo 09-V2-vide-trois-secondes-apres
+photo 20-C1
+photo 21-C1-consigne
+photo 11-V3-debut
+photo 12-V3-deux-gorgees
+photo 13-V3-vide
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks.
+D.1 : 1🙅📷عقد الذراعين | 2😘📷إرسال قبلة | 3📷التحية باليدين
+photo 22-D1
+photo 23-C3
+C.3, listes : 
+C.3, texte : 📱 ف الشاشة🧍 ف الحقيقةنوريو التصويرة فالأول «تفاح»، من بعد «كتاب»🔊🍎📷📘📷🪑📷🚗📷
+photo 30-X4-debut
+photo 40-L1-deux-secondes
+photo 31-X4-dixieme
+X.4, au dixième : 🌟 انتهى المستوى 1! ننتقل إلى المستوى 11
+photo 32-X1
+photo 33-X3
+photo 41-L1-silence
+photo 50-je-parle-enfant
+photo 51-je-fais-seul-enfant
+photo 42-L1-repond-tard
+L.1, après une réponse tardive : من يقول السلام؟ أخي أو أختي بابا ماما الطبيبة الأستاذة صديق من القسم ▶ إلقاء السلام أخي أو أختي يقول: « السلام طفلي! » 👋 السلام عليكم لا يوجد جواب هذه المرة. نحاول من جديد؟ في الحياة اليومية (شخص يلقي السلام)
+Progrès, F.3 : F.3
+إصدار صوت أثناء تبادل PECS
+0/10 في آخر 10 محاولات (الهدف 5/10) · 20 محاولة · 🌟 المستوى 1
+تلقائي 20
+🔄 خدامين عليه 0 %
+photo 52-progres-F.3
+Progrès, V.1 : V.1
+أكل وجبة كاملة بالملعقة
+6/6 ناجحة (الهدف 8/10) · 1/8 أيام مختلفة · 6 محاولة · 🌟 المستوى 1
+🔄 خدامين عليه 13 %
+photo 52-progres-V.1
+Progrès par objectif, F.3 : الهدف F.3 19/12 20/12 21/12 22/12 23/12 24/12 25/12 26/12 27/12 28/12 29/12 30/12 31/12 01/01 نوع المساعدة S46 S47 S48 S49 S50 S51 S52 S53 بلا مساعدة مساعدة شفهية مساعدة بالإشارة مساعدة جزئية مساعدة جسدية مساعدة التطبيق الانتقال من المساعدة الجسدية للمساعدة الشفهية تقدم، حتى إلا ما كانش النجاح بلا مساعدة. أقل من نصف المحاولات نجحت بمفرده: ابقوا في نفس المستوى وساعدوا أبكر.
+photo 53-courbe-F3
+fiches réflexes sur cette page : 0
+écran ABC : true ; boîte : 1
+fiches : 🔀 انفعال شديد عند التغيير / الانتقال | 🔊 إزعاج حسي كبير (ضجيج، زحام، ضوء) | 💅 رفض العناية بالجسم (الأظافر، الدوش، الأسنان) | ⏳ قلة الصبر / انفعال أثناء الانتظار | 🛡️ إيذاء النفس أو التعرض للخطر
+photo 60-fiches-reflexes
+photo 43-L1-adulte-silence
+photo 61-fiches-phrase
+photo 44-L1-adulte-repond-tard
+photo 80-douche-haut
+douche, l'aide : 🚿 ندوش 10 خطوات كاملة من خلع الملابس إلى التجفيف 💡 نصيحة للراحة الحسية: جربوا حرارة الماء على اليد قبل الدخول، ضوء خفيف، قفاز ناعم ومنشفة دافئة. 📷 وضع الوالدين: اضغطوا على 📷 الصغيرة بجانب أي خطوة في «في الواقع» لوضع صورتكم الحقيقية.
+douche, étape 1 : hyg:douche:preparer 📷
+douche, étape 2 : hyg:douche:deshabiller 📷
+douche, étape 3 : hyg:douche:temperature 📷
+douche, étape 4 : hyg:douche:mouiller 📷
+douche, étape 5 : hyg:douche:savon 📷
+douche, étape 6 : hyg:douche:haut_corps 📷
+douche, étape 7 : hyg:douche:bas_corps 📷
+douche, étape 8 : hyg:douche:rincer_corps 📷
+douche, étape 9 : hyg:douche:fermer_eau 📷
+douche, étape 10 : hyg:douche:secher 📷
+photo 81-douche-etape
+photo 85-toilettes-etape
+toilettes, cinquième étape : toilet:chasse 📷
+photo 82-douche-photo-deja-mise
+photo 86-toilettes-chasse
+83-douche-fenetre, la fenêtre : 📷 صورة : تبليل جسمي كله تحت الدوش 📸 التقاط صورة الآن 🤳 صورة الوجه (الكاميرا الأمامية) 🖼️ اختيار صورة من معرض الصور 🎨 البحث عن صورة في ARASAAC ↺ الرجوع إلى الصورة الأصلية سد ; choisir un fichier : 3
+photo 83-douche-fenetre
+tee-shirt : obj:prendre-le-tee-shirt 📷,obj:passer-la-tete 📷,obj:passer-un-bras 📷,obj:passer-l-autre-bras 📷,obj:tirer-en-bas 📷
+photo 87-tee-shirt
+photo enlevée : hyg:douche:mouiller 📷
+photo 84-douche-photo-enlevee
+X.4, adulte : obj:sans-aide-sans-rappel 📷
+photo 94-toilettes-seul-adulte
+F.1, cartes : 🛁 حمام,🤗 تعنيقة,🤫 نتهدّن,👕 نبدل,😴 ننعس,🚽 طواليط,🥤 كوكا,💧 الما,🧃 عصير,🍼 حليب,🛝 طياشة,⚽ كورة,📺 رُسوم,🎵 موسيقى,🪆 مونيكا,📱 طابليط,🤸 ترامبولين,🌳 برا,🏫 المدرسة,🏠 دار,🎠 جردة,🚗 طوموبيل,🥚 بيضة,🍌 بنان,🍪 بيسكوي,🥔 شيبس,🧀 فرماج,🍰 گاطو,🍔 ماكدو,🍞 خبز,🥞 بانكيك,🍎 تفاح,🍚 روز,🥛 دانون
+F.1 : card:c-besoins-bain 📷
+photo 95-carte-bain-adulte
+soir : step:s-devoirs 📷,step:s-jouer 📷,step:s-douche 📷,step:s-diner 📷,step:s-dents 📷,step:s-priere 📷,step:s-histoire 📷,step:s-coucher 📷
+photo 88-journee-soir
+petites étapes : obj:preparer-ma-serviette-et-mes-habits-propres 📷,obj:enlever-mes-vetements-sales 📷,obj:verifier-que-l-eau-est-tiede-avec-la-main 📷,obj:mouiller-tout-mon-corps 📷,obj:mettre-le-savon-sur-le-gant 📷,obj:laver-le-cou-les-bras-et-le-ventre 📷,obj:laver-les-jambes-et-les-pieds 📷,obj:rincer-toute-la-mousse 📷,obj:fermer-le-robinet 📷,obj:bien-me-secher-avec-ma-serviette 📷
+photo 89-journee-petites-etapes
+bouton de l'éditeur : ✏️ نبدلو الروتين كامل
+éditeur, « Prendre le bain » : step:s-devoirs 📷
+photo 90-editeur
+photo 91-nos-photos
+92-nos-photos-fenetre, la fenêtre : 📷 صورة : جلس فالطواليط 📸 التقاط صورة الآن 🤳 صورة الوجه (الكاميرا الأمامية) 🖼️ اختيار صورة من معرض الصور 🎨 البحث عن صورة في ARASAAC سد ; choisir un fichier : 3
+photo 92-nos-photos-fenetre
+« 🤕 », raisons cochées : 📚 تعليمة / مهمة صعبة,🤕 ضرب النفس (الرأس / الجسم),🛑 إيقاف المهمة / تخفيفها,E · تجنب / هروب
+la phrase : السبب المحتمل (مقترح تلقائيا حسب ما قبل السلوك وما بعده، ويمكن تغييره):
+photo 93-carnet

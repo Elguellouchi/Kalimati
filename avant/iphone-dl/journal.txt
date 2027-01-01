@@ -1,0 +1,27 @@
+photo 30-X4-debut
+photo 31-X4-dixieme
+X.4, au dixième : 🌟 Intaha l-⁠mostawa 1 ! Nanta9il ila l-⁠mostawa 11
+photo 32-X1
+écran ABC : true ; boîte : 1
+fiches : 🔀 Infi3al chadid 3end t-⁠taghyir / l-⁠inti9al | 🔊 Iz3aj 7issi kbir (dajij, zi7am, daw2) | 💅 Rafd l-⁠3inaya b l-⁠jism (l-⁠adafir, d-⁠douche, l-⁠asnan) | ⏳ 9ellat s-⁠sabr / infi3al atna2 l-⁠intidar | 🛡️ Ida2 n-⁠nefs aw t-⁠to3rad l l-⁠khatar
+photo 60-fiches-reflexes
+photo 33-X3
+photo 61-fiches-phrase
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-papa.mp3?h=5e0f2a53 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-maman.mp3?h=c56cf4d7 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-maitresse.mp3?h=6328b807 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-mamie.mp3?h=25b4e100 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-papi.mp3?h=85a9c7c9 due to access control checks.
+soir : step:s-devoirs 📷,step:s-jouer 📷,step:s-douche 📷,step:s-diner 📷,step:s-dents 📷,step:s-priere 📷,step:s-histoire 📷,step:s-coucher 📷
+photo 88-journee-soir
+petites étapes : obj:preparer-ma-serviette-et-mes-habits-propres 📷,obj:enlever-mes-vetements-sales 📷,obj:verifier-que-l-eau-est-tiede-avec-la-main 📷,obj:mouiller-tout-mon-corps 📷,obj:mettre-le-savon-sur-le-gant 📷,obj:laver-le-cou-les-bras-et-le-ventre 📷,obj:laver-les-jambes-et-les-pieds 📷,obj:rincer-toute-la-mousse 📷,obj:fermer-le-robinet 📷,obj:bien-me-secher-avec-ma-serviette 📷
+photo 91-nos-photos
+photo 89-journee-petites-etapes
+bouton de l'éditeur : ✏️ Nbeddlou routine kamla
+92-nos-photos-fenetre, la fenêtre : 📷 Soura : jalassa f t-⁠twalit 📸 T-⁠t9att sourat l-⁠an 🤳 Sourat l-⁠wjeh (l-⁠caméra l-⁠amamiya) 🖼️ Ikhtiyar soura mn ma3rid s-⁠souwar 🎨 L-⁠ba7t 3an soura fi ARASAAC Sdd ; choisir un fichier : 3
+photo 92-nos-photos-fenetre
+éditeur, « Prendre le bain » : step:s-devoirs 📷
+photo 90-editeur
+« 🤕 », raisons cochées : 📚 Ta3lima / mohimma s3iba,🤕 Drb n-⁠nefs (r-⁠ra2s / l-⁠jism),🛑 I9af l-⁠mohimma / takhfifha,E · tajannob / horoub
+la phrase : S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) :
+photo 93-carnet
