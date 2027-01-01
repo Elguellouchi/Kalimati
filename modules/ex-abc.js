@@ -11,7 +11,7 @@ import * as db from '../db.js';
 import { h, btn, uid, dayKey, addDays, mettreEnVue, percent, svgNode } from './util.js';
 import { iconLabel } from './ui-icons.js';
 import { INTERVENANTS, ENVIRONMENTS, profile } from './aba.js';
-import { deuxTouchers } from './deux-touchers.js';
+import { deuxTouchers, TROP_VITE_MS } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 export const SETTING_EVENTS = [
@@ -357,12 +357,18 @@ export function abcScreen(nav) {
     }
     renderFnChips();
   };
-  // Toucher la raison déjà choisie (ou celle d'une ancienne observation) la vide. Une raison seulement proposée, touchée, devient un choix.
+  // La raison touchée est celle de l'adulte : rien ne la remplace. Sous « 🤕 » seulement, la toucher encore l'enlève ; un double toucher
+  // nerveux ne compte pas. La raison écrite sous « 🤕 » dans une ancienne observation, une fois enlevée, ne revient pas.
+  let touchee = { id: '', a: 0 };
   const choisirRaison = (id) => {
-    const choisie = state.fn === id && (state.fnManual || Boolean(state.origine));
-    if (choisie) { state.fnManual = false; state.origine = null; updateSuggestedFn(); return; }
-    state.fn = id;
-    state.fnManual = true;
+    const avant = touchee;
+    touchee = { id, a: performance.now() };
+    const sansRaison = SANS_RAISON_PROPOSEE.has(state.behavior);
+    if (sansRaison && avant.id === id && touchee.a - avant.a < TROP_VITE_MS) return;
+    const enlever = sansRaison && state.fn === id;
+    state.fn = enlever ? null : id;
+    state.fnManual = !enlever;
+    if (enlever && state.origine?.behavior === state.behavior) state.origine = null;
     renderFnChips();
   };
   const choisirComportement = (v) => {
