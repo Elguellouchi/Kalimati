@@ -442,7 +442,7 @@ await essai('D', 'une famille qui avait atteint F.3 le garde, avec sa date, sans
 await essai('D', 'la date de F.3 est le vrai premier jour, d’où que vienne la famille, même si l’enfant s’est tu hier ; écrite, elle ne change plus', async () => {
   const { evaluateAll } = await M('modules/spaces.js'); const { ATTEINTS_KEY } = await M('modules/objectifs-atteints.js'); const { buildBrief } = await M('modules/brief-data.js'); const jourA = (n) => jourDe(Date.now() - n * JOUR);
   const oui = unSon; const non = ancienSilence; const le = (n, ...suite) => suite.map((f) => f({ ts: Date.now() - n * JOUR })); // cinq sons en huit échanges il y a 40 jours : la règle d'avant (dix échanges) disait non
-  const histoires = { 'puis dix silences': [...le(40, oui, non, oui, non, oui, non, oui, oui), ...le(39, ...Array(10).fill(non))], 'puis cinq sons sur dix, dix jours plus tard : la règle d’avant disait oui ce jour-là': [...le(40, oui, non, oui, non, oui, non, oui, oui), ...le(39, ...Array(8).fill(non)), ...le(30, ...Array(5).fill([oui, non]).flat())] };
+  const histoires = { 'puis trois cents silences': [...le(40, oui, non, oui, non, oui, non, oui, oui), ...Array.from({ length: 30 }, (_, i) => le(39 - i, ...Array(10).fill(non))).flat()], 'puis dix silences': [...le(40, oui, non, oui, non, oui, non, oui, oui), ...le(39, ...Array(10).fill(non))], 'puis cinq sons sur dix, dix jours plus tard : la règle d’avant disait oui ce jour-là': [...le(40, oui, non, oui, non, oui, non, oui, oui), ...le(39, ...Array(8).fill(non)), ...le(30, ...Array(5).fill([oui, non]).flat())] };
   for (const [nom, debut] of Object.entries(histoires)) for (const dernier of [null, 1, 0]) for (const [version, regle] of [['de la 11.12, sans aucune date', null], ['de la 11.19, jours déjà examinés jusqu’à avant-hier', 2], ['de la 11.19, jours déjà examinés jusqu’à hier', 1]]) {
     await vider(); const notes = [...debut, ...(dernier === null ? [] : le(dernier, non))]; await garder(notes);
     if (regle) await db.setSetting(ATTEINTS_KEY, { v: 1, depuis: Date.now() - 100 * JOUR, vus: 0, jour: jourA(regle), lus: notes.filter((t) => t.day < jourA(regle)).length, atteints: {} });
@@ -450,6 +450,27 @@ await essai('D', 'la date de F.3 est le vrai premier jour, d’où que vienne la
     assert.deepEqual(buildBrief({ trials: all, day: jourA(0), goalResults: results, evaluate }).milestones, [{ goalId: 'F.3', day: jourA(40) }], `${dire} : le résumé dit la même date`);
     await garder(le(50, oui, oui, oui, oui, oui)); assert.equal((await evaluateAll()).results.get('F.3').day, jourA(40), `${dire} : une date écrite ne change pas, même si des échanges plus vieux arrivent`);
   }
+});
+
+await essai('D', '« Atteint le… » n’est jamais une fausse date pour les autres objectifs non plus : P.3 et A.2, atteints d’un coup parce que F.3 n’y compte plus, prennent leur vrai premier jour', async () => {
+  const { evaluateAll } = await M('modules/spaces.js'); const { ATTEINTS_KEY } = await M('modules/objectifs-atteints.js'); const { REINFORCERS } = await M('modules/content.js'); const jourA = (n) => jourDe(Date.now() - n * JOUR); const le = (n, o) => ({ ts: Date.now() - n * JOUR, ...o });
+  // Il y a 40 jours : chaque objectif est rempli par B.1, mais les anciens silences de F.3, écrits « non réussi », le cachaient.
+  const six = ['social', 'tangible'].flatMap((k) => REINFORCERS.filter((r) => r.kind === k).slice(0, 3)).map((r) => r.id); const serie = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+  const histoires = { 'A.2': [...six.flatMap((reinforcer, k) => [...serie(6, () => ({ ...note('B.1', 'plus', le(40 + k)), reinforcer })), ...serie(6, () => ({ ...ancienSilence(le(40 + k)), reinforcer }))]), ...[50, 51, 52].map((n) => ({ ...note('B.1', 'plus', le(n)), reinforcer: six[0] }))],
+    'P.3': ['parents', 'psy', 'teacher'].flatMap((intervenant) => [...serie(20, (i) => ({ ...note('B.1', i % 10 ? 'plus' : 'minus', { item: `m${i}`, ...le(40) }), intervenant })), ...serie(20, () => ({ ...ancienSilence(le(40)), intervenant }))]) };
+  const rates = (n, quand) => serie(n, (i) => ({ ...note('B.1', 'minus', le(quand)), reinforcer: six[i % 6], intervenant: ['parents', 'psy', 'teacher'][i % 3] }));
+  for (const [id, debut] of Object.entries(histoires)) for (const [regarde, fin, consolider, quoi] of [[2, rates(1, 1), false, 'un essai raté hier'], [1, [], false, 'rien depuis'], [12, [...serie(10, (k) => note('B.1', 'plus', le(11 - k))), ...rates(60, 0)], true, 'un téléphone resté fermé onze jours, et plus rempli ce matin'], [null, rates(1, 1), false, 'aucun jour regardé']]) {
+    await vider(); const notes = [...debut, ...fin]; await garder(notes); if (regarde) await db.setSetting(ATTEINTS_KEY, { v: 1, depuis: Date.now() - 100 * JOUR, vus: 0, jour: jourA(regarde), lus: notes.filter((t) => t.day < jourA(regarde)).length, atteints: {} });
+    const r = (await evaluateAll()).results.get(id); assert.deepEqual([r.status, r.day, r.aConsolider], ['done', jourA(40), consolider], `${id}, ${quoi}`); assert.equal((await db.getSetting(ATTEINTS_KEY)).atteints[id].jour, jourA(40), `${id}, ${quoi} : la date écrite`);
+  }
+});
+
+await essai('D', 'la date se cherche depuis le début seulement quand il y en a une à écrire : une longue histoire pas encore atteinte n’est pas relue à chaque ouverture', async () => {
+  const { chercherAtteints } = await M('modules/objectifs-atteints.js'); const aujourdhui = jourDe(Date.now()); let lectures = 0; // compte les notes lues, pas les secondes
+  const histoire = (derniers) => Array.from({ length: 3000 }, (_, i) => { const t = (i >= 3000 - derniers ? unSon : i % 10 < 2 ? unSon : ancienSilence)({ ts: Date.now() - (300 - Math.floor(i / 10)) * JOUR }); const { result } = t; return Object.defineProperty(t, 'result', { enumerable: true, get() { lectures += 1; return result; } }); });
+  const regle = (liste) => ({ v: 1, depuis: 1, vus: 0, jour: aujourdhui, lus: liste.filter((t) => t.day < aujourdhui).length, atteints: {} });
+  const longue = histoire(0); assert.equal(juger(longue).status, 'progress'); lectures = 0; assert.equal(chercherAtteints(regle(longue), longue), null); assert.ok(lectures < 100 * longue.length, `${lectures} lectures pour ${longue.length} échanges`);
+  const atteinte = histoire(10); assert.equal(chercherAtteints(regle(atteinte), atteinte).atteints['F.3'].jour, atteinte.at(-1).day, 'atteint au 3 000e échange : la date est trouvée');
 });
 
 // Ce que lit l'adulte et le professionnel. Un enfant qui a fait un son en vingt échanges, à côté d'un autre jeu qui, lui, garde ses pourcentages.
