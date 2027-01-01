@@ -155,6 +155,7 @@ await partie('rappel des 14 jours et écran « Stockage » : la suite vient sous
 });
 
 await partie('annuler, puis changer de langue', async () => {
+  await famille(); await preparer(); await jusque(attente); document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-faite')); bouton('copie_annuler')?.click(); await dodo(200); vrai(/Sauvegarde annulée/.test(texte(panneau())), 'une lecture partie juste avant ne remontre pas l’annulée');
   await famille(); await preparer(); const avant = dateEcrite(); bouton('copie_annuler')?.click(); vrai(await jusque(() => attente() === null), 'rien en attente'); vrai(/Sauvegarde annulée/.test(texte(panneau())), 'dit'); egal(dateEcrite(), avant, 'la date reste'); await dodo(60); vrai(!/pas finie/.test((await partout()).barre), 'la barre revient à la date seule');
   await famille(); await preparer(); for (const [lang, attendu] of [['ar', 'لم تنته بعد'], ['fr', 'pas encore finie']]) { document.querySelectorAll('[data-lang-choice]').find((b) => b.dataset.langChoice === lang)?.click(); await dodo(120); vrai(texte(panneau()).includes(attendu), `${lang} : l’étape ouverte suit la langue (${texte(panneau()).slice(0, 60)})`); }
 });
@@ -170,7 +171,7 @@ const AD = await M('admin-files'); const enFond = () => { const zone = document.
 await partie('la chiffrée quittée en route se finit dans les réglages, et s’annule partout', async () => {
   poser('prompt', () => 'balancoire-verte-2026'); let zone = enFond(); await famille(); await AD.exportEncryptedBackup({ zone }); await jusque(() => bouton('donne_trouve', zone)); zone.remove(); // l'adulte quitte Progrès, le cadenas reste ouvert
   vrai(await jusque(() => bouton('donne_trouve') && !panneau().hidden, 1500), 'le geste qui reste est dans les réglages, sans refermer le cadenas'); vrai(/pas finie/.test(texte($('backup-reminder'))), 'et le rappel le dit'); vrai(/gardez le mot de passe/.test(clair()), 'avec la mise en garde du mot de passe'); bouton('donne_trouve')?.click(); vrai(await jusque(() => fini(texte(panneau()))), 'et se finit là');
-  zone = enFond(); await famille(); await AD.exportEncryptedBackup({ zone }); await jusque(() => bouton('donne_trouve')); bouton('copie_annuler', zone)?.click(); await jusque(() => attente() === null); await dodo(120); vrai(panneau().hidden && !$('backup-reminder'), `annulée dans Progrès : plus rien à finir dans les réglages (${texte(panneau()).slice(0, 60)})`); zone.remove();
+  zone = enFond(); await famille(); await Promise.all([AD.exportEncryptedBackup({ zone }), AD.exportEncryptedBackup({ zone })]); egal(sortis.length, 1, 'deux touchers dans Progrès : un seul fichier'); await jusque(() => bouton('donne_trouve')); bouton('copie_annuler', zone)?.click(); await jusque(() => attente() === null); await dodo(120); vrai(panneau().hidden && !$('backup-reminder'), `annulée dans Progrès : plus rien à finir dans les réglages (${texte(panneau()).slice(0, 60)})`); zone.remove();
 });
 
 await partie('la chiffrée recommencée depuis les réglages va au bout', async () => {
