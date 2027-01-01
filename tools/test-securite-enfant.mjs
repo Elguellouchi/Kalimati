@@ -908,6 +908,11 @@ await essai('G', 'la fenêtre dit la même chose que le bouton touché, même qu
   remplir(champs[3], 'ننوض'); assert.equal(boutonDe(image()).textContent, '📷'); await toucher(boutonDe(image())); verifierFenetre('step:e-lever', false, 'fr', 'arabe').close();
 });
 
+await essai('G', 'l’aide « touchez le 📷 d’une étape » dit « une étape » en arabe et en darija aussi, pas « n’importe laquelle »', async () => {
+  const AIDES = { 'X.2': ['📷 Mode parent : dans « En vrai », touchez le 📷 d’une étape pour mettre la photo de votre salle de bain.', '📷 وضع الوالدين: في «في الواقع»، اضغطوا على 📷 في خطوة لوضع صورة حمامكم.'], 'W.1': ['📷 Mode parent : touchez le petit 📷 d’une étape dans « En vrai » pour mettre votre vraie photo.', '📷 وضع الوالدين: اضغطوا على 📷 الصغيرة بجانب خطوة في «في الواقع» لوضع صورتكم الحقيقية.'] };
+  for (const [l, ecriture] of CINQ) for (const [id, [fr, ar]] of Object.entries(AIDES)) { await langue(l, ecriture); await ouvrir(id, { parent: true }); assert.ok(morceaux(vue).includes(fr), `${id} en ${l}`); const lu = lisible(fr, l, ecriture); if (l === 'ar' || (l === 'dr' && ecriture === 'arabe')) assert.equal(lu, ar); assert.doesNotMatch(lu, /أي خطوة|\bay kh/, `${id} en ${l}, ${ecriture}`); }
+});
+
 await essai('G', 'G.2, « se lave » et « s’habille » sans vidéo : « Voir le modèle » et « Ralenti » ne sont pas là, dès l’ouverture ; avec une vidéo, ils y sont ; les 43 autres verbes comme avant', async () => {
   const VERBES = ['se lave', 's’habille']; const choisir = (id) => { const s = vue.querySelector('.exercise-body select'); s.value = id; s.onchange({ target: s }); }; const visibles = () => vue.querySelectorAll('.video-model-box button').filter((b) => { for (let n = b; n; n = n.parentElement) if (n.hidden) return false; return true; }).length;
   for (const [l, ecriture] of CINQ) for (const parent of [false, true]) { await langue(l, ecriture); await ouvrir('G.2', { parent }); for (const v of contenu.VERBS) { const attendu = VERBES.includes(v.id) ? 0 : 2; choisir(v.id); assert.equal(visibles(), attendu, `${v.id} en ${l}, dès l’ouverture`); await fini(); assert.equal(visibles(), attendu, `${v.id} en ${l}`); } }
