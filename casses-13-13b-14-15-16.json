@@ -1,0 +1,71 @@
+{
+ "dossier": "/tmp/copie-kalimati",
+ "controles": 170,
+ "casses": [
+  {
+   "n": "13",
+   "quoi": "Un son « لا » quand l’enfant se trompe d’image dans un jeu",
+   "ou": "modules/widgets.js",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-lot-af.mjs"
+     ],
+     "controle": "test-lot-af.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: modules/widgets.js : passer par playVoiceFile()"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 198
+  },
+  {
+   "n": "13b",
+   "quoi": "Le même « لا » après une erreur, dit par la fonction ordinaire de la voix",
+   "ou": "modules/widgets.js",
+   "verdict": "PASSE",
+   "par": [],
+   "fragiles": [],
+   "secondes": 206
+  },
+  {
+   "n": "14",
+   "quoi": "Une mise à jour efface les voix enregistrées par la famille",
+   "ou": "db.js",
+   "verdict": "PASSE",
+   "par": [],
+   "fragiles": [],
+   "secondes": 207
+  },
+  {
+   "n": "15",
+   "quoi": "Le dessin des toilettes remplacé par une fourmi",
+   "ou": "assets/mulberry",
+   "verdict": "PASSE",
+   "par": [],
+   "fragiles": [
+    "test-reponses-m.mjs"
+   ],
+   "secondes": 209
+  },
+  {
+   "n": "16",
+   "quoi": "Une marge à gauche en dur sur le mot des cartes (faux en arabe)",
+   "ou": "css/lot-l-cartes.css",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-lot2-langues.mjs"
+     ],
+     "controle": "test-lot2-langues.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: text-align gauche ou droite dans css/lot-l-cartes.css"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 205
+  }
+ ]
+}
