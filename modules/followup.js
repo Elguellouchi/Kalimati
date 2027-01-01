@@ -185,6 +185,7 @@ export async function buildFollowupCard({ pour = null, avecMots = true } = {}) {
       minus: scored.filter((t) => t.result === 'minus').length,
       activeDays: activityDays.size,
       lastDay,
+      sansF3: true, // F.3 ne compte dans aucun taux de cette fiche (followup-schema.js, comparables)
     },
     autonomy: percentOf(scored.filter((t) => t.result === 'plus').length, scored.length),
     goals,
