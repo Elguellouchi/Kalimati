@@ -249,7 +249,7 @@ export const TEXTES = [
   ['5 compétences réussies dans deux lieux, sur 4 semaines', '5 مهارات ناجحة في مكانين، خلال 4 أسابيع'],
   ['{0}/{1} jours différents', '{0}/{1} أيام مختلفة'],
   ['{0}/{1} réussis (but {2}/{3})', '{0}/{1} ناجحة (الهدف {2}/{3})'],
-  // 01/01/2027, n° 635 et 636 : phrases pour l'adulte, lues par Aziz. Le n° 639 (« Douleur ou maladie ») est à lire par lui.
+  // 01/01/2027, n° 635, 636 et 639 (« Douleur ou maladie ») : phrases pour l'adulte, lues et acceptées par Aziz.
   ["Pas de vraie photo pour une étape où l'enfant est déshabillé.", 'لا نضع صورة حقيقية لخطوة يكون فيها الطفل بدون ملابس.', 'ما كنديروش تصويرة حقيقية للخطوة اللي كيكون فيها الطفل بلا حوايج.'],
   ["Auto-agression : Kalimati ne propose pas de raison. L'enfant a peut-être mal. Choisissez vous-même, ou laissez vide :", 'ضرب النفس: كلماتي لا يقترح سببا. ربما يشعر الطفل بألم. اختاروا بأنفسكم، أو اتركوا الخانة فارغة:', 'ضرب النفس: كلماتي ما كيقترحش السبب. يمكن شي حاجة كتضرو. ختارو نتوما، ولا خليوها خاوية:'],
   ["Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide :", 'ألم أو مرض: كلماتي لا يقترح سببا. اختاروا بأنفسكم، أو اتركوا الخانة فارغة:', 'شي حاجة كتضرو ولا هو مريض: كلماتي ما كيقترحش السبب. ختارو نتوما، ولا خليوها خاوية:'],
