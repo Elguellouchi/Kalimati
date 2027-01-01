@@ -229,6 +229,7 @@ const lostConnection = (err) => /InvalidStateError|closing|closed|lost|UnknownEr
 let ecritures = 0;
 export const nombreEcritures = () => ecritures;
 const DE_LA_SAUVEGARDE = new Set(['backupPending', 'lastBackupAt', 'lastBackupContent', 'backupMediaLaterAt']);
+export const compterEcriture = () => { ecritures += 1; }; // rangé ailleurs que dans cette base, mais dans la sauvegarde : étoiles, dossiers du cabinet
 const compter = (mode, cles = null) => { if (mode === 'readwrite' && !(cles && cles.every((cle) => DE_LA_SAUVEGARDE.has(cle)))) ecritures += 1; };
 
 function run(storeName, mode, action, cles = null) {
@@ -682,7 +683,7 @@ export function putOrthoLogs(logs) {
 
 // Cabinet du thérapeute : { code, label(local), emoji, createdDay, updatedDay, snapshots: [fiche] }
 // Lot AL (A07-22) : un seul cabinet par téléphone, quel que soit l'enfant ouvert (voir modules/dossiers-cabinet.js).
-const dossiers = creerDossiers({ run, ouvrir: (name) => openOnce(5000, name), baseOuverte: DB_NAME });
+const dossiers = creerDossiers({ run, ouvrir: (name) => openOnce(5000, name), baseOuverte: DB_NAME, ecrit: compterEcriture });
 export const getAllFollowups = () => dossiers.lire();
 export const getFollowup = (code) => dossiers.lireUn(code);
 export const putFollowup = (record) => dossiers.ecrire(record);

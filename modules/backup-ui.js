@@ -331,6 +331,8 @@ export function createBackupUi(app) {
     const coche = (id) => Boolean($(id)?.checked);
     const UNE_HEURE = 3600000;
     const DIX_MINUTES = 600000;
+    const UNE_MINUTE = 60000;
+    const SANS_REPONSE = 5000; // une feuille de partage qui ne répond jamais : le bouton remarche
     // Ce que montre le panneau : 'vide', 'question', 'vivante' (fabriquée ici), 'chiffree' (menée par admin-files.js), 'reprise' (retrouvée au
     // retour) ou 'dite' (une fin, une erreur). `ouverte` : la sauvegarde pas finie dont il parle.
     let phase = 'vide';
@@ -338,12 +340,15 @@ export function createBackupUi(app) {
     let dessin = null;
     let poseeA = 0;
     let avantQuestion = null; // ce que montrait le panneau avant la question des photos
+    let finieA = 0; // l'heure du dernier ✅ : une autre qui attend ne le remplace pas aussitôt
     let fermee = 0; // la dernière finie ou annulée : une lecture partie juste avant la montrerait encore « à finir »
     const poser = () => panel.replaceChildren(...dessin().filter(Boolean));
     const montrer = (nom, morceaux, copie = null) => { phase = nom; dessin = morceaux; ouverte = copie; poseeA = Date.now(); poser(); panel.hidden = false; };
     const dire = (phrase) => montrer('dite', () => etapeDite(phrase));
     const cacher = () => { phase = 'vide'; dessin = null; ouverte = null; panel.replaceChildren(); panel.hidden = true; };
     repeindrePanneau = () => { if (dessin && !panel.hidden) poser(); };
+    const unAutreJour = () => Boolean(ouverte && ['vivante', 'chiffree'].includes(phase) && !ouverte.enRoute && joursDuCalendrier(ouverte.at) > 0);
+    const depassee = (copie) => () => copie.ecritures !== db.nombreEcritures(); // retrouvée au retour : on ne sait pas, donc oui
     const ecrireFiche = (copie, etape) => { copie.etape = etape; copie.ecriture = noterCommencee(copie).catch(() => failed('backup_pending_save_failed')); };
     // La section, et la barre qui la contient : depuis un rappel ou l'écran « Stockage », la suite se passait derrière.
     const ouvrirSection = () => {
@@ -354,12 +359,15 @@ export function createBackupUi(app) {
     const SECOURS = 'Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.';
     const OCCUPE = '⏳ Préparation…';
     // Le rappel « pas finie », la pastille du haut : ce qui reste à faire vient sous les yeux.
-    versLaFin = async () => { ouvrirSection(); if (!ouverte) await refreshBackupReminder().catch(() => {}); mettreEnVue(panel); };
-    document.addEventListener('kalimati-voir-sauvegarde', () => { if (state.parent && !ouverte && phase !== 'question') refreshBackupReminder().then(() => { if (ouverte) mettreEnVue(panel); }).catch(() => {}); });
+    const relire = async () => { finieA = 0; if (!ouverte || unAutreJour()) await refreshBackupReminder().catch(() => {}); };
+    versLaFin = async () => { ouvrirSection(); await relire(); mettreEnVue(panel); };
+    document.addEventListener('kalimati-voir-sauvegarde', async () => { if (!state.parent) return; await relire(); if (ouverte) mettreEnVue(panel); });
+    // L'application revient à l'écran un autre jour, cadenas resté ouvert.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && state.parent && unAutreJour()) void relire(); });
     // « Sauvegarder » retouché juste après ramène à l'étape qui reste : la refaire effaçait « Je l'ai trouvé ». Mais seulement si ce fichier a
     // encore tout : fabriqué ici, il y a moins de dix minutes, et rien n'a été écrit dans le téléphone depuis. Sinon on en fait un neuf : redonner
     // l'ancien ferait croire gardé ce que la famille vient d'ajouter. Une case cochée en plus demande aussi un autre fichier.
-    const resteAFinir = ({ medias, motDePasse, journal }) => Boolean(ouverte && phase !== 'reprise' && ouverte.ecritures === db.nombreEcritures() && Date.now() - ouverte.at < DIX_MINUTES && !(medias && !ouverte.medias) && !(motDePasse && !ouverte.motDePasse && !ouverte.chiffree) && !(journal && !ouverte.journal));
+    const resteAFinir = ({ medias, motDePasse, journal }) => Boolean(ouverte && phase !== 'reprise' && !depassee(ouverte)() && Date.now() - ouverte.at < DIX_MINUTES && !(medias && !ouverte.medias) && !(motDePasse && !ouverte.motDePasse && !ouverte.chiffree) && !(journal && !ouverte.journal));
 
     exportBtn.onclick = async () => {
       if (exportBtn.disabled) return;
@@ -379,7 +387,8 @@ export function createBackupUi(app) {
       const avant = phase === 'question' ? avantQuestion : [phase, dessin, ouverte]; // un autre fichier demandé avant la fin du premier : mot de passe annulé, l'étape revient
       avantQuestion = avant;
       montrer('question', () => etapePhotos({ onAvec: () => preparer({ ...choix, medias: true }, avant), onSans: () => preparer(choix, avant),
-        onFinir: avant[2] ? () => { montrer(...avant); mettreEnVue(panel); } : null }));
+        // Quelque chose a été ajouté depuis celle qui attend : on ne la propose pas ici. La pastille et le rappel y mènent encore, et le disent.
+        onFinir: avant[2] && !(avant[2].ecritures && depassee(avant[2])()) ? () => { montrer(...avant); mettreEnVue(panel); } : null }));
       mettreEnVue(panel);
     }
     // Depuis le rappel, ou l'écran « Stockage » : les photos et les voix y sont, sans toucher à la case. Le panneau s'ouvre et vient sous les yeux.
@@ -389,6 +398,7 @@ export function createBackupUi(app) {
       mettreEnVue(exportBtn);
       await preparer({ medias, motDePasse: coche('#backup-encrypt'), journal: Boolean(journalChoice?.checked) });
     };
+    window.addEventListener?.('kalimati:stars', db.compterEcriture); // les étoiles sont dans la sauvegarde, pas dans la base
     document.addEventListener('kalimati-sauvegarder', (event) => { if (state.parent) void sauver(Boolean(event.detail?.medias)); });
 
     async function preparer({ medias, motDePasse, journal }, avant = phase === 'question' ? avantQuestion : [phase, dessin, ouverte]) {
@@ -421,6 +431,7 @@ export function createBackupUi(app) {
         const illisibles = db.unreadableCount();
         const repere = noteRepere(options.settings?.profile?.name);
         const copie = { fichier, nom: fichier.name, at, ecritures, medias, illisibles, motDePasse: Boolean(passphrase), journal, repere, notes: () => [repere, ...backupNotes(options, illisibles)] };
+        copie.depasse = depassee(copie);
         ecrireFiche(copie, 'prete');
         aGarder(copie);
       } catch (error) {
@@ -439,8 +450,8 @@ export function createBackupUi(app) {
       mettreEnVue(panel);
     }
     async function garder(copie) {
-      if (ouverte !== copie || copie.enRoute) return;
-      copie.enRoute = true;
+      if (ouverte !== copie || (copie.enRoute && Date.now() - copie.enRoute < SANS_REPONSE)) return;
+      copie.enRoute = Date.now();
       let result;
       try {
         result = await deliverBackup(copie.fichier);
@@ -448,7 +459,7 @@ export function createBackupUi(app) {
         failed('backup_save_failed');
         if (ouverte === copie) aGarder(copie, () => `⚠️ L’enregistrement n’a pas marché. Réessayez. (${reason(error)})`);
         return;
-      } finally { copie.enRoute = false; }
+      } finally { copie.enRoute = 0; }
       if (ouverte !== copie) return; // annulée, ou refaite, pendant que la feuille était ouverte
       if (result === 'cancelled') { aGarder(copie, () => msg('copie_annule_partage')); return; }
       copie.application = result === 'shared';
@@ -467,7 +478,7 @@ export function createBackupUi(app) {
       let datee = true;
       // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde. Mais il est dit.
       try { await noterSauvegarde(copie, copie.at); } catch { datee = false; failed('backup_date_failed'); }
-      if (datee) fermee = copie.at;
+      if (datee) { fermee = copie.at; finieA = Date.now(); }
       montrer('dite', () => (datee ? etapeFinie({ copie, manque }) : etapeDateRatee({ copie })));
       mettreEnVue(panel);
     }
@@ -494,8 +505,10 @@ export function createBackupUi(app) {
     }
     reprendre = (fiche, prenom = '') => {
       // Une application restée ouverte plusieurs jours : l'étape d'un autre jour se relit comme au retour, avec sa date, ou s'en va après 14 jours.
-      const dAvant = ouverte && ['vivante', 'chiffree'].includes(phase) && !ouverte.enRoute && joursDuCalendrier(ouverte.at) > 0;
+      const dAvant = unAutreJour();
       if ((['vivante', 'chiffree'].includes(phase) && !dAvant) || exportBtn.disabled || (fiche && fiche.at === fermee)) return;
+      if (fiche && phase === 'dite' && !panel.hidden && Date.now() - finieA < UNE_MINUTE) return; // le ✅ se lit d'abord ; le rappel dit déjà qu'une autre attend
+      if (fiche) fiche.depasse = depassee(fiche);
       if (fiche) fiche.repere = String(fiche.nom || '').includes(repereEnfant()) ? noteRepere(prenom) : ''; // un enfant ajouté ou retiré depuis : le numéro ne dit plus rien
       if (fiche) { montrer('reprise', () => etapeReprise({ fiche, onTrouve: () => finir(fiche), onRecommencer: () => recommencer(fiche), onAnnuler: () => annuler(fiche) }), fiche); return; }
       if (phase === 'reprise' || dAvant || (phase === 'dite' && Date.now() - poseeA > UNE_HEURE)) cacher(); // un vieux ✅ ne reste pas

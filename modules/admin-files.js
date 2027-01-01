@@ -516,7 +516,7 @@ export async function exportEncryptedBackup({ zone = h('div', {}), montrer = nul
     const sealed = await encryptBackupFile(await buildBackupFile(content), pass);
     // 11.07 (réponse 71) : le contenu est chiffré, le nom du fichier ne l'est pas. Les anciens fichiers, avec le prénom, s'ouvrent toujours.
     const file = new File([sealed], `kalimati-dossier-${dateHeure()}${repereEnfant()}.kalimati.enc`, { type: 'application/json' });
-    const copie = { fichier: file, nom: file.name, at, ecritures, medias: true, illisibles: db.unreadableCount(), chiffree: true, repere: noteRepere(profile.name) };
+    const copie = { fichier: file, nom: file.name, at, ecritures, medias: true, illisibles: db.unreadableCount(), chiffree: true, repere: noteRepere(profile.name), depasse: () => ecritures !== db.nombreEcritures() };
     const notes = [copie.repere, ...backupNotes(content, copie.illisibles)];
     let annulee = false;
     const commencer = (etape) => { copie.etape = etape; return noterCommencee(copie).catch(() => note('backup_pending_save_failed')); };
@@ -534,14 +534,14 @@ export async function exportEncryptedBackup({ zone = h('div', {}), montrer = nul
     };
     const aGarder = (avis = () => '') => poser(() => etapeGarder({ copie, notes, avis: avis(), onGarder: donner, onAnnuler: annuler }), { copie });
     const donner = async () => {
-      if (copie.enRoute) return;
-      copie.enRoute = true;
+      if (copie.enRoute && Date.now() - copie.enRoute < 5000) return; // une feuille de partage muette : le bouton remarche après cinq secondes
+      copie.enRoute = Date.now();
       let result;
       try { result = await deliverBackup(file); } catch (err) {
         note('encrypted_backup_failed', 'error');
         if (!annulee) aGarder(() => `⚠️ L’enregistrement n’a pas marché. Réessayez. (${err?.message || 'erreur inconnue'})`);
         return;
-      } finally { copie.enRoute = false; }
+      } finally { copie.enRoute = 0; }
       if (annulee) return; // annulée pendant que la feuille était ouverte
       if (result === 'cancelled') { aGarder(() => msg('copie_annule_partage')); return; }
       copie.application = result === 'shared'; // Android : une application s'est ouverte, rien ne dit que le fichier y est
