@@ -1,0 +1,109 @@
+name: Contrôle « sécurité de l'enfant et vieux iPhone »
+# Branche de contrôle, à ne jamais fusionner. Ne publie rien, n'ouvre pas le site en ligne.
+on:
+  push:
+    branches: [controle-securite-vieux-iphone]
+permissions:
+  contents: write
+env:
+  AVANT: 1cc24cd8
+  JETON: ${{ secrets.GITHUB_TOKEN }}
+jobs:
+  photos:
+    if: ${{ !contains(github.event.head_commit.message, '[sans photos]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [avant, apres]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit chromium
+      - name: Les deux codes, chacun dans son dossier
+        run: git worktree add -q --detach ../avant "$AVANT" && ln -s "$PWD/node_modules" ../avant/node_modules
+      - name: Photos
+        continue-on-error: true
+        env: { VERSION_PHOTO: "${{ matrix.version }}", DOSSIER_PHOTOS: /tmp/out }
+        run: |
+          mkdir -p /tmp/out/$VERSION_PHOTO
+          sudo apt-get install -y -q sox > /dev/null
+          sox -n -r 48000 -c 1 /tmp/silence.wav trim 0 30
+          sox -n -r 48000 -c 1 /tmp/voix.wav synth 30 sine 220 vol 0.9
+          if [ "$VERSION_PHOTO" = avant ]; then (cd ../avant && node tools/serve.mjs --artifact > /tmp/serveur.txt 2>&1 &); else (node tools/serve.mjs --artifact > /tmp/serveur.txt 2>&1 &); fi
+          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:4173/ && break; sleep 1; done
+          npx playwright test -c tools/controle-securite/playwright.config.mjs 2>&1 | tail -150 | tee /tmp/out/$VERSION_PHOTO/sortie.txt
+          SON_MICRO=/tmp/voix.wav NOM_MICRO=voix npx playwright test -c tools/controle-securite/playwright.config.mjs --project=android 2>&1 | tail -40 | tee -a /tmp/out/$VERSION_PHOTO/sortie.txt
+      - run: sh tools/controle-securite/ranger.sh /tmp/out preuves-securite-photos-${{ matrix.version }}-${{ github.run_number }}
+  vieux-moteurs:
+    if: ${{ !contains(github.event.head_commit.message, '[sans moteurs]') }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        pw: ['1.15.0', '1.22.0', '1.25.0', '1.28.0']
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Les deux codes, chacun sur son port
+        run: |
+          git worktree add -q --detach ../avant "$AVANT"
+          (cd ../avant && PORT=4173 node tools/serve.mjs --artifact > /tmp/s1.txt 2>&1 &)
+          (PORT=4174 node tools/serve.mjs --artifact > /tmp/s2.txt 2>&1 &)
+          for p in 4173 4174; do for i in $(seq 90); do curl -sf -o /dev/null http://127.0.0.1:$p/ && break; sleep 1; done; done
+      - name: Un vrai moteur Safari d'avant
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/out; cp tools/controle-securite/vieux.cjs /tmp/
+          docker run --rm --network host --ipc host -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 -v /tmp/out:/out -v /tmp/vieux.cjs:/w/vieux.cjs mcr.microsoft.com/playwright:v${{ matrix.pw }}-focal sh -c '
+            cd /w && npm init -y > /dev/null && npm i --no-audit --no-fund playwright@${{ matrix.pw }} > /dev/null
+            timeout 300 node vieux.cjs http://127.0.0.1:4173/ avant-pw${{ matrix.pw }} /out
+            timeout 900 node vieux.cjs http://127.0.0.1:4174/ apres-pw${{ matrix.pw }} /out' 2>&1 | tee /tmp/out/sortie-pw${{ matrix.pw }}.txt
+          sudo chown -R "$USER" /tmp/out
+      - run: sh tools/controle-securite/ranger.sh /tmp/out preuves-securite-moteur-${{ matrix.pw }}-${{ github.run_number }}
+  simulateur-iphone:
+    if: ${{ !contains(github.event.head_commit.message, '[sans simulateur]') }}
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Les deux codes, chacun sur son port
+        run: |
+          git worktree add -q --detach ../avant "$AVANT"
+          (cd ../avant && PORT=4173 node tools/serve.mjs --artifact > /tmp/s1.txt 2>&1 &)
+          (PORT=4174 node tools/serve.mjs --artifact > /tmp/s2.txt 2>&1 &)
+          for p in 4173 4174; do for i in $(seq 90); do curl -sf -o /dev/null http://127.0.0.1:$p/ && break; sleep 1; done; done
+      - name: Un vieil iPhone simulé par Apple
+        continue-on-error: true
+        run: sh tools/controle-securite/simulateur.sh 2>&1 | tee /tmp/simulateur.txt
+      - run: mkdir -p /tmp/out && cp /tmp/simulateur.txt /tmp/out/ && sh tools/controle-securite/ranger.sh /tmp/out preuves-securite-simulateur-${{ github.run_number }}
+  casses:
+    if: ${{ !contains(github.event.head_commit.message, '[sans casses]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        lot: ['1,2,2b,3', '4,5,5b,5c', '6,7,7b,8', '8b,9,9b,10', '10b,11,12,12b', '13,13b,14,15,16']
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Casser exprès, dans une copie
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/out; cp -r . /tmp/copie-kalimati
+          node tools/controle-securite/casser-expres.mjs /tmp/copie-kalimati --copie --a-la-fois 4 --sans-depart --seulement ${{ matrix.lot }} --resultat /tmp/out/casses-$(echo '${{ matrix.lot }}' | tr ',' '-').json 2>&1 | tail -80 | tee /tmp/out/casses-$(echo '${{ matrix.lot }}' | tr ',' '-').txt
+      - run: sh tools/controle-securite/ranger.sh /tmp/out preuves-securite-casses-$(echo '${{ matrix.lot }}' | tr ',' '-')-${{ github.run_number }}
