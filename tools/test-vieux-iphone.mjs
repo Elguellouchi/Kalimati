@@ -2,17 +2,29 @@
 // « Regarder derrière » (iOS 16.4) était écrit une fois depuis la 11.01 (morceaux-darija.js, lu par speech.js), quatre fois dans la 11.21 : fichiers
 // illisibles, donc page vide sur tout iPhone plus ancien. Et sous iOS 15.0 à 15.3, une fonction absente arrêtait catalog.js en plein chargement.
 //   1. le lecteur de code (tools/vieux-iphone.mjs) voit les fautes écrites exprès, et ne se laisse pas tromper par un commentaire ou un texte ;
-//   2. tout le code servi se lit depuis iOS 14.0 ;  3. aucune fonction plus récente qu'iOS 15.0, sauf celles comptées ici ;  4. les styles ;
+//   2. tout le code servi se lit depuis iOS 14.0, et « regarder derrière » n'est écrit nulle part : ni motif, ni texte, ni page, ni table ;
+//   3. aucune fonction plus récente qu'iOS 15.0, sauf celles comptées ici ; les fichiers lus avant modules/vieux-iphone.js n'ont pas droit à .at() ;  4. les styles ;
 //   5. les écritures refaites rendent la même chose que les anciennes, sur tous les textes de l'application et sur des phrases au hasard ;
 //   6. la vraie application s'ouvre quand le téléphone n'a pas les fonctions arrivées après iOS 15.0.
-// Ce qu'il ne voit pas : un motif fabriqué à partir d'un texte reçu en route (réglage, réseau), et ce que fait un vrai Safari : e2e sur GitHub.
+// Ce qu'il ne voit pas :
+//   a. « regarder derrière » reçu en route (réseau, réglage, texte tapé), ou réuni en route à partir de bouts qui ne disent rien seuls : bouts rendus par une
+//      fonction, ajoutés un à un à une liste (.push), pris dans une liste par « const [a, b] = », venus d'un autre fichier, perdus dans une liste de plus de
+//      400 morceaux, ou codés autrement qu'en « \x3c », en numéro de signe, en base64 ou en « %3C » ;
+//   b. les autres formes récentes (drapeau v, groupe (?i:…), deux groupes du même nom) dans un texte qui n'est pas donné directement à RegExp, match, matchAll
+//      ou search : « const R = RegExp; new R('a', 'v') » ;
+//   c. une fonction récente écrite x['toSorted'](), ou sortie de son objet (const { groupBy } = Object), sauf .at et hasOwn dans les fichiers lus avant
+//      modules/vieux-iphone.js ; une fonction qui n'est pas dans la liste FONCTIONS ; et .at() sur un tableau d'octets, que modules/vieux-iphone.js ne comble pas ;
+//   d. du code écrit dans un texte (eval) : la règle de sécurité de la page l'interdit déjà ; un <script> ajouté autrement que par createElement('script') ;
+//   e. l'attribut popover, les fonctions CSS et les propriétés de confort (text-wrap, overflow: clip…) que le lecteur de styles ne connaît pas ;
+//   f. ce que fait un vrai Safari : essais de navigateur sur GitHub.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BALISE_LEGERE } from './paquets.mjs';
 import { DIRS, FILES, isPublished } from './site-files.mjs';
-import { FONCTIONS, PLANCHER_FONCTIONS, PLANCHER_LANGAGE, PLANCHER_STYLE, fonctionsRecentes, formesDuCode, formesDuMotif, formesDuStyle, lireJs, nomsDuFichier } from './vieux-iphone.mjs';
+import { FONCTIONS, PLANCHER_FONCTIONS, PLANCHER_LANGAGE, PLANCHER_STYLE, comblesUtilises, fonctionsRecentes, formesDuCode, formesDuMotif, formesDuStyle, lireJs, lirePage, lusSansFilet, nomsDuFichier, signesInterdits } from './vieux-iphone.mjs';
 
 const MOI = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(MOI), '..');
@@ -75,11 +87,29 @@ const FAUTES = [
 for (const [code, attendu] of FAUTES) assert.ok(formes(code).some((quoi) => attendu.test(quoi)), `faute non vue : ${code} → ${formes(code).join(', ') || 'rien'}`);
 // Les innocents : les mêmes signes, là où un vieil iPhone ne les lit pas comme une forme du langage.
 const INNOCENTS = [
-  '// (?<=a) dans un commentaire', '/* /(?<!a)b/ */ const a = 1;', "const aide = 'jamais (?<=a) ni (?<!b) ici';", 'const aide = `jamais (?<=a) : ${x / 2} (?<!b)`;', '/\\(\\?<=a/.test(x)', '/[(?<=]/.test(x)', '/(?=a)(?!b)(?:c)(?<nom>d)/u',
-  'const a = b / (c < d ? e : f) / g; // (?<=', "new RegExp('(?:a|b)', 'giu')", "const M = '(?<=a)'; montrer(M); new RegExp(N);", 'const f = async (x) => await x; const g = async () => { for await (const a of b) c(await a); };', 'class A { static x() { return 1; } }',
+  '// (?<=a) dans un commentaire', '/* /(?<!a)b/ */ const a = 1;', '`a ${b /* (?<=a) */} c`', '/\\(\\?<=a/.test(x)', '/(?=a)(?!b)(?:c)(?<nom>d)/u',
+  'const a = b / (c < d ? e : f) / g; // (?<=', "new RegExp('(?:a|b)', 'giu')", "new RegExp('(?:' + a + ')?' + '(?=' + b + ')', 'u')", 'new RegExp(`(${a})?<b>`)', "const a = 'Quoi (?)' + '!'; const b = '\\\\(?' + c;", "page('<!doctype html>' + x)", "const d = 'giu'; new RegExp(a, d)",
+  'const f = async () => { await a; }\nconst g = async () => await b\nconst h = async (x) => x in y && await z', 'const f = async () => (a ? await b : await c)', 'const f = async (x) => await x; const g = async () => { for await (const a of b) c(await a); };', 'class A { static x() { return 1; } }',
   "const o = { await: 1, static: 2, at: 3 }; o.await / o.static / 2;", 'x ||= 1; y ??= 2;',
 ];
 for (const code of INNOCENTS) assert.deepEqual(formes(code), [], `faute vue à tort : ${code}`);
+// Les 24 écritures rusées du contrôle du 31/12/2026 : 16 passaient. Elles restent ici, telles quelles.
+const RUSES = [
+  ["const motif = (m) => new RegExp(m, 'u'); export const F = motif('(?<=a)b');"], ["export const L = ['(?<=[.!?])\\\\s+', 'x'].map((m) => new RegExp(m, 'u'));"], ["for (const m of ['(?<=a)b', 'c']) R.push(new RegExp(m));"],
+  ["new globalThis.RegExp('(?<=a)b');"], ["const R = RegExp; new R('(?<=a)b');"], ["new RegExp(['(?', '=a)b'].join('<'));"], ["new RegExp('(?' + String.fromCharCode(60) + '=a)b');"], ['new RegExp(String.raw`(?<=a)b`);'], ["new RegExp('(?\\x3c=a)b');"],
+  ["new RegExp(JSON.parse('\"(?<=a)b\"'));"], ["import { M } from './m.js'; new RegExp(M.fin);", "export const M = { fin: '(?<=a)b' };"], ["Reflect.construct(RegExp, ['(?<=a)b']);"], ["eval('/(?<=a)b/');"], ["function m() { return '(?<=a)b'; } new RegExp(m());"],
+  ["const f = (m = '(?<=a)b') => new RegExp(m);"], ["const { m } = { m: '(?<=a)b' }; new RegExp(m);"], ["const [m] = ['(?<=a)b']; new RegExp(m);"], ["class A { m = '(?<=a)b'; f() { return new RegExp(this.m); } }"], ["const o = {}; o.m = '(?<=a)b'; new RegExp(o.m);"],
+  ["const d = 'gv'; new RegExp('a', d);"], ['class A { static x = () => 1; }'], ['class A { #x; static a(o) { return #x in o; } }'], ['if (a) { await b(); }'], ['const f = async () => 1\nawait f();'],
+];
+assert.equal(RUSES.length, 24);
+for (const [code, ...ailleurs] of RUSES) assert.ok([code, ...ailleurs].some((x) => formes(x).length), `écriture rusée non vue : ${code}`);
+// « Regarder derrière » dans un texte qui n'est pas un motif, caché, ou écrit en morceaux réunis dans le même fichier.
+const CACHES = [
+  "const aide = 'jamais (?<=a) ici';", 'const aide = `jamais : ${x / 2} (?<!b)`;', '/[(?<=]/.test(x)', "'\\u0028?\\u003c=a)'", "'(?\\u{3c}!a)'", "'(\\\n?<=a)'", "'(?' + '<=a)'", "'(' + '?' + '<=a)'", "'(' + /* rien */ '?' + // fin\n '<!a)'", "x + '(?' + y", '`(?${signe}a)`', "x + '?<=a)'", "'(?<' + x",
+  "let m = '('; m += '?'; m += '<=a)';", "let m = '('; m = m + '?'; m = m + '<=a)';", "const o = '('; const s = '?<'; o + s + '=a)';", "const M = { a: '(', b: '?' }; M.a + M.b + '<=a)';", "const { d, q } = { d: '(', q: '?' }; d + q + '<=a)';", "'(' + (non ? '?' + '<!' : '?' + '<=') + 'a)'", "f(!x + '(' + '?' + '<=a)')",
+  "['(', '?', '<=a)'].join('')", "'('.concat('?', '<=a)')", "'(?#=a)'.replace('#', '<')", "'(?#=a)'.replace(/#/, '<')", "`${'('}${'?'}<=a)`", "`(${`?${'<'}`}=a)`", "['(', '?'][0] + '?' + '<=a)'", "')a=<?('.split('').reverse().join('')", "atob('KD88PWEp')", "decodeURIComponent('(%3F%3C=a)')", "/(?:a)/.source.replace(':', '<=')",
+];
+for (const code of CACHES) assert.ok(formes(code).length, `« regarder derrière » caché, non vu : ${code}`);
 // Une barre « / » : division ou expression régulière ? Le nombre de motifs lus.
 for (const [code, motifs] of [['a / b / c', 0], ['(a) / b / c', 0], ['if (a) /b/.test(c)', 1], ['a[0] / b / c', 0], ['x = a ? /b/ : /c/', 2], ['return /b/', 1], ['o.return / b / c', 0], ['i++ / b / c', 0], ['({}) / b / c', 0], ['x = {} / b / c', 0], ['{ a(); } /b/.test(c)', 1], ['`${/b/.test(c)}`', 1], ['`${a / b / c}`', 0], ['f(/[/]/, /\\//)', 2], ['() => {}\n/b/.test(c)', 1], ['switch (a) { case /b/.test(c): { d / e / f; } }', 1]]) {
   assert.equal(lireJs(code).filter((m) => m.sorte === 'motif').length, motifs, code);
@@ -90,7 +120,14 @@ for (const perdu of ['const a = `b', "const a = 'b", 'f(a', 'a }', '/* a', 'x = 
   const lus = Object.entries(code).map(([f, c]) => [f, lireJs(c)]); const tables = new Map(lus.map(([f, m]) => [f, nomsDuFichier(m)]));
   assert.equal(formesDuCode(lus[1][1], { fichier: 'modules/b.js', tables }).length, 1);
 }
-ok(`Le lecteur voit ${FAUTES.length + 1} fautes écrites exprès et laisse passer ${INNOCENTS.length} écritures permises`);
+{ // Les pages : du code écrit dans une balise, et le motif interdit où qu'il soit, sauf en commentaire.
+  const EN_CODE = ['<body onclick="a()">', "<p title=\"<!--\" onclick='a()'>-->", '<img src=x onerror=a()>', '<a href="&#106;avascript:a()">', '<a href=" java\nscript:a()">', '<iframe srcdoc="a">', '<script>a()</script>', '<script src="a.js">a()</script>', '<script data-src="a.js"></script>', '<!--> <b onclick="a()"> -->'];
+  for (const page of EN_CODE) assert.equal(lirePage(page).code.length, 1, `code dans la page non vu : ${page}`);
+  for (const page of ['<body onclick="\'a\'.replace(/(?<=a)b/, \'\')">', '<b onclick="/(?\\x3c=a)/">', '<b onclick="/(?&lt;!a)/">', '<b onclick="/(?&#x3c;=a)/">', '<script>/(?<=a)b/</script>', '<p>(?<=a)</p>']) assert.ok(lirePage(page).derriere, `« regarder derrière » non vu dans la page : ${page}`);
+  for (const page of ['<!-- (?<=a) <b onclick="a()"> <script>a()</script> --><p>a</p>', '<p data-on="x" content="onclick=">a < b</p>', '<script type="module" src="a.js"></script>']) { const { derriere, code } = lirePage(page); assert.deepEqual([derriere, code], [false, []], `faute vue à tort : ${page}`); }
+  assert.deepEqual(lirePage('<script src="a.js"></script><!-- <script src="b.js"></script> --><SCRIPT type=module src=c.js></SCRIPT>').scripts, ['a.js', 'c.js']);
+}
+ok(`Le lecteur voit ${FAUTES.length + 1 + RUSES.length + CACHES.length} fautes écrites exprès (dont les 24 ruses du contrôleur) et laisse passer ${INNOCENTS.length} écritures permises`);
 
 // ---------- 2. Le code servi se lit ----------
 const tous = (dossier) => fs.readdirSync(path.join(ROOT, dossier), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? tous(`${dossier}/${e.name}`) : [`${dossier}/${e.name}`]));
@@ -102,8 +139,15 @@ const tables = new Map(scripts.map(([f, m]) => [f, nomsDuFichier(m)]));
 const illisibles = scripts.flatMap(([fichier, m]) => formesDuCode(m, { fichier, tables }).map((x) => `${fichier}:${x.ligne} : ${x.quoi} (iOS ${x.depuis})`));
 assert.deepEqual(illisibles, [], `${illisibles.length} endroit(s) qu'un iPhone d'avant ne sait pas lire : l'application entière ne s'ouvre pas`);
 const pages = servis.filter((f) => f.endsWith('.html'));
-for (const f of pages) for (const [balise, attributs, contenu] of lire(f).matchAll(/<script\b([^>]*)>([^]*?)<\/script>/g)) assert.ok(/\bsrc="/.test(attributs) && !contenu.trim(), `${f} : du code écrit dans la page n'est pas lu par ce contrôle (${balise.slice(0, 60)})`);
-ok(`${scripts.length} scripts lus jusqu'au bout, ${scripts.reduce((n, [, m]) => n + m.filter((x) => x.sorte === 'motif').length, 0)} expressions régulières : tout se lit depuis iOS ${PLANCHER_LANGAGE}.0 ; ${pages.length} pages sans code dedans`);
+const lues = servis.filter((f) => /\.(?:html|svg)$/.test(f)).map((f) => [f, lirePage(lire(f))]);
+assert.deepEqual(lues.filter(([, p]) => p.derriere).map(([f]) => f), [], '« regarder derrière » est écrit dans une page ou une image');
+assert.deepEqual(lues.flatMap(([f, p]) => p.code.map(({ ligne, quoi }) => `${f}:${ligne} : ${quoi}`)), [], 'du code écrit dans une page ou une image : ce contrôle ne le lit pas, et la règle de sécurité d\'index.html l\'arrête. Mettez-le dans un fichier');
+const donnees = servis.filter((f) => /\.(?:json|webmanifest)$/.test(f)).map((f) => [f, JSON.parse(lire(f))]);
+const textesDe = (x) => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.entries(x).flatMap(([cle, valeur]) => [cle, ...textesDe(valeur)]) : []);
+const interditsDe = (x) => textesDe(x).filter((t) => signesInterdits(t));
+assert.deepEqual(interditsDe(JSON.parse('{"a":["(?\\u003c=a)b"],"(?<!a)":1,"b":"(?:a)"}')), ['(?<=a)b', '(?<!a)']);
+assert.deepEqual(donnees.flatMap(([f, x]) => interditsDe(x).map((t) => `${f} : ${t.slice(0, 60)}`)), [], '« regarder derrière » est écrit dans une table');
+ok(`${scripts.length} scripts lus jusqu'au bout, ${scripts.reduce((n, [, m]) => n + m.filter((x) => x.sorte === 'motif').length, 0)} expressions régulières : tout se lit depuis iOS ${PLANCHER_LANGAGE}.0 ; ${pages.length} pages et ${lues.length - pages.length} images dessinées sans code dedans ; « regarder derrière » : 0, tables comprises (${donnees.length})`);
 
 // ---------- 3. Les fonctions absentes ----------
 // Comblées pour tous les fichiers par modules/vieux-iphone.js. Les autres : fichiers connus et relus un par un. « protégé » : le code regarde d'abord si la fonction existe.
@@ -120,7 +164,33 @@ const inconnues = recentes.filter(({ nom, f }) => !COMBLEES.has(nom) && !(CONNUS
 assert.deepEqual(inconnues, [], 'une fonction absente des vieux iPhone : l\'application s\'arrête en arrivant dessus. Écrivez-la autrement, ou protégez-la puis ajoutez le fichier à CONNUS');
 for (const code of ['x.toSorted()', 'Object.groupBy(a, b)', 'structuredClone(a)', 'window.structuredClone(a)', 'a?.findLast(b)', 'crypto.randomUUID()', 'AbortSignal.timeout(5)', 'new CompressionStream("gzip")', 'Promise.withResolvers()', 'a.at(-1)', 'Object.hasOwn(a, b)']) assert.equal(fonctionsRecentes(lireJs(code)).length, 1, `fonction non vue : ${code}`);
 for (const code of ['x.at = 3', 'fiche.at / 2', '{ const o = { inert: 1 }; }', "'toSorted()'", '// structuredClone(a)', 'x.sort()']) assert.equal(fonctionsRecentes(lireJs(code)).length, 0, `fonction vue à tort : ${code}`);
-ok(`Fonctions : ${recentes.length} appels plus récents qu'iOS ${PLANCHER_FONCTIONS}.0, tous connus (${recentes.filter((x) => COMBLEES.has(x.nom)).length} comblés au démarrage)`);
+// Les deux fonctions comblées le sont par modules/vieux-iphone.js : un fichier lu avant lui, ou sans lui, n'y a pas droit. La liste de ces fichiers se calcule.
+const COMBLEUR = 'modules/vieux-iphone.js';
+{ // Un petit site inventé : qui est lu sans filet ?
+  const SITE = { 'app.js': "import './modules/vieux-iphone.js'; import { a } from './modules/a.js'; navigator.serviceWorker.register('./sw.js');", [COMBLEUR]: '', 'modules/a.js': "import './b.js'; import(`./t-${n + 1}.js`); export const a = 1;", 'modules/b.js': '', 'modules/t-1.js': '', 'modules/t-12.js': '', 'boot.js': '', 'sw.js': "importScripts('./modules/aide.js?v=1');", 'modules/aide.js': '' };
+  const calcul = (plus = {}, departs = ['boot.js', 'app.js']) => { const site = new Map(Object.entries({ ...SITE, ...plus }).map(([f, code]) => [f, lireJs(code)])); const { sans, perdus } = lusSansFilet(site, departs.map((f) => [f, 'index.html']), COMBLEUR); return [[...sans.keys()].sort().join(' '), perdus.length]; };
+  assert.deepEqual(calcul(), ['boot.js modules/aide.js sw.js', 0]);
+  assert.deepEqual(calcul({ 'app.js': `import './modules/a.js'; ${SITE['app.js']}` }), ['boot.js modules/a.js modules/aide.js modules/b.js sw.js', 0], 'un module lu avant le combleur, et ceux qu\'il importe');
+  assert.deepEqual(calcul({ 'app.js': `export { b } from './modules/b.js'; ${SITE['app.js']}` }), ['boot.js modules/aide.js modules/b.js sw.js', 0], 'export … from');
+  assert.deepEqual(calcul({ [COMBLEUR]: "import './b.js';" }), ['boot.js modules/aide.js modules/b.js sw.js', 0], 'ce que le combleur importe est lu avant lui');
+  assert.equal(calcul({ 'app.js': SITE['app.js'].replace("import './modules/vieux-iphone.js';", '') })[0].split(' ').length, 8, 'app.js oublie le combleur : tous les autres fichiers sont sans filet');
+  assert.deepEqual(calcul({ 'boot.js': "const s = document.createElement('script'); s.src = 'app.js';" }, ['boot.js']), ['boot.js modules/aide.js sw.js', 0], 'une balise ajoutée par un script');
+  assert.deepEqual(calcul({ 'boot.js': "import('./modules/b.js');" }), ['boot.js modules/aide.js modules/b.js sw.js', 0], 'import() par un fichier sans filet');
+  assert.deepEqual(calcul({ 'modules/b.js': "new Worker(new URL('./calcul.js', import.meta.url));", 'modules/calcul.js': "import './c.js';", 'modules/c.js': '' }), ['boot.js modules/aide.js modules/c.js modules/calcul.js sw.js', 0], 'un travailleur');
+  assert.deepEqual(calcul({ 'modules/seul.js': '' }), ['boot.js modules/aide.js modules/seul.js sw.js', 0], 'un fichier que personne ne lit');
+  assert.equal(calcul({ 'modules/b.js': 'new Worker(adresse);' })[1], 1, 'une adresse illisible se dit');
+}
+for (const code of ['x.at(-1)', 'x.at?.(-1)', "x['at'](-1)", 'const { at } = Array.prototype; at.call(x, -1)', "x['a' + 't'](-1)", '`${x.at(0)}`', 'Object.hasOwn(a, b)', "Object['hasOwn'](a, b)", 'const { hasOwn } = Object']) assert.ok(comblesUtilises(lireJs(code)).length, `fonction non vue dans un fichier sans filet : ${code}`);
+for (const code of ['x[x.length - 1]', 'Object.prototype.hasOwnProperty.call(a, b)', '// x.at(-1)', "'at(-1)'"]) assert.deepEqual(comblesUtilises(lireJs(code)), [], `fonction vue à tort : ${code}`);
+const parFichier = new Map(scripts);
+const departs = [...lues.flatMap(([f, p]) => p.scripts.map((src) => [path.posix.join(path.posix.dirname(f), src.split(/[?#]/)[0]), f])), ...lirePage(BALISE_LEGERE).scripts.map((src) => [src, 'index.html, tel que publié'])];
+assert.deepEqual(departs.filter(([f]) => !parFichier.has(f)), [], 'une page demande un script qui n\'est pas publié avec le site');
+const { sans, perdus } = lusSansFilet(parFichier, departs, COMBLEUR);
+assert.deepEqual(perdus, [], 'un fichier est lancé par une adresse que ce contrôle ne sait pas lire : écrivez-la en toutes lettres');
+for (const f of ['boot-guard.js', 'theme-boot.js', 'modules/storage.js', 'modules/demarrage.js', 'sw.js']) assert.ok(sans.has(f), `${f} : le calcul des fichiers lus sans ${COMBLEUR} l'a perdu`); // la preuve que le calcul lit vraiment
+const tropTot = [...sans].flatMap(([f, qui]) => comblesUtilises(parFichier.get(f)).map(({ ligne, nom }) => `${f}:${ligne} : « ${nom} » (${qui})`));
+assert.deepEqual(tropTot, [], `ces fichiers sont lus sans ${COMBLEUR}, ou avant lui : de l'iOS 15.0 à 15.3, .at() et Object.hasOwn n'y existent pas. Remettez-le en premier dans app.js, ou écrivez liste[liste.length - 1], hasOwnProperty, un autre nom`);
+ok(`Fonctions : ${recentes.length} appels plus récents qu'iOS ${PLANCHER_FONCTIONS}.0, tous connus (${recentes.filter((x) => COMBLEES.has(x.nom)).length} comblés au démarrage) ; ${sans.size} fichiers lus sans ${COMBLEUR}, aucun ne s'en sert`);
 
 // ---------- 4. Les feuilles de style ----------
 const STYLE_CONNU = { 'style.css': 2, 'css/lot-i-accueil-parler.css': 1, 'css/lot-i-pro-lancement.css': 1 }; // avant 15.4 : trois listes avec :focus-visible (dont le cadre du contacteur), une hauteur en svh
@@ -132,6 +202,17 @@ const feuilles = servis.filter((f) => f.endsWith('.css'));
 const styles = Object.fromEntries(feuilles.map((f) => [f, formesDuStyle(lire(f))]).filter(([, l]) => l.length));
 assert.deepEqual(Object.fromEntries(Object.entries(styles).map(([f, l]) => [f, l.length])), STYLE_CONNU, `un style qu'un iPhone d'avant ne lit pas : ${Object.entries(styles).flatMap(([f, l]) => l.map((x) => `${f}:${x.ligne} ${x.quoi} (iOS ${x.depuis})`)).join(' | ')}`);
 ok(`${feuilles.length} feuilles de style : rien de plus récent qu'iOS ${PLANCHER_STYLE}.0 sans repli, sauf ${Object.values(STYLE_CONNU).reduce((a, b) => a + b, 0)} endroits connus`);
+
+// ---------- 6, commencée ici ----------
+// La vraie application s'ouvre dans un programme à part. La première langue part tout de suite, pendant que la partie 5 travaille : presque deux secondes de gagnées.
+const ouvrir = (lang, ecriture = '', telephone = 'vieux') => new Promise((rendre, rater) => {
+  execFile(process.execPath, [MOI, 'ouvrir', lang, ecriture, telephone], { timeout: 60000, maxBuffer: 1e8 }, (erreur, sortie, plainte) => {
+    if (erreur) rater(new Error(`l'application ne s'ouvre pas en ${lang} ${ecriture} sans les fonctions arrivées après iOS ${PLANCHER_FONCTIONS}.0 :\n${plainte.slice(-900)}`));
+    else rendre(JSON.parse(sortie.slice(sortie.lastIndexOf('{"enleves"'))));
+  });
+});
+const lesDeux = (lang, ecriture) => Promise.all([ouvrir(lang, ecriture), ouvrir(lang, ecriture, 'neuf')]);
+const premiere = lesDeux('fr', ''); premiere.catch(() => {}); // une panne se dit à la partie 6
 
 // ---------- 5. Les écritures refaites rendent exactement la même chose ----------
 // Les anciennes, gardées ici pour comparer (Node les comprend). La copie du 31/12/2026 : modules/ecran-arabe.js, morceaux-darija.js et texte-dit.js.
@@ -147,8 +228,7 @@ const ancienCollage = (t) => (/@|:\/\//.test(t) ? t : t.replace(ancien.article, 
 // Tous les textes : chaque phrase écrite dans le code servi (tables, langues, jeux, gabarits à trou, textes du professionnel), les listes de sons et de mots.
 const textes = new Set();
 for (const [, morceaux] of scripts) for (const m of morceaux) if (m.sorte === 'texte' || m.sorte === 'gabarit') textes.add(m.texte);
-const verser = (x) => { if (typeof x === 'string') textes.add(x); else if (x && typeof x === 'object') for (const [cle, valeur] of Object.entries(x)) { textes.add(cle); verser(valeur); } };
-for (const f of servis.filter((x) => /\.(?:json|webmanifest)$/.test(x))) verser(JSON.parse(lire(f)));
+for (const [, x] of donnees) for (const t of textesDe(x)) textes.add(t);
 for (const f of pages) for (const [, t] of lire(f).matchAll(/>([^<>]+)</g)) textes.add(t);
 for (const [fr, dr] of (await M('modules/filet-arabe.js')).toutesLesPhrases()) { textes.add(fr); textes.add(dr); }
 const reels = textes.size;
@@ -204,15 +284,9 @@ assert.deepEqual(differents.slice(0, 5), [], `${differents.length} textes ne s'�
 ok(`${reels} textes de l'application et ${textes.size - reels} phrases au hasard : coupées, reconnues et collées comme avant (${peints} fois sur la page peinte), 0 différence`);
 
 // ---------- 6. La vraie application s'ouvre sur un téléphone resté à iOS 15.0 ----------
-const ouvrir = (lang, ecriture = '', telephone = 'vieux') => new Promise((rendre, rater) => {
-  execFile(process.execPath, [MOI, 'ouvrir', lang, ecriture, telephone], { timeout: 60000, maxBuffer: 1e8 }, (erreur, sortie, plainte) => {
-    if (erreur) rater(new Error(`l'application ne s'ouvre pas en ${lang} ${ecriture} sans les fonctions arrivées après iOS ${PLANCHER_FONCTIONS}.0 :\n${plainte.slice(-900)}`));
-    else rendre(JSON.parse(sortie.slice(sortie.lastIndexOf('{"enleves"'))));
-  });
-});
 let enleves = 0; let ecransLus = 0;
 for (const [lang, ecriture] of [['fr', ''], ['dr', 'arabe'], ['dr', 'latin'], ['ar', '']]) {
-  const [vieux, neuf] = await Promise.all([ouvrir(lang, ecriture), ouvrir(lang, ecriture, 'neuf')]);
+  const [vieux, neuf] = await (lang === 'fr' ? premiere : lesDeux(lang, ecriture));
   enleves = vieux.enleves; assert.ok(enleves > 40, `${enleves} fonctions enlevées`); assert.equal(neuf.enleves, 0);
   assert.deepEqual(vieux.refuses, [], `${lang} : motif fabriqué en route`); assert.ok(vieux.cartes > 80, `${vieux.cartes} cartes`);
   for (const [espace, texte] of Object.entries(vieux.vu)) { ecransLus += 1; assert.ok(texte.length > 100, `${lang} ${espace} : écran vide`); assert.equal(texte, neuf.vu[espace], `${lang} ${espace} : le vieux téléphone montre autre chose`); }
