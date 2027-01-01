@@ -367,15 +367,17 @@ export function abcScreen(nav) {
   };
   // La raison touchée est celle de l'adulte : rien ne la remplace. La toucher encore l'enlève, et elle reste vide : Kalimati n'en remet pas une plus
   // haut dans la page sans que l'adulte le voie. Un double toucher nerveux ne compte pas. Une seule raison revient : celle d'une ancienne
-  // observation, vidée par Kalimati et pas par l'adulte.
+  // observation, vidée par Kalimati et pas par l'adulte. Dès qu'il la change ou l'enlève lui-même, elle est oubliée.
   let touchee = { id: '', a: 0 };
   const choisirRaison = (id) => {
     const avant = touchee;
     touchee = { id, a: performance.now() };
     if (avant.id === id && touchee.a - avant.a < TROP_VITE_MS) return;
     const enlever = state.fn === id;
+    const videe = origineVidee();
+    if (state.origine && (!videe || (enlever && id === state.origine.fn))) state.origine = null;
     state.fn = enlever ? null : id;
-    state.fnManual = !(enlever && origineVidee());
+    state.fnManual = !(enlever && videe && state.origine);
     renderFnChips();
   };
   const choisirComportement = (v) => {
@@ -454,8 +456,9 @@ export function abcScreen(nav) {
     fill({
       setting: new Set(log.setting || []), antecedents: new Set(log.antecedents || []), consequences: new Set(log.consequences || []),
       behavior: log.behavior, intensity: log.intensity, fn: log.fn || null,
-      // Une observation sans raison, alors que Kalimati en aurait proposé une : l'adulte l'a laissée vide, elle le reste.
-      fnManual: !log.fn && proposee({ antecedents: log.antecedents || [], consequences: log.consequences || [], behavior: log.behavior, setting: log.setting || [] }) !== null,
+      // Une observation sans raison, alors que Kalimati en aurait proposé une, ou se taisait à cause d'une douleur : elle reste vide.
+      fnManual: !log.fn && (SANS_RAISON_PROPOSEE.has(log.behavior) || aMal(log.setting || [])
+        || proposee({ antecedents: log.antecedents || [], consequences: log.consequences || [], behavior: log.behavior, setting: log.setting || [] }) !== null),
       origine: log.fn ? { behavior: log.behavior, fn: log.fn, setting: log.setting || [] } : null, replacement: log.replacement || '',
       durationSec: Math.max(0, log.durationSec || 0), minutes: log.durationSec > 0 ? String(Math.max(1, Math.round(log.durationSec / 60))) : '',
       note: log.note || '', when: champDate(log.ts), place: log.place, intervenant: log.intervenant,
