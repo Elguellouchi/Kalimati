@@ -110,6 +110,17 @@ const SANS_RAISON_PROPOSEE = new Set(['sib']);
 const MAL = ['pain', 'illness'];
 const aMal = (setting) => MAL.some((id) => [...setting].includes(id));
 
+// Le même bouton touché deux fois de suite, trop vite : le deuxième toucher ne compte pas.
+const toucherNerveux = () => {
+  let avant = { id: '', a: 0 };
+  return (id) => {
+    const a = performance.now();
+    const double = avant.id === id && a - avant.a < TROP_VITE_MS;
+    avant = { id, a };
+    return double;
+  };
+};
+
 // Lot AL (A14-53) : rien de coché, ou rien qui oriente = aucune fonction (null), jamais « Échappement » d'office.
 // Le comportement et le contexte (setting) font partie de la question : les donner toujours.
 export function suggestFunction(antecedents, consequences, behavior, setting = []) {
@@ -367,15 +378,12 @@ export function abcScreen(nav) {
   };
   // La raison touchée est celle de l'adulte : rien ne la remplace. La toucher encore l'enlève, et elle reste vide : Kalimati n'en remet pas une plus
   // haut dans la page sans que l'adulte le voie. Un double toucher nerveux ne compte pas. Une seule raison revient : celle d'une ancienne
-  // observation, vidée par Kalimati et pas par l'adulte.
-  let touchee = { id: '', a: 0 };
+  // observation, vidée par Kalimati, tant que l'adulte n'a touché aucune raison.
+  const raisonTouchee = toucherNerveux();
   const choisirRaison = (id) => {
-    const avant = touchee;
-    touchee = { id, a: performance.now() };
-    if (avant.id === id && touchee.a - avant.a < TROP_VITE_MS) return;
-    const enlever = state.fn === id;
-    state.fn = enlever ? null : id;
-    state.fnManual = !(enlever && origineVidee());
+    if (raisonTouchee(id)) return;
+    state.fn = state.fn === id ? null : id;
+    state.fnManual = true;
     renderFnChips();
   };
   const choisirComportement = (v) => {
@@ -387,11 +395,13 @@ export function abcScreen(nav) {
 
   const multiChipGroup = (items, set, onChange) => {
     const wrap = h('div', { class: 'chip-grid' });
+    const touchee = toucherNerveux(); // « Douleur » cochée puis décochée d'un double toucher ferait revenir la raison proposée
     items.forEach((item) => {
       const b = h('button', {
         type: 'button',
         class: `abc-chip${set.has(item.id) ? ' on' : ''}`,
         onclick: () => {
+          if (touchee(item.id)) return;
           if (set.has(item.id)) set.delete(item.id);
           else set.add(item.id);
           b.classList.toggle('on', set.has(item.id));
@@ -454,8 +464,8 @@ export function abcScreen(nav) {
     fill({
       setting: new Set(log.setting || []), antecedents: new Set(log.antecedents || []), consequences: new Set(log.consequences || []),
       behavior: log.behavior, intensity: log.intensity, fn: log.fn || null,
-      // Une observation sans raison, alors que Kalimati en aurait proposé une : l'adulte l'a laissée vide, elle le reste.
-      fnManual: !log.fn && proposee({ antecedents: log.antecedents || [], consequences: log.consequences || [], behavior: log.behavior, setting: log.setting || [] }) !== null,
+      // Une observation gardée sans raison le reste : Kalimati n'en met pas une plus tard.
+      fnManual: !log.fn,
       origine: log.fn ? { behavior: log.behavior, fn: log.fn, setting: log.setting || [] } : null, replacement: log.replacement || '',
       durationSec: Math.max(0, log.durationSec || 0), minutes: log.durationSec > 0 ? String(Math.max(1, Math.round(log.durationSec / 60))) : '',
       note: log.note || '', when: champDate(log.ts), place: log.place, intervenant: log.intervenant,

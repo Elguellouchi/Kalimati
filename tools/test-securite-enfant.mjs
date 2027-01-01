@@ -823,10 +823,10 @@ const OUI = 'Enlever jean|Changer de jean|Remettre le pantalon|نطلع السر
 // dire tout le corps : un dessin. La main, le visage, la bouche ou les pieds sont nommés : 📷.
 OUI.push(...`Se sécher|Me sécher|Je me sèche|Bien me sécher|Se sécher partout|Me sécher avec la serviette|Se sécher les cheveux|Sécher|Bien sécher partout|Sèche-toi|Se rincer|Me rincer|Je me rince|Il se rince|Se rincer avec l’eau
 Rince-toi bien|Rincer la mousse|Rincer le savon|S’essuyer|M’essuyer|Je m’essuie|S’essuyer avec la serviette|Essuie-toi|Lave-toi|Change-toi|Se frotter|Me frotter avec le gant|Se mouiller|Je me mouille|Mouiller les cheveux|Se savonner partout
-Mettre le peignoir|Mon peignoir|M’enrouler dans la serviette|Mettre son body|Mettre mon maillot|Mettre les collants|Enfiler ma djellaba|Mettre ma tenue de sport|Enlever le survêtement|Mettre mon soutien-gorge|Changer ma serviette hygiénique
-Mettre du déodorant|Faire popo|Aller au petit coin|Se sécher puis se brosser les dents|نلبس البيجامة|البيجامة|نحيد البيجامة|نلبس الپيجامة|بيجامة|نلبسو البيجامة|نلبس|كنلبس|نلبس بوحدي|نلبس الكسوة|نبدل كسوتي|نلبس الجلابة|ننشف|نتنشف|كنتنشف|ننشفو
+Mettre le peignoir|Mon peignoir|M’enrouler dans la serviette|Mettre son body|Mettre mon maillot|Mettre les collants|Enlever le survêtement|Mettre mon soutien-gorge|Changer ma serviette hygiénique
+Mettre du déodorant|Faire popo|Aller au petit coin|Se sécher puis se brosser les dents|نلبس البيجامة|البيجامة|نحيد البيجامة|نلبس الپيجامة|بيجامة|نلبسو البيجامة|نلبس|كنلبس|نلبس بوحدي|نلبس الكسوة|نبدل كسوتي|ننشف|نتنشف|كنتنشف|ننشفو
 ننشف مزيان|ننشف بالفوطة|ننشف مزيان بالفوطة|ننشف راسي|ننشف شعري|ننشف لحمي|نشلل الصابون|نشلل راسي|نتشلل|نشلل مزيان بالما|نتصبن|نصبن راسي|نصابن لحمي|نفزك راسي|ندخل للبانيو|نقعد فالقصرية|بيت الماء|بيت الراحة|نمشي للتواليط
-أجفف نفسي|أجفف جسدي|التجفيف جيدا بالمنشفة|أنشف شعري|أشطف الصابون|ارتداء البيجامة|أرتدي المنامة|مزيل العرق|Nlbes lbijama|Nlbes l-bijama|nlbes bijamti|Nlbes|nlbes l keswa|nlbes jellaba|Nnechef|Ntnechef|Nnechef mzyan b l fouta|nnechef rassi
+أجفف نفسي|أجفف جسدي|التجفيف جيدا بالمنشفة|أنشف شعري|أشطف الصابون|ارتداء البيجامة|أرتدي المنامة|مزيل العرق|Nlbes lbijama|Nlbes l-bijama|nlbes bijamti|Nlbes|nlbes l keswa|Nnechef|Ntnechef|Nnechef mzyan b l fouta|nnechef rassi
 nnechef b lfouta|Nchellel|Nchellel s-sabon kamel|nchellel rassi|ntchellel|nsebben rassi|ndkhol l lbanyo|nechef cha3ri`.split(/[|\n]/));
 const NON = 'Mettre la table avec Jean|نلعب مع بول|Baisser le son|Remonter dans la voiture|Je me couche|Se coucher|Je me couche tôt|Se laver les mains|Se laver le visage|Se laver les dents|Me laver les pieds|Mettre les chaussures|Mettre mon manteau|Mettre la table|Changer de jeu|Regarder les nuages|Manger un petit pot|Pot de fleurs|Aller à la piscine|Se coiffer|Préparer le cartable|Se brosser les dents / Aller aux toilettes|نغسل سناني ونمشي للطواليط|Nghsel snani w nemchi l twalit|نغسل يديا|نغسلو يدينا|نغسل سناني|نغسل رجليا|نلبس صباطي|نلبسو السبابط|ندير الوضوء ونصلي|غسل اليدين|غسل الأسنان|ننعس|نمشط شعري|حلوى|Nlbes sbbati|Nghsel snani|Nmchet cha3ri|Nn3ess|Nfter|nghslou iddina|Se laver bien les mains|Se savonner les mains|Se laver le menton|Se laver les oreilles|Se laver tout le visage|Ranger mon short|Nbeddel lla3ba|نبدل اللعبة|غسل الثياب|👕|🪥|🍽️|🏊'.split('|');
 NON.push(...`Se sécher les mains|Bien me sécher les mains|Je me sèche les mains|Se sécher le visage|Sécher mes mains avec la serviette|S’essuyer la bouche|S’essuyer les mains|M’essuyer le nez|Je m’essuie bien les mains|Essuyer la table|Essuyer le tableau
@@ -835,6 +835,70 @@ Ranger la serviette|Mettre mes chaussettes|Mettre mon bonnet|Mettre mon écharpe
 ننشف الطبلة|ننشف الماعن|نشلل فمي|نشلل فمي بالما|نشلل يديا|نشلل يديا بالما|نشلل الشيتة|نشلل الشيتة ونمسح فمي|نشلل وننشف يديا|نشلل الكاس|نصبن يديا|نصبن الحوايج|ناخد الفوطة|نلبس التقاشر|نلبس المانطو|نلبس الطاقية|أجفف يدي|تجفيف اليدين
 تجفيف يديّ جيداً بالمنشفة|شطف الفرشاة ومسح فمي|أجفف الصحون|Nnechef idiya|Nnechef idiya b l fouta|nnechef yeddiya|nnechef wejhi|Nchellel fommi|Nchellel fommi b l ma|Nchellel idiya b l ma|Nchellel w nnechef idiya|Nchellel chita w nmse7 fommi
 Nlbes t9acher|nlbes lmanto|Nchouf|nchouf tilifizyoun`.split(/[|\n]/));
+// Les phrases écrites par deux relecteurs (01/01/2027), avec leurs fautes : chacune apporte un mot de plus. Les dix premières sont celles qu'une règle trop simple avait perdues.
+OUI.push(...`Me laver sous les bras|Se savonner avec les mains|Me laver le cou, les bras et le ventre|Se laver partout et le visage|Se laver des pieds à la tête|Laver les parties intimes, les jambes et les pieds|نغسل عنقي ويديا وكرشي|Après les toilettes|prendre la duche|Se seché le corp|me rinser|se laver les cheuveux|se désabiller|Mettre le pijama
+Mettre les sous vetement|je m’essuie les fesses|Je sors du bain|Entrer dans la baignoire|se laver les aisselles|m’envelopper dans la serviette|enlever mon tshirt|Toilette intime|Se doucher tout seul|séchage aprés la douche|retirer la couche|Je m’asseois sur les toilettes|me secher avec la serviete|ندخل للدوش
+نلبس البيجاما ديالي|نشف لحمي|نمشي للحمام مع ماما|ندير بيبي|نمشي للتواليت|نمسح راسي من بعد بيبي|نلبس السليب|ندير الصابون فلحمي|نصوبن لحمي|نعوم فالبانيو|ندير الشامبوان|نحك ظهري|نلبس كسوة العيد|نخرج من الدوش
+غسل راسك|حيد حوايجك|لبس حوايجك|نغسلو الذات|نحيد التريكو|نلبس مايو ديال البيسين|نتغسل|نغسل ذاتي كاملة|ندهن لحمي بالكريم|نلبس التحتاني|ندوش ونلبس البيجامة|ndewech|ndawech|kandowech
+nmchi ldouche|n7eyed 7wayji|nlbess hwayji|nelbes l pyjama|nlbess pijama dyali|nnchef|nnchef b lfota|nghsel l7mi|ndir pipi|ndir bibi|nbedel 7wayji|nbdel hwayji|nbedel lkouch|n7eyed serwali
+nhabet serwali|nchelel|ndir saboun f l7mi|ndir chompwan|nkherj men douche|n7eyed tricot|ntghssel|nghssel ga3 dati|nlbes 7wayej l3id|ndhen jismi b crème|n7eyed lkouche|nbeddel 7wayej dyal lmadrassa|nmchi ndowech|nlbess lkesswa
+nnechef lahmi|nnachef dati b lfouta|آخذ حماما|ألبس ملابسي|ألبس منامتي|أغسل شعري|أذهب إلى الحمام|أدخل الحمام|أتبول|أقضي حاجتي|أتجفف|أنزل سروالي|ألبس ملابسي الداخلية|أخلع قميصي
+أدخل حوض الاستحمام|أدهن جسمي بالكريم|تبديل الملابس|الاستحمام قبل النوم|أضع الشامبو|أفرك جسمي بالصابون|دخول دورة المياه|ألبس ثيابي|ndkhoul l douche|نتبول|يتبول|آخذ حماماً دافئاً|أبدّل ملابسي|nnachchef
+nnashef|nnachfou|nnechef mli7|nnechef ghir bo7di|nnechef men be3d douch|ننشف براسي|ننشف كلي|ننشف كامل|ننشف مزيان بالفوطة الكبيرة|نشلل بالما سخون|نشلل الرغوة|نشلل الشعر|Rinçage|Essuyage
+ndewwech|ndwwech|ndouchi|douchi|bghit ndouche|n9elle3 7wayji|nlbes triko|nlbes l9amis|nlbes robe|nlbes survet|نلبس تيشورت|نلبس التيشورت|نلبس الشورط|نلبس البنطلون
+نلبس السورفيط|نلبس الروب|نلبس صاية|نلبس فستاني|نلبس الفسطان|نلبس سليبي|نلبس صدرية|نحيد الكوش|Mettre mes fringues|Mettre mon chemisier|Mettre mon polo|Je me savonne|Mettre de l’huile|Massage
+Mettre la pommade|Gommage|Savon noir|M’asseoir dans la bassine|Je vais me laver|Mettre la chemise|Mettre le débardeur|Mettre mon tricot de peau|Mettre le sous-pull|Mettre le boxer|Mettre mon caleçon|Mettre le jogging|Mettre la grenouillère|M’asseoir sur le trône
+Aux cabinets|Faire la grosse commission|Me laver le derrière|Douchette|Utiliser la douchette|Uriner debout|Pisser|Changer la protection|Serviette périodique|Se raser sous les bras|Passer chez le médecin et enlever le haut|Mettre un suppositoire|Bain moussant|Se baigner
+Je me baigne|Baignade|Se changer au vestiaire|كنغسل لحمي|نغسل كرشي|نغسل يديا ولحمي|نغسل رجليا وظهري|ماما كتغسل ليا|ماما كتغسلني|تغسلني ماما|بابا كيغسل ليا راسي|ماما كتلبسني|ماما كتلبس ليا حوايجي|ماما كتبدل ليا
+ماما كتبدلي حوايجي|ماما كتنشفني|ماما كتنشف ليا راسي|كنتغسل|نتغسلو|نتحك|نحك بالكيس|ندير الكيس|الصابون البلدي|ندير الكريم للحمي|الماصاج|ندخل للبانو|البانو|البانيو
+نعمر البانيو|نلبس حوايج النعاس|نلبس حوايج المدرسة|نلبس القميجة|نلبس الصاية|نلبس السروال القصير|نلبس البوكسور|نلبس الكالسون|نلبس الديباردور|نلبس السوتيان|نلبس التحتانيين|نبدل عليا|نتلبس|كنتلبس
+نتعرى|نعري|نتعراو|كنتعرى|نمشي للطواليت|الطواليت|الطوالت|التواليت|الميضة|نمشي للميضة|الكابينة|الكابيني|كابينيه|الكنيف
+نمشي نقضي حاجتي|قضاء الحاجة|ندير الكاكا|نديرو پيپي|ندير پيبي|نخرا|نطير الما|نستنجى|الاستنجاء|ورق الطواليط|نغسل لورا|نغسل اللور|نجلس فالبو|البو
+نقعد فوق البو|القصرية|الليكوش|لكوش|التحميلة|القويلبة|الختانة|غسل الجنابة|نغسل كلشي|نلبس المايو|نلبس مايو السباحة|أستحم مع أبي|الحمام الدافئ|أجلس على المرحاض
+أجلس على النونية|أغسل بطني|أغسل يدي وجسمي|أمي تغسلني|أمي تساعدني في الاستحمام|أمي تلبسني|أمي تغير لي ملابسي|أفرك جسدي بالليفة|التدليك|تدليك الجسم|أرتدي البنطال|أرفع سروالي|خلع الملابس|أرتدي الفستان
+أرتدي التنورة|لباس النوم|دخول الخلاء|التبول|أتغوط|التغوط|البول|أنظف جسمي|التنظيف بعد المرحاض|الحفاظ|أغير الحفاضة|رداء الحمام|روب الحمام|Nghssel lhmi
+nghsel dahri|nghsel kerchi|ntghsel|kantghsel|mama katghselni|mama katghsel lia rassi|mama katlbesni|mama katlebbesni|mama katbeddel lia|mama katnechefni|n7ek l7mi|n7ekk dahri|sabon beldi|ssaboun lbeldi
+nkhrej mn douche|lbano|l bano|nlebs hwayji|nelbess 7wayji|n7iyed 7wayji|nheyed hwayeji|n7ayed 7wayji|nhayed hwayji|nhiyyed hwayji|nlbes tichort|nlbes tichourt|nlbes lqamija|nlbes l9amija
+nlbes lpyjama|nlbes saya|nlbes chort|lboxer|calsson|7wayj n3ass|7wayej dyal n3as|nbeddel 3liya|ntlbess|nt3erra|kant3erra|nemchi ltoilettes|nmchi l twalet|toilett
+ltwalit|towalit|nmchi lwc|kabina|l cabina|ndir kaka|nkhra|nbowel|nboul|nbool|kanboul|n9di 7ajti|nqdi hajti|n7ewwed serwal
+nhewwed serwal|nhebbet serwal|nhebet serwali|n7bet serwal|nzewwel serwal|nzewel hwayji|ntle3 serwali|nghsel lour|n9e3d f lpot|lkoch|nbeddel lacouche|nlbes lmayo|S’essuyer les pieds en sortant du bain|ننشف كرشي ورجليا
+نهود السروال|نزل السروال|ننزل السروال|نطيح السروال|نحيد كولشي|n7eyyed kolchi|Mamie me lave`.split(/[|\n]/));
+NON.push(...`Se laver les mains et se sécher|نصبن|نصبن مع ماما|nsebben|Se laver les mains, puis se sécher|نشلل وننشف يديا|Frotter le dos des mains|Chef cuisinier|Laver le linge|Mettre son uniforme|Mettre ma tenue de sport
+me brosser les dent|laver la figure|Se moucher|se peigner|Ranger mes jouets|Prendre le bus|Regarder la télé|Faire la sieste|Mettre les lunettes|Prendre mon médicament|aller chez l’orthophoniste|sécher la vaisselle|étendre le linge|mettre le linge sale dans la machine
+ranger mes vêtements dans l’armoire|Jouer au ballon|aller au parc|mettre la crème solaire sur le visage|se mettre du parfum|donner à manger au chat|arroser les plantes|éteindre la lumière|mettre mes baskets|se sécher très bien les deux petites mains|faire un puzzle|نغسل يديا قبل الماكلة|نمسح نيفي|نغسل رجلي
+نفطر|نتغدا|نمشي للمدرسة|نركب فالطوموبيل|نلعب مع خويا|نقرا القصة|نغسل التفاحة|نجمع اللعب|نقطع ظفاري|ناخد الدوا|نطوي حوايجي|نسقي الورد|نلبس النظاظر|نلبس الشاشية
+نشلل التفاح|ننشف المواعن|نغسل يدي بالما والصابون|نمشي عند الدكتور|نعاون ماما|نغسل وجهي و ننشفو|نبدل الصباط|نهبط من الدروج|نهبط من الطوبيس|نلبس الطابلية|ننشف ديا|ننشف يديك مزيان|نشف ديك بالفوطة|ننشف صباعي
+nghsel yeddi|nghsel ydi|nmse7 foumi|nnchef yedia|nnchef diya|nlbes sebbati|nftar|ntghda|nl3eb m3a khouya|n9ra l9issa|nmse7 tabla|nghsel teffa7a|njme3 l3ab|nakhod dwa
+nlbes jacket|n9te3 dfari|nchelel lkas|nnchef lma3en|nghsel rejli|ndir lkrima f wejhi|nlbes nwader|nte3cha|nbedel sebbat|nhbet men lbus|nfezzeg chita|nnchef yddi|nnechef yedi mzyan|nnechef lwjeh
+أغسل يديّ بالماء والصابون|أنظف أسناني|أفرش أسناني|أتمضمض|ألبس حذائي|أخلع معطفي|أتناول الفطور|أشرب الماء|أمشط شعري|أرتب ألعابي|أنام|أقرأ قصة|أضع حقيبتي|أمسح الطاولة
+أجفف الأطباق|أقص أظافري|أتناول الدواء|أغسل قدمي|أرتب ملابسي في الخزانة|أمسح أنفي|أغير الحذاء|طي الملابس|أركب الحافلة|أجفف أصابعي جيدا|Se frotter bien fort avec le savon les mains|Se sécher les larmes|نغسل يديا وننشفهم|نغسل يدي ونشلل
+نغسل وجهي وننشفو بالفوطة|ننشف دموعي|نغسل يدي ونصبن|n7ell saboun w nghsel yeddi|أغسل يدي وأجفف|أغسل يدي ثم أجففهما|أغسل وجهي وأجففه|غسل اليدين والتجفيف|أغسل يدي وأشطف جيدا|Mettre la combinaison de ski|Mettre mon k-way|Mettre le gilet|Mettre la veste|Aller au petit coin lecture
+Laver les fruits|Laver le doudou|Changer les piles|Plier le linge|Étaler une couche de colle|Mettre une couche de beurre|Une couche de chocolat|Faire la cuisine|Cuisiner|Le gâteau|Toilettage du chien|M’essuyer les pieds sur le paillasson|Jean arrive
+Mettre la ceinture|Mettre mon bavoir|Tenue d’extérieur|Chanter|Mettre le collant sur la feuille|Mettre le maillot de foot|Mettre ma cape|Se maquiller|الحمامة|نغسل الديسير|نغسل الطوموبيل|نغسل المونيكة|نلبس النظارات|نلبس الحزام
+نلبس السمطة|نلبس البوط|نلبس الكاسكيطة|نوجد حوايجي|نحط الحوايج فالماكينة|نبدل البلاصة|نبدل الما ديال الحوت|ننشف الأرض|نشلل الخضرة|ننشف بين صباعي|ننشف عينيا|نفزك الزريعة|نغسل السنان|الكوشة
+الفران|نلبس ونخرج|نلبس باش نخرج|كاكاو|نشرب الكاكاو|نلعب مع كوكا|نشوف بول|عارضة|الجسر|نغسل رجليا ووجهي|نتوضى|نمسح راسي فالوضوء|n3ich|nlbes nddadr
+nlbes lkaskita|nlbes smta|nwejjed 7wayji|n7et l7wayj f lmakina|nbeddel sbbat|nbeddel lblassa|nghsel tomobil|nghsel dessert|nghsel l9ehwa|nnechef lard|nnechef 3iniya|nnechef wdniya|nnechef idi|nnechef ydiya
+nnechef yedday|nnechef yeddia|nnechef lyeddin|nnechef lidin|nnechef mezyan yeddiya|nnechef foummi|nnechef wajhi|nnechef wjhi|ndouz|ndouwer|nlbes bach nkhrej|n3awen mama|la couchette|nchellel lkhodra
+nechfi|chouf|toile|dwach|Coller les autocollants|Se frotter le coude`.split(/[|\n]/));
+// Tout ce que trouvait la règle d'avant (f08777a1), mot par mot : rien ne doit se perdre.
+OUI.push(...`douche|doucher|bain|baignoire|baigner|toilette|toilettes|toilet|WC|pipi|caca|uriner|Pampers|couche|slip|culotte|pyjama|hammam|shampooing|shampoing|habiller|s’habille|déshabiller|rhabiller|nu|tout nue|fesses|zizi|corps
+sur le pot|au pot|me changer|te changer|se changer|changer|faire mes besoins|fait ses besoins|laver les cheveux|rincer mes cheveux|enlever jean|changer de jean|mettre mon jean|enlever les habits|retirer le vêtement|ôter le pantalon|remettre la culotte|met son short|enfiler le tee-shirt|mettre le t-shirt|enlever la chemise|mettre ma robe|baisser la jupe|remonter le pull
+me laver|se laver bien|te savonner|se savonner les jambes|ndouch|kanduch|douchi|l hammam|7mam|hammam|twalit|ltwalit|twalet|bit lma|likouch|lkouch|koucha|ltoilet|libampers|lbijama|pijama|champouing|3eryan|3ryana|jismi|nbeddel|n7emmem|nt7emmem
+n7eyyed l7wayej|nhbet serwal|ntelle3 sserwal|nlbes l7wayej|nbeddel serwali|nghsel cha3ri|nghsel rassi|nghsel jismi|nghsel l7mi
+الدوش|للدوش|فالدوش|الحمام|الطواليط|التواليت|المرحاض|بيبي|پيپي|كاكا|ليكوش|الكوش|الحفاض|حفاضة|حفاظة|ليبامبرز|بامبرز|سليپ|السليب|كيلوط|كيلوت|بيجاما|پيجاما|بيجامتي|المنامة|الشامبوان|الشامبو|الاستحمام|الاغتسال|التبول|التبرز|عريان|عريانة|عاري|عارية|عار|الجسم|جسمي|جسدي|فجسمي
+بيت الما|دورة المياه|بلا حوايج|بدون ملابس|ملابس داخلية|الملابس الداخلية|نبدل|ندوش|كندوش|أستحم|نستحم|يستحم|نتحمم|أغتسل|نبول|كيبول
+نحيد حوايجي|نهبط السروال|نطلع سروالي|نلبس حوايجي|نبدل الملابس|أخلع ثيابي|أنزع القميص|أرتدي ملابسي|ارتداء الملابس|أغير ملابسي|تغيير الملابس|نحيد التيشورت|نلبس التريكو|نغسل شعري|نغسل راسي|نغسل لحمي|نغسل الذات|أغسل جسمي`.split(/[|\n]/));
+// Deux gestes dans la même étape, trouvés par les deux relecteurs.
+OUI.push(...`Enlever mes vêtements sales et les mettre au panier|M’asseoir sur la chaise et mettre mon pantalon|نحيد حوايجي ونحطهم فالماكينة|نلبس حوايجي اللي فالماريو|Choisir mon pyjama et le mettre|Ouvrir la douche et entrer|Fermer la douche|Tout enlever avant la douche
+Se brosser les dents et se laver|Se brosser les dents puis se mouiller|Me laver et manger|Me laver sans oublier les oreilles|Après les toilettes, je m’essuie et je me lave les mains|من بعد الطواليط ننشف ونغسل يدي|S’essuyer et se laver les mains|S’essuyer, tirer la chasse, laver les mains|Je me sèche, je me brosse les dents
+Enlever le body et le mettre au sale|نحيد القندورة ونحطها فالسلة|ندير الكريم فجسمي|نحط الكريم لجسمي|نغسل ضهري|أمسح مؤخرتي|نمسح الترمة|Mettre la crème sur le ventre|Passer le gant sur le dos|Se laver le visage puis le dos|Tout enlever|se deshabiler|S’asseoir sur la cuvette|nbol|ndir bipi|n7ek dehri|nbdel lakouche|mama katdouchni`.split(/[|\n]/));
+NON.push(...`Se laver les mains, puis se sécher|Mains : savonner, rincer, se sécher|Se rincer et se sécher les mains|Se laver les dents, se rincer|Prendre le verre, le rincer|Se brosser les dents et se rincer|Me brosser les dents, puis m’essuyer|Se laver les mains, le visage|Mettre de la crème sur les mains|Massage des mains|Laver les légumes dans la bassine|Mettre ma djellaba pour la mosquée|نلبس الجلابة للجامع|Mettre le body dans le tiroir|Laver la tête de la poupée|Étaler une couche de colle|نغسل يديا ووجهي|nghsel yeddi w nnechef`.split(/[|\n]/));
+const LOIN = `${'une étape très longue, '.repeat(60)}se doucher`; OUI.push(LOIN);
+// Chaque partie du corps, une par une : le corps garde un dessin, même sans « me » ; la main, le visage, la bouche et les pieds gardent 📷, même avec « me ».
+OUI.push(...'le corps|le ventre|le dos|le cou|la nuque|les jambes|la cuisse|la tête|les cheveux|les aisselles|sous les bras|les épaules|la poitrine|le torse|les hanches|les parties intimes|partout'.split('|').map((x) => `Laver ${x}`));
+OUI.push(...'ظهري|كرشي|لحمي|عنقي|رقبتي|صدري|كتافي|فخاضي|راسي|شعري|جسمي|ذاتي|بدني'.split('|').map((x) => `نغسل ${x}`), ...'dahri|kerchi|l7mi|3on9i|sdri|ktafi|rassi|cha3ri|jismi|dati'.split('|').map((x) => `nghsel ${x}`));
+NON.push(...'les mains|les doigts|les ongles|les dents|le visage|la figure|le menton|les oreilles|le nez|la bouche|les lèvres|la langue|les yeux|les joues|le front|les pieds|les bras|le coude|les genoux'.split('|').flatMap((x) => [`Laver ${x}`, `Me sécher ${x}`]));
+NON.push(...'يدي|يديا|وجهي|فمي|سناني|نيفي|ودني|رجلي|رجليا|صباعي|عيني'.split('|').map((x) => `نتغسل ${x}`), ...'yeddi|yeddia|wejhi|fommi|snani|nifi|rejli'.split('|').map((x) => `ntghsel ${x}`));
 await essai('G', 'les mots de la famille, dans les quatre écritures : trouvés comme elle les écrit, et seulement eux', async () => {
   const garde = (t) => Boolean(boutonDe(visuals.renderVisual({ vkey: 'step:famille', emoji: '⭐', label: t }))); assert.deepEqual(OUI.filter(garde), [], 'doivent garder un dessin'); assert.deepEqual(NON.filter((t) => !garde(t)), [], 'doivent garder 📷');
   assert.ok(boutonDe(visuals.renderVisual({ emoji: '🚿', label: 'douche' })), 'hors de « Ma journée », un objet à nommer se photographie seul'); assert.deepEqual([...'🚿🛁🛀🚽🩲👙🧖'].filter((e) => boutonDe(visuals.renderVisual({ emoji: e }))), [], 'une image sans mot (C.2)'); assert.ok(boutonDe(visuals.renderVisual({ emoji: '👕' }))); const { cleActivite } = await M('modules/schedule-day.js'); const { STEP_REPLACEMENTS } = await M('modules/schedule-changements.js');
@@ -943,6 +1007,7 @@ await essai('G', 'G.2, « se lave » et « s’habille » sans vidéo : « Voir 
 const ACCEPTEES = new Map([
   ...['baignoire', 'couches', 'douche', 'gant-de-toilette', 'papier-toilette', 'pyjama', 'serviette-de-bain', 'shampoing'].map((x) => [`obj:${x}`, 'un objet à nommer, seul']), ['bin:hygiene', 'la boîte des objets de la salle de bain'],
   ...['obj:tamponner-mon-visage-avec-la-serviette', 'hyg:visage:tamponner'].map((x) => [x, '🧖‍♀️, mais c’est le visage']), ...['obj:rincer-et-essuyer-les-mains', 'toilet:rincer'].map((x) => [x, '🚿, mais ce sont les mains']), ['hyg:mains:rincer_m', '« toute la mousse », mais ce sont les mains'],
+  ['obj:lave', '« lave » tout seul, mais la carte dit « ses mains » (G.7)'],
   ['hyg:ablutions:tapis_w', '« s’essuyer », mais l’enfant est habillé et va prier'],
 ]);
 await essai('G', 'tous les jeux de la liste, cadenas ouvert, onglets et choix compris, et « Nos vraies photos » : les étapes qui gardent un dessin n’y ont pas 📷 ; pour un jeu tiré au sort, toute sa liste est lue', async () => {
@@ -1003,13 +1068,14 @@ await essai('H', 'de « 🤕 » à un autre comportement, la proposition revient
   await carnet(); await poser(CRIS, 'A · ', COUPS); assert.equal(raison(), 'A', 'touchée avant « 🤕 », elle reste aussi'); await carnet(); await poser(CRIS, TACHE, 'E · '); assert.equal(raison(), null, 'toucher la proposition l’enlève'); await poser('E · ', COUPS); assert.equal(raison(), 'E', 'remise par l’adulte, elle est son choix');
 });
 
-await essai('H', 'une raison choisie par l’adulte n’est jamais remplacée par celle que l’application devine : double toucher nerveux, avec et sans « 🤕 » ; ancienne note confirmée ; la raison d’origine revient après un essai', async () => {
+await essai('H', 'une raison choisie par l’adulte n’est jamais remplacée par celle que l’application devine : double toucher nerveux, avec et sans « 🤕 » ; ancienne note confirmée ; la raison d’origine revient seulement si l’adulte n’en a touché aucune', async () => {
   const vite = async (x, ecart = 120) => { await toucher(puce(x)); F.avancerHeure(ecart); puce(x).click(); await fini(); }; // le deuxième toucher part tout de suite, sans attendre
   const ouvrirNote = async (behavior, fn) => { for (const n of await db.getAllAbcLogs()) await db.deleteAbcLog(n.id); await db.addAbcLog(ancienne('n', behavior, fn)); await carnet(); await modifier(); }; const ecrite = async () => { await enregistrer(); return (await notesAbc())[0].fn; };
   await carnet(); await poser(CRIS, TACHE); await vite('T · '); assert.equal(raison(), 'T', '« Cris », deux touchers rapides'); await poser(ARRET); assert.equal(raison(), 'T');
   await carnet(); await poser(COUPS); await vite('T · '); assert.equal(raison(), 'T', '« 🤕 », deux touchers rapides'); F.avancerHeure(120); puce('T · ').click(); await fini(); assert.equal(raison(), 'T', 'un troisième non plus'); await poser('T · '); assert.equal(raison(), null, 'plus tard, il l’enlève'); await poser('S · '); F.avancerHeure(120); puce('A · ').click(); await fini(); assert.equal(raison(), 'A', 'se corriger vite, sur une autre raison, compte');
   await ouvrirNote('scream', 'S'); assert.equal(raison(), 'S'); assert.equal(await ecrite(), 'S', 'sans y toucher, la raison de la note reste'); await ouvrirNote('scream', 'S'); await poser('S · '); assert.equal(raison(), null, 'l’adulte peut l’enlever'); await poser(TACHE, ARRET, JET); assert.equal(raison(), null); assert.equal(await ecrite(), '');
-  await ouvrirNote('scream', 'A'); await poser(COUPS, 'T · ', 'T · '); assert.equal(raison(), null); await poser(CRIS); assert.equal(raison(), 'A', 'la raison d’origine revient'); assert.equal(await ecrite(), 'A');
+  await ouvrirNote('scream', 'A'); await poser(COUPS, 'T · ', 'T · '); assert.equal(raison(), null); await poser(CRIS); assert.equal(raison(), null, 'l’adulte a touché une raison, puis a tout laissé vide : Kalimati ne remet pas l’ancienne'); assert.equal(await ecrite(), '');
+  await ouvrirNote('scream', 'A'); await poser(COUPS); assert.equal(raison(), null); await poser(CRIS); assert.equal(raison(), 'A', 'sans avoir touché une raison, l’ancienne revient'); assert.equal(await ecrite(), 'A');
   await ouvrirNote('sib', 'S'); await poser('S · '); assert.equal(raison(), null); await poser(TACHE, TACHE, COUPS); assert.equal(raison(), null, 'enlevée d’une note « 🤕 », elle ne revient pas'); assert.equal(await ecrite(), '');
   await ouvrirNote('sib', 'S'); await poser('T · ', 'T · '); assert.equal(raison(), null, 'ni après un autre choix'); assert.equal(await ecrite(), ''); await ouvrirNote('sib', 'S'); await vite('S · '); assert.equal(raison(), null, 'un double toucher enlève une seule fois, il ne la remet pas');
 });
@@ -1046,7 +1112,7 @@ await essai('H', 'les sept comportements, « Douleur » et « Maladie », dans t
 });
 
 await essai('H', '« Douleur » et « Maladie » : la phrase dit pourquoi rien n’est coché, dans cinq écritures', async () => {
-  const EN_DARIJA = { arabe: 'الوجع ولا المرض: كلماتي ما كيقترحش السبب. ختارو نتوما، ولا خليوها خاوية:', latin: 'L-wje3 wla l-mard : Kalimati ma kay9tare7ch s-sabab. Khtarou ntouma, wla khelliwha khawya :' };
+  const EN_DARIJA = { arabe: 'شي حاجة كتضرو ولا هو مريض: كلماتي ما كيقترحش السبب. ختارو نتوما، ولا خليوها خاوية:', latin: 'Chi 7aja katderrou wla houwa mrid : Kalimati ma kay9tare7ch s-sabab. Khtarou ntouma, wla khelliwha khawya :' };
   for (const [l, ecriture] of CINQ) { await langue(l, ecriture); const lu = lisible(MAL, l, ecriture); if (l === 'dr') assert.equal(lu, EN_DARIJA[ecriture]); await carnet(); await poser(DOULEUR, CRIS); assert.deepEqual(phraseRaison(), [MAL], l); } await langue('fr');
 });
 
@@ -1068,8 +1134,30 @@ await essai('H', '« Modifier » une ancienne note : sa raison reste, même avec
     await ouvrirNote(id, 'A'); await poser(mal); assert.equal(raison(), null, `${id}, ${cle} cochée maintenant`); await poser(TACHE, TACHE); assert.equal(raison(), null); await poser(mal); assert.equal(raison(), 'A', 'décochée, la raison de la note revient'); await poser(mal); assert.equal(await ecrite(), '');
   }
   await ouvrirNote('scream', 'A', ['pain']); await poser(MALADIE); assert.equal(raison(), null, '« Maladie » ajoutée à « Douleur »'); await poser(MALADIE); assert.equal(raison(), 'A'); await poser('A · '); assert.equal(raison(), null, 'l’adulte peut l’enlever'); await poser(DOULEUR, DOULEUR); assert.equal(raison(), null); assert.equal(await ecrite(), '');
-  await ouvrirNote('scream', 'A'); await poser(DOULEUR, 'T · '); assert.equal(raison(), 'T', 'sa nouvelle raison'); await poser(DOULEUR); assert.equal(raison(), 'T'); await poser(DOULEUR, 'T · '); assert.equal(raison(), null); await poser(DOULEUR); assert.equal(raison(), 'A', 'la raison d’origine, que l’adulte n’a pas enlevée');
+  await ouvrirNote('scream', 'A'); await poser(DOULEUR, 'T · '); assert.equal(raison(), 'T', 'sa nouvelle raison'); await poser(DOULEUR); assert.equal(raison(), 'T'); await poser(DOULEUR, 'T · '); assert.equal(raison(), null); await poser(DOULEUR); assert.equal(raison(), null, 'vidée par l’adulte : l’ancienne ne revient pas');
   await ouvrirNote('scream', 'A'); const avant = await notesAbc(); await poser(DOULEUR); await toucher(bouton(/^Annuler$/)); assert.deepEqual(await notesAbc(), avant, 'intacte');
+});
+
+await essai('H', 'ce que l’adulte a enlevé ne revient pas : ni sous « Modifier », dans aucun ordre, ni d’un brouillon mis de côté, ni dans une note rouverte ; et la note suivante n’en sait rien', async () => {
+  const ouvrirNote = async (behavior, fn, champs = {}) => { await videCarnet(); const note = { ...ancienne('n', behavior, fn), ...champs }; if (champs.setting === null) delete note.setting; await db.addAbcLog(note); await carnet(); await modifier(); };
+  const ecrite = async () => { await enregistrer(); return (await notesAbc())[0].fn; };
+  // La raison d'origine, « A », enlevée ou changée par l'adulte à un moment, puis la case remise comme avant.
+  for (const [mettre, retirer] of [[DOULEUR, DOULEUR], [MALADIE, MALADIE], [COUPS, CRIS]]) for (const suite of [['A · ', mettre, 'T · ', 'T · ', retirer], ['T · ', mettre, 'T · ', retirer], [mettre, 'A · ', 'A · ', retirer], ['A · ', mettre, retirer], [mettre, 'T · ', retirer, 'T · '], ['T · ', 'T · ', mettre, retirer]]) {
+    await ouvrirNote('scream', 'A'); await poser(...suite); assert.equal(raison(), null, suite.join(' → ')); await poser(TACHE, TACHE); assert.equal(raison(), null, suite.join(' → ')); assert.equal(await ecrite(), '');
+  }
+  // Un brouillon où l'adulte a enlevé la raison, mis de côté pendant « Modifier » : elle reste enlevée.
+  await ouvrirNote('scream', 'A'); await toucher(bouton(/^Annuler$/)); await poser(CRIS, TACHE, 'E · '); assert.equal(raison(), null); await modifier(); assert.equal(raison(), 'A'); await toucher(bouton(/^Annuler$/)); assert.equal(raison(), null); await poser(ARRET); assert.equal(raison(), null, 'brouillon rendu : toujours enlevée');
+  // Écrite sans raison parce que « Douleur » ou « 🤕 » était cochée, puis rouverte : la case enlevée, Kalimati n'en met pas une à la place.
+  for (const [behavior, setting, geste] of [['scream', ['pain'], DOULEUR], ['throw', ['illness'], MALADIE], ['sib', [], CRIS]]) { await ouvrirNote(behavior, '', { setting }); assert.equal(raison(), null); await poser(geste); assert.equal(raison(), null, `${behavior} rouverte`); await poser(TACHE, TACHE, ARRET); assert.equal(raison(), null); assert.equal(await ecrite(), ''); }
+  // Une très vieille note, sans le champ du contexte : elle s'ouvre, sa raison reste.
+  await ouvrirNote('scream', 'S', { setting: null }); assert.equal(raison(), 'S'); await poser(DOULEUR); assert.equal(raison(), null); await poser(DOULEUR); assert.equal(raison(), 'S'); assert.equal(await ecrite(), 'S'); await ouvrirNote('scream', '', { setting: null }); assert.equal(raison(), null);
+  // La note suivante repart de rien : une raison choisie ou enlevée dans celle d'avant ne la touche pas.
+  for (const avant of [['T · '], ['E · ']]) { await videCarnet(); await carnet(); await poser(CRIS, TACHE, ...avant, '2 · '); await enregistrer(); await poser(JET, RECONFORT); assert.equal(raison(), 'A', `après ${avant}`); }
+  // Le double toucher nerveux, jusqu'à 0,6 seconde : sur une raison, et sur une case (« Douleur » cochée puis décochée ferait revenir la proposition).
+  for (const ecart of [120, 400, 590]) { await carnet(); await poser(CRIS, RECONFORT); await toucher(puce('S · ')); F.avancerHeure(ecart); puce('S · ').click(); await fini(); assert.equal(raison(), 'S', `${ecart}`); await carnet(); await poser(CRIS, RECONFORT); await toucher(puce(DOULEUR)); F.avancerHeure(ecart); puce(DOULEUR).click(); await fini(); assert.equal(raison(), null, `case, ${ecart}`); assert.ok(puce(DOULEUR).classList.contains('on')); await poser(DOULEUR); assert.equal(raison(), 'A', 'plus tard, elle se décoche'); await poser(DOULEUR, MALADIE); assert.ok(puce(MALADIE).classList.contains('on')); }
+  // Une note gardée sans raison, et sans rien qui oriente, rouverte puis complétée : toujours vide. « Modifier » touché une deuxième fois n'efface pas le brouillon.
+  await ouvrirNote('scream', '', { antecedents: [], consequences: [] }); await poser(ARRET); assert.equal(raison(), null); assert.equal(await ecrite(), '');
+  await ouvrirNote('scream', 'A'); await toucher(bouton(/^Annuler$/)); await poser(JET, TACHE); await modifier(); await modifier(); assert.equal(raison(), 'A'); await toucher(bouton(/^Annuler$/)); assert.ok(puce(JET).classList.contains('on')); assert.equal(raison(), 'E');
 });
 
 await essai('H', 'ce que lit le professionnel : avec « Douleur » ou « Maladie », aucune « Impression de la famille », sauf une raison touchée par l’adulte', async () => {

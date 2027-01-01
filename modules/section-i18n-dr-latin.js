@@ -343,7 +343,7 @@ export const MOTS_LATINS = [
   'مر marr|مرآب mir2ab|مرآة mir2at|مرئية mar2iya|مرات merrat|مراجع morajji3|مراجعات moraja3at|مراجعة moraja3a|مراجعتها moraja3atha|مراحل marahil|مراد morad|مراعاة mora3at|مرافق morafi9',
   'مرافقة morafa9a|مرافقين morafi9in|مراقب mora9ib|مراقبة mora9aba|مرايا mraya|مراية mraya|مرب morabbin|مربع mrebba3|مربعة morabba3a|مربوطة merbouta|مربى morabba|مربي merbi|مربية morabbiya',
   'مرة merra|مرت marrat|مرتاح merta7|مرتاحة merta7a|مرتان marratan|مرتب mrettb|مرتبة morattaba|مرتبط mortabit|مرتبطة mortabita|مرتفع mortafi3|مرتين mertayn|مرج merj|مرجان marjane|مرجع marji3',
-  'مرحاض mer7ad|مرحبا mer7ba|مرحلة mer7ala|مرسلة morsala|مرض mard|مرسوم marsoum|مرسوما marsouman|مرسومة marsouma|مرشة mirachcha|مرشح morachcha7|مرشحات morachchi7at|مرشد morchid|مرضى merda|مرطب morattib',
+  'مرحاض mer7ad|مرحبا mer7ba|مرحلة mer7ala|مرسلة morsala|مرسوم marsoum|مرسوما marsouman|مرسومة marsouma|مرشة mirachcha|مرشح morachcha7|مرشحات morachchi7at|مرشد morchid|مرضى merda|مرطب morattib',
   'مرغوب marghoub|مرفق mrf9|مرفوضة marfouda|مركب mrekkeb|مركز markaz|مركزين mrekkzin|مرمى marma|مروحية mirwa7iya|مرور morour|مريح mori7|مريض mrid|مريم meryem|مزامنة mozamana|مزامنته mozamanatoh',
   'مزحة mez7a|مزرعة mazra3a|مزعج moz3ij|مزيان mezyan|مزيد mazid|مسؤول mas2oul|مسؤولين mas2oulin|مسا msa|مساء massa2|مساؤك massa2ok|مساحة missa7a|مسار msar|مساري massari|مسارية mssarya',
   'مساعد mossa3id|مساعدات mossa3adat|مساعدان mossa3idan|مساعدة mossa3ada|مساعدتان mossa3adatan|مسافات massafat|مسافة massafa|مساهمون mossahimoun|مسبح masba7|مسبقا mosba9an|مستبدل mostabdal',
