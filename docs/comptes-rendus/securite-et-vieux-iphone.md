@@ -2,7 +2,7 @@
 
 **Préparées seulement, sur la branche `securite-enfant-vieux-iphone`.** Rien n'est en ligne. Le numéro de version ne change pas (11.21). Une mise en ligne demande un nouveau oui écrit d'Aziz.
 
-Partie de la 11.21 préparée (1cc24cd8). Quatre sons neufs, acceptés par Aziz le 1er janvier (19e passage). Quelques phrases neuves pour l'adulte attendent la lecture d'Aziz.
+Partie de la 11.21 préparée (1cc24cd8). Quatre sons neufs, acceptés par Aziz le 1er janvier (19e passage). Les phrases n° 628 à 638 sont acceptées par Aziz depuis le 1er janvier. Seule la n° 639, pour l'adulte, attend sa lecture.
 
 ## Ce qui change pour l'enfant
 - **Onze ordres sortent du jeu « 10 consignes simples » (C.1)** : Ouvre la bouche, Ferme les yeux, Tourne-toi, Couche-toi, Fais un bisou, Fais un câlin, Enlève ta chaussure, Ouvre la porte, Ferme la porte, Chut (doigt sur la bouche), Viens t'asseoir à côté de moi. Il en restait 39 ; avec les trois neuves, et « Donne la main » remplacée, il y en a 41. « Ferme la porte » (n° 24) n'était pas dans la liste acceptée : c'est une demande du gardien de l'enfant, et une seule ligne la remet.
@@ -42,7 +42,7 @@ Le moteur 16.4 essayé sur ordinateur ne connaît pas encore cette écriture : c
 - **Dernier code, 74cbef31 : 170 contrôles sur 170 ; navigateurs de GitHub, 1 380 essais bons, 0 rouge, sept groupes sur sept (passage 53178981313).** Quatre vieux moteurs de Safari : 134 jeux sur 134 (passage 53178986576). Sur un code du même après-midi (95d23d3a), un essai ancien et fragile, `demenagement-cloudflare.spec.mjs:130`, a été rouge une fois ; cause pas trouvée. Sept tours de relecture de plus le 1er janvier après-midi ; le dernier donne son accord. Les lignes qui suivent parlent du code d'avant (761b6289).
 - Un contrôle devenait rouge le soir : l'heure de l'essai avançait d'un côté et pas de l'autre. Réparé dans l'outil d'essai. L'application n'était pas en cause.
 - 170 contrôles sur 170, sur le dernier code.
-- Navigateurs de GitHub : 1 380 essais bons, 0 rouge, sept groupes sur sept, sur le dernier code (761b6289, passage 53143519671). Les trois codes d'avant aussi : sept sur sept (passages 53124529963, 53134575119, 53139620184). Un passage de la nuit, sur un texte seul (53092891748), avait un rouge : un essai ancien et fragile, pas touché par ce travail. Sa cause n'est pas trouvée.
+- Navigateurs de GitHub : 1 380 essais bons, 0 rouge, sept groupes sur sept, sur le code du matin (761b6289, passage 53143519671). Les trois codes d'avant aussi : sept sur sept (passages 53124529963, 53134575119, 53139620184). Un passage de la nuit, sur un texte seul (53092891748), avait un rouge : un essai ancien et fragile, pas touché par ce travail. Sa cause n'est pas trouvée.
 - `tools/test-securite-enfant.mjs` : 72 essais. Les 23 derniers sont du 1er janvier. Chacun a été vu rouge avant la réparation, ou devant une faute faite exprès.
 - Fautes faites exprès par les relecteurs : celles qui passaient au premier tour sont maintenant vues. Au moins neuf autres passent encore l'essai de sécurité. Aucune n'est dans le code.
 - La liste générale de 25 fautes de l'équipe : 12 vues, 13 pas vues, comme avant ce travail. Pas relancée le 1er janvier.
