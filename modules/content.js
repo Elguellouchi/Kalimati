@@ -94,10 +94,14 @@ export const TWO_STEP_OBJECTS = [
 ];
 export const TOUTES_LES_CONSIGNES_DOUBLES = [
   'Donne-moi la balle et assieds-toi', 'Prends le crayon et viens ici', 'Touche ta tête et tape des mains',
-  'Ferme la porte et assieds-toi', 'Range le jouet et lève les bras',
+  'Ferme la porte et assieds-toi', 'Range le jouet et lève les bras', 'Range le crayon et assieds-toi',
 ];
-// 31/12/2026, sécurité de l'enfant : une séance se fait porte ouverte.
-export const TWO_STEP_REAL = TOUTES_LES_CONSIGNES_DOUBLES.filter((texte) => texte !== 'Ferme la porte et assieds-toi');
+// 01/01/2027 : quatre consignes neuves. Les mots sont acceptés (phrases 628 à 631), le son en darija n'est pas encore rangé. Une phrase de cette
+// liste n'est proposée par aucun jeu, dans aucune langue. Son son arrivé, sa ligne part d'ici (test-securite-enfant.mjs le demande).
+export const CONSIGNES_SANS_SON = new Set(['Ouvre le livre', 'Tourne sur toi-même', 'Donne la main pour traverser', 'Range le crayon et assieds-toi']);
+// 31/12/2026, sécurité de l'enfant : une séance se fait porte ouverte. « Range le crayon et assieds-toi » remplace la consigne retirée.
+export const doublesDesJeux = (sansSon) => TOUTES_LES_CONSIGNES_DOUBLES.filter((texte) => texte !== 'Ferme la porte et assieds-toi' && !sansSon.has(texte));
+export const TWO_STEP_REAL = doublesDesJeux(CONSIGNES_SANS_SON);
 
 // D : gestes
 const BASE_GESTURE_SEQUENCE = [
@@ -282,13 +286,14 @@ export const PAIRS = [...BASE_PAIRS, ...MORE_PAIRS].map((p) => ({ ...p, fam: p.f
 // affection, à se déshabiller, à s'allonger, à ne plus voir, à ouvrir la bouche, à se taire, à venir tout contre un adulte, à ouvrir la porte
 // ou à la fermer sur lui et un adulte.
 // Les lignes retirées sont masquées, pas effacées : les autres gardent leur numéro, donc les notes des familles restent sur la bonne consigne.
-// Une phrase qui remplacera l'une d'elles prendra un numéro neuf (cmd51…).
-const CONSIGNES_RETIREES = new Set([
-  'cmd7', 'cmd19', // « Ouvre la porte », « Tourne-toi » : en attendant leur nouvelle phrase et son son
-  'cmd14', 'cmd15', 'cmd24', 'cmd28', 'cmd33', 'cmd34', 'cmd44', 'cmd47', 'cmd50',
-]);
+// Une phrase qui remplace l'une d'elles prend un numéro neuf, à la fin : « Ouvre le livre » (cmd51) pour « Ouvre la porte », « Tourne sur toi-même »
+// (cmd52) pour « Tourne-toi », « Donne la main pour traverser » (cmd53) pour « Donne la main ».
+const CONSIGNES_RETIREES = new Set(['cmd7', 'cmd14', 'cmd15', 'cmd19', 'cmd24', 'cmd28', 'cmd33', 'cmd34', 'cmd44', 'cmd47', 'cmd50']);
 export const TOUTES_LES_CONSIGNES = [...BASE_COMMANDS, ...MORE_COMMANDS.map((fr, i) => ({ id: `cmd${i + 11}`, fr }))];
-export const COMMANDS = TOUTES_LES_CONSIGNES.filter((c) => !CONSIGNES_RETIREES.has(c.id));
+// « Donne la main » (cmd32) reste tant que la phrase qui la remplace n'a pas son son : jamais les deux, jamais aucune.
+const remplacee = (c, sansSon) => c.id === 'cmd32' && !sansSon.has('Donne la main pour traverser');
+export const consignesDesJeux = (sansSon) => TOUTES_LES_CONSIGNES.filter((c) => !CONSIGNES_RETIREES.has(c.id) && !sansSon.has(c.fr) && !remplacee(c, sansSon));
+export const COMMANDS = consignesDesJeux(CONSIGNES_SANS_SON);
 export const TOUS_LES_GESTES = [...BASE_GESTURE_SEQUENCE, ...MORE_GESTURES];
 export const GESTURE_SEQUENCE = TOUS_LES_GESTES.filter((g) => g.id !== 'bisou'); // un bisou ne se demande pas
 export const FINE_GESTURES = [...BASE_FINE_GESTURES, ...MORE_FINE_GESTURES];

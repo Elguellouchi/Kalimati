@@ -93,6 +93,15 @@ const AVANT = ['Tape des mains', 'Touche ta tête', 'Donne-moi le crayon', 'Assi
   'Arrête-toi', 'Marche doucement', 'Viens t’asseoir à côté de moi'].map((fr, i) => ({ id: `cmd${i + 1}`, fr }));
 const RETIREES = [7, 14, 15, 19, 24, 28, 33, 34, 44, 47, 50].map((n) => AVANT[n - 1]);
 const DOUBLE_RETIREE = 'Ferme la porte et assieds-toi';
+// 01/01/2027 : les consignes qui remplacent trois d'entre elles et la double retirée. Les mots acceptés (phrases 628 à 631) sont recopiés ici ; leur numéro
+// est neuf et ne changera jamais. Une consigne sans son en darija n'est dans aucun jeu : ATTENDENT est la liste d'aujourd'hui, lue dans content.js.
+const NEUVES = [['cmd51', 'Ouvre le livre', 'نفتح الكتاب', 'نحلو الكتاب', 'N7ellou l-ktab'], ['cmd52', 'Tourne sur toi-même', 'ندور في مكاننا', 'ندورو', 'Ndouro'],
+  ['cmd53', 'Donne la main pour traverser', 'نمسك اليد في اليد لنعبر الطريق', 'نشدو يد فيد باش نقطعو الطريق', 'Ncheddou yedd f yedd bach n9et3ou t-tri9']];
+const DOUBLE_NEUVE = ['', 'Range le crayon et assieds-toi', 'نرتب القلم ونجلس', 'نجمعو القلم ونجلسو', 'Njem3o l-9lem w njelsou'];
+// Les listes attendues dans les jeux : 39 et 4 tant qu'aucun des quatre sons n'est là, 41 et 5 quand ils y sont tous (« Donne la main » laisse sa place).
+const attendSonSon = (fr) => Boolean(contenu.CONSIGNES_SANS_SON?.has(fr)); const arrivees = NEUVES.filter(([, fr]) => !attendSonSon(fr)).map(([id, fr]) => ({ id, fr }));
+const SURES = [...AVANT.filter((c) => !RETIREES.includes(c) && !(c.id === 'cmd32' && arrivees.some((n) => n.id === 'cmd53'))), ...arrivees];
+const DOUBLES_SURES = 4 + (attendSonSon(DOUBLE_NEUVE[1]) ? 0 : 1);
 const GESTE_RETIRE = 'Envoyer un bisou';
 const CLE_BISOU = 'obj:envoyer-un-bisou';
 // Une consigne retirée, dans toutes les écritures où l'application sait l'écrire.
@@ -100,24 +109,43 @@ const enToutesLettres = (fr) => [fr, E.arabicText(fr, 'ar'), E.arabicText(fr, 'd
 const INTERDITS = new Set([...RETIREES.map((c) => c.fr), DOUBLE_RETIREE, GESTE_RETIRE].flatMap(enToutesLettres));
 const options = (select) => select.querySelectorAll('option').map((o) => ({ id: o.value, numero: o.childNodes[0].textContent.trim(), fr: o.childNodes[1]?.textContent ?? o.textContent }));
 
-await essai('A', 'les 39 consignes gardées ont exactement leur numéro d’avant, et la liste complète des 50 reste dans le code', async () => {
+await essai('A', 'les consignes gardées ont exactement leur numéro d’avant, et la liste complète reste dans le code, les neuves à la fin', async () => {
   assert.equal(AVANT.length, 50);
-  assert.deepEqual(contenu.COMMANDS, AVANT.filter((c) => !RETIREES.includes(c)), 'la liste donnée aux jeux est la liste sûre');
-  assert.equal(contenu.COMMANDS.length, 39); assert.ok(contenu.COMMANDS.some((c) => c.id === 'cmd32' && c.fr === 'Donne la main'), '« Donne la main » reste');
-  assert.deepEqual(contenu.TOUTES_LES_CONSIGNES, AVANT, 'la liste complète, numéro par numéro');
+  assert.deepEqual(contenu.COMMANDS, SURES, 'la liste donnée aux jeux est la liste sûre');
+  assert.equal(contenu.COMMANDS.filter((c) => ['cmd32', 'cmd53'].includes(c.id)).length, 1, '« Donne la main », ou la phrase qui la remplace');
+  assert.deepEqual(contenu.TOUTES_LES_CONSIGNES, [...AVANT, ...NEUVES.map(([id, fr]) => ({ id, fr }))], 'la liste complète, numéro par numéro');
   assert.equal(contenu.GESTURE_SEQUENCE.length, 19); assert.equal(contenu.TOUS_LES_GESTES.length, 20); assert.ok(!contenu.GESTURE_SEQUENCE.some((g) => g.id === 'bisou'));
-  assert.equal(contenu.TWO_STEP_REAL.length, 4); assert.equal(contenu.TOUTES_LES_CONSIGNES_DOUBLES.length, 5); assert.ok(!contenu.TWO_STEP_REAL.includes(DOUBLE_RETIREE));
+  assert.equal(contenu.TWO_STEP_REAL.length, DOUBLES_SURES); assert.equal(contenu.TOUTES_LES_CONSIGNES_DOUBLES.length, 6); assert.ok(!contenu.TWO_STEP_REAL.includes(DOUBLE_RETIREE));
+});
+
+await essai('A', 'les quatre consignes neuves : les mots acceptés, et aucune dans un jeu tant que son son n’est pas accepté', async () => {
+  const QUATRE = [...NEUVES, DOUBLE_NEUVE]; const { ACCEPTES, EN_ATTENTE, net } = await import('./consignes-en-attente.mjs');
+  for (const [, fr, ar, dr, latin] of QUATRE) {
+    await langue('ar', 'arabe'); assert.equal(E.texteEcran(fr), ar); await langue('dr', 'arabe'); assert.equal(E.texteEcran(fr), dr);
+    await langue('dr', 'latin'); assert.equal(E.texteEcran(fr).replace(/^./, (c) => c.toUpperCase()), latin); await langue('fr', 'arabe'); assert.equal(E.texteEcran(fr), fr);
+  }
+  // Une seule vérité : la phrase attend dans le jeu exactement tant que son son n'est pas accepté, et la liste des sons à faire nomme les mêmes.
+  const sansSon = QUATRE.filter(([, , , dr]) => !ACCEPTES.has(net(dr)));
+  assert.deepEqual([...contenu.CONSIGNES_SANS_SON].sort(), sansSon.map(([, fr]) => fr).sort(), 'un son est accepté : enlever sa ligne de CONSIGNES_SANS_SON (modules/content.js)');
+  for (const [, fr, , dr] of QUATRE) assert.equal(EN_ATTENTE.includes(net(dr)), contenu.CONSIGNES_SANS_SON.has(fr), fr);
+  for (const [, fr] of sansSon) { assert.ok(!contenu.COMMANDS.some((c) => c.fr === fr), fr); assert.ok(!contenu.TWO_STEP_REAL.includes(fr), fr); }
+  // « Donne la main » et la phrase qui la remplace : toujours une des deux, jamais les deux. Les autres arrivent chacune avec son son.
+  const noms = (liste) => liste.map((c) => c.fr); const sures = AVANT.filter((c) => !RETIREES.includes(c)).map((c) => c.fr); const main = NEUVES[2][1];
+  assert.deepEqual(noms(contenu.consignesDesJeux(new Set())), [...sures.filter((fr) => fr !== 'Donne la main'), ...NEUVES.map(([, fr]) => fr)], 'quand tous les sons sont là');
+  assert.deepEqual(noms(contenu.consignesDesJeux(new Set([main]))), [...sures, NEUVES[0][1], NEUVES[1][1]], 'sans le son de la main');
+  assert.deepEqual(contenu.doublesDesJeux(new Set()), [...contenu.TOUTES_LES_CONSIGNES_DOUBLES.filter((t) => t !== DOUBLE_RETIREE)]);
+  assert.equal(contenu.doublesDesJeux(new Set()).at(-1), DOUBLE_NEUVE[1]);
 });
 
 await essai('A', 'C.1 : dans toutes les langues, aucune consigne retirée n’est dans la liste, ni proposée, ni dite, même notée, même quand tout le reste est acquis', async () => {
   // La famille a déjà des notes sur les consignes retirées (pas encore acquises : le jeu voudrait donc y revenir), et toutes les autres sont acquises.
-  await garder([...RETIREES.flatMap((c) => Array.from({ length: 6 }, () => note('C.1', 'minus', { item: c.id }))), ...AVANT.filter((c) => !RETIREES.includes(c)).flatMap((c) => Array.from({ length: 10 }, () => note('C.1', 'plus', { item: c.id })))]);
+  await garder([...RETIREES.flatMap((c) => Array.from({ length: 6 }, () => note('C.1', 'minus', { item: c.id }))), ...SURES.flatMap((c) => Array.from({ length: 10 }, () => note('C.1', 'plus', { item: c.id })))]);
   const interdites = new Set(RETIREES.map((c) => c.id)); const proposees = new Set();
   for (const [l, ecriture] of LANGUES) for (const enLigne of [false, true]) {
     await langue(l, ecriture);
     for (let tour = 0; tour < 4; tour += 1) {
       await ouvrir('C.1', { parent: true, enLigne }); const select = vue.querySelector('.exercise-body select'); const liste = options(select);
-      assert.equal(liste.length, 39, `${l} : ${liste.length} consignes dans la liste`); assert.deepEqual(liste.filter((o) => interdites.has(o.id) || INTERDITS.has(nu(o.fr))), [], l);
+      assert.equal(liste.length, SURES.length, `${l} : ${liste.length} consignes dans la liste`); assert.deepEqual(liste.filter((o) => interdites.has(o.id) || INTERDITS.has(nu(o.fr))), [], l);
       proposees.add(select.value); await toucher(vue.querySelector('.audio-only'));
       assert.ok(journal.length || !['fr', 'dr', 'ar'].includes(l), `${l} : la consigne est dite`); assert.deepEqual(journal.map((x) => nu(x.texte)).filter((t) => INTERDITS.has(t)), [], `${l} : dit`);
     }
@@ -126,12 +154,12 @@ await essai('A', 'C.1 : dans toutes les langues, aucune consigne retirée n’es
   // Une famille toute neuve : les dix premières consignes sûres, tour après tour.
   await vider(); proposees.clear();
   for (let i = 0; i < 80; i += 1) { await ouvrir('C.1', { parent: true }); proposees.add(vue.querySelector('.exercise-body select').value); }
-  const dix = AVANT.filter((c) => !RETIREES.includes(c)).slice(0, 10).map((c) => c.id); assert.deepEqual([...proposees].filter((id) => !dix.includes(id)), []); assert.ok(proposees.size >= 6, [...proposees].join());
+  const dix = SURES.slice(0, 10).map((c) => c.id); assert.deepEqual([...proposees].filter((id) => !dix.includes(id)), []); assert.ok(proposees.size >= 6, [...proposees].join());
 });
 
 await essai('A', 'C.1 : le numéro écrit devant la phrase est celui de la consigne, le même que dans le fichier des essais (« cmd16 »)', async () => {
   await ouvrir('C.1', { parent: true }); const liste = options(vue.querySelector('.exercise-body select'));
-  assert.equal(liste.length, 39); for (const o of liste) { assert.equal(`cmd${parseInt(o.numero, 10)}`, o.id); assert.equal(AVANT[parseInt(o.numero, 10) - 1].fr, o.fr); }
+  assert.equal(liste.length, SURES.length); for (const o of liste) { assert.equal(`cmd${parseInt(o.numero, 10)}`, o.id); assert.equal([...AVANT, ...arrivees].find((c) => c.id === o.id)?.fr, o.fr); }
 });
 
 await essai('A', 'les notes déjà écrites sur une consigne retirée restent, et comptent pour l’objectif C.1 comme avant', async () => {
@@ -154,11 +182,11 @@ await essai('A', 'D.1 et D.4 : le bisou n’est jamais tiré, dans aucune langue
   }
 });
 
-await essai('A', 'C.3 en vrai : quatre consignes doubles, jamais « Ferme la porte et assieds-toi »', async () => {
+await essai('A', 'C.3 en vrai : les consignes doubles sûres, jamais « Ferme la porte et assieds-toi »', async () => {
   for (const [l, ecriture] of LANGUES) {
     await langue(l, ecriture); await ouvrir('C.3', { parent: true }); let select = null;
     for (const b of vue.querySelectorAll('.exercise-body .seg button')) { await toucher(b); select ||= vue.querySelectorAll('.exercise-body select').find((s) => s.querySelectorAll('option').some((o) => contenu.TWO_STEP_REAL.includes(o.value))) || null; if (select) break; }
-    assert.ok(select, `${l} : l’onglet « en vrai »`); const liste = select.querySelectorAll('option').map((o) => o.value); assert.equal(liste.length, 4, l); assert.ok(!liste.includes(DOUBLE_RETIREE));
+    assert.ok(select, `${l} : l’onglet « en vrai »`); const liste = select.querySelectorAll('option').map((o) => o.value); assert.equal(liste.length, DOUBLES_SURES, l); assert.ok(!liste.includes(DOUBLE_RETIREE));
   }
 });
 
