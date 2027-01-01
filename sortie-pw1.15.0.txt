@@ -1,0 +1,101 @@
+Unable to find image 'mcr.microsoft.com/playwright:v1.15.0-focal' locally
+v1.15.0-focal: Pulling from playwright
+35807b77a593: Pulling fs layer
+c4000ccefd54: Pulling fs layer
+7433fc64cc85: Pulling fs layer
+f79b58b7298d: Pulling fs layer
+4dd365352754: Pulling fs layer
+212417f95840: Pulling fs layer
+48e78854137d: Pulling fs layer
+f79b58b7298d: Waiting
+4dd365352754: Waiting
+212417f95840: Waiting
+48e78854137d: Waiting
+7433fc64cc85: Verifying Checksum
+7433fc64cc85: Download complete
+f79b58b7298d: Download complete
+35807b77a593: Verifying Checksum
+35807b77a593: Download complete
+c4000ccefd54: Verifying Checksum
+c4000ccefd54: Download complete
+212417f95840: Verifying Checksum
+212417f95840: Download complete
+35807b77a593: Pull complete
+4dd365352754: Verifying Checksum
+4dd365352754: Download complete
+48e78854137d: Verifying Checksum
+48e78854137d: Download complete
+c4000ccefd54: Pull complete
+7433fc64cc85: Pull complete
+f79b58b7298d: Pull complete
+4dd365352754: Pull complete
+212417f95840: Pull complete
+48e78854137d: Pull complete
+Digest: sha256:776f868d63ff001fd8d17a7cfd4ff4fd5dfd6f3d07aec457232d0ced53e64ef6
+Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.15.0-focal
+npm WARN deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm WARN deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm notice created a lockfile as package-lock.json. You should commit this file.
+npm WARN w@1.0.0 No description
+npm WARN w@1.0.0 No repository field.
+
+{
+ "nom": "avant-pw1.15.0",
+ "moteur": "15.0",
+ "saitFaire": {
+  "regarderDerriere": false,
+  "at": true,
+  "hasOwn": true,
+  "showModal": false,
+  "inert": false,
+  "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Safari/605.1.15"
+ },
+ "accueil": false,
+ "texte": "Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement puis rouvrez. 🔄 Réessayer",
+ "erreursOuverture": [
+  "console : Unrecognized Content-Security-Policy directive 'worker-src'.\n",
+  "Invalid regular expression: invalid group specifier name"
+ ]
+}
+{
+ "nom": "apres-pw1.15.0",
+ "moteur": "15.0",
+ "saitFaire": {
+  "regarderDerriere": false,
+  "at": true,
+  "hasOwn": true,
+  "showModal": false,
+  "inert": false,
+  "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Safari/605.1.15"
+ },
+ "accueil": true,
+ "texte": "Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonjour aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soir. Trois minutes, sans compte. Vos données restent dans ce téléphone. Commencer maintenant Les photos et la voix de votre enfant restent dans ce téléphone. Sans co",
+ "erreursOuverture": [
+  "console : Unrecognized Content-Security-Policy directive 'worker-src'.\n"
+ ],
+ "espaces": {
+  "talk": 617,
+  "session": 295,
+  "routines": 364,
+  "emotions": 272
+ },
+ "accueil_dr_arabe": true,
+ "jeux_dr": {
+  "ouverts": 134,
+  "sur": 134,
+  "vides": [],
+  "rates": []
+ },
+ "accueil_dr_latin": true,
+ "accueil_ar_arabe": true,
+ "jeux_ar": {
+  "ouverts": 134,
+  "sur": 134,
+  "vides": [],
+  "rates": []
+ },
+ "erreursApres": [
+  "rechargement : page.reload: Frame load interrupted",
+  "console : Unrecognized Content-Security-Policy directive 'worker-src'.\n"
+ ]
+}
