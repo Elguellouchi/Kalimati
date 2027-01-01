@@ -1,0 +1,168 @@
+
+Running 84 tests using 2 workers
+
+  ✓   2 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › repas moins animations fr (8.4s)
+  ✓   3 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › consignes fr (6.4s)
+  ✓   4 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › consigne double sans internet fr (4.5s)
+  ✓   1 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › repas fr (23.1s)
+  ✓   5 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › toilettes fr (13.7s)
+  ✓   7 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › adulte fr (10.2s)
+  ✓   8 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › fiche de crise fr (8.8s)
+  ✓   6 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › bonjour fr (32.0s)
+  ✓   9 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, douche fr (12.1s)
+  ✓  10 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, toilettes fr (10.1s)
+  ✓  11 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, journee fr (9.9s)
+  ✓  12 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, photos fr (8.9s)
+  -  14 [iphone] › tools/controle-securite/photos.spec.mjs:160:3 › F.3 fr
+  ✓  13 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, carnet fr (8.2s)
+  ✓  16 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › repas moins animations dr (6.6s)
+  ✓  17 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › consignes dr (7.5s)
+  ✓  15 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › repas dr (22.3s)
+  ✓  18 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › consigne double sans internet dr (4.8s)
+  ✓  19 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › toilettes dr (15.0s)
+  ✓  21 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › adulte dr (10.9s)
+  ✓  22 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › fiche de crise dr (9.0s)
+  ✓  20 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › bonjour dr (32.2s)
+  ✓  23 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, douche dr (11.5s)
+  ✓  24 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, toilettes dr (10.4s)
+  ✓  26 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, photos dr (9.3s)
+  ✓  25 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, journee dr (10.3s)
+  -  28 [iphone] › tools/controle-securite/photos.spec.mjs:160:3 › F.3 dr
+  -  29 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › repas dl
+  -  30 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › repas moins animations dl
+  -  31 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › consignes dl
+  -  32 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › consigne double sans internet dl
+  ✓  27 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, carnet dr (8.5s)
+  -  34 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › bonjour dl
+  -  35 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › adulte dl
+  ✓  33 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › toilettes dl (14.5s)
+  ✓  36 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › fiche de crise dl (9.0s)
+  ✘  37 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, douche dl (6.3s)
+  ✘  38 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, toilettes dl (6.7s)
+  ✓  39 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, journee dl (10.2s)
+  ✓  40 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, photos dl (9.5s)
+  -  42 [iphone] › tools/controle-securite/photos.spec.mjs:160:3 › F.3 dl
+  -  43 [android] › tools/controle-securite/photos.spec.mjs:44:27 › repas fr
+  -  44 [android] › tools/controle-securite/photos.spec.mjs:44:27 › repas moins animations fr
+  -  45 [android] › tools/controle-securite/photos.spec.mjs:44:27 › consignes fr
+  -  46 [android] › tools/controle-securite/photos.spec.mjs:44:27 › consigne double sans internet fr
+  -  47 [android] › tools/controle-securite/photos.spec.mjs:44:27 › toilettes fr
+  -  48 [android] › tools/controle-securite/photos.spec.mjs:44:27 › bonjour fr
+  -  49 [android] › tools/controle-securite/photos.spec.mjs:44:27 › adulte fr
+  -  50 [android] › tools/controle-securite/photos.spec.mjs:44:27 › fiche de crise fr
+  -  51 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, douche fr
+  -  52 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, toilettes fr
+  -  53 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, journee fr
+  -  54 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, photos fr
+  -  55 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, carnet fr
+  ✓  41 [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, carnet dl (8.1s)
+  -  57 [android] › tools/controle-securite/photos.spec.mjs:44:27 › repas dr
+  -  58 [android] › tools/controle-securite/photos.spec.mjs:44:27 › repas moins animations dr
+  -  59 [android] › tools/controle-securite/photos.spec.mjs:44:27 › consignes dr
+  -  60 [android] › tools/controle-securite/photos.spec.mjs:44:27 › consigne double sans internet dr
+  -  61 [android] › tools/controle-securite/photos.spec.mjs:44:27 › toilettes dr
+  -  62 [android] › tools/controle-securite/photos.spec.mjs:44:27 › bonjour dr
+  -  63 [android] › tools/controle-securite/photos.spec.mjs:44:27 › adulte dr
+  -  64 [android] › tools/controle-securite/photos.spec.mjs:44:27 › fiche de crise dr
+  -  65 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, douche dr
+  -  66 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, toilettes dr
+  -  67 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, journee dr
+  -  68 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, photos dr
+  -  69 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, carnet dr
+  ✓  56 [android] › tools/controle-securite/photos.spec.mjs:160:3 › F.3 fr (15.4s)
+  -  71 [android] › tools/controle-securite/photos.spec.mjs:44:27 › repas dl
+  -  72 [android] › tools/controle-securite/photos.spec.mjs:44:27 › repas moins animations dl
+  -  73 [android] › tools/controle-securite/photos.spec.mjs:44:27 › consignes dl
+  -  74 [android] › tools/controle-securite/photos.spec.mjs:44:27 › consigne double sans internet dl
+  -  75 [android] › tools/controle-securite/photos.spec.mjs:44:27 › toilettes dl
+  -  76 [android] › tools/controle-securite/photos.spec.mjs:44:27 › bonjour dl
+  -  77 [android] › tools/controle-securite/photos.spec.mjs:44:27 › adulte dl
+  -  78 [android] › tools/controle-securite/photos.spec.mjs:44:27 › fiche de crise dl
+  -  79 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, douche dl
+  -  80 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, toilettes dl
+  -  81 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, journee dl
+  -  82 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, photos dl
+  -  83 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, carnet dl
+  -  84 [android] › tools/controle-securite/photos.spec.mjs:160:3 › F.3 dl
+  ✓  70 [android] › tools/controle-securite/photos.spec.mjs:160:3 › F.3 dr (15.5s)
+
+
+  1) [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, douche dl ────────────
+
+    Error: W.4 « Ndirou routine s-sba7 wla l-lil bla mossa3ada » pas dans Nelbsou 7aja sahla bla mosa3ada | Nseddou s-⁠scratch wla zrar kbir | Nelbsou w n7eydou ssebbat | Naklou wjba kamla b lm3el9a | Ngherzou lmakla b lforchita | Nchrebou b lkas bla ma nkebbou | Nghselou yeddina kamlin | Nghselou wejhna | Nghselou snanna | Ntelbou twalit mn rasna | Nmes7ou rasna w nelbsou w ntel9ou l-⁠ma | L7awadit dyal twalit yne9sou l noss | Nkhtarou l7wayj 3la 7ssab ljo | Nwejjdou l-⁠ma2ida l l-⁠3a2ila | Ndirou routine s-⁠sba7 wla l-⁠lil bla mossa3ada | Nemchiw l twalit bla mosa3ada w bla tfkira
+
+      29 |     const titre = await page.evaluate(async ([g, lang]) => { const { goalById } = await import('/modules/goals.js'); return (await import('/modules/section-i18n.js')).goalTitle(goalById(g), lang); }, [id, reglages.lang]);
+      30 |     const lignes = await page.locator('.kid-goal .goal-title').allTextContents(); const rang = lignes.findIndex((t) => t.trim() === titre.trim());
+    > 31 |     if (rang < 0) throw new Error(`${id} « ${titre} » pas dans ${lignes.join(' | ')}`);
+         |                         ^
+      32 |     await page.locator('.kid-goal').nth(rang).click(); await expect(page.locator('.exercise-body')).toBeVisible(); await page.waitForTimeout(700);
+      33 |   };
+      34 |   // Dix images en 0,6 seconde : ce que fait l'écran sous le doigt.
+        at jeu (/home/runner/work/Kalimati/Kalimati/tools/controle-securite/photos.spec.mjs:31:25)
+        at /home/runner/work/Kalimati/Kalimati/tools/controle-securite/photos.spec.mjs:129:57
+        at /home/runner/work/Kalimati/Kalimati/tools/controle-securite/photos.spec.mjs:44:166
+
+    Error Context: ../../../../../tmp/sortie-tests/photos-trois-points-douche-dl-iphone/error-context.md
+
+  2) [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, toilettes dl ─────────
+
+    Error: X.2 « Nmes7ou rasna w nelbsou w ntel9ou l-ma » pas dans Nelbsou 7aja sahla bla mosa3ada | Nseddou s-⁠scratch wla zrar kbir | Nelbsou w n7eydou ssebbat | Naklou wjba kamla b lm3el9a | Ngherzou lmakla b lforchita | Nchrebou b lkas bla ma nkebbou | Nghselou yeddina kamlin | Nghselou wejhna | Nghselou snanna | Ntelbou twalit mn rasna | Nmes7ou rasna w nelbsou w ntel9ou l-⁠ma | L7awadit dyal twalit yne9sou l noss | Nkhtarou l7wayj 3la 7ssab ljo | Nwejjdou l-⁠ma2ida l l-⁠3a2ila | Ndirou routine s-⁠sba7 wla l-⁠lil bla mossa3ada | Nemchiw l twalit bla mosa3ada w bla tfkira
+
+      29 |     const titre = await page.evaluate(async ([g, lang]) => { const { goalById } = await import('/modules/goals.js'); return (await import('/modules/section-i18n.js')).goalTitle(goalById(g), lang); }, [id, reglages.lang]);
+      30 |     const lignes = await page.locator('.kid-goal .goal-title').allTextContents(); const rang = lignes.findIndex((t) => t.trim() === titre.trim());
+    > 31 |     if (rang < 0) throw new Error(`${id} « ${titre} » pas dans ${lignes.join(' | ')}`);
+         |                         ^
+      32 |     await page.locator('.kid-goal').nth(rang).click(); await expect(page.locator('.exercise-body')).toBeVisible(); await page.waitForTimeout(700);
+      33 |   };
+      34 |   // Dix images en 0,6 seconde : ce que fait l'écran sous le doigt.
+        at jeu (/home/runner/work/Kalimati/Kalimati/tools/controle-securite/photos.spec.mjs:31:25)
+        at /home/runner/work/Kalimati/Kalimati/tools/controle-securite/photos.spec.mjs:137:57
+        at /home/runner/work/Kalimati/Kalimati/tools/controle-securite/photos.spec.mjs:44:166
+
+    Error Context: ../../../../../tmp/sortie-tests/photos-trois-points-toilettes-dl-iphone/error-context.md
+
+  2 failed
+    [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, douche dl ─────────────
+    [iphone] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, toilettes dl ──────────
+  49 skipped
+  33 passed (3.5m)
+  -   6 [android] › tools/controle-securite/photos.spec.mjs:44:27 › bonjour fr
+  -   7 [android] › tools/controle-securite/photos.spec.mjs:44:27 › adulte fr
+  -   8 [android] › tools/controle-securite/photos.spec.mjs:44:27 › fiche de crise fr
+  -   9 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, douche fr
+  -  10 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, toilettes fr
+  -  11 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, journee fr
+  -  12 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, photos fr
+  -  13 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, carnet fr
+  -  15 [android] › tools/controle-securite/photos.spec.mjs:44:27 › repas dr
+  -  16 [android] › tools/controle-securite/photos.spec.mjs:44:27 › repas moins animations dr
+  -  17 [android] › tools/controle-securite/photos.spec.mjs:44:27 › consignes dr
+  -  18 [android] › tools/controle-securite/photos.spec.mjs:44:27 › consigne double sans internet dr
+  -  19 [android] › tools/controle-securite/photos.spec.mjs:44:27 › toilettes dr
+  -  20 [android] › tools/controle-securite/photos.spec.mjs:44:27 › bonjour dr
+  -  21 [android] › tools/controle-securite/photos.spec.mjs:44:27 › adulte dr
+  -  22 [android] › tools/controle-securite/photos.spec.mjs:44:27 › fiche de crise dr
+  -  23 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, douche dr
+  -  24 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, toilettes dr
+  -  25 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, journee dr
+  -  26 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, photos dr
+  -  27 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, carnet dr
+  ✓  14 [android] › tools/controle-securite/photos.spec.mjs:160:3 › F.3 fr (15.8s)
+  -  29 [android] › tools/controle-securite/photos.spec.mjs:44:27 › repas dl
+  -  30 [android] › tools/controle-securite/photos.spec.mjs:44:27 › repas moins animations dl
+  -  31 [android] › tools/controle-securite/photos.spec.mjs:44:27 › consignes dl
+  -  32 [android] › tools/controle-securite/photos.spec.mjs:44:27 › consigne double sans internet dl
+  -  33 [android] › tools/controle-securite/photos.spec.mjs:44:27 › toilettes dl
+  -  34 [android] › tools/controle-securite/photos.spec.mjs:44:27 › bonjour dl
+  -  35 [android] › tools/controle-securite/photos.spec.mjs:44:27 › adulte dl
+  -  36 [android] › tools/controle-securite/photos.spec.mjs:44:27 › fiche de crise dl
+  -  37 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, douche dl
+  -  38 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, toilettes dl
+  -  39 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, journee dl
+  -  40 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, photos dl
+  -  41 [android] › tools/controle-securite/photos.spec.mjs:44:27 › trois points, carnet dl
+  -  42 [android] › tools/controle-securite/photos.spec.mjs:160:3 › F.3 dl
+  ✓  28 [android] › tools/controle-securite/photos.spec.mjs:160:3 › F.3 dr (15.7s)
+
+  40 skipped
+  2 passed (18.0s)
