@@ -1,0 +1,20 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 04-fabrique ; dépasse de 0 point(s)
+téléchargé : bouton à toucher sous les yeux = true ; panneau « Kalimati a donné ce fichier au téléphone : kalimati-sauvegarde-2027-01-01.json Vérifiez qu’il est bien là : cherchez-le dans « Téléchargements » ou « Fichiers ». Les photos et les voix ne sont pas dedans. Je l’ai trouvé Je ne le trouve pas, recommencer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 05-telecharge ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ Sauvegarde faite. Gardez aussi une copie ailleurs que sur ce téléphone. Les photos et les voix ne sont pas dedans. » ; date « ✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798835837224,"medias":false,"mediasAt":1798663023776}
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 41-sans-photo ; dépasse de 0 point(s)
+application Android, fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 21-appli-fabrique ; dépasse de 0 point(s)
+revenue : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+photo 42-detail-ouvert ; dépasse de 0 point(s)
+application Android, donné : bouton à toucher sous les yeux = absent ; panneau « ✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail). Les photos et les voix ne sont pas dedans. » ; date « ✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours. »
+photo 22-appli-donne ; dépasse de 0 point(s)

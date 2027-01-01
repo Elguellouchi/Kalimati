@@ -1,0 +1,16 @@
+boutons de la boîte : 🔐 Exporter la sauvegarde chiffrée | 🪄 Assistant de configuration | 📨 Envoyer mon retour Bêta
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 31-chiffree-feuille-fermee ; dépasse de 0 point(s)
+chiffrée, feuille fermée : boîte « 🔐 Sauvegarde chiffrée La sauvegarde est chiffrée avec la clé de ce téléphone. Gardez la clé : elle sert à ouvrir la sauvegarde sur un autre appareil. 🔐 Exporter la sauvegarde chiffrée 🔓 Restaurer une sauvegarde chiffrée 🪄 Assistant de configuration Clé de ce téléphone : KALI-AES-JFS4-FHNM-9J4L 💡 Envoyer un retour Bêta ou signaler un bug » ; fenêtres ["🔐 Clé de chiffrement AES-256 pour protéger cette sauvegarde PC / Cloud :\n(Conservez cette clé pour pouvoir restaurer le fichier sur un autre appareil)"] ; date ✅ Dernière sauvegarde : il y a 2 jours.
+photo 04-fabrique ; dépasse de 0 point(s)
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail). Les photos et les voix ne sont pas dedans. » ; date « ✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798835767224,"medias":false,"mediasAt":1798662952060}
+revenue : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
