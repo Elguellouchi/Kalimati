@@ -1,6 +1,6 @@
 // visuals.js — Système visuel unifié.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, deux-touchers.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js.
+// Dépendances : db.js, deux-touchers.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js, sans-vraie-photo.js.
 // API exportée : loadVisuals, setVisualStyle, keyFor, renderVisual, setVisual, clearVisual, openPhotoPickerModal, fillWithArasaac, VISUAL_STYLES, getVisualStyle…
 // État partagé : photos de la famille (adresses en mémoire), style d'images choisi, listes d'images libres.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
@@ -16,6 +16,7 @@ import { searchPictograms, downloadPictogram, ARASAAC_CREDIT } from './arasaac.j
 import { emojiForItem, getEmojiSkinTone } from './emoji-skin-tone.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { fetchWithTimeout } from './net-fetch.js';
+import { sansVraiePhoto, PAS_DE_VRAIE_PHOTO } from './sans-vraie-photo.js';
 
 const PHOTO_MAX_SIDE = 800;
 const photos = new Map(); // visualKey → URL de la photo
@@ -311,10 +312,14 @@ function illustration(key) {
 export const hasIllustration = (key) => /^(emotion|person|b1):/.test(key) && Boolean(illustration(key));
 
 // ---------- Rendu ----------
+export const ENLEVER_PHOTO = '↺ Revenir à l’image par défaut';
+// Case → { sansPhoto : étape qui garde un dessin (sans-vraie-photo.js), bouton : 📷, ou ↺ pour enlever une photo déjà mise }
+const infos = new WeakMap();
 function fill(box) {
   const key = box.dataset.vkey;
   const url = photos.get(key);
-  const keep = [...box.children].filter((c) => c.classList.contains('photo-btn'));
+  const { sansPhoto, bouton } = infos.get(box) || {};
+  const keep = bouton && (url || !sansPhoto) ? [bouton] : [];
   const emoji = box.dataset.emoji || '';
   box.dataset.renderedEmoji = emojiForItem({ emoji, gram: box.dataset.gram, lexicon: { role: box.dataset.role } });
   let content;
@@ -343,7 +348,7 @@ function fill(box) {
   box.replaceChildren(content, ...keep);
 }
 
-// item : { visualKey | vkey, emoji, label | fr, gram, lexicon.role }. Options : button (📷 visible en mode parent), cls.
+// item : { visualKey | vkey, emoji, label | fr, gram, lexicon.role, textes : les autres écritures du mot }. Options : button (📷 visible en mode parent), cls.
 export function renderVisual(item, { button = true, cls = '' } = {}) {
   const key = keyFor(item);
   const box = h('span', { class: `visual ${cls}`.trim(), dataset: {
@@ -353,12 +358,11 @@ export function renderVisual(item, { button = true, cls = '' } = {}) {
     gram: item.gram || '',
     role: item.lexicon?.role || '',
   } });
-  if (button) {
-    const label = item.label || item.fr || '';
-    const ouvrir = (e) => { e.stopPropagation(); e.preventDefault(); openPhotoPickerModal(key, label); };
-    box.append(h('span', { class: 'photo-btn', role: 'button', tabindex: '0', title: 'Mettre une photo', onclick: ouvrir,
-      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') ouvrir(e); } }, '📷')); // Lot AL (A11-34) : au clavier aussi
-  }
+  const label = item.label || item.fr || '';
+  const sansPhoto = sansVraiePhoto(key, item.emoji, label, ...(item.textes || []));
+  const ouvrir = (e) => { e.stopPropagation(); e.preventDefault(); openPhotoPickerModal(key, label); };
+  infos.set(box, { sansPhoto, bouton: button ? h('span', { class: 'photo-btn', role: 'button', tabindex: '0', title: sansPhoto ? ENLEVER_PHOTO : 'Mettre une photo', onclick: ouvrir,
+    onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') ouvrir(e); } }, sansPhoto ? '↺' : '📷') : null }); // Lot AL (A11-34) : au clavier aussi
   fill(box);
   return box;
 }
@@ -471,17 +475,19 @@ export function openPhotoPickerModal(visualKey, label, onSaved) {
   };
   const query = h('input', { value: label || '', placeholder: 'Mot à chercher' });
   const { fileInput, search } = photoPickerSources({ error, results, query, save });
+  const sansPhoto = sansVraiePhoto(visualKey, label) || Boolean(infos.get(source)?.sansPhoto);
   dialog.replaceChildren(h('div', { class: 'editor' },
-    h('h2', {}, `📷 Photo${label ? ` : ${label}` : ''}`), preview,
-    h('label', { class: 'btn primary' }, '📸 Prendre une photo maintenant', fileInput('environment')),
-    h('label', { class: 'btn' }, '🤳 Photo du visage (caméra avant)', fileInput('user')),
-    h('label', { class: 'btn' }, '🖼️ Choisir une photo dans la galerie', fileInput(false)),
+    h('h2', {}, sansPhoto ? label || '🎨' : `📷 Photo${label ? ` : ${label}` : ''}`), preview,
+    sansPhoto ? h('p', { class: 'note' }, PAS_DE_VRAIE_PHOTO) : [
+      h('label', { class: 'btn primary' }, '📸 Prendre une photo maintenant', fileInput('environment')),
+      h('label', { class: 'btn' }, '🤳 Photo du visage (caméra avant)', fileInput('user')),
+      h('label', { class: 'btn' }, '🖼️ Choisir une photo dans la galerie', fileInput(false))],
     h('details', {}, h('summary', {}, '🎨 Chercher une image ARASAAC'),
       h('div', { class: 'ed-row' }, query, btn('Chercher', search, 'primary')),
       h('p', { class: 'hint-muted' }, `Seul le mot est envoyé à ARASAAC. ${ARASAAC_CREDIT}`), results),
     error,
     h('div', { class: 'ed-row end' },
-      hasPhoto(visualKey) ? btn('↺ Revenir à l’image par défaut', async () => {
+      hasPhoto(visualKey) ? btn(ENLEVER_PHOTO, async () => {
         try { await clearVisual(visualKey); dialog.close(); } catch {
           noter('caught_photo_non_retiree', 'error');
           error.textContent = 'La photo n’a pas pu être retirée. Réessayez.';

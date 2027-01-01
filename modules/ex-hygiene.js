@@ -22,6 +22,7 @@ import { choiceBoard, praise, modeTabs, autoNext } from './widgets.js';
 import { draggable, hitTest } from './drag.js';
 import { levelOf } from './levels.js';
 import { renderVisual } from './visuals.js';
+import { sansVraiePhoto, PAS_DE_VRAIE_PHOTO } from './sans-vraie-photo.js';
 import { unlockFriendSticker } from './friends.js';
 import { formatDarijaText } from './languages.js';
 import { ecritEnDarija } from './darija-des-jeux.js';
@@ -252,6 +253,7 @@ const routineShort = (routine, lang) => (lang === 'dr'
   ? formatDarijaText({ ar: routine.arTitle, dr: routine.drTitle })
   : texteSoin({ fr: routine.title, ar: routine.arTitle }, lang));
 const routineTitle = routineShort;
+const avecPhoto = (step) => !sansVraiePhoto(step.vkey);
 const stepVisual = (step, button = false) => renderVisual({ vkey: step.vkey, emoji: step.emoji, label: step.fr }, { button });
 function shake(el) { el.classList.remove('shake-soft'); void el.offsetWidth; el.classList.add('shake-soft'); }
 
@@ -506,7 +508,8 @@ export function hygieneRoutineView(routineId, ctx = {}, extraGame = null) {
       c.parent
         ? h('div', {},
           h('p', { class: 'note' }, `💡 ${routine.sensoryTip}`),
-          h('p', { class: 'note' }, '📷 Mode parent : touchez le petit 📷 d’une étape dans « En vrai » pour mettre votre vraie photo.'))
+          routine.steps.some(avecPhoto) ? h('p', { class: 'note' }, '📷 Mode parent : touchez le petit 📷 d’une étape dans « En vrai » pour mettre votre vraie photo.') : null,
+          routine.steps.every(avecPhoto) ? null : h('p', { class: 'note' }, PAS_DE_VRAIE_PHOTO))
         : h('details', {}, h('summary', { class: 'note' }, '💡 Conseil sensoriel (pour l’adulte)'), h('p', { class: 'note' }, routine.sensoryTip))),
       // === [FIN MODIF v10.5 : 4.19 · F05] ===
     modeTabs(tabs, 0, c)); // Lot AL (A21-06, A13-30) : chaque onglet arrête ses minuteries et sa voix quand on en change

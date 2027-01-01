@@ -104,8 +104,13 @@ const heure = (ts) => new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit'
 const champDate = (ts) => { const d = new Date(ts); return `${dayKey(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const noterErreur = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/ex-abc.js', sev: 'error' });
 
+// « 🤕 » : pas de raison proposée, dans aucun ordre de toucher. L'adulte peut en choisir une lui-même.
+const SANS_RAISON_PROPOSEE = new Set(['sib']);
+
 // Lot AL (A14-53) : rien de coché, ou rien qui oriente = aucune fonction (null), jamais « Échappement » d'office.
-export function suggestFunction(antecedents, consequences) {
+// Le comportement choisi fait partie de la question : le donner toujours.
+export function suggestFunction(antecedents, consequences, behavior) {
+  if (SANS_RAISON_PROPOSEE.has(behavior)) return null;
   const scores = { S: 0, E: 0, A: 0, T: 0 };
   antecedents.forEach((id) => {
     const fn = ANTECEDENTS.find((a) => a.id === id)?.fn;
@@ -160,7 +165,8 @@ export function abcSummaryCard(logs, onOpen) {
   const fnCounts = { S: 0, E: 0, A: 0, T: 0 };
   weekLogs.forEach((l) => { if (fnCounts[l.fn] !== undefined) fnCounts[l.fn] += 1; });
   const [topId, topCount] = Object.entries(fnCounts).sort((a, b) => b[1] - a[1])[0];
-  const topFn = topCount ? FUNCTIONS_SEAT.find((f) => f.id === topId) : null;
+  const sansFn = weekLogs.length - Object.values(fnCounts).reduce((s, n) => s + n, 0);
+  const topFn = topCount && topCount >= sansFn ? FUNCTIONS_SEAT.find((f) => f.id === topId) : null;
 
   return h('section', { class: 'card-box abc-summary' },
     h('div', { class: 'row between' },
@@ -266,7 +272,7 @@ const TSARA_CARDS = [
 function tsaraReflexBox() {
   return h('details', { class: 'card-box tsara-box' },
     h('summary', {}, '🛟 Fiches réflexes : Que faire à chaud ? (méthode TSARA)'),
-    h('p', { class: 'note' }, 'Repères rapides relus pour les parents et l’AVS face aux situations sensibles :'),
+    h('p', { class: 'note' }, 'Repères rapides pour les parents et l’AVS face aux situations sensibles :'),
     h('div', { class: 'stack' }, TSARA_CARDS.filter((c) => !c.cachee).map((c) => h('div', { class: 'tsara-card' },
       h('strong', {}, c.title),
       h('p', { class: 'note' }, h('b', {}, '1. À chaud : '), c.now),
@@ -278,9 +284,11 @@ function tsaraReflexBox() {
 // et le psychologue les lisait comme des réponses. Une réponse absente reste vide. Le lieu et l'adulte choisis restent pour l'observation suivante.
 const vide = (place = '', intervenant = '') => ({
   setting: new Set(), antecedents: new Set(), consequences: new Set(),
-  behavior: '', intensity: 0, fn: null, fnManual: false, replacement: '',
+  behavior: '', intensity: 0, fn: null, fnManual: false, origine: null, replacement: '',
   durationSec: 0, minutes: '', note: '', when: '', place, intervenant,
 });
+const RAISON_PROPOSEE = 'Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :';
+const RAISON_LIBRE = 'Auto-agression : Kalimati ne propose pas de raison. L’enfant a peut-être mal. Choisissez vous-même, ou laissez vide :';
 // Les deux réponses sans lesquelles l'observation ne dit rien. Le reste peut manquer.
 const MANQUE = { deux: 'Choisissez ce qui s’est passé, puis l’intensité. Rien n’est effacé.', behavior: 'Choisissez ce qui s’est passé. Rien n’est effacé.', intensity: 'Choisissez l’intensité, de 1 à 4. Rien n’est effacé.' };
 const manqueDe = ({ behavior, intensity }) => (behavior ? (intensity ? '' : 'intensity') : (intensity ? 'behavior' : 'deux'));
@@ -296,6 +304,7 @@ export function abcScreen(nav) {
   // Lot AL (A14-55) : le jour et l'heure de l'épisode, pour noter le soir ce qui s'est passé le matin.
   const whenInput = h('input', { type: 'datetime-local', 'aria-label': 'Quand ?' });
   const chronoLabel = h('strong', {}, '00:00');
+  const fnLabel = h('small', { class: 'note' });
   const fnButtonsBox = h('div', { class: 'chip-grid' });
   const formBox = h('section', { class: 'card-box stack' });
   // 11.19 : ce qui manque se dit à côté des réponses, pas seulement sous le bouton, tout en bas.
@@ -328,20 +337,39 @@ export function abcScreen(nav) {
   formBox.onpointerdown = () => { if (!state.when) whenInput.value = champDate(Date.now()); };
 
   const renderFnChips = () => {
+    fnLabel.textContent = SANS_RAISON_PROPOSEE.has(state.behavior) ? RAISON_LIBRE : RAISON_PROPOSEE;
     fnButtonsBox.replaceChildren(...FUNCTIONS_SEAT.map((f) => h('button', {
       type: 'button',
       class: `abc-chip${state.fn === f.id ? ' on' : ''}`,
       style: state.fn === f.id ? { borderColor: f.color, background: `${f.color}18` } : {},
-      onclick: () => { state.fn = f.id; state.fnManual = true; renderFnChips(); },
+      onclick: () => choisirRaison(f.id),
       title: f.tip,
     }, `${f.code} · ${f.label}`)));
   };
 
+  // `origine` : l'observation ouverte avec « Modifier », si elle avait une raison. Cette raison reste ; elle se vide seulement si
+  // l'adulte corrige le comportement en « 🤕 », et revient s'il change d'avis.
   const updateSuggestedFn = () => {
+    const { behavior, origine } = state;
     if (!state.fnManual) {
-      state.fn = suggestFunction([...state.antecedents], [...state.consequences]);
-      renderFnChips();
+      if (!origine) state.fn = suggestFunction([...state.antecedents], [...state.consequences], behavior);
+      else state.fn = SANS_RAISON_PROPOSEE.has(behavior) && behavior !== origine.behavior ? null : origine.fn;
     }
+    renderFnChips();
+  };
+  // Toucher la raison déjà choisie (ou celle d'une ancienne observation) la vide. Une raison seulement proposée, touchée, devient un choix.
+  const choisirRaison = (id) => {
+    const choisie = state.fn === id && (state.fnManual || Boolean(state.origine));
+    if (choisie) { state.fnManual = false; state.origine = null; updateSuggestedFn(); return; }
+    state.fn = id;
+    state.fnManual = true;
+    renderFnChips();
+  };
+  const choisirComportement = (v) => {
+    const avant = state.behavior;
+    state.behavior = v;
+    if (SANS_RAISON_PROPOSEE.has(avant) || SANS_RAISON_PROPOSEE.has(v)) updateSuggestedFn();
+    if (!manque.hidden) direManque(manqueDe(state));
   };
 
   const multiChipGroup = (items, set, onChange) => {
@@ -412,7 +440,7 @@ export function abcScreen(nav) {
     formStatus.textContent = '';
     fill({
       setting: new Set(log.setting || []), antecedents: new Set(log.antecedents || []), consequences: new Set(log.consequences || []),
-      behavior: log.behavior, intensity: log.intensity, fn: log.fn || null, fnManual: Boolean(log.fn), replacement: log.replacement || '',
+      behavior: log.behavior, intensity: log.intensity, fn: log.fn || null, fnManual: false, origine: log.fn ? { behavior: log.behavior, fn: log.fn } : null, replacement: log.replacement || '',
       durationSec: Math.max(0, log.durationSec || 0), minutes: log.durationSec > 0 ? String(Math.max(1, Math.round(log.durationSec / 60))) : '',
       note: log.note || '', when: champDate(log.ts), place: log.place, intervenant: log.intervenant,
     });
@@ -588,13 +616,13 @@ export function abcScreen(nav) {
       multiChipGroup(ANTECEDENTS, state.antecedents, updateSuggestedFn),
       h('h3', {}, '3. B — Comportement observable, Intensité & Durée'),
       manque,
-      singleChipGroup(BEHAVIORS, state.behavior, (v) => { state.behavior = v; if (!manque.hidden) direManque(manqueDe(state)); }),
+      singleChipGroup(BEHAVIORS, state.behavior, choisirComportement),
       h('small', { class: 'note' }, 'Intensité (1 = léger à 4 = danger)'),
       singleChipGroup(INTENSITIES, state.intensity, (v) => { state.intensity = v; if (!manque.hidden) direManque(manqueDe(state)); }),
       h('div', { class: 'row' }, chronoBtn, chronoLabel, h('span', { class: 'note' }, 'ou durée (min) :'), durInput),
       h('h3', {}, '4. C — Conséquence (juste après) & Fonction SEAT'),
       multiChipGroup(CONSEQUENCES, state.consequences, updateSuggestedFn),
-      h('small', { class: 'note' }, 'Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :'),
+      fnLabel,
       fnButtonsBox,
       h('small', { class: 'note' }, 'Comportement de remplacement enseigné / utilisé :'),
       singleChipGroup(REPLACEMENTS, state.replacement, (v) => { state.replacement = v; }),

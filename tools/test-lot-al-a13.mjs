@@ -445,8 +445,8 @@ await langue('fr');
   verifier(eau() === '100%', 'verre renversé : il se remplit'); for (let i = 0; i < 5; i += 1) verre.click();
   verifier(eau() === '0%', 'cinq gorgées après : il est vide'); verifier(!/🏅|⭐/u.test(o.vue.textContent) && !o.vue.querySelector('.token-board'), 'verre fini : ni jeton ni étoile'); o.quitter();
 
-  // Une observation : un toucher = une note ; « Annuler » l'enlève.
-  for (const [id, m, re, n] of [['L.2', social, /🌟/, 1], ['P.1', social, /Confirmer/, 1], ['X.1', autonomie, /🌟/, 1], ['X.3', autonomie, /🌟/, 2]]) {
+  // Une observation : un toucher = une note ; « Annuler » l'enlève. 01/01/2027 : les boutons des toilettes se trouvent par leur texte (ils n'ont plus d'étoile).
+  for (const [id, m, re, n] of [['L.2', social, /🌟/, 1], ['P.1', social, /Confirmer/, 1], ['X.1', autonomie, /Demande spontanée/, 1], ['X.3', autonomie, /Demande spontanée/, 2]]) {
     await vider('trials'); o = ouvrir(m.EXERCISES[id], 'fr');
     const b = o.bouton(re); b.click(); b.click(); await jusque(() => o.bouton(/^Annuler$/)); b.click(); await attendre(10);
     verifier((await essais()).length === n, `${id} : deux touchers, ${n} note(s) attendue(s), ${(await essais()).length} écrite(s)`);

@@ -2,7 +2,8 @@
 // test-securite-enfant.mjs — 31/12/2026, « sécurité de l'enfant » : aucun jeu ne demande à l'enfant de donner son corps, d'obéir en silence ou de
 // manger pour gagner. Se taire n'est pas une erreur.
 //   A : les ordres sortis des jeux ;  B : manger ne fait rien gagner ;  C : la fiche de crise cachée ;  D : F.3, se taire est un simple passage ;
-//   E : les toilettes, un besoin et pas un jeu ; et « Bonjour » (L.1), où 👋 répond toujours.
+//   E : les toilettes, un besoin et pas un jeu ; et « Bonjour » (L.1), où 👋 répond toujours ;
+//   F : les repères des fiches ;  G : les étapes sans vraie photo ;  H : « 🤕 », pas de raison proposée ;  I : pas d'étoile aux toilettes.
 // Les vrais jeux sont ouverts dans la fausse page. Node seul, sans dépendance. Enfant inventé, aucune donnée de famille.
 // Aucune attente n'est une durée : chacune regarde un état (« fini », « repos », « voir »). Une machine chargée va moins vite, c'est tout.
 // RACINE=/autre/copie essaie une autre version de l'application (l'ancienne doit être rouge). PARTIE=A,C n'essaie que ces parties.
@@ -73,7 +74,7 @@ const { perChildKey } = await M('modules/child-profiles.js'); const recompensesV
 const pageNue = () => { for (const n of [document.documentElement, document.body]) { n.className = ''; for (const k of Object.keys(n.dataset)) delete n.dataset[k]; } };
 const vider = async () => { nav.leave(); W.stopAllChoiceTimers(); await choisirAutocollant(); await repos(); recompensesVides(); pageNue(); for (const t of tables.values()) t.clear(); state.parent = false; await visuals.loadVisuals(); await niveaux.loadLevels(); await langue('fr'); journal.length = 0; };
 
-const parties = (process.env.PARTIE || 'A,B,C,D,E').split(',');
+const parties = (process.env.PARTIE || 'A,B,C,D,E,F,G,H,I').split(',');
 let bons = 0; const rates = [];
 async function essai(partie, nom, fn) {
   if (!parties.includes(partie)) return;
@@ -389,7 +390,7 @@ await essai('C', 'la fiche est cachée partout, les quatre autres sont là, mot 
     const page = nu(vue.textContent); for (const t of cachees) assert.ok(!page.includes(t), `${l} : ${t}`); textes.add(boite.textContent);
     assert.ok(cartes.every((c) => c.querySelectorAll('p').length === 3), 'à chaud, à éviter, prévention');
   }
-  assert.equal(textes.size, 1); assert.match([...textes][0], /Repères rapides relus pour les parents et l’AVS/, 'la phrase du haut ne change pas');
+  assert.equal(textes.size, 1); assert.match([...textes][0], /Repères rapides pour les parents et l’AVS/, 'la phrase du haut');
 });
 
 // ==================== D. F.3 : se taire n'est plus une erreur ====================
@@ -708,6 +709,206 @@ await essai('E', '« Bonjour » : l’enfant répond avec sa voix, l’adulte co
     }
   }
   assert.ok(vus.size > 20, `${vus.size} niveaux différents traversés`);
+});
+
+// ==================== F. Les fiches « Que faire à chaud ? » : des repères rapides ====================
+const CINQ = [['fr', 'arabe'], ['ar', 'arabe'], ['dr', 'arabe'], ['dr', 'latin'], ['en', 'arabe']]; // les quatre écritures, et une langue du monde
+// Une phrase de l'adulte, comme l'écran l'écrit : rien en français en arabe et en darija, rien en lettres arabes en lettres latines.
+const lisible = (t, l, ecriture) => { const lu = E.texteEcran(t); if (l === 'ar' || (l === 'dr' && ecriture === 'arabe')) assert.doesNotMatch(lu, /[A-Za-zÀ-ÿ]/, lu); else if (l === 'dr') { assert.doesNotMatch(lu, /[\u0600-\u06FF]/, lu); assert.notEqual(lu, t); } else assert.equal(lu, t); return lu; };
+await essai('F', 'la phrase du haut ne parle plus de relecture, dans aucune langue, et aucun autre texte de l’écran non plus ; aucun son ne la disait', async () => {
+  const { abcScreen } = await M('modules/ex-abc.js'); const lues = new Set();
+  for (const [l, ecriture] of LANGUES) {
+    await langue(l, ecriture); vue.replaceChildren(abcScreen({ back() {} })); await fini(); const phrase = vue.querySelector('.tsara-box .note').textContent; assert.equal(phrase, 'Repères rapides pour les parents et l’AVS face aux situations sensibles :'); lues.add(lisible(phrase, l, ecriture));
+    for (const t of morceaux(vue)) assert.doesNotMatch(`${t} ${E.texteEcran(t)}`, /\brelue?s?\b|مراجع|راجع(?!وا)|moraj/i, `${l} : ${t}`);
+  }
+  assert.deepEqual([...lues].slice(0, 9).length, lues.size); assert.ok(lues.has('نصائح سريعة للوالدين والمرافق المدرسي في المواقف الحساسة:') && lues.has('نصائح سريعة للوالدين والمرافق المدرسي فالمواقف الصعيبة:'));
+  for (const f of fs.readdirSync(path.join(ROOT, 'voix')).filter((x) => x.endsWith('.json'))) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'voix', f), 'utf8'), /Repères rapides|نصائح سريعة/, f);
+});
+
+// ==================== G. Les étapes qui gardent un dessin ====================
+// Chaque étape de l'application, rangée à la main. Une étape neuve qui n'est dans aucune des deux listes rend l'essai rouge : la ranger est un choix, pas un oubli.
+const SANS_PHOTO = new Set(`hyg:douche:deshabiller hyg:douche:temperature hyg:douche:mouiller hyg:douche:savon hyg:douche:haut_corps hyg:douche:bas_corps hyg:douche:rincer_corps hyg:douche:fermer_eau hyg:douche:secher
+hyg:cheveux:gant_yeux hyg:cheveux:tete_arriere hyg:cheveux:mouiller_ch hyg:cheveux:noisette hyg:cheveux:masser hyg:cheveux:rincer_ch hyg:cheveux:essorer hyg:cheveux:serviette_ch hyg:ongles:apres_bain hyg:soins:sous_vet hyg:soins:sentir_bon
+toilet:baisser toilet:asseoir toilet:essuyer toilet:remonter obj:baisser-le-pantalon obj:s-asseoir-sur-les-toilettes obj:s-essuyer-avec-du-papier obj:remonter-son-pantalon obj:passer-la-tete obj:passer-un-bras obj:passer-l-autre-bras obj:tirer-en-bas
+step:m-toilettes step:m-habiller step:s-douche step:e-toilettes step:e-habiller step:w-habiller obj:enlever-mes-vetements-sales obj:verifier-que-l-eau-est-tiede-avec-la-main obj:mouiller-tout-mon-corps obj:mettre-le-savon-sur-le-gant
+obj:laver-le-cou-les-bras-et-le-ventre obj:laver-les-jambes-et-les-pieds obj:rincer-toute-la-mousse obj:fermer-le-robinet obj:bien-me-secher-avec-ma-serviette obj:s-installer-au-calme-apres-le-bain`.split(/\s+/));
+const AVEC_PHOTO = new Set(`hyg:dents:prendre hyg:dents:dentifrice hyg:dents:haut hyg:dents:bas hyg:dents:devant hyg:dents:cracher hyg:dents:rincer hyg:dents:ranger hyg:douche:preparer
+hyg:ongles:outil hyg:ongles:asseoir hyg:ongles:main_gauche hyg:ongles:main_droite hyg:ongles:pieds hyg:ongles:limer hyg:ongles:jeter_laver hyg:mains:ouvrir_eau hyg:mains:mettre_savon hyg:mains:paumes hyg:mains:doigts_dos hyg:mains:rincer_m hyg:mains:fermer_m hyg:mains:essuyer_m
+hyg:visage:eau_tiede hyg:visage:yeux hyg:visage:front_joues hyg:visage:bouche_nez hyg:visage:fermer_v hyg:visage:tamponner hyg:nez:mouchoir hyg:nez:poser_nez hyg:nez:souffler hyg:nez:essuyer_nez hyg:nez:poubelle hyg:nez:laver_apres
+hyg:coiffer:brosse hyg:coiffer:spray hyg:coiffer:pointes hyg:coiffer:haut_bas hyg:coiffer:attacher hyg:coiffer:miroir hyg:ablutions:bismillah hyg:ablutions:bouche_w hyg:ablutions:nez_w hyg:ablutions:visage_w hyg:ablutions:bras_w hyg:ablutions:tete_w hyg:ablutions:oreilles_w hyg:ablutions:pieds_w hyg:ablutions:tapis_w
+hyg:soins:oreilles_ext hyg:soins:yeux_coins hyg:soins:levres hyg:soins:creme toilet:chasse toilet:mouiller toilet:savon toilet:frotter toilet:rincer obj:prendre-la-cuillere obj:nourrir-la-poupee obj:la-coucher-avec-sa-couverture obj:ranger-son-sac-au-porte-manteau obj:s-asseoir-a-sa-place obj:ranger-le-dessin obj:sortir-le-cahier
+obj:prendre-le-tee-shirt obj:prendre-la-languette obj:tirer-le-scratch obj:appuyer-pour-fermer obj:s-asseoir obj:ouvrir-la-chaussure obj:mettre-le-pied obj:fermer-le-scratch obj:ouvrir-l-eau-et-mouiller-mes-mains obj:mettre-le-savon obj:frotter-les-paumes-ensemble obj:frotter-le-dos-des-mains-et-entre-les-doigts obj:bien-secher-mes-mains-avec-la-serviette
+obj:mouiller-mes-mains-ou-mon-gant-a-l-eau-tiede obj:fermer-les-yeux-et-laver-le-coin-des-yeux obj:laver-le-front-les-joues-et-le-menton obj:nettoyer-autour-de-la-bouche-et-du-nez obj:tamponner-mon-visage-avec-la-serviette obj:prendre-et-mouiller-ma-brosse-a-dents obj:mettre-un-petit-pois-de-dentifrice obj:brosser-les-dents-du-haut obj:brosser-les-dents-du-bas
+obj:brosser-les-dents-de-devant-et-la-langue obj:cracher-la-mousse-dans-le-lavabo obj:rincer-la-bouche-avec-de-l-eau obj:rincer-la-brosse-et-essuyer-ma-bouche obj:tirer-la-chasse-d-eau obj:mouiller-les-mains obj:frotter-les-mains-avec-le-savon obj:rincer-et-essuyer-les-mains obj:sauter-dans-les-cerceaux obj:ramper-sous-le-tunnel obj:lancer-la-balle-dans-le-panier
+step:m-priere obj:se-laver-les-mains obj:se-rincer-la-bouche obj:se-rincer-le-nez obj:se-laver-le-visage obj:se-laver-les-bras obj:passer-l-eau-sur-la-tete obj:les-oreilles obj:se-laver-les-pieds obj:prier-sur-le-tapis step:m-lit obj:tirer-la-couverture obj:poser-le-coussin obj:lisser-avec-les-mains step:m-petitdej step:m-dents step:m-coiffer
+obj:prendre-ma-brosse-douce-et-mes-elastiques obj:mettre-un-peu-d-eau-ou-de-spray-demelant obj:tenir-la-meche-et-brosser-le-bas-des-cheveux obj:brosser-doucement-du-haut-vers-le-bas obj:mettre-mon-elastique-ou-ma-barrette obj:me-regarder-dans-le-miroir-et-ranger-la-brosse step:s-devoirs step:s-jouer obj:preparer-ma-serviette-et-mes-habits-propres
+step:s-diner step:s-dents step:s-priere step:s-histoire step:s-coucher step:e-lever step:e-petitdej step:e-dents step:e-cartable obj:mettre-le-cahier obj:mettre-la-trousse obj:mettre-le-gouter obj:fermer-le-cartable step:e-ecole step:e-retour step:e-gouter step:e-devoirs step:w-petitdej step:w-ranger step:w-mer step:w-sibling step:w-dejeuner step:w-ongles
+obj:prendre-le-coupe-ongles-et-la-lime obj:couper-les-5-ongles-de-la-premiere-main-1-a-5 obj:couper-les-5-ongles-de-l-autre-main-6-a-10 obj:couper-les-ongles-des-pieds-si-besoin obj:passer-la-lime-douce obj:jeter-les-petits-bouts-et-laver-mes-mains step:w-calme step:w-histoire`.split(/\s+/));
+const PAS_DE_PHOTO = 'Pas de vraie photo pour une étape où l’enfant est déshabillé.'; const ENLEVER = '↺ Revenir à l’image par défaut'; const MODE_PARENT = /📷 Mode parent/u;
+const cleDe = (image) => image.dataset.vkey; const boutonDe = (image) => image.querySelector('.photo-btn'); const fenetre = () => document.getElementById('photo-picker');
+// Une vraie page retrouve sa fenêtre et s'en ressert ; la fausse en ajoutait une à chaque toucher.
+const parNumero = document.getElementById; document.getElementById = (id) => (id === 'photo-picker' ? document.body.querySelectorAll('dialog').find((d) => d.getAttribute('id') === id) || null : parNumero(id));
+const sansPhoto = (cle) => { assert.ok(SANS_PHOTO.has(cle) !== AVEC_PHOTO.has(cle), `${cle} : étape neuve, à ranger avec ou sans vraie photo`); return SANS_PHOTO.has(cle); };
+// La fenêtre ouverte : ce que l'adulte peut faire. Un « choisir un fichier » est un vrai champ, quel que soit son texte.
+const verifierFenetre = (cle, sans, l, ecriture) => {
+  const f = fenetre(); assert.ok(f?.open, `${cle} : la fenêtre s’ouvre`); const photo = visuals.hasPhoto(cle);
+  assert.equal(f.querySelectorAll('input').filter((x) => x.getAttribute('type') === 'file').length, sans ? 0 : 3, `${cle} : photo, visage, galerie`); if (sans) assert.doesNotMatch(f.textContent, /[📸🤳📷]|🖼️|galerie|Prendre une photo/u, cle);
+  assert.equal(f.textContent.includes(PAS_DE_PHOTO), sans, `${cle} : la phrase`); if (sans) lisible(PAS_DE_PHOTO, l, ecriture); assert.ok(f.querySelector('details') && /ARASAAC/.test(f.textContent), `${cle} : un dessin reste possible`); assert.ok(f.querySelector('.picker-preview'), 'l’aperçu'); assert.ok(bouton(/^Fermer$/, f)); assert.equal(Boolean(bouton(/↺/, f)), photo, `${cle} : enlever la photo`); return f;
+};
+// Une image de l'écran, cadenas ouvert : 📷 et sa fenêtre, ou rien ; avec une photo déjà mise, ↺.
+const verifierImage = async (image, l, ecriture, { ouvre = false, sans = sansPhoto(cleDe(image)) } = {}) => {
+  const cle = cleDe(image); const b = boutonDe(image); const photo = visuals.hasPhoto(cle); assert.equal(b ? b.textContent : '', sans ? (photo ? '↺' : '') : '📷', `${cle} en ${l}`); if (!b) return;
+  assert.equal(b.getAttribute('title'), sans ? ENLEVER : 'Mettre une photo', cle); if (sans) lisible(ENLEVER, l, ecriture); if (ouvre) { await toucher(b); verifierFenetre(cle, sans, l, ecriture).close(); }
+};
+const ongletsDuJour = () => vue.querySelectorAll('.sched-tab'); const journee = async ({ parent = true, editeur = false } = {}) => { nav.leave(); state.parent = parent; nav.openRoutines(); await voir(() => vue.querySelector('.sched-tab'), 'Ma journée s’ouvre'); await fini(); if (editeur) { await toucher(vue.querySelectorAll('.sched-parent button').find((b) => b.textContent === S.tx('editRoutine', state.lang))); await voir(() => vue.querySelector('.ed-step'), 'l’éditeur s’ouvre'); } };
+const etapeDuJour = (id) => vue.querySelectorAll('.visual').find((v) => cleDe(v) === `step:${id}`);
+const remplir = (champ, texte) => { champ.value = texte; champ.oninput?.({ target: champ }); };
+
+await essai('G', 'chaque étape des soins, des toilettes, des suites et de « Ma journée » est rangée : avec, ou sans vraie photo ; une étape neuve doit l’être aussi', async () => {
+  const { HYGIENE_ROUTINES } = await M('modules/ex-hygiene.js'); const { DEFAULT_ROUTINES } = await M('modules/ex-schedule.js'); const vus = new Set();
+  const regarder = async (item) => { const image = visuals.renderVisual(item); await verifierImage(image, 'fr', 'arabe'); vus.add(cleDe(image)); };
+  for (const s of [...HYGIENE_ROUTINES.flatMap((r) => r.steps), ...contenu.TOILET_STEPS]) await regarder({ vkey: s.vkey, emoji: s.emoji, label: s.fr });
+  for (const [emoji, label] of Object.values(contenu.SEQUENCES).flat()) await regarder({ emoji, label });
+  for (const s of DEFAULT_ROUTINES().flatMap((r) => r.steps)) { await regarder({ vkey: `step:${s.id}`, emoji: s.emoji, label: s.fr, textes: [s.dr, s.ar] }); for (const [emoji, label, plus] of s.sub || []) await regarder({ emoji, label, vkey: plus?.vkey }); }
+  assert.deepEqual([...SANS_PHOTO, ...AVEC_PHOTO].filter((cle) => !vus.has(cle)), [], 'une étape rangée ici n’existe plus'); assert.equal(vus.size, SANS_PHOTO.size + AVEC_PHOTO.size);
+});
+
+await essai('G', 'les dix soins, « En vrai », cadenas ouvert, dans cinq écritures : 📷 et sa fenêtre, ou rien ; la phrase d’aide est vraie pour chaque soin', async () => {
+  const { HYGIENE_ROUTINES } = await M('modules/ex-hygiene.js');
+  for (const [l, ecriture] of CINQ) for (const r of HYGIENE_ROUTINES) {
+    await langue(l, ecriture); await ouvrir('W.4', { parent: true }); await toucher(vue.querySelectorAll('.section-tile')[HYGIENE_ROUTINES.indexOf(r)]); const aide = vue.querySelector('.card-box').textContent; const sans = r.steps.map((s) => sansPhoto(s.vkey));
+    assert.equal(MODE_PARENT.test(aide), sans.includes(false), `${r.id} en ${l} : « touchez le petit 📷 » seulement s’il y en a un`); assert.equal(aide.includes(PAS_DE_PHOTO), sans.includes(true), `${r.id} en ${l} : la phrase`);
+    for (const s of r.steps) { const image = vue.querySelector('.toilet-now .visual'); assert.equal(cleDe(image), s.vkey); await verifierImage(image, l, ecriture, { ouvre: l !== 'en' }); await toucher(vue.querySelector('.btn.primary.wide')); }
+  }
+});
+
+await essai('G', 'les toilettes (X.2), le tee-shirt (U.1) et « D’abord / Ensuite » (A.3), cadenas ouvert, dans cinq écritures', async () => {
+  for (const [l, ecriture] of CINQ) {
+    await langue(l, ecriture); await ouvrir('X.2', { parent: true }); assert.ok(vue.textContent.includes(PAS_DE_PHOTO), `X.2 en ${l} : la phrase sous l’aide`); await toucher(vue.querySelectorAll('.exercise-body .seg button')[2]);
+    for (const s of contenu.TOILET_STEPS) { const image = vue.querySelector('.toilet-now .visual'); assert.equal(cleDe(image), s.vkey); await verifierImage(image, l, ecriture, { ouvre: true }); await toucher(vue.querySelector('.btn.primary.wide')); }
+    await ouvrir('U.1', { parent: true }); const images = vue.querySelectorAll('.step .visual'); assert.equal(images.length, 5); for (const image of images) await verifierImage(image, l, ecriture, { ouvre: true });
+    await ouvrir('A.3', { parent: true }); const choix = vue.querySelector('.exercise-body select'); let bains = 0;
+    for (const a of contenu.ACTIVITIES) { choix.value = a.id; choix.onchange({ target: choix }); const image = vue.querySelector('.ft-cell .visual'); assert.equal(cleDe(image), `obj:${visuals.slugKey(a.fr)}`); bains += a.id === 'bain'; await verifierImage(image, l, ecriture, { ouvre: a.id === 'bain' || a.id === 'repas', sans: a.id === 'bain' }); } assert.equal(bains, 1);
+  }
+});
+
+await essai('G', '« Ma journée » : les quatre routines, l’éditeur et les petites étapes, cadenas ouvert, dans cinq écritures ; « Se brosser les dents / Aller aux toilettes » garde 📷, on y photographie la brosse', async () => {
+  for (const [l, ecriture] of CINQ) {
+    await langue(l, ecriture); await journee(); const vus = new Set(); assert.equal(ongletsDuJour().length, 4);
+    for (let r = 0; r < 4; r += 1) {
+      await toucher(ongletsDuJour()[r]); const lignes = vue.querySelectorAll('.sched-row').map((x) => x.dataset.step); assert.ok(lignes.length >= 7);
+      for (const id of lignes) { const ligne = vue.querySelectorAll('.sched-row').find((x) => x.dataset.step === id); await verifierImage(ligne.querySelector('.visual'), l, ecriture); vus.add(`step:${id}`); if (!ligne.querySelector('.sub-hint')) continue; await toucher(ligne.querySelector('.sched-step')); const d = document.body.querySelector('.sched-dialog'); assert.ok(d, id); for (const image of d.querySelectorAll('.step .visual')) { await verifierImage(image, l, ecriture); vus.add(cleDe(image)); } d.close(); await fini(); }
+    }
+    for (const cle of ['step:s-dents', 'step:s-douche', 'toilet:baisser', 'toilet:chasse', 'obj:passer-la-tete', 'obj:mouiller-tout-mon-corps', 'obj:preparer-ma-serviette-et-mes-habits-propres']) assert.ok(vus.has(cle), `${l} : ${cle} a été vue`);
+    await journee({ editeur: true }); assert.ok(vue.querySelector('.editor').textContent.includes(PAS_DE_PHOTO), `${l} : la phrase dans l’éditeur`); for (let r = 0; r < 4; r += 1) { await toucher(ongletsDuJour()[r]); for (const image of vue.querySelectorAll('.ed-step .visual')) await verifierImage(image, l, ecriture, { ouvre: l !== 'en' }); }
+  }
+});
+
+await essai('G', 'une étape écrite par la famille : ses mots d’aujourd’hui décident, dans les trois cases et par son émoji, à la lettre où ils arrivent ; le bouton ne part pas sous le doigt qui quitte le champ', async () => {
+  await journee({ editeur: true }); await toucher(bouton(/Ajouter une étape/)); const derniere = () => vue.querySelectorAll('.ed-step').at(-1); const image = () => derniere().querySelector('.visual'); const [emoji, fr, dr, ar] = derniere().querySelectorAll('.ed-grid input'); const photo = () => boutonDe(image())?.textContent === '📷';
+  assert.ok(photo(), '« Nouvelle étape » garde 📷'); let lettres = ''; const vus = []; for (const c of 'Prendre le bain') { lettres += c; remplir(fr, lettres); vus.push(photo()); } assert.deepEqual(vus, [...Array(14).fill(true), false], 'le 📷 part avec le mot « bain », pas à la fin');
+  for (const [champ, oui, non] of [[fr, 'Douche', 'Dessiner'], [dr, 'Ndouwech', 'Nrsem'], [ar, 'ندوش', 'نرسم']]) { for (const c of [fr, dr, ar]) remplir(c, ''); remplir(champ, non); assert.ok(photo(), non); remplir(champ, oui); assert.ok(!photo(), oui); remplir(champ, non); assert.ok(photo(), `${non} : 📷 revient`); }
+  emoji.value = '🛁'; emoji.onchange({ target: emoji }); assert.ok(!photo(), '🛁'); emoji.value = '🎨'; emoji.onchange({ target: emoji }); assert.ok(photo(), '🎨');
+  remplir(fr, 'Lire'); const avant = boutonDe(image()); fr.onchange({ target: fr }); assert.equal(boutonDe(image()), avant, 'quitter le champ ne remplace pas le bouton : le toucher qui suit compte'); await toucher(avant); assert.ok(fenetre().open); fenetre().close();
+  remplir(ar, 'ندوش'); ar.onchange({ target: ar }); await fini(); await journee(); await journee({ editeur: true }); assert.ok(!photo(), 'relue dans le téléphone, l’étape suit encore ses mots arabes');
+  const cle = cleDe(image()); await visuals.setVisual(cle, new Blob(['x'], { type: 'image/jpeg' })); assert.equal(boutonDe(image()).textContent, '↺', 'une photo mise avant : ↺'); await toucher(boutonDe(image())); verifierFenetre(cle, true, 'fr', 'arabe'); await toucher(bouton(/↺/, fenetre())); assert.ok(!boutonDe(image()) && !visuals.hasPhoto(cle), 'enlevée');
+  // Une étape d'origine renommée : le texte gagne sur le numéro, dans les deux sens.
+  const champsDe = (id) => etapeDuJour(id).closest('.ed-step').querySelectorAll('.ed-grid input'); await toucher(ongletsDuJour()[0]);
+  for (const [id, textes, attendu] of [['m-toilettes', ['💧', 'Boire de l’eau', 'Nchreb lma', 'نشرب الما'], '📷'], ['m-lit', ['🛏️', 'Prendre le bain', '', ''], '']]) { const champs = champsDe(id); champs[0].value = textes[0]; champs[0].onchange({ target: champs[0] }); for (const i of [1, 2, 3]) remplir(champs[i], textes[i]); assert.equal(boutonDe(etapeDuJour(id))?.textContent || '', attendu, `${id} devient « ${textes[1]} »`); }
+});
+
+// Essayé d'abord hors de l'application par le gardien, repris ici. Chaque mot est lu comme l'écrirait une famille.
+const OUI = 'Prendre le bain|Pipi|Aller sur le pot|Changer la couche|Mettre mon pyjama|Je me lave|Il se lave|S’habiller|Se déshabiller|Se rhabiller|Se changer|DOUCHE|La douche du soir|Enlever le tee-shirt|Mettre son pantalon|Aller aux WC|Faire caca|Mettre le slip|Hammam avec maman|Laver les cheveux|Tout nu|Laver le corps|ندوش|كندوش|ندوشو|بالدوش|نمشي للطواليط|للحمام|فالحمام|نبدل ليكوش|نحيد حوايجي|نلبسو حوايجنا|نحيدو السروال|نغسل شعري|نغسلو شعرنا|نغسل راسي|جسمي|بيت الما|أستحم|يستحم|الاستحمام|الذهاب إلى المرحاض|أخلع ملابسي|ارتداء الملابس|تغيير الحفاض|نزع القميص|غسل الجسم|بدون ملابس|Ndouwech|Ndouch|ndwech|kandouch|ndouchou|Nemchi l twalit|walit|bit lma|L7mam|7ammam|n7eyyed 7wayji|N7eyyed hwayji|n7eydou 7wayjna|nlbes 7wayji|Nbeddel 7wayji|Nghsel cha3ri|nghslou cha3rna|3eryan|likouch|bijama|🚿|🛀🏽|🛁|🚽|🩲|👙|🧖‍♀️'.split('|');
+const NON = 'Je me couche|Se coucher|Je me couche tôt|Se laver les mains|Se laver le visage|Se laver les dents|Me laver les pieds|Mettre les chaussures|Mettre mon manteau|Mettre la table|Changer de jeu|Regarder les nuages|Manger un petit pot|Pot de fleurs|Aller à la piscine|Se coiffer|Préparer le cartable|Se brosser les dents / Aller aux toilettes|نغسل سناني ونمشي للطواليط|Nghsel snani w nemchi l twalit|نغسل يديا|نغسلو يدينا|نغسل سناني|نغسل رجليا|نلبس صباطي|نلبسو السبابط|ندير الوضوء ونصلي|غسل اليدين|غسل الأسنان|ننعس|نمشط شعري|حلوى|Nlbes sbbati|Nghsel snani|Nmchet cha3ri|Nn3ess|Nfter|nghslou iddina|👕|🪥|🍽️|🏊'.split('|');
+await essai('G', 'les mots de la famille, dans les quatre écritures : trouvés comme elle les écrit, et seulement eux', async () => {
+  const garde = (t) => Boolean(boutonDe(visuals.renderVisual({ vkey: 'step:famille', emoji: '⭐', label: t }))); assert.deepEqual(OUI.filter(garde), [], 'doivent garder un dessin'); assert.deepEqual(NON.filter((t) => !garde(t)), [], 'doivent garder 📷');
+  assert.ok(boutonDe(visuals.renderVisual({ emoji: '🚿', label: 'douche' })), 'hors de « Ma journée », un objet à nommer se photographie seul'); const { cleActivite } = await M('modules/schedule-day.js'); const { STEP_REPLACEMENTS } = await M('modules/schedule-changements.js');
+  assert.deepEqual(STEP_REPLACEMENTS.filter(([emoji, label, dr, ar]) => !boutonDe(visuals.renderVisual({ vkey: cleActivite(label), emoji, label, textes: [dr, ar] }))).map((x) => x[1]), ['Prendre une bonne douche tiède'], 'les activités de remplacement');
+});
+
+await essai('G', '« Nos vraies photos » : chaque case s’ouvre (en français ; dans les autres écritures, les étapes sans photo et les verbes) ; les étapes des routines et les verbes suivent la même règle, et l’aide le dit ; un dessin s’y met toujours, par le bouton du groupe aussi', async () => {
+  const { photoGallery } = await M('modules/ex-emotions.js'); const reseau = await M('modules/network-policy.js'); const groupe = (re) => vue.querySelectorAll('h3').find((x) => re.test(x.textContent)).closest('.card-box');
+  const VERBES = ['se lave', 's’habille']; const SCENES = ['bain', 'douche'];
+  for (const [l, ecriture] of CINQ) {
+    await langue(l, ecriture); vue.replaceChildren(photoGallery()); for (const re of [/Les étapes des routines/, /Les verbes/]) assert.ok(groupe(re).textContent.includes(PAS_DE_PHOTO), `${l} : l’aide de ${re}`);
+    for (const b of vue.querySelectorAll('.gallery-tile')) { const cle = cleDe(b.querySelector('.visual')); const sans = SANS_PHOTO.has(cle) || VERBES.some((v) => cle === `verb:${v}`) || ['scene:a38', 'scene:a39'].includes(cle); if (l !== 'fr' && !sans && !/^verb:/.test(cle)) continue; await toucher(b); verifierFenetre(cle, sans, l, ecriture).close(); }
+  }
+  for (const v of VERBES) assert.ok(contenu.VERBS.some((x) => x.id === v)); assert.deepEqual(['a38', 'a39'].map((id) => contenu.ASSOCIATIONS.find((a) => a.id === id).sceneLabel), SCENES); assert.ok(!SANS_PHOTO.has('obj:douche'));
+  await langue('fr'); vue.replaceChildren(photoGallery()); navigator.onLine = true; await reseau.setTeamMode(true); const vraiFetch = globalThis.fetch; const cherches = [];
+  globalThis.fetch = async (url) => { const u = decodeURIComponent(String(url)); cherches.push(u); return /\/search\//.test(u) ? new Response(JSON.stringify([{ _id: 7 }]), { status: 200 }) : new Response(new Blob(['dessin'], { type: 'image/png' }), { status: 200, headers: { 'content-type': 'image/png' } }); };
+  try { const tout = groupe(/Les étapes des routines/).querySelectorAll('button').find((b) => /ARASAAC ici/.test(b.textContent)); tout.click(); await voir(() => !tout.disabled, 'tout est cherché'); assert.ok(cherches.some((u) => /passer la t/i.test(u)), 'un dessin est cherché pour « Passer la tête »'); assert.ok(visuals.hasPhoto('obj:passer-la-tete'), 'et gardé'); } finally { globalThis.fetch = vraiFetch; await reseau.setTeamMode(false); }
+  await ouvrir('U.1', { parent: true }); await verifierImage(vue.querySelectorAll('.step .visual')[1], 'fr', 'arabe', { ouvre: true });
+});
+
+await essai('G', 'une photo déjà mise reste : l’enfant la voit, après un redémarrage aussi, et sur la feuille imprimée ; l’adulte peut l’enlever, et le bouton part aussitôt ; rien ne l’efface tout seul', async () => {
+  const photo = (nom) => Object.assign(new Blob(['x'], { type: 'image/jpeg' }), { nom }); const gardees = async () => (await db.getAllVisualOverrides()).map((o) => o.key).sort(); const PHOTOS = ['hyg:douche:mouiller', 'obj:passer-la-tete', 'step:s-douche', 'toilet:asseoir'];
+  const ecrans = { 'hyg:douche:mouiller': async (parent) => { await ouvrir('W.4', { parent }); await toucher(vue.querySelectorAll('.section-tile')[1]); await toucher(vue.querySelectorAll('.order-slot')[3]); }, 'toilet:asseoir': async (parent) => { await ouvrir('X.2', { parent }); await toucher(vue.querySelectorAll('.exercise-body .seg button')[2]); await toucher(vue.querySelector('.btn.primary.wide')); },
+    'obj:passer-la-tete': (parent) => ouvrir('U.1', { parent }), 'step:s-douche': async (parent) => { await journee({ parent, editeur: parent }); await toucher(ongletsDuJour()[1]); } };
+  const image = (cle) => vue.querySelectorAll('.visual').find((v) => cleDe(v) === cle); for (const cle of PHOTOS) await visuals.setVisual(cle, photo(cle), { source: 'camera' });
+  for (const redemarre of [false, true]) { if (redemarre) await visuals.loadVisuals(); for (const parent of [false, true]) for (const cle of PHOTOS) { await ecrans[cle](parent); assert.ok(image(cle).querySelector('.visual-photo'), `${cle} : la photo est là`); assert.ok(image(cle).classList.contains('has-photo')); if (parent) await verifierImage(image(cle), 'fr', 'arabe', { ouvre: true }); } }
+  nav.leave(); await journee(); await toucher(ongletsDuJour()[1]); const feuilles = []; const suivre = document.body.append; document.body.append = function garderLaFeuille(...n) { n.forEach((x) => { if (x?.classList?.contains('print-area')) feuilles.push(x); }); return suivre.apply(this, n); };
+  try { await toucher(vue.querySelectorAll('.sched-parent button').find((b) => b.textContent === S.tx('printBoard', 'fr'))); await voir(() => feuilles.length, 'la feuille'); } finally { document.body.append = suivre; await repos(); } const imprimee = feuilles[0].querySelectorAll('.visual').find((v) => cleDe(v) === 'step:s-douche'); assert.ok(imprimee.querySelector('.visual-photo') && !boutonDe(imprimee), 'la photo est imprimée, sans bouton'); assert.deepEqual(await gardees(), PHOTOS, 'rien n’est effacé tout seul');
+  for (const [i, cle] of PHOTOS.entries()) { await ecrans[cle](true); const b = boutonDe(image(cle)); if (i % 2) { let arrete = 0; b.onkeydown({ key: 'Enter', stopPropagation() { arrete += 1; }, preventDefault() {} }); assert.equal(arrete, 1, 'au clavier aussi'); } else await toucher(b); await toucher(bouton(/↺/, fenetre())); assert.ok(!fenetre().open); assert.ok(!boutonDe(image(cle)) && !image(cle).querySelector('.visual-photo'), `${cle} : enlevée, le bouton part aussitôt`); assert.deepEqual(await gardees(), PHOTOS.slice(i + 1), 'elle seule'); }
+  await visuals.setVisual('toilet:chasse', photo('chasse')); await ouvrir('X.2', { parent: true }); await toucher(vue.querySelectorAll('.exercise-body .seg button')[2]); for (let i = 0; i < 4; i += 1) await toucher(vue.querySelector('.btn.primary.wide')); assert.equal(boutonDe(image('toilet:chasse')).textContent, '📷', 'les autres étapes : comme avant, photo ou non');
+});
+
+await essai('G', 'une image illisible ouvre la même fenêtre, et la fenêtre suit la règle même si un écran futur l’appelle avec la clé seule', async () => {
+  for (const cle of ['toilet:baisser', 'hyg:cheveux:etape-de-demain', 'hyg:douche:savon']) { visuals.openPhotoPickerModal(cle, ''); verifierFenetre(cle, true, 'fr', 'arabe').close(); } for (const cle of ['toilet:chasse', 'obj:pomme', 'hyg:douche:preparer', 'card:c1']) { visuals.openPhotoPickerModal(cle, ''); verifierFenetre(cle, false, 'fr', 'arabe').close(); }
+});
+
+await essai('G', 'le modèle en vidéo (G.2) : « se lave » et « s’habille » ne proposent pas de filmer ; une vidéo déjà là reste et se voit, l’adulte peut l’enlever en deux touchers ; les 43 autres verbes comme avant', async () => {
+  const VERBES = ['se lave', 's’habille']; const choisir = async (id) => { const s = vue.querySelector('.exercise-body select'); s.value = id; s.onchange({ target: s }); await fini(); }; const filmer = () => vue.querySelectorAll('.video-model-box input').filter((x) => x.getAttribute('type') === 'file').length; const enlever = () => bouton(/↺|Supprimer \?/, vue.querySelector('.video-model-box')); const videos = async (id) => (await db.getRecordingsOf(`model:verb:${id}`)).length;
+  const film = async (id) => db.putRecording({ id: `v-${id}`, key: `model:verb:${id}`, ts: 1, kind: 'model', blob: Object.assign(new Blob(['v'], { type: 'video/mp4' }), { nom: id }) });
+  for (const [l, ecriture] of CINQ) { await langue(l, ecriture); await ouvrir('G.2', { parent: true }); for (const v of contenu.VERBS) { await choisir(v.id); assert.equal(filmer(), VERBES.includes(v.id) ? 0 : 1, `${v.id} en ${l}`); assert.ok(!enlever(), `${v.id} : rien à enlever`); } }
+  await langue('fr'); for (const id of [...VERBES, 'mange']) await film(id);
+  for (const parent of [false, true]) { await ouvrir('G.2', { parent }); for (const id of [...VERBES, 'mange']) { await choisir(id); await voir(() => vue.querySelector('video'), `${id} : la vidéo se voit`); assert.equal(Boolean(enlever()), parent && id !== 'mange', `${id}, cadenas ${parent ? 'ouvert' : 'fermé'}`); } }
+  for (const id of VERBES) { await choisir(id); await voir(enlever, 'enlever'); assert.equal(enlever().textContent, ENLEVER); await toucher(enlever()); assert.equal(await videos(id), 1, 'un toucher n’efface rien'); assert.equal(enlever().textContent, 'Supprimer ?'); await toucher(enlever()); await voir(() => !enlever(), 'le bouton part'); assert.equal(await videos(id), 0); assert.ok(!vue.querySelector('video') && filmer() === 0); } assert.equal(await videos('mange'), 1);
+});
+
+// ==================== H. « 🤕 Auto-agression » : pas de raison proposée ====================
+const LIBRE = 'Auto-agression : Kalimati ne propose pas de raison. L’enfant a peut-être mal. Choisissez vous-même, ou laissez vide :'; const PROPOSEE = 'Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :';
+const carnet = async () => { const { abcScreen } = await M('modules/ex-abc.js'); vue.replaceChildren(abcScreen({ back() {} })); await fini(); };
+const puce = (debut) => { const b = vue.querySelectorAll('.abc-chip').find((x) => x.textContent.startsWith(debut)); assert.ok(b, debut); return b; }; const poser = async (...l) => { for (const x of l) await toucher(puce(x)); };
+const RAISONS = ['S · ', 'E · ', 'A · ', 'T · ']; const raison = () => RAISONS.filter((r) => puce(r).classList.contains('on')).map((r) => r[0]).join('') || null; const phraseRaison = () => vue.querySelectorAll('small').map((x) => x.textContent).filter((t) => [LIBRE, PROPOSEE].includes(t));
+const [TACHE, ARRET, COUPS, CRIS, JET] = ['📚', '🛑 Tâche', '🤕 Auto', '🗣️ Cris', '💥']; const enregistrer = async () => { await toucher(bouton(/Enregistrer l’observation/)); await voir(() => vue.querySelectorAll('.note').some((x) => /enregistrée ✅/.test(x.textContent)), 'enregistrée'); await repos(); };
+const notesAbc = async () => (await db.getAllAbcLogs()).sort((a, b) => a.ts - b.ts); const ancienne = (id, behavior, fn) => ({ id, ts: Date.now() - 3600000, day: jourDe(Date.now() - 3600000), place: 'home', intervenant: 'parents', setting: [], antecedents: ['demand'], behavior, intensity: 2, durationSec: 0, consequences: ['escape_given'], fn, replacement: '', note: '' });
+const modifier = async () => toucher(bouton(/Modifier/));
+await essai('H', 'les six ordres de toucher : avec « 🤕 », aucune raison n’est cochée ; la phrase le dit, dans cinq écritures ; la note s’écrit sans raison', async () => {
+  for (const [l, ecriture] of CINQ) for (const ordre of [[TACHE, COUPS, ARRET], [TACHE, ARRET, COUPS], [COUPS, TACHE, ARRET], [COUPS, ARRET, TACHE], [ARRET, COUPS, TACHE], [ARRET, TACHE, COUPS]]) {
+    await langue(l, ecriture); await carnet(); assert.deepEqual(phraseRaison(), [PROPOSEE]); for (const x of ordre) { await poser(x); const coups = puce(COUPS).classList.contains('on'); if (coups) assert.equal(raison(), null, `${l}, ${ordre.join(' → ')}, à ${x}`); assert.deepEqual(phraseRaison(), [coups ? LIBRE : PROPOSEE]); } assert.equal(raison(), null);
+  }
+  for (const [l, ecriture] of CINQ) { await langue(l, ecriture); lisible(LIBRE, l, ecriture); } await langue('fr'); await carnet(); await poser(TACHE, COUPS, ARRET, '3 · '); await enregistrer(); assert.deepEqual((await notesAbc()).map((x) => [x.behavior, x.fn, x.antecedents, x.consequences]), [['sib', '', ['demand'], ['escape_given']]]); assert.deepEqual(phraseRaison(), [PROPOSEE], 'la note suivante repart comme avant'); await poser(TACHE); assert.equal(raison(), 'E');
+});
+
+await essai('H', 'de « 🤕 » à un autre comportement, la proposition revient, et repart ; une raison touchée par l’adulte reste toujours ; touchée une deuxième fois, elle s’enlève', async () => {
+  await carnet(); await poser(TACHE, CRIS); assert.equal(raison(), 'E', 'comme avant pour les autres'); await poser(COUPS); assert.equal(raison(), null); await poser(JET); assert.equal(raison(), 'E', 'elle revient'); await poser(COUPS, '🎁'); assert.equal(raison(), null); await poser(CRIS); assert.equal(raison(), 'T', 'avec ce qui a été touché entre-temps');
+  await poser(COUPS, 'S · '); assert.equal(raison(), 'S'); await poser(ARRET, TACHE, TACHE); assert.equal(raison(), 'S', 'la sienne ne bouge plus'); await poser(JET, COUPS); assert.equal(raison(), 'S'); await poser('S · '); assert.equal(raison(), null, 'et s’enlève'); await poser(TACHE, TACHE); assert.equal(raison(), null, 'rien ne revient'); await poser('A · ', 'E · '); assert.equal(raison(), 'E', 'changer d’avis'); await poser('E · '); assert.equal(raison(), null);
+  await carnet(); await poser(CRIS, 'A · ', COUPS); assert.equal(raison(), 'A', 'touchée avant « 🤕 », elle reste aussi'); await carnet(); await poser(CRIS, TACHE, 'E · ', COUPS); assert.equal(raison(), 'E', 'une proposition que l’adulte a touchée est devenue son choix'); await carnet(); await poser(CRIS, TACHE, 'S · ', 'S · '); assert.equal(raison(), 'E', 'pour les autres comportements, la proposition revient');
+});
+
+await essai('H', 'les anciennes notes : « 🤕 » garde sa raison ; « Cris » corrigé en « 🤕 » la vide, et elle revient avec « Cris » ; « Annuler » rend la note intacte ; rien ne passe d’une note à l’autre', async () => {
+  const ouvrirNote = async (...x) => { for (const n of await db.getAllAbcLogs()) await db.deleteAbcLog(n.id); await db.addAbcLog(ancienne(...x)); await carnet(); await modifier(); }; const fin = async () => { await enregistrer(); return (await notesAbc())[0].fn; };
+  await ouvrirNote('n1', 'sib', 'E'); assert.equal(raison(), 'E'); assert.deepEqual(phraseRaison(), [LIBRE]); await poser(TACHE, '🎁'); assert.equal(raison(), 'E', 'elle ne bouge pas'); await poser(CRIS); assert.equal(raison(), 'E'); await poser(COUPS); assert.equal(raison(), 'E'); assert.equal(await fin(), 'E');
+  await ouvrirNote('n2', 'sib', 'E'); await poser('E · '); assert.equal(raison(), null, 'l’adulte peut l’enlever'); await poser(TACHE); assert.equal(raison(), null); assert.equal(await fin(), '');
+  await ouvrirNote('n3', 'scream', 'T'); await poser(COUPS); assert.equal(raison(), null); await poser(ARRET); assert.equal(raison(), null); await poser(CRIS); assert.equal(raison(), 'T', 'elle revient'); await poser(JET); assert.equal(raison(), 'T'); await poser(COUPS); assert.equal(await fin(), ''); assert.equal((await notesAbc())[0].behavior, 'sib');
+  await ouvrirNote('n4', 'scream', 'T'); await poser(COUPS, 'S · '); assert.equal(raison(), 'S'); await poser(CRIS); assert.equal(raison(), 'S'); assert.equal(await fin(), 'S');
+  await ouvrirNote('n5', 'scream', 'T'); const avant = await notesAbc(); await poser(COUPS); await toucher(bouton(/^Annuler$/)); assert.deepEqual(await notesAbc(), avant, 'intacte'); await poser(TACHE, CRIS); assert.equal(raison(), 'E', 'la note neuve ne sait rien de l’ancienne');
+  // Un brouillon mis de côté pendant « Modifier » revient tel quel.
+  await carnet(); await poser(TACHE, COUPS); await modifier(); assert.equal(raison(), 'T'); await toucher(bouton(/^Annuler$/)); assert.equal(raison(), null); await poser(JET); assert.equal(raison(), 'E');
+});
+
+await essai('H', 'Progrès : « fonction dom. » ne donne pas une raison quand les notes sans raison sont les plus nombreuses', async () => {
+  const { abcSummaryCard } = await M('modules/ex-abc.js'); const lire = (l) => { const k = abcSummaryCard(l.map(([b, f], i) => ancienne(`s${i}`, b, f)), () => {}).querySelectorAll('.kpi').at(-1); return [k.querySelector('strong').textContent, k.querySelector('span').textContent]; }; const coups = Array.from({ length: 5 }, () => ['sib', '']);
+  assert.deepEqual(lire([...coups, ['scream', 'T']]), ['—', 'fonction dom.']); assert.deepEqual(lire([...coups, ...Array.from({ length: 6 }, () => ['scream', 'T'])]), ['T', 'Tangible']); assert.deepEqual(lire([['scream', 'E'], ['throw', 'E'], ['sib', '']]), ['E', 'Échappement']); assert.deepEqual(lire([]), ['—', 'fonction dom.']);
+});
+
+// ==================== I. Les boutons des toilettes : sans étoile ====================
+await essai('I', 'aucune étoile sur les trois écrans des toilettes, dans toutes les langues, ni devant « Mes demandes » dans la liste de l’enfant ; les boutons disent toujours la même chose', async () => {
+  const TEXTES = { 'X.1': 'Demande spontanée observée (sans le téléphone)', 'X.3': 'Demande spontanée', 'X.4': 'Aux toilettes sans rappel' };
+  for (const [l, ecriture] of LANGUES) for (const parent of [false, true]) for (const [id, texte] of Object.entries(TEXTES)) {
+    await langue(l, ecriture); await ouvrir(id, { parent }); const t = [...morceaux(vue), ...morceaux(vue).map((x) => E.texteEcran(x))].join(' '); assert.doesNotMatch(t, /[🌟⭐★☆]/u, `${id} en ${l}, cadenas ${parent ? 'ouvert' : 'fermé'}`); const b = vue.querySelectorAll('button').find((x) => x.textContent === texte); assert.ok(b, `${id} en ${l} : « ${texte} »`); lisible(texte, l, ecriture);
+  }
+  for (const [l, ecriture] of LANGUES) { await langue(l, ecriture); await journee({ parent: false }); const groupe = vue.querySelectorAll('.more-day section').find((s) => s.querySelector('h3').textContent.includes('🚽')); assert.ok(groupe, l); assert.deepEqual(groupe.querySelectorAll('.ico').map((x) => x.textContent), ['⏰', '🧻', '🚽'], l); }
 });
 
 nav.leave();

@@ -1,6 +1,6 @@
 // widgets-jeux.js — Jetons, jeux de tri, compteur, vidéo modèle et onglets d'un jeu.
 // Lot AL : sorti de widgets.js (plafond de 800 lignes), qui continue de les exporter : aucun appelant ne change.
-// Dépendances : db.js, util.js, speech.js, media.js, drag.js, visuals.js, catalog.js, section-i18n.js, jeux-langues.js, ecran-arabe.js, deux-touchers.js, error-log.js.
+// Dépendances : db.js, util.js, speech.js, media.js, drag.js, visuals.js, sans-vraie-photo.js, catalog.js, section-i18n.js, jeux-langues.js, ecran-arabe.js, deux-touchers.js, error-log.js.
 // API exportée : tokenBoard, sorter, counter, videoModel, libererVideos, modeTabs, voixDeLEnfant, seulOuAide.
 // État partagé : les vidéos modèles ouvertes (leur adresse en mémoire est rendue à la fermeture du jeu).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
@@ -10,7 +10,8 @@ import { h, btn, shuffle, uid } from './util.js';
 import { speak, stopSpeaking, sayWordIn, playBlob } from '../speech.js';
 import { prepareVideo } from '../media.js';
 import { draggable, hitTest } from './drag.js';
-import { renderVisual } from './visuals.js';
+import { renderVisual, ENLEVER_PHOTO } from './visuals.js';
+import { sansVraiePhoto } from './sans-vraie-photo.js';
 import { CATALOG, GROUPS, FUNCTIONS } from './catalog.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { texteJeu } from './jeux-langues.js';
@@ -132,6 +133,7 @@ export function videoModel(key, emoji, { canEdit = false } = {}) {
   const show = async () => {
     const [rec] = (await db.getRecordingsOf(`model:${key}`)).filter((r) => r.blob).sort((a, b) => b.ts - a.ts);
     entree.liberer();
+    if (sansPhoto && canEdit) { if (rec) controls.append(enlever); else enlever.remove(); }
     if (!rec) { stage.replaceChildren(h('span', { class: 'emoji' }, emoji)); return; }
     entree.ts = Date.now();
     videosOuvertes.add(entree);
@@ -145,6 +147,17 @@ export function videoModel(key, emoji, { canEdit = false } = {}) {
   const play = () => { const v = stage.querySelector('video'); if (v) { v.playbackRate = rate; v.currentTime = 0; v.play().catch(() => {}); } };
   const slow = btn(texteJeu('🐢 Ralenti 0,5x'), () => { rate = rate === 1 ? 0.5 : 1; slow.classList.toggle('active', rate !== 1); play(); }, 'ghost');
   const controls = h('div', { class: 'row center' }, btn(texteJeu('▶ Voir le modèle'), play, 'ghost'), slow);
+  // Même règle que les photos : aucun film proposé pour ces verbes. Celui qui est déjà là reste, et l'adulte peut l'enlever (deux touchers).
+  const sansPhoto = sansVraiePhoto(key);
+  const garde = deuxTouchers();
+  const enlever = btn(ENLEVER_PHOTO, async () => {
+    if (!garde.confirme({ montrer: () => { enlever.textContent = 'Supprimer ?'; }, cacher: () => { enlever.textContent = ENLEVER_PHOTO; } })) return;
+    try { await Promise.all((await db.getRecordingsOf(`model:${key}`)).map((r) => db.deleteRecording(r.id))); } catch {
+      noter('caught_video_modele_non_enlevee', 'error');
+      window.alert(texteEcran('Suppression impossible : le stockage du téléphone refuse l’écriture.'));
+    }
+    montrer();
+  }, 'ghost');
   if (canEdit) {
     const input = h('input', { type: 'file', accept: 'video/*', capture: 'user', hidden: true });
     input.onchange = async () => {
@@ -167,7 +180,7 @@ export function videoModel(key, emoji, { canEdit = false } = {}) {
       await Promise.all(anciennes.map((r) => db.deleteRecording(r.id).catch(() => noter('caught_ancienne_video_non_effacee'))));
       await montrer();
     };
-    controls.append(h('label', { class: 'btn ghost' }, texteJeu('📹 Filmer le modèle'), input));
+    if (!sansPhoto) controls.append(h('label', { class: 'btn ghost' }, texteJeu('📹 Filmer le modèle'), input));
   }
   box.append(controls);
   montrer();

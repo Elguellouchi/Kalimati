@@ -1,0 +1,61 @@
+// sans-vraie-photo.js — les étapes qui gardent un dessin : Kalimati n'y propose pas de mettre une vraie photo. Une seule règle, ici.
+// Dépendances : aucune.
+// API exportée : sansVraiePhoto(cle, ...indices), PAS_DE_VRAIE_PHOTO (la phrase pour l'adulte).
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-securite-enfant.mjs, partie G : chaque étape de l'application y est rangée, une par une.
+// Lu par visuals.js (le bouton de l'image et la fenêtre), donc par tous les écrans, et par la vidéo d'un verbe (widgets-jeux.js).
+// Une photo ou une vidéo déjà mise reste ; l'adulte peut l'enlever.
+
+export const PAS_DE_VRAIE_PHOTO = 'Pas de vraie photo pour une étape où l’enfant est déshabillé.';
+
+// ---------- Les étapes de l'application, par la clé de leur image (visuals.js, keyFor) ----------
+const SOINS = /^hyg:(?:douche|cheveux):/; // toute la routine : une étape ajoutée plus tard garde un dessin
+const SAUF = 'hyg:douche:preparer';
+const CLES = new Set([
+  'hyg:ongles:apres_bain', 'hyg:soins:sous_vet', 'hyg:soins:sentir_bon',
+  'toilet:baisser', 'toilet:asseoir', 'toilet:essuyer', 'toilet:remonter',
+  'obj:baisser-le-pantalon', 'obj:s-asseoir-sur-les-toilettes', 'obj:s-essuyer-avec-du-papier', 'obj:remonter-son-pantalon', // les mêmes dans « Nos vraies photos »
+  'obj:passer-la-tete', 'obj:passer-un-bras', 'obj:passer-l-autre-bras', 'obj:tirer-en-bas', // U.1
+  // Petites étapes de « Ma journée » : la douche, puis les ongles. Deux clés servent aussi aux mains, qui ont leurs propres images (hyg:mains).
+  'obj:enlever-mes-vetements-sales', 'obj:verifier-que-l-eau-est-tiede-avec-la-main', 'obj:mouiller-tout-mon-corps', 'obj:mettre-le-savon-sur-le-gant', 'obj:laver-le-cou-les-bras-et-le-ventre',
+  'obj:laver-les-jambes-et-les-pieds', 'obj:rincer-toute-la-mousse', 'obj:fermer-le-robinet', 'obj:bien-me-secher-avec-ma-serviette', 'obj:s-installer-au-calme-apres-le-bain',
+  'obj:bain', 'scene:a38', 'scene:a39', // A.3, H.3
+]);
+const VERBES = /^verb:(?:se lave|s’habille)$/; // l'image et la vidéo
+
+// ---------- Les étapes de « Ma journée » : leur texte d'aujourd'hui décide, parce que la famille peut le changer ----------
+const ETAPE = /^step:/;
+// Le soir, l'image est la brosse à dents. Ces textes d'origine seulement.
+const DENTS_DU_SOIR = ['Se brosser les dents / Aller aux toilettes', 'Nghsel snani w nemchi l twalit', 'نغسل سناني ونمشي للطواليط'];
+const IMAGES = /[\u{1F6BF}\u{1F6C1}\u{1F6C0}\u{1F6BD}\u{1FA72}\u{1F459}\u{1F9D6}]/u; // 🚿 🛁 🛀 🚽 🩲 👙 🧖
+const AU_LIT = / (?:me|te|se) couche | couche toi /g; // « Je me couche » n'est pas une couche
+const LATIN = [
+  / (?:douches?|doucher|bains?|baignoire|baigner|toilettes?|wc|pipi|caca|couches?|slips?|culottes?|pyjamas?|hammam|shampooing|shampoing|habiller?|deshabill[a-z]*|rhabill[a-z]*|nue?s?|fesses|zizi|corps) /,
+  / (?:sur le|au) pot | (?:me|te|se) changer | (?:laver|rincer) (?:les |mes |ses )?cheveux /,
+  / (?:enlever?|retirer?|oter|mettre|mets|met|enfiler?|changer?) (?:.* )?(?:habits?|vetements?|pantalon|tee ?shirt|t shirt|chemise|robe|jupe|pull) /,
+  / (?:me|te|se) laver? (?!(?:les |le |la |l )?(?:mains?|dents?|visage|figure|nez|bouche|pieds?|bras) )/,
+  // La darija en lettres latines
+  / (?:ka)?[nty]?d+(?:ou|o|u)?w*e?ch(?:ou?|i)? | (?:l |l)?[7h][ae]?m+am | l?t?[ow]+alit | twalet | bit l ?ma | likouch | [bp]ijama | champouing | 3e?r[ei]?yan[ae]? | jismi /,
+  / (?:ka)?n?(?:[7h][ei]?y+e?d|le?be?ss?|be?dd?e?l)(?:ou?)? (?:.* )?[7h]a?wayj[a-z]* /,
+  / (?:ka)?n?ghe?ss?e?l(?:ou?)? (?:cha3r|ras|jism|la?7m)[a-z]* /,
+];
+const ARABE = [
+  / (?:لل|[وفبلك]?(?:ال)?)(?:دوش|حمام|طواليط|تواليت|مرحاض|بيبي|پيپي|كاكا|ليكوش|كوش|حفاض|حفاضة|حفاظة|سليپ|سليب|كيلوط|كيلوت|بيجاما|پيجاما|منامة|شامبوان|شامبو|استحمام|تبول|تبرز|عريان|عريانة|عاري|عارية|عار|جسم|جسمي|جسدي) /,
+  / (?:بيت الما|بلا حوايج|بدون ملابس|ملابس داخلية|الملابس الداخلية) | و?ك?[نتي]?دوش[وي]? | و?[انيت]?ا?ستحم /,
+  / و?ك?[انتي]?(?:حيد|لبس|بدل|خلع|نزع|رتدي|ارتداء|تغيير)[وي]? (?:.* )?(?:ال)?(?:حوايج|ملابس|سروال|قميص|تيشورت|تريكو)(?:ي|و|نا|ها|ه|ك)? /,
+  / و?ك?[انتي]?غسل[وي]? (?:.* )?(?:ال)?(?:شعر|راس|لحم|ذات|جسم)(?:ي|و|نا|ها|ه|ك)? /,
+];
+// Chaque mot entre deux espaces, sans accent ni voyelle : pas besoin de « regarder derrière », qu'un vieil iPhone ne lit pas.
+const enMots = (texte) => ` ${String(texte).normalize('NFD').replace(/[\u0300-\u036F\u064B-\u065F\u0670\u0640]/g, '').toLowerCase().replace(/[^a-z0-9\u0621-\u06D3]+/g, ' ').trim()} `;
+const dit = (texte) => {
+  const mots = enMots(texte).replace(AU_LIT, ' ');
+  return IMAGES.test(texte) || LATIN.some((re) => re.test(mots)) || ARABE.some((re) => re.test(mots));
+};
+
+// indices : tout ce qu'on sait de l'étape (texte français, darija, arabe, émoji). Ils servent seulement à « Ma journée ».
+export function sansVraiePhoto(cle, ...indices) {
+  const key = String(cle || '');
+  if (ETAPE.test(key)) return indices.some((x) => x && !DENTS_DU_SOIR.includes(x) && dit(x));
+  return CLES.has(key) || VERBES.test(key) || (SOINS.test(key) && key !== SAUF);
+}

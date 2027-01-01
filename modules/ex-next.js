@@ -574,7 +574,7 @@ const x4 = () => {
   const noterPassage = (result, item) => () => recordTrial('X.4', result, { item });
   return h('div', { class: 'stack' }, bigCard('🚽', 'Sans aide, sans rappel'),
     h('p', { class: 'note' }, 'Touchez à chaque fois que l’enfant va aux toilettes sans aide et sans rappel.'),
-    boutonObservation('🌟 Aux toilettes sans rappel', 'primary wide', statut, noterPassage('plus', 'seule'), () => {}),
+    boutonObservation('Aux toilettes sans rappel', 'primary wide', statut, noterPassage('plus', 'seule'), () => {}),
     boutonObservation('Avec un rappel de l’adulte', 'ghost', statut, noterPassage('prompt', 'rappel'), () => {}), statut);
 };
 const y4 = coachGame('Y.4', () => ({ item: 'parcours-5', body: suiteRejouable([['🦩', 'Cloche-pied'], ['⭕', 'Sauter dans les cerceaux'], ['🤸', 'Rouler'], ['🪵', 'Marcher en équilibre'], ['🏀', 'Lancer dans le panier']]), labels: { plus: 'Parcours complet sans aide ✅' } }));

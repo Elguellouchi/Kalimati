@@ -21,6 +21,7 @@ import { accidentStats, evaluate } from './progress.js';
 import { goalById } from './goals.js';
 import { visualTimer } from './timer.js';
 import { renderVisual } from './visuals.js';
+import { PAS_DE_VRAIE_PHOTO } from './sans-vraie-photo.js';
 import { TOILET_STEPS } from './content.js';
 import { ecritEnDarija } from './darija-des-jeux.js';
 import { hygieneRoutineView, direSoin, direPhrase, ditPhrase } from './ex-hygiene.js';
@@ -213,7 +214,7 @@ function toiletPlan(ctx) {
   return h('div', { class: 'stack' },
     h('div', { class: 'row center' }, intervalSelect, btn('▶ Démarrer le rappel', regler(() => toiletReminder.start(Number(intervalSelect.value))), 'primary'), btn('⏹ Arrêter', regler(() => toiletReminder.stop()), 'ghost')),
     countdown,
-    h('div', { class: 'row center' }, log('dry', 'Passage sec ✅', 'rate-plus'), log('request', 'Demande spontanée 🌟', 'rate-prompt'), log('accident', 'Accident ⚠️', 'rate-minus')),
+    h('div', { class: 'row center' }, log('dry', 'Passage sec ✅', 'rate-plus'), log('request', 'Demande spontanée', 'rate-prompt'), log('accident', 'Accident ⚠️', 'rate-minus')),
     statut, stats);
 }
 
@@ -229,7 +230,7 @@ function x1() {
     h('p', { class: 'note' }, 'Chaque appui sur le bouton 🚽 en haut de l’écran compte une demande spontanée.'),
     status,
     // Lot AL (A13-52) : une note par toucher, et « Annuler » juste après.
-    boutonObservation('🌟 Demande spontanée observée (sans le téléphone)', 'primary wide', statut, () => recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'observee' } }), draw),
+    boutonObservation('Demande spontanée observée (sans le téléphone)', 'primary wide', statut, () => recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'observee' } }), draw),
     boutonObservation('Demande après rappel de l’adulte', 'ghost', statut, () => recordTrial('X.1', 'prompt', { item: 'rappel' }), draw),
     statut);
 }
@@ -505,6 +506,7 @@ function toiletGames(ctx = {}) {
   const c = { lang: 'fr', ...ctx };
   return h('div', { class: 'stack' },
     h('p', { class: 'note' }, '📷 Mode parent : dans « En vrai », touchez le 📷 d’une étape pour mettre la photo de votre salle de bain.'),
+    c.parent ? h('p', { class: 'note' }, PAS_DE_VRAIE_PHOTO) : null,
     modeTabs([[phraseSoin('puzzle', c.lang) || '🧩 Puzzle', (t) => toiletPuzzle(t)], [phraseSoin('suivante', c.lang) || '🤔 Étape suivante ?', (t) => toiletNextStep(t)],
       [phraseSoin('enVrai', c.lang) || '✅ En vrai', (t) => toiletReal(t)]], 0, c));
 }

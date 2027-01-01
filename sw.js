@@ -12,7 +12,7 @@ const FILES = [
   './modules/util.js', './modules/drag.js', './modules/goals.js', './modules/content.js', './modules/aba.js', './modules/accord-enfant.js',
   './modules/progress.js', './modules/nour.js', './modules/timer.js', './modules/widgets.js',
   './modules/grid-layout.js', './modules/arasaac.js', './modules/spaces.js', './modules/dashboard.js',
-  './modules/profil.js', './modules/visuals.js', './modules/ex-emotions.js',
+  './modules/profil.js', './modules/visuals.js', './modules/sans-vraie-photo.js', './modules/ex-emotions.js',
   // Lot P (v10.86) : moteur pur des paliers et de la montée rapide, servi au navigateur.
   './modules/choice-level.js',
   './modules/level-engine.js',

@@ -190,7 +190,7 @@ function sayStep(step, lang) {
   const traduit = carte.audios[lang] ? '' : etapeDans(step.fr, lang);
   return traduit ? speak(traduit, { lang }) : sayCard(carte, lang);
 }
-const stepVisual = (step, button = true) => renderVisual({ vkey: step.photo || `step:${step.id}`, emoji: step.emoji, label: step.fr }, { button });
+const stepVisual = (step, button = true) => renderVisual({ vkey: step.photo || `step:${step.id}`, emoji: step.emoji, label: step.fr, textes: [step.dr, step.ar] }, { button });
 // Lot AL (A19-04) : une étape tapée par le parent, sans darija, reste telle quelle : la voix la dit ainsi (« Goûter », pas « ندوق »).
 const stepLabel = (step, lang) => h('span', { class: 'sched-label', dir: lang === 'ar' ? 'rtl' : null, translate: step.dr || step.ar || step.fr === 'Nouvelle étape' ? null : 'no' }, texteEtape(step, lang)); // 11.21 : une seule écriture à la fois
 // Petites étapes : dans les autres langues du monde, leur traduction voyage avec elles (sequenceBoard, word-lang.js).
