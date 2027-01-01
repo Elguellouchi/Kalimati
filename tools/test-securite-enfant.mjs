@@ -908,6 +908,14 @@ await essai('G', 'la fenêtre dit la même chose que le bouton touché, même qu
   remplir(champs[3], 'ننوض'); assert.equal(boutonDe(image()).textContent, '📷'); await toucher(boutonDe(image())); verifierFenetre('step:e-lever', false, 'fr', 'arabe').close();
 });
 
+await essai('G', 'G.2, « se lave » et « s’habille » sans vidéo : « Voir le modèle » et « Ralenti » ne sont pas là, dès l’ouverture ; avec une vidéo, ils y sont ; les 43 autres verbes comme avant', async () => {
+  const VERBES = ['se lave', 's’habille']; const choisir = (id) => { const s = vue.querySelector('.exercise-body select'); s.value = id; s.onchange({ target: s }); }; const visibles = () => vue.querySelectorAll('.video-model-box button').filter((b) => { for (let n = b; n; n = n.parentElement) if (n.hidden) return false; return true; }).length;
+  for (const [l, ecriture] of CINQ) for (const parent of [false, true]) { await langue(l, ecriture); await ouvrir('G.2', { parent }); for (const v of contenu.VERBS) { const attendu = VERBES.includes(v.id) ? 0 : 2; choisir(v.id); assert.equal(visibles(), attendu, `${v.id} en ${l}, dès l’ouverture`); await fini(); assert.equal(visibles(), attendu, `${v.id} en ${l}`); } }
+  await langue('fr'); for (const id of VERBES) await db.putRecording({ id: `v-${id}`, key: `model:verb:${id}`, ts: 1, kind: 'model', blob: new Blob(['v'], { type: 'video/mp4' }) });
+  for (const parent of [false, true]) { await ouvrir('G.2', { parent }); for (const id of VERBES) { choisir(id); await voir(() => vue.querySelector('video'), id); assert.equal(visibles(), parent ? 3 : 2, `${id} : avec une vidéo`); } }
+  for (const id of VERBES) { choisir(id); await voir(() => visibles() === 3, id); for (const re of [/↺/, /Supprimer \?/]) await toucher(bouton(re, vue.querySelector('.video-model-box'))); await voir(() => visibles() === 0, `${id} : enlevée, ils partent`); }
+});
+
 // Ce qui a manqué deux fois : une image d'un jeu que personne n'avait mise dans la liste. Tous les jeux sont ouverts, la liste vient de l'application.
 // Une image qui a 📷 et que la règle des mots trouverait dans « Ma journée » rend l'essai rouge, sauf celles-ci, acceptées par le chef de projet.
 const ACCEPTEES = new Map([

@@ -133,6 +133,7 @@ export function videoModel(key, emoji, { canEdit = false } = {}) {
   const show = async () => {
     const [rec] = (await db.getRecordingsOf(`model:${key}`)).filter((r) => r.blob).sort((a, b) => b.ts - a.ts);
     entree.liberer();
+    controls.hidden = sansPhoto && !rec;
     if (sansPhoto && canEdit) { if (rec) controls.append(enlever); else enlever.remove(); }
     if (!rec) { stage.replaceChildren(h('span', { class: 'emoji' }, emoji)); return; }
     entree.ts = Date.now();
@@ -148,7 +149,9 @@ export function videoModel(key, emoji, { canEdit = false } = {}) {
   const slow = btn(texteJeu('🐢 Ralenti 0,5x'), () => { rate = rate === 1 ? 0.5 : 1; slow.classList.toggle('active', rate !== 1); play(); }, 'ghost');
   const controls = h('div', { class: 'row center' }, btn(texteJeu('▶ Voir le modèle'), play, 'ghost'), slow);
   // Même règle que les photos : aucun film proposé pour ces verbes. Celui qui est déjà là reste, et l'adulte peut l'enlever (deux touchers).
+  // Sans film, « Voir le modèle » et « Ralenti » n'auraient jamais rien à montrer : ils sont cachés, dès l'ouverture.
   const sansPhoto = sansVraiePhoto(key);
+  controls.hidden = sansPhoto;
   const garde = deuxTouchers();
   const enlever = btn(ENLEVER_PHOTO, async () => {
     if (!garde.confirme({ montrer: () => { enlever.textContent = 'Supprimer ?'; }, cacher: () => { enlever.textContent = ENLEVER_PHOTO; } })) return;
