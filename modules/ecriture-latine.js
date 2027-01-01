@@ -86,7 +86,7 @@ const lettreSeule = (mot, avant, suite) => {
 };
 // Deux mots qui ne s'écrivent pas comme chacun d'eux ailleurs.
 const EXPRESSIONS = [[/الـ ?(?=[\dA-Z])/g, 'l-'], [/أو{3,}/g, 'ouuuu'], [/أ أ ب ب/g, 'a a b b'], [/أ ب أ ب/g, 'a b a b'], [/أ ب ج/g, 'a b c'], [/بما دافي/g, 'b ma dafi'],
-  [/(بطاقات) معلقة/g, '$1 m3ell9a'], [/(بطاقات) المعلقة/g, '$1 l-m3ell9a'],
+  [/الطفل ضغط(?= على)/g, 't-tfel dghet'], [/يقدر يضغط/g, 'ye9der yedghet'], [/(بطاقات) معلقة/g, '$1 m3ell9a'], [/(بطاقات) المعلقة/g, '$1 l-m3ell9a'],
   [/(\d) جمل/g, '$1 jomal'], [/جمل (?=قصيرة|لإظهارها)/g, 'jomal '], [/رجل (?=الإطفاء)/g, 'rajol '], [/حلو (?=هاد)/g, '7ellou '], [/سبع (?=خطوات)/g, 'seb3 '], [/نكون لو$/g, 'nkoun lou']];
 
 // « نقطة البداية » : un mot en « ة » suivi de son complément se dit avec un « t » (« no9tat l-bidaya »).

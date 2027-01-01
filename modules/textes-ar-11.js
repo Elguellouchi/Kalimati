@@ -254,6 +254,18 @@ export const TEXTES = [
   ["Auto-agression : Kalimati ne propose pas de raison. L'enfant a peut-être mal. Choisissez vous-même, ou laissez vide :", 'ضرب النفس: كلماتي لا يقترح سببا. ربما يشعر الطفل بألم. اختاروا بأنفسكم، أو اتركوا الخانة فارغة:', 'ضرب النفس: كلماتي ما كيقترحش السبب. يمكن شي حاجة كتضرو. ختارو نتوما، ولا خليوها خاوية:'],
   ["Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide :", 'ألم أو مرض: كلماتي لا يقترح سببا. اختاروا بأنفسكم، أو اتركوا الخانة فارغة:', 'شي حاجة كتضرو ولا هو مريض: كلماتي ما كيقترحش السبب. ختارو نتوما، ولا خليوها خاوية:'],
   ['Fonction supposée :', 'السبب المحتمل:'], // n° 640 : le début de la phrase d'avant, quand Kalimati ne propose rien
+  // 01/01/2027, n° 700 à 709 (les notes de l'adulte sous le cadenas) : phrases montrées à Aziz, qui a dit oui au code. Il n'a pas encore rendu sa lecture.
+  ["{0} h {1}, l'enfant a touché « Fini ». À noter :", '{0}:{1}، لمس الطفل « انتهى ». ماذا نسجل؟', '{0}:{1}، الطفل ضغط على « صافي ». شنو نسجلو؟'],
+  ["{0} h {1}, l'enfant a touché « Non ». À noter :", '{0}:{1}، لمس الطفل « لا ». ماذا نسجل؟', '{0}:{1}، الطفل ضغط على « لا ». شنو نسجلو؟'],
+  ['Ne rien noter', 'لا نسجل شيئا', 'ما نسجلو والو'],
+  ["Cadenas fermé, l'enfant ne voit pas cet écran.", 'عندما يكون القفل مغلقا، لا يرى الطفل هذه الشاشة.', 'ملي كيكون القفل مسدود، الطفل ما كيشوفش هاد الشاشة.'],
+  ["Conseil : faites la photo sans l'enfant, ou avec l'enfant habillé.", 'نصيحة: صوروا بدون الطفل، أو والطفل يرتدي ملابسه.', 'نصيحة: صورو بلا الطفل، ولا خليوه لابس حوايجو.'],
+  ['On soigne la poupée', 'نعالج الدمية', 'نداويو المونيكة'],
+  ["Demandes aujourd'hui : {0}", 'الطلبات اليوم: {0}', 'الطلبات ديال اليوم: {0}'],
+  ['Cette semaine : {0} passages notés sur {1} rappels.', 'هذا الأسبوع: {0} مرات مسجلة من {1} تذكيرا.', 'هاد السيمانة: {0} مرات مسجلة من {1} تذكير.'],
+  ["Avant la mise à jour, l'enfant pouvait toucher ces boutons.", 'قبل التحديث، كان الطفل يستطيع لمس هذه الأزرار.', 'قبل ما يتجدد التطبيق، الطفل كان يقدر يضغط على هاد الأزرار.'],
+  ['On compte', 'نعد', 'نحسبو'],
+  ['Sabliers finis, sans note : {0}', 'ساعات رملية انتهت بدون ملاحظة: {0}', 'الساعة الرملية سالات بلا ملاحظة: {0}'],
   // 31/12/2026 (F.3, sécurité de l'enfant) : phrase neuve pour l'adulte, à lire par Aziz
   ['Meilleure suite : {0}/{1} échanges avec un son (but {2}/{3})', 'أفضل سلسلة: {0}/{1} فيها صوت (الهدف {2}/{3})', 'أحسن سلسلة: {0}/{1} فيها الصوت (الهدف {2}/{3})'],
   ['{0}/{1} lieux', '{0}/{1} أماكن'],
