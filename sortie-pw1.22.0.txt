@@ -1,0 +1,98 @@
+Unable to find image 'mcr.microsoft.com/playwright:v1.22.0-focal' locally
+v1.22.0-focal: Pulling from playwright
+d5fd17ec1767: Pulling fs layer
+b5d0f41a7953: Pulling fs layer
+8b60574a2255: Pulling fs layer
+6fd1203268b5: Pulling fs layer
+8b60574a2255: Verifying Checksum
+8b60574a2255: Download complete
+d5fd17ec1767: Verifying Checksum
+d5fd17ec1767: Download complete
+b5d0f41a7953: Verifying Checksum
+b5d0f41a7953: Download complete
+d5fd17ec1767: Pull complete
+6fd1203268b5: Download complete
+b5d0f41a7953: Pull complete
+8b60574a2255: Pull complete
+6fd1203268b5: Pull complete
+Digest: sha256:4acad6159e3b6e790b11d7c62af7008d843f2d9f687868e40e65a2871d797b38
+Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.22.0-focal
+npm notice 
+npm notice New major version of npm available! 8.5.5 -> 12.2.3
+npm notice Changelog: <https://github.com/npm/cli/releases/tag/v12.2.3>
+npm notice Run `npm install -g npm@12.2.3` to update!
+npm notice 
+{
+ "nom": "avant-pw1.22.0",
+ "moteur": "15.4",
+ "saitFaire": {
+  "regarderDerriere": false,
+  "at": true,
+  "hasOwn": true,
+  "showModal": true,
+  "inert": true,
+  "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.4 Safari/605.1.15"
+ },
+ "accueil": true,
+ "texte": "Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonsoir aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soir. Trois minutes, sans compte. Vos données restent dans ce téléphone. Commencer maintenant Les photos et la voix de votre enfant restent dans ce téléphone. Sans co",
+ "erreursOuverture": [],
+ "espaces": {
+  "talk": 617,
+  "session": 295,
+  "routines": 410,
+  "emotions": 272
+ },
+ "accueil_dr_arabe": true,
+ "jeux_dr": {
+  "ouverts": 134,
+  "sur": 134,
+  "vides": [],
+  "rates": []
+ },
+ "accueil_dr_latin": true,
+ "accueil_ar_arabe": true,
+ "jeux_ar": {
+  "ouverts": 134,
+  "sur": 134,
+  "vides": [],
+  "rates": []
+ },
+ "erreursApres": []
+}
+{
+ "nom": "apres-pw1.22.0",
+ "moteur": "15.4",
+ "saitFaire": {
+  "regarderDerriere": false,
+  "at": true,
+  "hasOwn": true,
+  "showModal": true,
+  "inert": true,
+  "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.4 Safari/605.1.15"
+ },
+ "accueil": true,
+ "texte": "Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonsoir aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soir. Trois minutes, sans compte. Vos données restent dans ce téléphone. Commencer maintenant Les photos et la voix de votre enfant restent dans ce téléphone. Sans co",
+ "erreursOuverture": [],
+ "espaces": {
+  "talk": 617,
+  "session": 295,
+  "routines": 410,
+  "emotions": 272
+ },
+ "accueil_dr_arabe": true,
+ "jeux_dr": {
+  "ouverts": 134,
+  "sur": 134,
+  "vides": [],
+  "rates": []
+ },
+ "accueil_dr_latin": true,
+ "accueil_ar_arabe": true,
+ "jeux_ar": {
+  "ouverts": 134,
+  "sur": 134,
+  "vides": [],
+  "rates": []
+ },
+ "erreursApres": []
+}
