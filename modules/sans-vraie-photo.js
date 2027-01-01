@@ -54,40 +54,39 @@ const ARABE = [
 // ---------- Les mots en plus (01/01/2027) ----------
 // Ils s'ajoutent à la règle plus haut, qui ne bouge pas : aucune étape déjà protégée ne peut se perdre ici.
 const LATIN_PLUS = [
-  / (?:duches?|doushe|douchette|baign[a-z]*|trone|cuvette|cabinets?|popo|kaka|pisser|langes?|calecons?|boxers?|sous vetements?|peignoirs?|habille[sz]|des?h?abil[a-z]*|deodorant|suppositoire|gommage|braguette|kessa|grenouillere) /,
-  / (?:me|te|se) chang(?:e|es|ent) | change toi | (?:au|aux) petits? coins? $| serviettes? (?:hygieniques?|periodiques?) | changer (?:la |ma |de )?protection | (?:enlever?|mettre|retirer?) (?:le |mon |tout le )(?:haut|bas) $| tout enlever | enlever? tout $| commission | (?:le|mon|son) derriere $| (?:dans|autour de) (?:la|ma|sa|une) serviette | sous (?:les|mes|ses) bras | savon (?:noir|beldi) | (?:asseoir|assois|assoit|entrer|entre) dans (?:la bassine|l eau) | parties intimes | (?:mettre|mets?) (?:de la |la |ma |de l )?(?:creme|pommade|huile)(?: partout)? $| (?:avec (?:le |du )?)?papier et (?:m |s )?essu(?:yer|ie) /,
+  / (?:duches?|doushe|douchette|baign[a-z]*|trone|cuvette|cabinets|popo|kaka|pisser|langes?|calecons?|boxers?|sous vetements?|peignoirs?|habil(?:er?|les|lez)|toil+et+e?s?|des?h?abil[a-z]*|deodorant|suppositoire|gommage|braguette|kessa|grenouillere) /,
+  / (?:me|te|se) chang(?:e|es|ent) | change toi | (?:au|aux) petits? coins? $| serviettes? (?:hygieniques?|periodiques?) | changer (?:la |ma |de )?protection | (?:enlever?|mettre|retirer?) (?:le |mon |tout le )(?:haut|bas) $| tout enlever | enlever? tout $| (?:grosse|petite) commission | raser? (?:.* )?aisselles | (?:le|mon|son) derriere $| (?:dans|autour de) (?:la|ma|sa|une) serviette | serviette autour | savon (?:noir|beldi) | (?:asseoir|assois|assoit|entrer|entre) dans (?:la bassine|l eau) | parties intimes | (?:mettre|mets?) (?:de la |la |ma |de l )?(?:creme|pommade|huile)(?: partout)? $| (?:avec (?:le |du )?)?papier et (?:m |s )?essu(?:yer|ie) $/,
   // La darija en lettres latines
-  / (?:l|(?:k[ae]?)?[nty])?d+[aeo]?u?w*e?ch(?:ou?|i|e|ni)? | l?boxer | (?:l |l)?t?[ow]+al[ei]t+ | l?kou?ch[ea]? | la?kou?che | la?couche | l?toilet+e?s? | lwc | l ?pot | l? ?kabina | l cabina | l?[ck]als+ou?n | k?n[9q]di [7h]ajti | n?kh?ra | (?:bibi|bipi) $| (?:ka)?nbe?dd?e?l 3liya | n7ey+ed ko?u?l ?chi | 7waye?j (?:dyal |d )?n3a?s+ | s+abo?u?n l?beldi | l? ?bano | l?[bp][iy](?:d?j|y)am[a-z]* | l?b+an[iy]o[a-z]* | ch[ao]mp(?:[wo]u?an|oing) /,
-  /^ (?:ka)?nt?le?be?ss? $|^ nbe?dd?e?l $| (?:ka)?nt?e?b[ouw][ouwe]{0,2}l | (?:ka)?nghts[ae]?l | (?:ka)?nt?3e?r+[aei] | (?:n|kan)dir (?:bibi|pipi|bipi) | (?:ka)?ntg?h?esse?l |^ n?mse7 b ?l?ka?gh?it $| n?mse7 (?:tizi|termti|l?l?our) | (?:mama|baba|maman|papa) (?:k|gh)?a?[ty]?a?(?:le?b+e?s|be?d+e?l|ghe?s+e?l|ne?chef|7em+e?m|dou?ch)(?:ni| lia| liya) /,
+  / (?:l|(?:k[ae]?)?[nty])?d+[aeo]?u?w*e?ch(?:ou?|i|e|ni)? | l?boxer | (?:l |l)?t?[ow]+al[ei]t+ | l?kou?ch[ea]? | la?kou?che | la?couche | l?toilet+e?s? | lwc | l ?pot $| l? ?kabina | l cabina | l?[ck]als+ou?n | k?n[9q]di [7h]ajti | n?kh?ra | (?:bibi|bipi) $| (?:ka)?nbe?dd?e?l 3liya | n7ey+ed ko?u?l ?chi | 7waye?j (?:dyal |d )?n3a?s+ | s+abo?u?n l?beldi | l? ?bano | l?[bp][iy](?:d?j|y)am[a-z]* | l?b+an[iy]o[a-z]* | ch[ao]mp(?:[wo]u?an|oing) /,
+  /^ (?:ka)?nt?le?be?ss? $|^ nbe?dd?e?l $| (?:ka)?nt?e?b[ouw][ouwe]{0,2}l | (?:ka)?n3ou?m | (?:ka)?nghts[ae]?l | (?:ka)?nt?3e?r+[aei] | (?:n|kan)dir (?:bibi|pipi|bipi) | (?:ka)?ntg?h?esse?l |^ n?mse7 b ?l?ka?gh?it $| n?mse7 (?:tizi|termti|l?l?our) | (?:mama|baba|maman|papa) (?:k|gh)?a?[ty]?a?(?:le?b+e?s|be?d+e?l|ghe?s+e?l|ne?chef|7em+e?m|dou?ch)(?:ni| lia| liya) /,
 ];
 const ARABE_PLUS = [
-  / (?:لل|[وفبلك]?(?:ال)?)(?:حماما|طواليت|طوالت|تواليط|بانيو|بانو|قصرية|نونية|حفاظ|پيبي|بيپي|[بپ]يجام(?:ا|ة|ه|ات|تي|تو|ته|تها|تنا)|منام(?:تي|ته|تها)|كابينة|كابيني|كابينيه|ميضة|خلاء|كنيف|استنجاء|بوكسور|كالسون|تحتاني|تحتانيين|تحميلة|قويلبة|تغوط|ختانة|جسم|جسمي|جسد|جسدي) /,
-  / (?:[لفب]?بيت (?:الماء|الراحة)|مزيل العرق|صابون بلدي|الصابون البلدي|(?:ملابسي|حوايجي|الحوايج) الداخلية|(?:حوايج|ملابس|لباس) (?:النعاس|النوم|العوم|السباحة)|حاجتي|نخرا|غسل الجنابة|البول|قضاء الحاجة|(?:فال|ال)بو|نطير الماء?|نبدل عليا|(?:نحيد|كنحيد) كو?لشي|(?:نحك ب|ندير )?الكيس|(?:نتلوى|نلوي عليا|الف نفسي|نلف راسي) [فب]ال(?:فوطة|منشفة)) |^ و?ك?[انتي]?(?:لبس|تلبس)[وي]? (?:بوحد[يوها]+ |راسي )?$|^ [نا]?مسح بال(?:كاغيط|ورق) $/,
+  / (?:لل|[وفبلك]?(?:ال)?)(?:حماما|طواليت|طوالت|تواليط|بانيو|بانو|قصرية|نونية|حفاظ|پيبي|بيپي|[بپ]يجام(?:ا|ة|ه|ات|تي|تو|ته|تها|تنا)|منام(?:تي|ته|تها)|كابينة|كابيني|كابينيه|ميضة|كنيف|استنجاء|بوكسور|كالسون|دش|دشا|عاريا|تحتاني|تحتانيين|تحميلة|قويلبة|تغوط|ختانة|جسم|جسمي|جسد|جسدي) /,
+  / (?:[لفب]?بيت (?:الماء|الراحة)|مزيل العرق|صابون بلدي|الصابون البلدي|(?:ملابسي|حوايجي|الحوايج) الداخلية|(?:حوايج|ملابس|لباس) (?:النعاس|النوم|العوم|السباحة)|(?:ندير|نقضي|كندير) حاجتي|دخول الخلاء|نخرا|غسل الجنابة|البول|قضاء الحاجة|(?:فال|ال)بو|نطير الماء?|نبدل عليا|(?:نحيد|كنحيد) كو?لشي|(?:نحك ب|ندير )الكيس|(?:نتلوى|نلوي عليا|الف نفسي|نلف راسي) [فب]ال(?:فوطة|منشفة)) |^ (?:الكيس|حاجتي) $| و?ك?[ان]?عوم |^ و?ك?[انتي]?(?:لبس|تلبس)[وي]? (?:بوحد[يوها]+ |راسي )?$|^ [نا]?مسح بال(?:كاغيط|ورق) $/,
   / و?ك?[انتي](?:تبول|تبرز|تغوط|ستنجى|ستنجي)[وي]? | و?ك?[انتي]?ت?عر(?:ا|ى|ي|او) | و?ك?[انت]?مسح (?:ال)?(?:لور|ترمة|ترمتي|ظهري|كرشي|م[ؤو]خر[ةت]ي?) | و?[انت]?قضي حاجت[يوها]+ | و?ك?[اتيب]?(?:لبس|نشف|غسل|دوش|بدل|حمم)(?:ني| ليا?) /,
 ];
 // Mettre ou enlever un vêtement porté sur la peau. Ranger un vêtement (« dans le panier ») garde 📷, sauf si l'enfant l'enlève ou en change.
 const HABITS = [
-  / (?:enlever?|retirer?|oter|(?:re)?mettre|mets|met|enfiler?|changer?|baisser?|remonter?) (?:.* )?(?:ti?c?s?hi?rt|pentalon|body|maillot(?! de foot)|collants?|legging|polo|chemisier|debardeur|tricot|fringues|survetement|jogging|gandoura|soutien gorge|brassiere) /,
-  / (?:ka)?n?e?t?(?:[7h][aei]{0,2}y+e?d|[7h][ae]?b+[ae]?t|[7h]ewwed|ze?w+el|9el+e?3|te?ll?e?3|le?be?ss?|be?dd?e?l)(?:ou?)? (?:.* )?(?:l?[7h]a?wa?ye?j[a-z]*|s?se?rwal[a-z]*|l?k[ei]?ss?w[ae][a-z]*|trikou?|tricot|ti?s?c?ho?u?i?rt|t shirt|l?[9q]ami[sj]a?|pantalon|robe|short|chort|chemise|saya|survet|l?ma(?:illot|yo)|debardeur|soutien|boxer) /,
-  / و?ك?[انتي]?(?:حيد|هبط|طيح|هود|طلع|لبس|بدل|خلع|نزع|نزل|رفع|رتدي|ارتداء|غير|تغيير|تبديل)[وي]? (?:.* )?(?:ال)?(?:حوايج|ملابس|ثياب|سروال|بنطال|بنطلون|شورط|شورت|قميص|قميجة|تيشورت|تريكو|كسوة|كسوت|قندورة|ڭندورة|فستان|فسطان|سورفيط|سورفيت|مايو|روب|صاية|تنورة|صدرية|سليب|سوتيان|ديباردور)(?:ي|و|نا|ها|ه|ك)? /,
+  / (?:quitter?|quittes|descend(?:re|s)?|enlevez|ouvrir|ouvre|fermer?|degrafer|deboutonner) (?:.* )?(?:habits?|vet+ements?|pantalon) | enlever? (?:.* )?vet+ements? | (?:enlever?|retirer?|oter|(?:re)?mettre|mets|met|enfiler?|changer?|baisser?|remonter?) (?:.* )?(?:ti?c?s?hi?rt|pentalon|body|maillot(?! d[eu] )|collants?|legging|polo|chemisier|debardeur|tricot|fringues|survetement|jogging|gandoura|soutien gorge|brassiere) /,
+  / (?:ka)?n?e?t?(?:[7h][aei]{0,2}y+e?d|[7h][ae]?b+[ae]?t|[7h]ewwed|z[eo]?w+el|9[ea]?l+[ea]?3|te?ll?e?3|le?be?ss?|be?dd?e?l)(?:ou?)? (?:.* )?(?:l?[7h]a?wa?ye?j[a-z]*|s?se?rwal[a-z]*|l?k[ei]?ss?w[ae][a-z]*|trikou?|tricot|ti?s?c?ho?u?i?rt|t shirt|l?[9q]ami[sj]a?|pantalon|robe|short|chort|chemise|saya|survet|l?ma(?:illot|yo)|debardeur|soutien|boxer) /,
+  / و?ك?[انتي]?(?:حيد|هبط|طيح|هود|طلع|لبس|بدل|خلع|قلع|زول|نزع|نزل|رفع|رتدي|ارتداء|غير|تغيير|تبديل)[وي]? (?:.* )?و?(?:ال)?(?:حوايج|ملابس|ثياب|سروال|بنطال|بنطلون|شورط|شورت|قميص|قميجة|تيشورت|تريكو|كسوة|كسوت|قندورة|ڭندورة|فستان|فسطان|سورفيط|سورفيت|مايو|روب|صاية|تنورة|صدرية|سليب|سوتيان|ديباردور)(?:ي|و|نا|ها|ه|ك|ا)? /,
 ];
 const RANGER = / (?:dans|au|a) (?:le |la |l |les |mon |ma |mes )?(?:sac|panier|machine|lavage|armoire|placard|tiroir|valise|cartable|linge|sale|feuille|poupee) | sur (?:la |une )feuille | (?:ف|فال|ل|لل)(?:صاك|ماريو|ماكينة|شكارة|سلة|بلاكار) /;
-const ENLEVER = / (?:enlev|retir|ot|chang|baiss)(?:er?|es|ons|ez) | (?:ka)?n?(?:[7h][aei]{0,2}y+e?d|[7h][ae]?b+[ae]?t|be?d+e?l)(?:ou?)? | و?ك?[انتي]?(?:حيد|هبط|خلع|نزع|نزل|بدل|غير|تبديل|تغيير)[وي]? /;
+const ENLEVER = / (?:enlev|retir|ot|chang|baiss)(?:er?|es|ons|ez) | (?:ka)?n?(?:[7h][aei]{0,2}y+e?d|[7h][ae]?b+[ae]?t|be?d+e?l)(?:ou?)? | و?ك?[انتي]?(?:حيد|هبط|خلع|قلع|زول|نزع|نزل|بدل|غير|تبديل|تغيير)[وي]? /;
 
 // ---------- La toilette : laver, sécher, rincer, savonner… ----------
 // Le corps est nommé (le dos, le ventre) : un dessin, même si une main est nommée à côté. Rien n'est nommé : tout le corps, donc un dessin.
 // La main, le visage, la bouche ou les pieds sont nommés, avant ou après : une vraie photo est possible. Un objet (« la table ») : aussi.
 const GESTE = /^(?:(?:lav|savonn|sech|rinc|rins|frott|mouill|mass)(?:er?|es|ent|ons|ez)|essu(?:yer|ies?|ient|yez)|(?:sech|rinc|essuy|lav|mass)age)$/;
-const GESTE_DARIJA = /^(?:(?:k[ae]|ta)?[nty]{0,2}(?:gh?[ae]?ss?[ae]?l|che?l+[ea]?l|s+[ea]?b+[ea]n|f[ea]?z+[ea]?[gk9])|(?:k[ae]|ta)?(?:[nty]e?){0,2}n[ea]?(?:ch|sh)+[ea]?f+|n[7h][eo]?k+|n?dhen)(?:ou?|ni)?$/;
+const GESTE_DARIJA = /^(?:(?:k[ae]|ta)?(?:[nty]e?){0,2}(?:gh?[ae]?ss?[ae]?l|che?l+[ea]?l|s+[ea]?b+[ea]n|f[ea]?z+[ea]?[gk9])|(?:k[ae]|ta)?(?:[nty]e?){0,2}n[ea]?(?:ch|sh)+[ea]?f+|n[7h][eo]?k+|n?dhen)(?:ou?|ni)?$/;
 const GESTE_ARABE = /^و?ك?[انتيت]{0,2}(?:غسل|نشف|جفف|شلل|شطف|صبن|صابن|صوبن|فزك|فزڭ|حك|فرك|دهن|دلك)(?:و|ي|ني|نا)?$|^و?(?:ال)?(?:تجفيف|تنشيف|تغسيل|تدليك|ماصاج)$/;
 const SECHER = /^(?:sech|essu|(?:k[ae]|ta)?[nty]{0,2}n[ea]?(?:ch|sh)|و?ك?[انتي]?(?:نشف|جفف))/;
 const RINCER = /^(?:rin[cs]|(?:k[ae]|ta)?[nty]{0,2}che?l|و?ك?[انتي]?(?:شلل|شطف))/;
 // Ces verbes servent aussi pour le linge : seuls, ils ne disent pas qu'on lave l'enfant.
 const LINGE = /^(?:k[ae])?n?s+[ea]?b+[ea]n|^و?ك?ن?(?:صبن|صابن|صوبن)/;
-const POUPEE = / (?:poupee|poupon|nounours|doudou|دمية|الدمية|للدمية|مونيكة|المونيكة) /;
+const POUPEE = / (?:a|de|du|laver|secher|frotter|essuyer|mouiller) (?:la |le |ma |mon )?(?:poupee|poupon|nounours|doudou) | (?:دمية|الدمية|للدمية|مونيكة|المونيكة) /;
 // Mettre la crème ou passer le gant sur le ventre.
-const AUSSI_SUR = / (?:creme|pommade|huile|lait|savon|s?s?abo?u?n|gant|gel|lotion|lkrima?|crem|zit|kis|kessa|كريم|الكريم|كريمة|زيت|الزيت|صابون|الصابون|بوماضة|البوماضة) /;
-const PRIERE = / (?:ablutions?|[وفبل]*(?:ال)?وضوء?|[lw]*(?:wdou|woudou|wodo)) /;
+const AUSSI_SUR = / (?:creme|pommade|huile|savon|s?s?abo?u?n|gant|lotion|lkrima?|crem|zit|kis|kessa|كريم|الكريم|كريمة|زيت|الزيت|صابون|الصابون|بوماضة|البوماضة) /;
 const DE_SOI = /^(?:me|te|se|m|t|s)$/; // « me sécher », « s'essuyer »
 const DE_SOI_DARIJA = /^(?:(?:k[ae]|ta)?nt(?:n?[ea]?ch|che?l|s+[ea]?b|gh[ae]?s|f[ea]?z)|و?ك?نت(?:غسل|نشف|شلل|صبن|فزك))/;
 const CORPS = /^(?:corps|ventre|dos|cou|nuque|jambes?|cuisses?|tete|cheveux|aisselles?|epaules?|poitrine|torse|hanches?|fesses|intimes?|partout|(?:l )?(?:d[ae]?hr|dhar|kerch|krch|l7am|la?[7h]e?m|lahm|3on9|3n9|s[ae]?d[ae]?r|ktaf|ras|rass|cha?3r|chaar|jism|jesm|dat|lour)(?:i|ou?|na|ha|ek)?|[7h]e?mi|lhemi|tizi|termti)$/;
@@ -131,6 +130,8 @@ function toilette(texte) {
     if (x.membre || x.objet || (!x.desoi && !x.vide)) return false;
     // « Se laver les mains et se sécher », « Mains : rincer, sécher » : les mains. « Se brosser les dents et se rincer » : la bouche. « Se brosser les dents et se laver » : tout le corps.
     if (suite.slice(0, i).some((y) => y.membre && (y.geste || y.nomme || est(x.verbe, SECHER, RINCER)))) return false;
+    // « Laver les pinceaux et sécher » : un objet.
+    if (!x.desoi && suite.slice(0, i).some((y) => y.geste && !y.desoi && !y.vide && !y.corps)) return false;
     // « Rincer et sécher mes mains » : les mains. « S'essuyer et se laver les mains » : deux choses, comme aux toilettes.
     for (let k = i + 1; x.vide && k < suite.length && suite[k].geste && !(SECHER.test(x.verbe) && !SECHER.test(suite[k].verbe)); k += 1) { if (suite[k].corps) return true; if (suite[k].membre) return false; }
     return true;
@@ -138,6 +139,7 @@ function toilette(texte) {
 }
 // Retirés avant de chercher ces mots en plus : « avec la main » n'est pas se laver les mains, et le dos des mains n'est pas le dos.
 const SANS_COMPTER = / avec (?:la|les|ma|mes|sa|ses|une) mains? /g;
+const SOUS_LES_BRAS = / sous (?:les|mes|ses) bras /g;
 const DOS_DES_MAINS = / dos (?:de (?:la|ma|sa)|des|de mes) mains? /g;
 
 // Chaque mot entre deux espaces, sans accent ni voyelle : pas besoin de « regarder derrière », qu'un vieil iPhone ne lit pas.
@@ -145,12 +147,12 @@ const enMots = (texte) => ` ${String(texte).slice(0, 2000).normalize('NFD').repl
 const dit = (texte) => {
   const mots = enMots(texte).replace(AU_LIT, ' ');
   if (IMAGES.test(texte) || LATIN.some((re) => re.test(mots)) || ARABE.some((re) => re.test(mots))) return true;
-  const reste = mots.replace(DOS_DES_MAINS, ' mains ').replace(SANS_COMPTER, ' ');
+  const reste = mots.replace(DOS_DES_MAINS, ' mains ').replace(SOUS_LES_BRAS, ' aisselles ').replace(SANS_COMPTER, ' ');
   if (LATIN_PLUS.some((re) => re.test(reste)) || ARABE_PLUS.some((re) => re.test(reste))) return true;
   if (POUPEE.test(reste)) return false;
   if (HABITS.some((re) => re.test(reste)) && (!RANGER.test(reste) || ENLEVER.test(reste))) return true;
-  if (AUSSI_SUR.test(reste) && !PRIERE.test(reste) && reste.split(' ').some((m) => est(m, CORPS, CORPS_ARABE))) return true;
-  return toilette(enMots(String(texte).replace(/[,;:.!?،؛؟\n]+/g, ' virgule ')).replace(AU_LIT, ' ').replace(DOS_DES_MAINS, ' mains ').replace(SANS_COMPTER, ' '));
+  if (AUSSI_SUR.test(reste) && reste.split(' ').some((m) => est(m, CORPS, CORPS_ARABE))) return true;
+  return toilette(enMots(String(texte).replace(/[,;:.!?،؛؟\n]+/g, ' virgule ')).replace(AU_LIT, ' ').replace(DOS_DES_MAINS, ' mains ').replace(SOUS_LES_BRAS, ' aisselles ').replace(SANS_COMPTER, ' '));
 };
 
 // indices : tout ce qu'on sait de l'étape (texte français, darija, arabe, émoji). Ils servent seulement à « Ma journée ».
