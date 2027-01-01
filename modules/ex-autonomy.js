@@ -146,7 +146,7 @@ function brushing(ctx) {
       h('div', { class: 'brush-row' }, videoModel('brossage', '🪥', { canEdit: ctx.parent }), mouth), clock,
       h('p', { class: 'note' }, `En mode parent, filmez ${midName()} ou ${midSister(false)} qui se brosse les dents : la vidéo sert de modèle.`),
       h('div', { class: 'row center' }, select, btn('▶ Lancer le minuteur 4 coins', run, 'primary'), btn('⏹', arreter, 'ghost')),
-      ratingPanel('W.3', { item: 'brossage' }));
+      ratingPanel('W.3', { item: 'brossage', meta: { mode: 'reel' } })); // un vrai brossage, comme « En vrai » (essais-comptes.js, horsEcran)
   };
   return hygieneRoutineView('dents', ctx, { label: '⏱️ Minuteur 4 coins', render: timerGame });
 }

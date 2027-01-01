@@ -22,7 +22,7 @@ const repos = async () => { for (const fin = Date.now() + LIMITE; ;) { await fin
 const speech = await M('speech.js'); const S = await M('modules/section-i18n.js'); const E = await M('modules/ecran-arabe.js'); const db = await M('db.js');
 const langues = await M('modules/languages.js'); const niveaux = await M('modules/levels.js'); const { defaultCards } = await M('data.js'); const W = await M('modules/widgets.js');
 const { createNavigator, evaluateAll } = await M('modules/spaces.js'); const { h } = await M('modules/util.js'); const aba = await M('modules/aba.js'); const contenu = await M('modules/content.js');
-const { ONLINE_EXERCISES } = await M('modules/ex-online.js'); const recompenses = await M('modules/rewards-kids.js'); const { ATTEINTS_KEY } = await M('modules/objectifs-atteints.js');
+const { ONLINE_EXERCISES } = await M('modules/ex-online.js'); const { rateFromOutcome } = await M('modules/auto-rating.js'); const recompenses = await M('modules/rewards-kids.js'); const { ATTEINTS_KEY } = await M('modules/objectifs-atteints.js');
 const cards = defaultCards(); speech.setCardCatalog(cards); await aba.loadContext(); await niveaux.loadLevels();
 const vue = h('main', {}); document.body.append(vue);
 const state = { lang: 'fr', parent: false, cards, onlyReviewed: false, space: 'session' };
@@ -127,12 +127,12 @@ await essai('C', '« En vrai » et « Nomme » : une note s’écrit pareil avec
       if (id === 'Q.1') notes.forEach((n) => { assert.equal(n.item, n.meta.target); delete n.item; delete n.meta.target; }); // la lettre est tirée au sort
       const { results } = await evaluateAll(); const { status, pct } = results.get(id); bilans.push({ notes, objectif: id === 'C.3' ? [status, pct] : status, niveau: niveaux.levelOf(id).currentLevel, etoiles });
     }
-    assert.deepEqual(bilans[1], bilans[0], id); if (id === 'C.3') assert.equal(bilans[1].objectif[0], 'done', 'huit sur dix, l’objectif de C.3 est atteint avec « En vrai »'); assert.ok(bilans[1].niveau > 1, 'le niveau monte'); assert.ok(bilans[1].etoiles > 0, 'une étoile se gagne');
+    assert.deepEqual(bilans[1], bilans[0], id); if (id === 'C.3') assert.equal(bilans[1].objectif[0], 'done', 'huit sur dix, l’objectif de C.3 est atteint avec « En vrai »'); assert.equal(bilans[1].niveau, 1, 'n° 61 : ces notes ne font plus bouger le niveau (test-note-de-l-adulte.mjs)'); assert.ok(bilans[1].etoiles > 0, 'une étoile se gagne');
   }
 });
 
 // ==================== D. Un objectif déjà atteint ====================
-await essai('D', 'un objectif atteint sans l’onglet de l’adulte le reste, avec sa date ; ouvrir le nouvel onglet n’écrit rien ; des « pas encore » disent seulement « à consolider »', async () => {
+await essai('D', 'un objectif atteint sans l’onglet de l’adulte le reste, avec sa date ; ouvrir le nouvel onglet n’écrit rien ; des « pas encore » disent au plus « à consolider »', async () => {
   const LETTRES = ['A', 'M', 'S', 'I', 'R', 'O', 'L', 'U', 'F', 'N']; const le = (n) => Date.now() - n * JOUR;
   const histoires = { 'Q.1': [9, 8, 7].flatMap((n) => LETTRES.map((x) => note('Q.1', 'plus', x, { mode: 'receptif' }, le(n)))), 'C.3': Array.from({ length: 10 }, (_, i) => note('C.3', 'plus', `a${i}>b`, { mode: 'ecran' }, le(7))) };
   for (const [id, histoire] of Object.entries(histoires)) {
@@ -141,17 +141,20 @@ await essai('D', 'un objectif atteint sans l’onglet de l’adulte le reste, av
     for (const enLigne of [false, true]) { await ouvrir(id, { parent: true, enLigne }); await toucher(onglets()[1]); await toucher(onglets()[0]); await toucher(onglets()[1]); await repos(); }
     assert.equal((await essais(id)).length, histoire.length, 'ouvrir un onglet n’écrit aucune note'); assert.deepEqual(await lire(), avant);
     for (let i = 0; i < 10; i += 1) { await toucher(corps().querySelector('.rating-adult .rate-minus')); await repos(); }
-    assert.deepEqual(await lire(), avant, `${id} : dix « pas encore » plus tard, toujours atteint, même date`); assert.equal((await evaluateAll()).results.get(id).aConsolider, true, `${id} : et l’adulte lit « à consolider »`); assert.equal((await db.getSetting(ATTEINTS_KEY)).atteints[id].jour, avant[1]);
+    assert.deepEqual(await lire(), avant, `${id} : dix « pas encore » plus tard, toujours atteint, même date`); assert.equal((await evaluateAll()).results.get(id).aConsolider, id === 'C.3', `${id} : l’adulte lit « à consolider » pour C.3 ; pour les lettres, nommer n’enlève rien à ce qui est montré (n° 61)`); assert.equal((await db.getSetting(ATTEINTS_KEY)).atteints[id].jour, avant[1]);
   }
 });
 
 // ==================== E. La montée de niveau ====================
+// 01/01/2027 (n° 61) : les notes de l'adulte ne font plus monter le niveau. Il monte encore pendant qu'il est dans son onglet : la dernière réussite de
+// l'enfant à l'écran vient d'être notée, ou une note de l'écran vient d'être corrigée, ou reçue d'un autre téléphone.
+const monterAEcran = async (id, { calme = true } = {}) => { const debut = niveaux.levelOf(id).currentLevel; for (let i = 0; i < 60 && niveaux.levelOf(id).currentLevel === debut; i += 1) await rateFromOutcome(id, { erred: false, helped: false }, { item: `e${i % 10}`, meta: { mode: id === 'C.3' ? 'ecran' : 'receptif' } }); await fini(); if (calme) await repos(); };
 await essai('E', 'une montée de niveau pendant « En vrai » ou « Nomme » laisse l’adulte dans son onglet, avec la consigne choisie, sans parler à sa place ; l’autre onglet prend le nouveau niveau', async () => {
   for (const id of Object.keys(DEUX)) for (const enLigne of [false, true]) {
     await vider(); await ouvrir(id, { parent: true, enLigne }); await toucher(onglets()[1]); const liste = corps().querySelector('select'); if (liste) { liste.value = contenu.TWO_STEP_REAL[2]; liste.onchange?.({ target: liste }); }
     const avant = niveaux.levelOf(id).currentLevel; const dire = `${id} ${enLigne ? 'avec' : 'sans'} internet`;
     for (let i = 0; i < 12; i += 1) { await toucher(corps().querySelector('.rating-adult .rate-plus')); await repos(); assert.equal(ongletOuvert(), 1, `${dire} : chassé de l’onglet après ${i + 1} réussites`); await choisirAutocollant(); }
-    assert.ok(niveaux.levelOf(id).currentLevel > avant, `${dire} : le niveau est monté`); if (liste) { assert.equal(corps().querySelector('select'), liste, 'la même liste'); assert.equal((await essais(id)).at(-1).item, contenu.TWO_STEP_REAL[2], 'la consigne choisie reste'); }
+    await monterAEcran(id); assert.equal(ongletOuvert(), 1, `${dire} : chassé de l’onglet par la montée`); assert.ok(niveaux.levelOf(id).currentLevel > avant, `${dire} : le niveau est monté`); if (liste) { assert.equal(corps().querySelector('select'), liste, 'la même liste'); assert.equal((await essais(id)).filter((t) => t.meta.mode === 'reel').at(-1).item, contenu.TWO_STEP_REAL[2], 'la consigne choisie reste'); }
     await toucher(onglets()[0]); assert.equal(ongletOuvert(), 0); const nouveau = niveaux.levelOf(id).currentLevel; const { meta } = await jouer(id); // lu avant : une bonne réponse fait encore monter
     if ('level' in meta) assert.equal(meta.level, nouveau, `${dire} : l’enfant joue au nouveau niveau`); else assert.equal(`${id} ${enLigne}`, 'C.3 false', 'seul C.3 sans internet n’écrit pas son niveau');
   }
@@ -160,7 +163,7 @@ await essai('E', 'une montée de niveau pendant « En vrai » ou « Nomme » lai
 await essai('E', 'revenu vite au jeu de l’enfant après une montée de niveau, sa question ne change pas sous ses yeux, et l’image déjà touchée reste', async () => {
   for (const id of Object.keys(DEUX)) for (const enLigne of [false, true]) {
     await vider(); await niveaux.setLevel(id, 1); await ouvrir(id, { parent: true, enLigne }); await toucher(onglets()[1]); const dire = `${id} ${enLigne ? 'avec' : 'sans'} internet`; const debut = niveaux.levelOf(id).currentLevel;
-    for (let i = 0; i < 40 && niveaux.levelOf(id).currentLevel === debut; i += 1) { await repos(); await choisirAutocollant(); await toucher(corps().querySelector('.rating-adult .rate-plus')); } assert.ok(niveaux.levelOf(id).currentLevel > debut, dire);
+    await monterAEcran(id, { calme: false }); assert.ok(niveaux.levelOf(id).currentLevel > debut, dire);
     await toucher(onglets()[0]); const question = corps().querySelector('.ask'); const premiere = corps().querySelector('.choice'); if (id === 'C.3') { await toucher(premiere); assert.ok(premiere.classList.contains('picked')); }
     await repos(); assert.equal(corps().querySelector('.ask'), question, `${dire} : la même question`); if (id === 'C.3') assert.ok(corps().contains(premiere) && premiere.classList.contains('picked'), `${dire} : l’image touchée reste`);
   }

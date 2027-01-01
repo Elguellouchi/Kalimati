@@ -12,7 +12,7 @@
 //   depuisChangement : essais comptés depuis le dernier changement de niveau (délai de 10 essais, L R-17) ;
 //   debutJour { day, at, state } : le niveau avant le premier essai du jour, pour refaire le calcul après une correction.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (réglages ou essais illisibles, niveau non enregistré).
-// Tests : tools/test-lot-p, q, r, s (moteur pur), tools/test-lot-al-a10.mjs et e2e.
+// Tests : tools/test-lot-p, q, r, s (moteur pur), tools/test-lot-al-a10.mjs, tools/test-note-de-l-adulte.mjs (n° 61) et e2e.
 import * as db from '../db.js';
 import { h, btn, dayKey } from './util.js';
 import { onTrial, onTrialCorrection, onTrialRemoved, profile } from './aba.js';
@@ -26,9 +26,9 @@ import {
   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, levelParams,
   previousStageStart, nextStageStart, followsLevel, LEVEL_STEPS_IDS, normalizeLevelState, applyLevelTrial, jumpLevelState, stageOf,
 } from './level-engine.js';
-import { compteAuBut, faitMonter } from './essais-comptes.js';
+import { compteAuBut, faitMonter, peutFaireRetomber } from './essais-comptes.js';
 import { levelGate, stageGate, stepDown, countDistinctTargets, stageReviewSuggestion } from './trial-engine.js';
-import { getTrialState, trialSwitchesFor, loadTrialState, rebuildTarget, clearStageReviewSuggestion, HORS_JEU } from './choice-trial.js';
+import { getTrialState, trialSwitchesFor, loadTrialState, rebuildTarget, clearStageReviewSuggestion, estDuJeu } from './choice-trial.js';
 
 export {
   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, clampLevel, stageOf, levelParams,
@@ -50,7 +50,8 @@ const noter = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'mod
 // les portes de niveau/palier ni la descente. Ils restent enregistrés dans la base.
 // 11.07 (réponse 50) : la même règle que les objectifs et les courbes (essais-comptes.js).
 // 31/12/2026 : les jeux du repas, les toilettes et F.3 n'ont pas de niveau (faitMonter). Le niveau déjà atteint reste rangé, il ne bouge plus.
-const countsForLevel = (trial) => compteAuBut(trial) && faitMonter(trial?.goalId) && !(trial && trial.meta && HORS_JEU.has(trial.meta.source));
+// 01/01/2027 (n° 61) : ni « Ma journée », ni les notes de « Nomme » et « En vrai » (estDuJeu, choice-trial.js).
+const countsForLevel = (trial) => compteAuBut(trial) && faitMonter(trial?.goalId) && estDuJeu(trial);
 const gatesEnabledFor = (goalId) => {
   try { return trialSwitchesFor(goalId).gates !== false; } catch (e) {
     noter('caught_portes_reussite_illisibles');
@@ -162,6 +163,9 @@ function avancer(goalId, current, trial, list) {
   const gatesOn = gatesEnabledFor(goalId);
   const gate = levelGate(list);
   const { result, meta } = trial;
+  // 01/01/2027 (n° 61) : « pas encore » noté hors de l'écran (soins, « Bonjour »…). La suite de réussites s'arrête, comme avant, et la porte des 80 % le
+  // compte ; mais il n'entre ni dans le filet de sécurité, ni dans le retour en arrière : le jeu de l'écran ne redescend pas à cause de lui.
+  if (result !== 'plus' && !peutFaireRetomber(trial)) return { state: { ...current, cleanRun: 0 }, event: 'trial', from: undefined, next: undefined };
   const outcome = applyLevelTrial(current, result, { fastClimb: isFastClimbEnabled(), canFinishLevel: gatesOn ? gate.canFinishLevel : true, hardDay: Boolean(meta && meta.hardDay === true) });
   let { state, event, next } = outcome;
   const beforeStage = stageOf(current.currentLevel).index;
@@ -195,7 +199,7 @@ function avancer(goalId, current, trial, list) {
   if (gatesOn && (event === 'trial' || event === 'star' || event === 'hold' || event === 'levelup')) {
     if (!(meta && meta.hardDay === true) && !(state.safety && state.safety.active)) {
       depuis += 1;
-      const down = stepDown(list, {
+      const down = stepDown(list.filter((t) => t.result === 'plus' || peutFaireRetomber(t)), {
         currentLevel: state.currentLevel,
         stageStart: stageOf(state.currentLevel).start,
         trialsSinceChange: depuis,

@@ -18,6 +18,7 @@ import {
 } from './trial-engine.js';
 import { TAILLE_GROUPE, auHasard, groupeActif, tirerDansGroupe, revisionsDues } from './groupe-actif.js';
 import { attenteAcces } from './temps-acces.js';
+import { toucheLeJeu } from './essais-comptes.js';
 
 const states = new Map();
 const loaded = new Set(); // jeux dont l'état a vraiment été lu dans le téléphone (ou dont on sait qu'il n'existe pas)
@@ -161,7 +162,7 @@ async function completerMemoire(id, raw) {
   try {
     const state = normalizeTrialState(raw);
     const parImage = new Map();
-    (await db.getTrialsOf(id)).filter((t) => t && t.day && ['plus', 'prompt', 'minus'].includes(t.result) && !HORS_JEU.has(t.meta?.source))
+    (await db.getTrialsOf(id)).filter((t) => t && t.day && ['plus', 'prompt', 'minus'].includes(t.result) && estDuJeu(t))
       .sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach((t) => {
         const image = trialTargetId(t);
         if (!image || state.targets[image]) return;
@@ -237,8 +238,9 @@ export function clearStageReviewSuggestion(goalId) {
 // Lot AL (A10-12) : un essai a été corrigé, ou annulé (`removed`) : la mémoire de son image est refaite.
 export async function rebuildTarget(goalId, trial, { removed = false } = {}) {
   const id = String(goalId || 'default');
+  if (!estDuJeu(trial)) return; // jamais entré dans cette mémoire : rien à en retirer
   try {
-    const trials = await db.getTrialsOf(id);
+    const trials = (await db.getTrialsOf(id)).filter(estDuJeu);
     await loadTrialState(id);
     if (!loaded.has(id)) return;
     changeState(id, (state) => replayTarget(state, trial, trials, { removed }));
@@ -524,12 +526,14 @@ export function sessionMeta(goalId, day, targetId = null) {
 // Lot AL (A13-18) : cocher « Ma journée », remplacer une étape ou bien attendre n'est pas jouer. Ces essais restent dans le suivi, mais ne
 // montent aucun niveau (levels.js) et n'entrent ni dans la séance ni dans la mémoire des images du jeu qui porte le même objectif.
 export const HORS_JEU = new Set(['planning', 'replace-step', 'waiting-board']);
+// 01/01/2027 (n° 61) : pareil pour « Nomme » et « En vrai » (essais-comptes.js). Une seule question, posée partout où un essai entre dans le jeu.
+export const estDuJeu = (trial) => !HORS_JEU.has(trial?.meta?.source) && toucheLeJeu(trial);
 
 // Enregistre l'essai dans l'état de la cible et calcule la célébration (LR-09, R-11).
 export function observeRecordedTrial(trial) {
   if (!trial || !trial.goalId) return null;
   const meta = trial.meta && typeof trial.meta === 'object' ? trial.meta : {};
-  if (HORS_JEU.has(meta.source)) return null;
+  if (!estDuJeu(trial)) return null;
   const id = String(trial.goalId);
   const targetId = cleanTargetId(meta.target) || cleanTargetId(trial.item);
   const day = trial.day || dayKey();

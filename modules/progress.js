@@ -5,12 +5,12 @@
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a16.mjs (un essai chiffré par règle), tools/test-reponses-m.mjs (réponses d'Aziz 44, 46, 47 et 50),
-//   tools/test-securite-enfant.mjs (F.3).
+//   tools/test-securite-enfant.mjs (F.3), tools/test-note-de-l-adulte.mjs (montrer et nommer les lettres, n° 61).
 // Calcule l'état de chaque objectif du PEI à partir des essais notés (critères de réussite du PEI).
 import { REINFORCERS } from './content.js';
 import { INTERVENANTS, ENVIRONMENTS } from './aba.js';
 import { addDays, dayKey, percent } from './util.js';
-import { aUnTaux, compteAuBut, dansUnTaux, noteParAdulte } from './essais-comptes.js';
+import { aUnTaux, compteAuBut, dansUnTaux, horsEcran, noteParAdulte } from './essais-comptes.js';
 
 const isScored = (t) => t.result === 'plus' || t.result === 'prompt' || t.result === 'minus';
 const isPlus = (t) => t.result === 'plus';
@@ -124,21 +124,38 @@ const RULES = {
   // Lot AL (A16-05) : comme pour la règle « sessions », un jour avec moins d'essais que le but ne peut ni réussir ni casser la
   // série : il s'affiche comme séance en cours. Lot AL (A16-09) : « 12/15 » veut dire 12 images réussies ET au moins 12 sur 15 de
   // celles montrées ce jour-là (dernier essai de chaque image) ; avant, les erreurs ne comptaient jamais.
+  // 01/01/2027 (n° 61) : pour les lettres (Q.1), montrer et nommer sont deux travaux. Un « pas encore » ou « avec aide » en nommant n'enlève jamais une
+  // lettre montrée le même jour, ni une séance réussie à l'écran. Un enfant qui fait seulement l'un des deux est compté comme avant.
   sessionsDistinct(rule, trials) {
-    const mark = (list) => {
-      if (!rule.of) return { good: distinctPlus(list), seen: 0, part: distinctPlus(list) / rule.perSession };
+    const compter = (list) => {
+      if (!rule.of) return { good: distinctPlus(list), seen: 0, n: list.length, part: distinctPlus(list) / rule.perSession };
       const latest = lastPerItem(list);
       const good = latest.filter(isPlus).length;
-      return { good, seen: latest.length, part: latest.length ? Math.min(good / rule.perSession, (good / latest.length) / (rule.perSession / rule.of)) : 0 };
+      return { good, seen: latest.length, n: list.length, part: latest.length ? Math.min(good / rule.perSession, (good / latest.length) / (rule.perSession / rule.of)) : 0 };
     };
-    const days = [...groupBy(trials, 'day').entries()].sort(([a], [b]) => a.localeCompare(b));
-    const full = days.filter(([, list]) => list.length >= rule.perSession);
-    const run = trailingRun(full.map(([, list]) => mark(list).part >= 1));
-    const [lastDay, lastList] = days[days.length - 1] || ['', []];
-    const last = mark(lastList);
-    const open = lastDay === dayKey() && lastList.length < rule.perSession;
+    // Un jour : l'écran seul, et toutes les notes (sans ce que nommer enlèverait à une lettre montrée). Le plus avancé des deux compte.
+    const mark = (list) => {
+      const notesEcran = list.filter((t) => !horsEcran(t));
+      const montrees = new Set(lastPerItem(notesEcran).filter(isPlus).map((t) => String(t.item)));
+      const ecran = compter(notesEcran);
+      const tout = compter(list.filter((t) => isPlus(t) || !horsEcran(t) || !montrees.has(String(t.item))));
+      return { ...(ecran.part > tout.part ? ecran : tout), total: tout.n, ecran };
+    };
+    const days = [...groupBy(trials, 'day').entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, list]) => ({ day, ...mark(list) }));
+    let run = 0;
+    let montre = false; // une séance de la série est réussie à l'écran : une séance où il fallait nommer ne la casse pas
+    for (const jour of days) {
+      if (jour.part >= 1) { run += 1; montre = montre || jour.ecran.part >= 1; }
+      else if (jour.ecran.n >= rule.perSession || (jour.total >= rule.perSession && !montre)) { run = 0; montre = false; }
+    }
     // La dernière séance réussie est déjà dans la série : elle ne s'ajoute pas une deuxième fois (A16-06).
-    const extra = last.part >= 1 ? 0 : last.part;
+    const reste = (jour) => (jour && jour.part < 1 ? jour.part : 0);
+    // Un jour où l'enfant a seulement nommé ne cache pas la séance commencée à l'écran juste avant, si elle est plus avancée.
+    const aEcran = [...days].reverse().find((jour) => jour.ecran.n);
+    const fin = days[days.length - 1] || { day: '', good: 0, seen: 0, n: 0, part: 0 };
+    const last = reste(aEcran) > reste(fin) ? aEcran : fin;
+    const open = last.day === dayKey() && last.n < rule.perSession;
+    const extra = reste(last);
     const score = rule.of ? `${last.good}/${last.seen} réussies (but ${rule.perSession}/${rule.of})` : `${last.good}/${rule.perSession}`;
     return {
       done: run >= rule.sessions, pct: least((run + extra) / rule.sessions),

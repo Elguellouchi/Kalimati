@@ -477,7 +477,7 @@ function completion(goalId, toutes, aTravailler = null) {
       const body = h('div', { class: 'stack' });
       if (mode === 'vocal') {
         const info = h('p', { class: 'note', role: 'status' });
-        const rating = h('div', {}, ratingPanel(goalId, { item: () => current.id, meta: () => ({ target: current.id }), labels: { plus: 'Mot dit sans aide ✅' }, onRated: siAffiche(stage, next) }));
+        const rating = h('div', {}, ratingPanel(goalId, { item: () => current.id, meta: () => ({ target: current.id, mode: 'expressif' }), labels: { plus: 'Mot dit sans aide ✅' }, onRated: siAffiche(stage, next) }));
         const mic = btn('🎙️ À toi !', () => voiceTurn(answer, gauge, info, rating), 'primary');
         body.append(h('div', { class: 'row center' }, mic, btn('✨ Montrer l’image', () => reveal(answer), 'ghost')), gauge, info,
           canRecognizeSpeech() ? h('p', { class: 'note' }, SPEECH_CLOUD_NOTE) : null, rating, boutonEncore(ctx, next));

@@ -269,7 +269,11 @@ await check('A13-18 : cocher la journée, remplacer une étape, attendre : ni s�
   const avant = JSON.stringify(essai.sessionMeta('V.1', undefined, 'lever'));
   essai.observeRecordedTrial(coche('planning'));
   assert.equal(JSON.stringify(essai.sessionMeta('V.1', undefined, 'lever')), avant);
-  assert.match(source('modules/levels.js'), /HORS_JEU[^;]*from '\.\/choice-trial\.js'/);
+  // 01/01/2027 (n° 61) : la question est posée par estDuJeu, qui lit cette liste ; les niveaux la posent aussi.
+  for (const nom of essai.HORS_JEU) assert.equal(essai.estDuJeu(coche(nom)), false, nom);
+  assert.equal(essai.estDuJeu(coche('jeu')), true);
+  assert.match(source('modules/levels.js'), /const countsForLevel = [^;]*estDuJeu\(trial\);/);
+  assert.match(source('modules/levels.js'), /estDuJeu[^;]*from '\.\/choice-trial\.js'/);
   assert.doesNotMatch(source('modules/levels.js'), /new Set\(\['planning'/, 'une seule liste');
 });
 

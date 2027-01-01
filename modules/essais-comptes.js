@@ -1,9 +1,9 @@
 // essais-comptes.js — Quels essais comptent pour les étoiles, les niveaux, les objectifs, les courbes et les pourcentages : une seule règle pour tous (11.07).
 // Dépendances : aucune.
-// API exportée : GENRES_NON_COMPTES, compteAuBut, noteParAdulte, faitMonter, aUnTaux, dansUnTaux.
+// API exportée : GENRES_NON_COMPTES, compteAuBut, noteParAdulte, faitMonter, horsEcran, toucheLeJeu, peutFaireRetomber, aUnTaux, dansUnTaux.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (repas, toilettes, F.3).
+// Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (repas, toilettes, F.3), tools/test-note-de-l-adulte.mjs (les notes prises hors de l'écran).
 
 // Réponse 50 (Aziz) : « Compter seulement les nouvelles images ». L'échauffement, la révision, le contrôle et le nouvel essai d'une image
 // ratée montrent des images déjà vues : ils sont enregistrés, mais ne montent ni étoile, ni niveau, ni taux de réussite.
@@ -20,6 +20,19 @@ export const noteParAdulte = (trial) => trial?.meta?.auto !== true || trial.meta
 //   F.3 : se taire n'est pas une erreur ; ce qui monte seulement quand il fait un son le lui dirait quand même.
 const RIEN_A_GAGNER = ['V.1', 'V.2', 'V.3', 'X.1', 'X.3', 'X.4', 'F.3'];
 export const faitMonter = (goalId) => !RIEN_A_GAGNER.includes(goalId);
+
+// 01/01/2027 (n° 61) : la note prise hors de l'écran. L'adulte note ce que l'enfant dit (« expressif » : « Nomme », « Je dis le mot ») ou fait en vrai
+// (« reel » : « En vrai », « Dans la vraie vie »). C'est un autre travail que le jeu de l'écran : un enfant peut montrer toutes les lettres et n'en
+// nommer aucune. Avant, trois « pas encore » notés là faisaient retomber son jeu du niveau 11 au niveau 1.
+const HORS_ECRAN = ['expressif', 'reel'];
+export const horsEcran = (trial) => HORS_ECRAN.includes(trial?.meta?.mode);
+// « Nomme » (Q.1) et « En vrai » (C.3), accord d'Aziz : ces notes ne touchent le jeu de l'écran dans aucun sens, ni niveau, ni mémoire des images.
+// L'étoile d'une réussite, l'autocollant et l'objectif restent.
+const A_PART = ['Q.1', 'C.3'];
+export const toucheLeJeu = (trial) => !(horsEcran(trial) && A_PART.includes(trial.goalId));
+// Partout ailleurs (soins, toilettes, « Bonjour », comptines, associations), une réussite hors de l'écran fait avancer comme avant ; le reste ne fait
+// plus retomber. Pareil pour la bonne image choisie dans H.2 et H.3 : elle s'écrit « avec aide », parce que l'image aide, et trois de suite faisaient retomber.
+export const peutFaireRetomber = (trial) => trial?.result !== 'plus' && !horsEcran(trial) && trial?.meta?.aide !== 'choix-visuel';
 
 // F.3 n'a pas de pourcentage non plus, pour l'adulte. Un silence n'est pas un essai : il ne resterait que les sons, et un son en vingt échanges se lirait
 // « 100 % ». Ses échanges, anciens silences compris, n'entrent donc dans aucun taux, aucune courbe, aucun total d'essais notés. Il reste la phrase
