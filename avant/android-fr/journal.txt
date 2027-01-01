@@ -1,0 +1,38 @@
+201-proposee : boutons [S · Sensoriel / Automatique | E · Échappement / Évitement | A · Attention | T · Tangible / Accès] ; allumé [A · Attention] ; phrase « Fonction supposée (suggérée automatiquement d’après A + C, modifiable) : »
+photo 201-proposee
+202-raison-touchee : boutons [S · Sensoriel / Automatique | E · Échappement / Évitement | A · Attention | T · Tangible / Accès] ; allumé [] ; phrase « Fonction supposée (suggérée automatiquement d’après A + C, modifiable) : »
+photo 202-raison-touchee
+202b-touchee-encore : boutons [S · Sensoriel / Automatique | E · Échappement / Évitement | A · Attention | T · Tangible / Accès] ; allumé [A · Attention] ; phrase « Fonction supposée (suggérée automatiquement d’après A + C, modifiable) : »
+photo 202b-touchee-encore
+« Je ne sais pas » : absent
+203-je-ne-sais-pas : boutons [S · Sensoriel / Automatique | E · Échappement / Évitement | A · Attention | T · Tangible / Accès] ; allumé [A · Attention] ; phrase « Fonction supposée (suggérée automatiquement d’après A + C, modifiable) : »
+photo 203-je-ne-sais-pas
+204-douleur : boutons [S · Sensoriel / Automatique | E · Échappement / Évitement | A · Attention | T · Tangible / Accès] ; allumé [] ; phrase « Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide : »
+photo 204-douleur
+205-douleur-je-ne-sais-pas : boutons [S · Sensoriel / Automatique | E · Échappement / Évitement | A · Attention | T · Tangible / Accès] ; allumé [] ; phrase « Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide : »
+photo 205-douleur-je-ne-sais-pas
+boutons coupés ou hors de l’écran : 0 
+211-C3-avec-internet, cadenas fermé : onglets []
+photo 211-C3-avec-internet-1
+212-Q1-avec-internet, cadenas fermé : onglets []
+photo 212-Q1-avec-internet-1
+221-C3-avec-internet, cadenas ouvert : onglets []
+photo 221-C3-avec-internet-1
+211-C3-sans-internet, cadenas fermé : onglets [📱 Sur l’écran | 🧍 En vrai]
+photo 211-C3-sans-internet-1
+211-C3-sans-internet, « En vrai », 5 consignes : Donne-moi la balle et assieds-toi | Prends le crayon et viens ici | Touche ta tête et tape des mains | Range le jouet et lève les bras | Range le crayon et assieds-toi
+211-C3-sans-internet, la dernière consigne : son demandé aucun ; voix du téléphone ["Range le crayon et assieds-toi"]
+photo 211-C3-sans-internet-2
+222-Q1-avec-internet, cadenas ouvert : onglets []
+photo 222-Q1-avec-internet-1
+221-C3-sans-internet, cadenas ouvert : onglets [📱 Sur l’écran | 🧍 En vrai]
+photo 221-C3-sans-internet-1
+221-C3-sans-internet, « En vrai », 5 consignes : Donne-moi la balle et assieds-toi | Prends le crayon et viens ici | Touche ta tête et tape des mains | Range le jouet et lève les bras | Range le crayon et assieds-toi
+212-Q1-sans-internet, cadenas fermé : onglets [👉 Montre-moi | 🗣️ Nomme]
+photo 212-Q1-sans-internet-1
+221-C3-sans-internet, la dernière consigne : son demandé aucun ; voix du téléphone ["Range le crayon et assieds-toi"]
+photo 221-C3-sans-internet-2
+photo 212-Q1-sans-internet-2
+222-Q1-sans-internet, cadenas ouvert : onglets [👉 Montre-moi | 🗣️ Nomme]
+photo 222-Q1-sans-internet-1
+photo 222-Q1-sans-internet-2
