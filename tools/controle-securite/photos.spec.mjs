@@ -16,6 +16,8 @@ for (const [l, reglages] of LANGUES) {
     await page.reload(); await expect(page.locator('.home-grid .tile-talk')).toBeVisible({ timeout: 30_000 }); await page.waitForTimeout(800);
   };
   const photo = async (page, info, nom, { entier = false } = {}) => { await page.waitForTimeout(250); await page.screenshot({ path: `${ici(info)}/${nom}.png`, fullPage: entier }); noter(info, `photo ${nom}`); };
+  // Amener un morceau d'écran au milieu : sans cela, la barre du bas le cache sur la photo.
+  const milieu = (page, sel) => page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel);
   const groupe = async (page, lettre) => {
     await page.locator('#spaces [data-space="session"]').dispatchEvent('click');
     const tuile = page.locator('.kid-tile').filter({ hasText: TUILE[lettre] }); await tuile.first().click(); await expect(page.locator('.kid-goal').first()).toBeVisible();
@@ -43,14 +45,14 @@ for (const [l, reglages] of LANGUES) {
   un('repas', async (page, info) => {
     await ouvrir(page, info);
     await groupe(page, 'V'); await photo(page, info, '01-je-fais-seul', { entier: true });
-    await jeu(page, 'V.1'); await photo(page, info, '02-V1-debut');
+    await jeu(page, 'V.1'); await photo(page, info, '02-V1-debut'); await milieu(page, '.plate');
     for (let n = 1; n <= 3; n += 1) noter(info, `V.1, toucher ${n}, largeur de l'assiette : ${JSON.stringify((await mouvement(page, '.plate')).filter((_, i) => i % 3 === 0))}`);
     await film(page, info, '03-V1-film', '.plate', () => page.locator('.plate').click({ noWaitAfter: true }));
     await photo(page, info, '04-V1-apres-quatre');
     await page.locator('.plate').click(); await page.waitForTimeout(200); await photo(page, info, '05-V1-apres-cinq');
-    await jeu(page, 'V.2'); await photo(page, info, '06-V2-debut');
+    await jeu(page, 'V.2'); await photo(page, info, '06-V2-debut'); await milieu(page, '.fork-plate');
     for (let n = 0; n < 5; n += 1) { await page.locator('.piece:not(.eaten)').first().click(); await page.waitForTimeout(250); if (n === 2) await photo(page, info, '07-V2-trois'); }
-    await page.waitForTimeout(700); await photo(page, info, '08-V2-vide'); await page.waitForTimeout(2500); await photo(page, info, '09-V2-vide-trois-secondes-apres');
+    await page.waitForTimeout(700); await milieu(page, '.fork-plate'); await photo(page, info, '08-V2-vide'); await page.waitForTimeout(2500); await photo(page, info, '09-V2-vide-trois-secondes-apres');
     if (await page.locator('.plate-vide').count()) {
       const b = await page.locator('.fork-plate').boundingBox(); const [x, y] = [b.x + b.width / 2, b.y + b.height / 2]; const suite = [];
       for (let i = 0; i < 12; i += 1) { await page.touchscreen.tap(x, y); await page.waitForTimeout(180); suite.push(await page.locator('.piece:not(.eaten)').count()); }
@@ -60,7 +62,7 @@ for (const [l, reglages] of LANGUES) {
     for (let n = 0; n < 3; n += 1) { await page.locator('.glass').click(); await page.waitForTimeout(900); } await photo(page, info, '13-V3-vide');
   });
   un('repas moins animations', async (page, info) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' }); await ouvrir(page, info); await jeu(page, 'V.1');
+    await page.emulateMedia({ reducedMotion: 'reduce' }); await ouvrir(page, info); await jeu(page, 'V.1'); await milieu(page, '.plate');
     noter(info, `V.1, moins d'animations : ${JSON.stringify((await mouvement(page, '.plate')).filter((_, i) => i % 3 === 0))}`);
     await film(page, info, '14-V1-calme-film', '.plate', () => page.locator('.plate').click({ noWaitAfter: true }));
   });
@@ -85,9 +87,9 @@ for (const [l, reglages] of LANGUES) {
   });
   un('bonjour', async (page, info) => {
     await ouvrir(page, info); await jeu(page, 'L.1'); await page.locator('.exercise-body button.primary').first().click(); await page.waitForTimeout(2500); await photo(page, info, '40-L1-deux-secondes');
-    await page.waitForTimeout(8000); await photo(page, info, '41-L1-silence'); await page.locator('.social-card').click(); await page.waitForTimeout(700); await photo(page, info, '42-L1-repond-tard');
+    await page.waitForTimeout(8000); await page.evaluate(() => [...document.querySelectorAll('.exercise-body *')].find((e) => /Dans la vraie vie|ف الحياة|في الحياة/.test(e.textContent) && !e.children.length)?.scrollIntoView({ block: 'end' })); await milieu(page, '.social-card + *'); await photo(page, info, '41-L1-silence'); await page.locator('.social-card').click(); await page.waitForTimeout(700); await photo(page, info, '42-L1-repond-tard');
     noter(info, `L.1, après une réponse tardive : ${(await page.locator('.exercise-body').innerText()).replace(/\s+/g, ' ').slice(0, 400)}`);
-    await unlockParent(page); await jeu(page, 'L.1'); await page.locator('.exercise-body button.primary').first().click(); await page.waitForTimeout(10_500); await photo(page, info, '43-L1-adulte-silence', { entier: true }); await page.locator('.social-card').click(); await page.waitForTimeout(700); await photo(page, info, '44-L1-adulte-repond-tard', { entier: true });
+    await unlockParent(page); await jeu(page, 'L.1'); await page.locator('.exercise-body button.primary').first().click(); await page.waitForTimeout(10_500); await milieu(page, '.social-card + *'); await photo(page, info, '43-L1-adulte-silence'); await page.locator('.social-card').click(); await page.waitForTimeout(700); await milieu(page, '.social-card + *'); await photo(page, info, '44-L1-adulte-repond-tard');
   });
   un('adulte', async (page, info) => {
     await ouvrir(page, info);
@@ -110,7 +112,7 @@ for (const [l, reglages] of LANGUES) {
     // La vraie fonction de l'écran ABC, posée dans la page : le bouton qui y mène change selon la langue.
     const titres = await page.evaluate(async () => { const abc = await import('/modules/ex-abc.js'); const z = document.querySelector('#view') || document.querySelector('main'); const e = abc.abcScreen({ back() {}, go() {}, openGoal() {}, onCleanup() {}, home() {} }); z.replaceChildren(await e); return true; }).catch((e) => e.message);
     await page.waitForTimeout(900); const boite = page.locator('.tsara-box').first(); noter(info, `écran ABC : ${titres} ; boîte : ${await boite.count()}`);
-    if (await boite.count()) { await boite.evaluate((el) => { el.open = true; }); await page.waitForTimeout(300); noter(info, `fiches : ${(await page.locator('.tsara-card strong').allTextContents()).join(' | ')}`); await boite.screenshot({ path: `${ici(info)}/60-fiches-reflexes.png` }); }
+    if (await boite.count()) { await boite.evaluate((el) => { el.open = true; }); await page.waitForTimeout(300); noter(info, `fiches : ${(await page.locator('.tsara-card strong').allTextContents()).join(' | ')}`); await page.locator('.tsara-card').last().evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, '60-fiches-reflexes'); }
   });
   test(`F.3 ${l}`, async ({ page }, info) => {
     if (info.project.name !== 'android') test.skip();
