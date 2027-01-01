@@ -6,6 +6,7 @@
 // « Regarder derrière » est refusé dans tout motif, tout texte et tout gabarit, même s'il ne sert pas de motif : le code servi n'en a aucun besoin.
 // Aucune dépendance. Numéros d'iOS relus le 31/12/2026 dans les notes de version d'Apple (Safari 14, 14.1 = iOS 14.5, 15, 15.4, 16, 16.2, 16.4) et de WebKit (15.5) ;
 // ceux de la 17 et d'après, « drapeau d » et ce que ces notes ne citent pas sont écrits de mémoire. 99 : sur aucun iPhone, ou pas vérifié.
+// Relus le 01/01/2027 dans la table de MDN : champ static (14.5), getDirectory (15.2), Intl.supportedValuesOf, :has() et :focus-visible (15.4), Intl.DurationFormat (16.4).
 
 import path from 'node:path';
 
@@ -164,11 +165,18 @@ export function lireJs(code) {
 
 // ---------- Les expressions régulières ----------
 // Ce qu'un motif contient de récent. Un signe échappé ou écrit dans une classe […] ne compte pas : /\(\?<=/ et /[(?<=]/ se lisent partout.
+// Un alphabet, \p{Script=…}, arrive avec une version d'Unicode, et un iPhone qui ne le connaît pas refuse tout le fichier. Nous ne savons pas dater chacun :
+// seuls passent ceux-ci, présents depuis le début. Les raccourcis EBase, EMod, ExtPict… sont refusés aussi : écrivez Emoji_Modifier_Base en entier.
+const ALPHABETS = /^(?:sc|scx|Script|Script_Extensions)=(?:Arabic|Common|Cyrillic|Greek|Han|Hebrew|Inherited|Latin|Tifinagh)$|^(?:gc|General_Category)=/;
 export function formesDuMotif(corps, drapeaux = '') {
   const formes = []; const noms = new Set(); let classe = false;
   for (let i = 0; i < corps.length; i += 1) {
     const c = corps[i];
-    if (c === '\\') { i += 1; continue; }
+    if (c === '\\') {
+      const nom = /^p\{([^}]*)\}/i.exec(corps.slice(i + 1, i + 60))?.[1] ?? '';
+      if (nom.includes('=') ? !ALPHABETS.test(nom) : /^(?:E(?:Base|Comp|Mod|Pres)|ExtPict)$/.test(nom)) formes.push([`alphabet ou nom absent de la liste sûre, \\p{${nom}}`, 99]);
+      i += 1; continue;
+    }
     if (classe) { if (c === ']') classe = false; continue; }
     if (c === '[') { classe = true; continue; }
     if (c !== '(' || corps[i + 1] !== '?') continue;
@@ -308,6 +316,9 @@ export function lireTextes(morceaux) {
   return { expression, chaine, valeurs, reunis };
 }
 
+const REUNIS = new WeakMap(); // le même fichier sert au langage, aux fonctions comblées et aux styles : un seul calcul
+const textesReunis = (morceaux) => { if (!REUNIS.has(morceaux)) REUNIS.set(morceaux, lireTextes(morceaux).reunis()); return REUNIS.get(morceaux); };
+
 // ---------- Les formes du langage ----------
 const egal = (m, sorte, texte) => m !== undefined && m.sorte === sorte && m.texte === texte;
 
@@ -371,14 +382,17 @@ export function formesDuCode(morceaux, { fichier = 'essai.js', tables = new Map(
     if (apresPoint) { if (m.texte === 'resolve' && egal(morceaux[k - 2], 'nom', 'meta') && egal(morceaux[k - 4], 'nom', 'import')) dire(m, 'import.meta.resolve', 16.4); return; }
     if (m.texte === 'await' && m.dehors && !egal(apres, 'signe', ':')) dire(m, 'await hors de toute fonction', 15);
     if (m.texte === 'static' && egal(apres, 'signe', '{')) dire(m, 'bloc static', 16.4);
-    if (m.texte === 'static' && ['nom', 'texte'].includes(apres?.sorte) && ['=', ';'].includes(morceaux[k + 2]?.texte)) dire(m, 'champ static', 14.5);
+    if (m.texte === 'static' && (['nom', 'texte', 'nombre'].includes(apres?.sorte) || egal(apres, 'signe', '['))) { // « static x », « static 'x' », « static [x] » : sans parenthèse derrière, c'est un champ
+      const fin = egal(apres, 'signe', '[') ? apres.fin : k + 1; const suite = morceaux[fin + 1]; const ailleurs = suite?.ligne > morceaux[fin].ligne && !['get', 'set'].includes(apres.texte);
+      if (!egal(suite, 'signe', '(') && (ailleurs || ['=', ';', '}'].some((t) => egal(suite, 'signe', t)))) dire(m, 'champ static', 14.5);
+    }
     if (['with', 'assert'].includes(m.texte) && avant?.sorte === 'texte' && egal(apres, 'signe', '{')) dire(m, 'import avec un type (JSON…)', 17.2);
     if (m.texte === 'import' && appel && appel.some((x, j) => egal(x, 'signe', ',') && dehors(appel, j) && appel[j + 1])) dire(m, 'import() avec un type', 17.2);
     if (m.texte === 'as' && egal(avant, 'signe', '*') && egal(morceaux[k - 2], 'nom', 'export')) dire(m, 'export * as', 14.5);
     if (m.texte === 'using' && apres?.sorte === 'nom' && !['in', 'of', 'instanceof'].includes(apres.texte)) dire(m, 'using', 99);
     if (m.texte === 'accessor' && apres?.sorte === 'nom') dire(m, 'accessor', 99);
   });
-  for (const { m, texte } of lireTextes(morceaux).reunis()) for (const bout of texte.split(INCONNU)) direSignes(m, bout);
+  for (const { m, texte } of textesReunis(morceaux)) for (const bout of texte.split(INCONNU)) direSignes(m, bout);
   return trouve;
 }
 // Le morceau j est-il hors de toute parenthèse de cette liste ?
@@ -387,10 +401,11 @@ function dehors(liste, j) { let p = 0; for (let k = 0; k < j; k += 1) if (liste[
 // ---------- Les fonctions absentes ----------
 // Elles n'empêchent pas de lire le fichier : l'application s'arrête quand elle arrive dessus. [depuis, noms écrits « Objet.nom », ou « .nom » pour une méthode, ou « nom »]
 export const FONCTIONS = [
-  [15.4, 'Object.hasOwn .at .findLast .findLastIndex .showModal .randomUUID .throwIfAborted .locks structuredClone BroadcastChannel'],
+  [15.2, '.getDirectory'],
+  [15.4, 'Intl.supportedValuesOf Object.hasOwn .at .findLast .findLastIndex .showModal .randomUUID .throwIfAborted .locks structuredClone BroadcastChannel'],
   [15.5, '.inert'],
   [16, '.toSorted .toReversed .toSpliced .with AbortSignal.timeout .requestSubmit .roundRect .showPicker'],
-  [16.4, 'Array.fromAsync .isWellFormed .toWellFormed CompressionStream DecompressionStream OffscreenCanvas .wakeLock Notification .setAppBadge Atomics.waitAsync'],
+  [16.4, 'Intl.DurationFormat Array.fromAsync .isWellFormed .toWellFormed CompressionStream DecompressionStream OffscreenCanvas .wakeLock Notification .setAppBadge Atomics.waitAsync'],
   [17, '.union .intersection .difference .symmetricDifference .isSubsetOf .isSupersetOf .isDisjointFrom .estimate .showPopover .hidePopover .togglePopover URL.canParse Response.json'],
   [17.4, 'Object.groupBy Map.groupBy AbortSignal.any Promise.withResolvers .checkVisibility'],
   [18, 'URL.parse .startViewTransition'],
@@ -482,7 +497,7 @@ export function lusSansFilet(scripts, departs, combleur) {
 
 /** « at » et « hasOwn » sous toutes leurs écritures lisibles : x.at(…), x['at'], const { at } = …, 'a' + 't'. Un champ ou un nom à nous qui s'appelle « at » est vu aussi : dans ces quelques fichiers, choisissez un autre nom. */
 export function comblesUtilises(morceaux) {
-  const vus = [...morceaux.filter((m) => m.sorte !== 'signe' && m.sorte !== 'motif').map((m) => ({ m, texte: m.texte })), ...lireTextes(morceaux).reunis()];
+  const vus = [...morceaux.filter((m) => m.sorte !== 'signe' && m.sorte !== 'motif').map((m) => ({ m, texte: m.texte })), ...textesReunis(morceaux)];
   return vus.filter(({ texte }) => texte === 'at' || texte === 'hasOwn').map(({ m, texte }) => ({ ligne: m.ligne, nom: texte }));
 }
 
@@ -561,5 +576,23 @@ export function formesDuStyle(source, plancher = PLANCHER_STYLE) {
     if (regle) declarations(debut, a, protege);
   };
   bloc(0, css.length);
+  return trouve;
+}
+
+/**
+ * Les sélecteurs et les styles écrits dans le code : [{ ligne, quoi, depuis }]. Dans une recherche (« querySelector », « matches », « closest »), un sélecteur
+ * inconnu est une erreur, même seul : le code s'arrête là. Tout texte qui en porte un est donc refusé, où qu'il serve. Un texte qui contient des règles,
+ * « .a { color: red } », ou une balise <style>, est lu comme une feuille de style, même s'il manque des « } » à la fin ; avec un « } » de trop, il n'est pas lu.
+ */
+export function stylesDuCode(morceaux, plancher = PLANCHER_STYLE) {
+  const trouve = [];
+  for (const { m, texte } of [...morceaux.filter((x) => x.sorte === 'texte' || (x.tete && !x.suite)).map((m) => ({ m, texte: m.texte })), ...textesReunis(morceaux)]) {
+    const dire = (quoi, depuis) => { if (depuis > plancher && !trouve.some((x) => x.ligne === m.ligne && x.quoi === quoi)) trouve.push({ ligne: m.ligne, quoi, depuis }); };
+    if (!/^\s*\{/.test(texte) && /[^\s{}]\s*\{[^{}]*[\w-]\s*:/.test(texte)) { // « { a: 1 } » est un objet, pas un style
+      const css = [...texte.matchAll(/<style[^>]*>([^]*?)(?:<\/style|$)/gi)].map((x) => x[1]).join('\n') || texte; const ouvertes = css.split('{').length - css.split('}').length;
+      const lues = calculer(() => formesDuStyle(css + '}'.repeat(Math.max(0, ouvertes)), plancher));
+      if (lues !== INCONNU) for (const { quoi, depuis } of lues) dire(`${quoi}, dans un style écrit dans le code`, depuis);
+    } else if (texte.includes(':') && !/^\s*selector\(/.test(texte)) for (const [re, quoi, depuis] of SELECTEURS) if (re.test(texte)) dire(`${quoi} dans un texte du code`, depuis); // « CSS.supports('selector(:has(a))') » demande seulement
+  }
   return trouve;
 }
