@@ -3,19 +3,23 @@
 // illisibles, donc page vide sur tout iPhone plus ancien. Et sous iOS 15.0 à 15.3, une fonction absente arrêtait catalog.js en plein chargement.
 //   1. le lecteur de code (tools/vieux-iphone.mjs) voit les fautes écrites exprès, et ne se laisse pas tromper par un commentaire ou un texte ;
 //   2. tout le code servi se lit depuis iOS 14.0, et « regarder derrière » n'est écrit nulle part : ni motif, ni texte, ni page, ni table ;
-//   3. aucune fonction plus récente qu'iOS 15.0, sauf celles comptées ici ; les fichiers lus avant modules/vieux-iphone.js n'ont pas droit à .at() ;  4. les styles ;
+//   3. aucune fonction plus récente qu'iOS 15.0, sauf celles comptées ici ; les fichiers lus avant modules/vieux-iphone.js n'ont pas droit à .at() ;
+//   4. les styles, et les styles et sélecteurs écrits dans le code ;
 //   5. les écritures refaites rendent la même chose que les anciennes, sur tous les textes de l'application et sur des phrases au hasard ;
 //   6. la vraie application s'ouvre quand le téléphone n'a pas les fonctions arrivées après iOS 15.0.
 // Ce qu'il ne voit pas :
 //   a. « regarder derrière » reçu en route (réseau, réglage, texte tapé), ou réuni en route à partir de bouts qui ne disent rien seuls : bouts rendus par une
 //      fonction, ajoutés un à un à une liste (.push), pris dans une liste par « const [a, b] = », venus d'un autre fichier, perdus dans une liste de plus de
 //      400 morceaux, ou codés autrement qu'en « \x3c », en numéro de signe, en base64 ou en « %3C » ;
-//   b. les autres formes récentes (drapeau v, groupe (?i:…), deux groupes du même nom) dans un texte qui n'est pas donné directement à RegExp, match, matchAll
-//      ou search : « const R = RegExp; new R('a', 'v') » ;
+//   b. les autres formes récentes (drapeau v, groupe (?i:…), deux groupes du même nom, alphabet hors de la liste ALPHABETS) dans un texte qui n'est pas
+//      donné directement à RegExp, match, matchAll ou search : « const R = RegExp; new R('a', 'v') » ;
 //   c. une fonction récente écrite x['toSorted'](), ou sortie de son objet (const { groupBy } = Object), sauf .at et hasOwn dans les fichiers lus avant
-//      modules/vieux-iphone.js ; une fonction qui n'est pas dans la liste FONCTIONS ; et .at() sur un tableau d'octets, que modules/vieux-iphone.js ne comble pas ;
+//      modules/vieux-iphone.js ; une fonction qui n'est pas dans la liste FONCTIONS ; et .at() sur un tableau d'octets, que modules/vieux-iphone.js ne comble pas.
+//      Dans un fichier connu (CONNUS), seul le nombre d'appels est compté : un appel remplacé par un autre, ou qui perd sa protection, ne se voit pas ;
 //   d. du code écrit dans un texte (eval) : la règle de sécurité de la page l'interdit déjà ; un <script> ajouté autrement que par createElement('script') ;
-//   e. l'attribut popover, les fonctions CSS et les propriétés de confort (text-wrap, overflow: clip…) que le lecteur de styles ne connaît pas ;
+//   e. l'attribut popover, les sélecteurs, les fonctions CSS et les propriétés de confort (text-wrap, overflow: clip…) que le lecteur de styles ne connaît pas ;
+//      dans le code, un sélecteur ou un style dont les bouts ne se réunissent pas (comme en a) ou qui a un « } » de trop, et une valeur posée seule
+//      (el.style.height = '100dvh') ;
 //   f. ce que fait un vrai Safari : essais de navigateur sur GitHub.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -24,7 +28,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BALISE_LEGERE } from './paquets.mjs';
 import { DIRS, FILES, isPublished } from './site-files.mjs';
-import { FONCTIONS, PLANCHER_FONCTIONS, PLANCHER_LANGAGE, PLANCHER_STYLE, comblesUtilises, fonctionsRecentes, formesDuCode, formesDuMotif, formesDuStyle, lireJs, lirePage, lusSansFilet, nomsDuFichier, signesInterdits } from './vieux-iphone.mjs';
+import { FONCTIONS, PLANCHER_FONCTIONS, PLANCHER_LANGAGE, PLANCHER_STYLE, comblesUtilises, fonctionsRecentes, formesDuCode, formesDuMotif, formesDuStyle, lireJs, lirePage, lusSansFilet, nomsDuFichier, signesInterdits, stylesDuCode } from './vieux-iphone.mjs';
 
 const MOI = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(MOI), '..');
@@ -41,7 +45,7 @@ if (process.argv[2] === 'ouvrir') {
   globalThis.Date = class extends VraieDate { constructor(...a) { if (a.length) super(...a); else super(VraieDate.now() + ecart); } static now() { return VraieDate.now() + ecart; } };
   let tirage = 1; Math.random = () => { tirage = (tirage * 48271) % 2147483647; return tirage / 2147483647; };
   const iterateur = Object.getPrototypeOf(Object.getPrototypeOf([][Symbol.iterator]()));
-  const connus = { Object, Array, String, Promise, Set, Map, URL, AbortSignal, Atomics, Response, RegExp, Uint8Array };
+  const connus = { Object, Array, String, Promise, Set, Map, Intl, URL, AbortSignal, Atomics, Response, RegExp, Uint8Array };
   const partout = [Array.prototype, String.prototype, Set.prototype, Object.getPrototypeOf(Uint8Array.prototype), Uint8Array.prototype, crypto.constructor.prototype, AbortSignal.prototype, iterateur];
   let enleves = 0;
   const enlever = (objet, nom) => { if (telephone === 'neuf' || !vrais.a(objet, nom)) return; enleves += 1; delete objet[nom]; };
@@ -81,6 +85,8 @@ const FAUTES = [
   ['const a = b / 2; const c = /(?<=a)b/; const d = e / 3;', /regarder derrière/], ['if (x) /(?<=a)b/.test(y);', /regarder derrière/],
   ['/[\\p{L}--[a-z]]/v', /drapeau v/], ["new RegExp('a', 'gv')", /drapeau v/], ['/a/d', /drapeau d/], ['/(?i:a)b/', /drapeau dans un groupe/], ['/(?<x>a)|(?<x>b)/', /deux groupes du même nom/],
   ['class A { static { f(); } }', /bloc static/], ['class A { #x = 1; }', /membre privé/], ['class A { #m() {} }', /membre privé/], ['class A { static x = 1; }', /champ static/],
+  ['class A { static total }', /champ static/], ["class A { static ['x'] = 1; }", /champ static/], ["class A { static 'x' }", /champ static/], ['class A { static [x] }', /champ static/], ['class A { static 2 = 1 }', /champ static/], ['class A { static a\n  lire() {} }', /champ static/], ['class A { static async\n  lire() {} }', /champ static/],
+  ['/\\p{Script=Kawi}/u', /alphabet.*Kawi/], ['/[a\\P{scx=Toto}]/u', /alphabet.*Toto/], ["new RegExp('\\\\p{sc=Kawi}', 'u')", /alphabet.*RegExp/], ['/\\p{ExtPict}/u', /alphabet.*ExtPict/],
   ['const a = await f();', /await hors de toute fonction/], ['for await (const a of b) c();', /await hors de toute fonction/], ['const f = async () => { await a; }; await f();', /await hors de toute fonction/], ['[1].map(async (x) => x, await y);', /await hors de toute fonction/],
   ["import mots from './mots.json' with { type: 'json' };", /import avec un type/], ["import('./mots.json', { with: { type: 'json' } });", /import\(\) avec un type/], ["export * as outils from './outils.js';", /export \* as/], ["import.meta.resolve('./a.js');", /import\.meta\.resolve/],
 ];
@@ -90,6 +96,8 @@ const INNOCENTS = [
   '// (?<=a) dans un commentaire', '/* /(?<!a)b/ */ const a = 1;', '`a ${b /* (?<=a) */} c`', '/\\(\\?<=a/.test(x)', '/(?=a)(?!b)(?:c)(?<nom>d)/u',
   'const a = b / (c < d ? e : f) / g; // (?<=', "new RegExp('(?:a|b)', 'giu')", "new RegExp('(?:' + a + ')?' + '(?=' + b + ')', 'u')", 'new RegExp(`(${a})?<b>`)', "const a = 'Quoi (?)' + '!'; const b = '\\\\(?' + c;", "page('<!doctype html>' + x)", "const d = 'giu'; new RegExp(a, d)",
   'const f = async () => { await a; }\nconst g = async () => await b\nconst h = async (x) => x in y && await z', 'const f = async () => (a ? await b : await c)', 'const f = async (x) => await x; const g = async () => { for await (const a of b) c(await a); };', 'class A { static x() { return 1; } }',
+  "class A { static async lire() {} static get nom() { return 1; } static get\n  age() { return 1; } static set nom(x) {} static ['x']() {} static async ['y']() {} static *a() {} static async *b() {} static 'c'() {} static 3() {} static\n  d() {} }",
+  '/\\p{Script=Arabic}[\\p{L}\\P{Lu}]\\p{Emoji_Modifier_Base}\\p{Extended_Pictographic}\\p{gc=Nd}/u',
   "const o = { await: 1, static: 2, at: 3 }; o.await / o.static / 2;", 'x ||= 1; y ??= 2;',
 ];
 for (const code of INNOCENTS) assert.deepEqual(formes(code), [], `faute vue à tort : ${code}`);
@@ -150,19 +158,26 @@ assert.deepEqual(donnees.flatMap(([f, x]) => interditsDe(x).map((t) => `${f} : $
 ok(`${scripts.length} scripts lus jusqu'au bout, ${scripts.reduce((n, [, m]) => n + m.filter((x) => x.sorte === 'motif').length, 0)} expressions régulières : tout se lit depuis iOS ${PLANCHER_LANGAGE}.0 ; ${pages.length} pages et ${lues.length - pages.length} images dessinées sans code dedans ; « regarder derrière » : 0, tables comprises (${donnees.length})`);
 
 // ---------- 3. Les fonctions absentes ----------
-// Comblées pour tous les fichiers par modules/vieux-iphone.js. Les autres : fichiers connus et relus un par un. « protégé » : le code regarde d'abord si la fonction existe.
+// Comblées pour tous les fichiers par modules/vieux-iphone.js. Les autres : fichiers connus et relus un par un, avec leur nombre d'appels (« ×2 » ; rien : un seul).
+// « protégé » : le code regarde d'abord si la fonction existe ; ce regard compte pour un appel.
 const COMBLEES = new Set(['Object.hasOwn', '.at']);
 const CONNUS = {
-  '.showModal': 'editor.js modules/admin-files.js modules/backup-ui.js modules/ex-schedule.js modules/friends.js modules/genre-enfant.js modules/sync-lien.js modules/visuals.js modules/qr-ui.js modules/voix-famille-fenetre.js', // les deux derniers protégés ; les dix fenêtres des huit autres ne s'ouvrent pas avant 15.4
+  '.showModal': 'editor.js modules/admin-files.js×2 modules/backup-ui.js×2 modules/ex-schedule.js modules/friends.js modules/genre-enfant.js modules/sync-lien.js modules/visuals.js modules/qr-ui.js×2 modules/voix-famille-fenetre.js×2', // les deux derniers protégés ; les dix fenêtres des huit autres ne s'ouvrent pas avant 15.4
   '.inert': 'modules/pause.js modules/restauration.js', // sans effet avant 15.5 : rien ne s'arrête
-  DecompressionStream: 'modules/archive-zip.js modules/qr-transfer.js', // protégés : fichier .obz et QR compressés illisibles avant 16.4, un message le dit
-  CompressionStream: 'modules/qr-transfer.js', '.showPicker': 'modules/carnet-ui.js', '.wakeLock': 'modules/timer.js', '.estimate': 'db.js', // protégés
-  requestIdleCallback: 'modules/install-count.js modules/voice-preload.js', BarcodeDetector: 'modules/qr-ui.js', // protégés
+  DecompressionStream: 'modules/archive-zip.js×2 modules/qr-transfer.js', // protégés : fichier .obz et QR compressés illisibles avant 16.4, un message le dit
+  CompressionStream: 'modules/qr-transfer.js×2', '.showPicker': 'modules/carnet-ui.js×2', '.wakeLock': 'modules/timer.js×2', '.estimate': 'db.js×2', // protégés
+  requestIdleCallback: 'modules/install-count.js×2 modules/voice-preload.js×2', BarcodeDetector: 'modules/qr-ui.js×2', // protégés
 };
 const recentes = scripts.flatMap(([f, m]) => fonctionsRecentes(m).map((x) => ({ ...x, f })));
-const inconnues = recentes.filter(({ nom, f }) => !COMBLEES.has(nom) && !(CONNUS[nom] || '').split(' ').includes(f)).map(({ nom, f, ligne, depuis }) => `${f}:${ligne} : ${nom} (iOS ${depuis})`);
-assert.deepEqual(inconnues, [], 'une fonction absente des vieux iPhone : l\'application s\'arrête en arrivant dessus. Écrivez-la autrement, ou protégez-la puis ajoutez le fichier à CONNUS');
-for (const code of ['x.toSorted()', 'Object.groupBy(a, b)', 'structuredClone(a)', 'window.structuredClone(a)', 'a?.findLast(b)', 'crypto.randomUUID()', 'AbortSignal.timeout(5)', 'new CompressionStream("gzip")', 'Promise.withResolvers()', 'a.at(-1)', 'Object.hasOwn(a, b)']) assert.equal(fonctionsRecentes(lireJs(code)).length, 1, `fonction non vue : ${code}`);
+const permis = new Map(Object.entries(CONNUS).flatMap(([nom, liste]) => liste.split(' ').map((x) => { const [f, fois = 1] = x.split('×'); return [`${f} : ${nom}`, Number(fois)]; })));
+const ecarts = (appels) => { // les fichiers qui n'ont pas exactement le nombre d'appels permis
+  const vus = new Map([...permis.keys()].map((cle) => [cle, []]));
+  for (const { nom, f, ligne, depuis } of appels) if (!COMBLEES.has(nom)) { const cle = `${f} : ${nom}`; if (!vus.has(cle)) vus.set(cle, []); vus.get(cle).push(`ligne ${ligne}, iOS ${depuis}`); }
+  return [...vus].filter(([cle, lieux]) => lieux.length !== (permis.get(cle) || 0)).map(([cle, lieux]) => `${cle}, ${lieux.length} au lieu de ${permis.get(cle) || 0} (${lieux.join(' ; ')})`);
+};
+assert.deepEqual(ecarts(recentes), [], 'une fonction absente des vieux iPhone : l\'application s\'arrête en arrivant dessus. Écrivez-la autrement, ou protégez-la puis corrigez CONNUS. Un appel de moins : baissez son nombre');
+{ const fenetre = recentes.find((x) => x.nom === '.showModal' && x.f === 'modules/visuals.js'); for (const [appels, n] of [[[...recentes, fenetre], 2], [recentes.filter((x) => x !== fenetre), 0]]) assert.deepEqual(ecarts(appels).map((x) => x.split(' (')[0]), [`modules/visuals.js : .showModal, ${n} au lieu de 1`], 'un appel de plus ou de moins dans un fichier connu se voit'); }
+for (const code of ['x.toSorted()', 'Object.groupBy(a, b)', 'structuredClone(a)', 'window.structuredClone(a)', 'a?.findLast(b)', 'crypto.randomUUID()', 'AbortSignal.timeout(5)', 'new CompressionStream("gzip")', 'Promise.withResolvers()', 'a.at(-1)', 'Object.hasOwn(a, b)', "Intl.supportedValuesOf('timeZone')", 'new Intl.DurationFormat("fr")', 'navigator.storage.getDirectory()']) assert.equal(fonctionsRecentes(lireJs(code)).length, 1, `fonction non vue : ${code}`);
 for (const code of ['x.at = 3', 'fiche.at / 2', '{ const o = { inert: 1 }; }', "'toSorted()'", '// structuredClone(a)', 'x.sort()']) assert.equal(fonctionsRecentes(lireJs(code)).length, 0, `fonction vue à tort : ${code}`);
 // Les deux fonctions comblées le sont par modules/vieux-iphone.js : un fichier lu avant lui, ou sans lui, n'y a pas droit. La liste de ces fichiers se calcule.
 const COMBLEUR = 'modules/vieux-iphone.js';
@@ -201,7 +216,14 @@ for (const css of ['.a:has(.b) { color: red }', '.a:has(.b), .c:has(.d) { color:
 const feuilles = servis.filter((f) => f.endsWith('.css'));
 const styles = Object.fromEntries(feuilles.map((f) => [f, formesDuStyle(lire(f))]).filter(([, l]) => l.length));
 assert.deepEqual(Object.fromEntries(Object.entries(styles).map(([f, l]) => [f, l.length])), STYLE_CONNU, `un style qu'un iPhone d'avant ne lit pas : ${Object.entries(styles).flatMap(([f, l]) => l.map((x) => `${f}:${x.ligne} ${x.quoi} (iOS ${x.depuis})`)).join(' | ')}`);
-ok(`${feuilles.length} feuilles de style : rien de plus récent qu'iOS ${PLANCHER_STYLE}.0 sans repli, sauf ${Object.values(STYLE_CONNU).reduce((a, b) => a + b, 0)} endroits connus`);
+// Les sélecteurs et les styles écrits dans le code. Un sélecteur inconnu dans une recherche arrête le code : aucun n'est permis, même seul.
+const dansLeCode = (code) => stylesDuCode(lireJs(code)).map((x) => x.quoi).join(' ; ');
+const STYLES_ECRITS = [["page.querySelectorAll('.carte:has(img)')", /:has\(\)/], ["const f = (el) => el.matches(':focus-visible');", /:focus-visible/], ["const S = '.b:has(' + x + ')'; el.closest(S)", /:has\(\)/], ['el.querySelector(`.a[data-x="${x}"]:modal`)', /:modal/],
+  ["const F = '.a { color: red; & .b { color: blue } }';", /règle dans une règle/], ['s.textContent = `.a { height: 100dvh; top: ${n}px }`;', /dvh/], ["s.textContent = '.a, ' + '.b:has(.c) { top: 0 }';", /:has\(\)/], ["let s = '@layer x {'; s += '.a { top: 0 } }';", /@layer/], ["f('<p>l\\'un</p><style>@media (width >= 3px) { .a { top: 0 } }</style>')", /@media avec/], ["['.a { height: 100dvh; ', f(), '}']", /dvh/]];
+for (const [code, attendu] of STYLES_ECRITS) assert.match(dansLeCode(code), attendu, code);
+for (const code of ["el.matches(':focus') || el.closest('.a:not(.b):is(a, b)')", "const s = '.a:focus-visible { top: 0 } .b { height: 100vh; height: 100dvh }';", "const s = '.a { color: red; ' + 'top: 0 }';", "let s = '.a { color: red;'; s += ' }';", "CSS.supports('selector(:has(a))')", "const o = '{ a: { b: 1 } }';", "'{n} mots : {x}'", "// el.matches(':focus-visible')", "'<style>.a { color: red }</style><p>l\\'un : {n} (:a { b: 1 }</p>'"]) assert.equal(dansLeCode(code), '', code);
+assert.deepEqual(scripts.flatMap(([f, m]) => stylesDuCode(m).map((x) => `${f}:${x.ligne} : ${x.quoi} (iOS ${x.depuis})`)), [], 'un sélecteur ou un style écrit dans le code qu\'un iPhone d\'avant ne lit pas : un sélecteur inconnu arrête le code. Écrivez-le autrement');
+ok(`${feuilles.length} feuilles de style, et les styles et sélecteurs écrits dans le code : rien de plus récent qu'iOS ${PLANCHER_STYLE}.0 sans repli, sauf ${Object.values(STYLE_CONNU).reduce((a, b) => a + b, 0)} endroits connus`);
 
 // ---------- 6, commencée ici ----------
 // La vraie application s'ouvre dans un programme à part. La première langue part tout de suite, pendant que la partie 5 travaille : presque deux secondes de gagnées.
