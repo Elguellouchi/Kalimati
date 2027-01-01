@@ -1,0 +1,14 @@
+photo 100-carnet-case
+101-carnet-douleur, coché : 🗣️ Akhissa2i n-⁠not9 | 🤕 Alam / 3adam irtiya7 | 💬 Mowassat / tawbikh / intibah
+101-carnet-douleur, la phrase : L-⁠wje3 wla l-⁠mard : Kalimati ma kay9tare7ch s-⁠sabab. Khtarou ntouma, wla khelliwha khawya :
+photo 101-carnet-douleur
+bouton touché : L-⁠kol
+la note gardée : []
+103-carnet-proposee, coché : 🗣️ Akhissa2i n-⁠not9 | 💬 Mowassat / tawbikh / intibah | A · redd l-⁠bal
+103-carnet-proposee, la phrase : S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) :
+photo 103-carnet-proposee
+104-carnet-enlevee, coché : 🗣️ Akhissa2i n-⁠not9 | 💬 Mowassat / tawbikh / intibah
+104-carnet-enlevee, la phrase : S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) :
+photo 104-carnet-enlevee
+« Nnechef mzyan » : step:s-devoirs sans bouton
+photo 105-journee-se-secher
