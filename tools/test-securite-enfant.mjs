@@ -297,9 +297,11 @@ await essai('B', 'V.2 : l’assiette vide reste vide ; un toucher de l’enfant 
   await toucher(vide); assert.equal(morceaux(), 5, 'un toucher la remplit'); assert.equal(actifs().length, 5);
 });
 
-await essai('B', 'V.2 au doigt : un double toucher sur l’assiette vide la remplit et ne mange rien ; sur le dernier morceau, il ne la remplit pas ; deux morceaux touchés vite comptent tous les deux', () => {
+await essai('B', 'V.2 au doigt : un double toucher sur l’assiette vide la remplit et ne mange rien ; sur le dernier morceau, il ne la remplit pas ; deux morceaux touchés vite comptent tous les deux ; un enfant qui tape sans s’arrêter a toujours une réponse', () => {
   const vu = lancerLApplication('fr', 'assiette');
   for (const [quand, il] of Object.entries({ depart: 5, quatre: 1, dernierDeuxFois: 0, videDeuxFois: 5, unPeuApres: 4, deuxMorceauxVite: 2 })) assert.equal(vu[quand], il, `${quand} : morceaux dans l’assiette`);
+  for (const [rythme, remplir, manger] of vu.sansArret) assert.ok(remplir * rythme <= 600 + rythme && manger * rythme <= 600 + rythme, `un toucher toutes les ${rythme} ms, sans s’arrêter : l’assiette se remplit au toucher n° ${remplir}, un morceau part au n° ${manger}`);
+  assert.deepEqual(vu.sansDoigt, [5, 5], 'au clavier et au contacteur, l’assiette vide se remplit tout de suite');
 });
 
 await essai('B', 'corriger ou annuler une note du repas ne fait ni montée de niveau, ni bravo', async () => {
@@ -582,6 +584,12 @@ async function assietteAuDoigt(P, app, calme) {
   doigt(place(4), 1000); doigt(place(4), 150); vu.dernierDeuxFois = reste(); // le 2e toucher du dernier morceau ne la remplit pas
   doigt(place(2), 1000); doigt(place(2), 150); vu.videDeuxFois = reste(); // ni ne mange, dans l'assiette tout juste remplie
   doigt(place(2), 1000); vu.unPeuApres = reste(); doigt(place(0), 1000); doigt(place(1), 150); vu.deuxMorceauxVite = reste(); // deux morceaux déjà là, l'un après l'autre : les deux comptent
+  // Il tape toujours au même endroit, sans jamais s'arrêter. Au quantième toucher l'assiette vide se remplit-elle ? Et au quantième mange-t-il de nouveau ?
+  const toutManger = () => { while (reste()) doigt(place([4, 3, 2, 1, 0].find((i) => dessous(place(i)).classList.contains('piece'))), 1000); }; // le dernier : toujours celui de gauche
+  const compter = (rythme, attendu) => { for (let n = 1; n <= 40; n += 1) { doigt(place(0), rythme); if (reste() === attendu) return n; } return 'jamais'; };
+  vu.sansArret = [100, 250, 400, 590].map((rythme) => { toutManger(); doigt(place(0), 5000); toutManger(); return [rythme, compter(rythme, 5), compter(rythme, 4)]; });
+  // Le clavier et le contacteur ne font pas de double toucher nerveux : ils n'attendent jamais.
+  vu.sansDoigt = [{ isTrusted: true, detail: 0 }, { isTrusted: false, detail: 1 }].map((geste) => { toutManger(); P.partir(dessous(place(0)), 'click', { ...geste, clientX: place(0), clientY: 100, timeStamp: heure + 50 }); return reste(); });
   return vu;
 }
 function lancerLApplication(lang, quoi = 'toilettes') { const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'application', lang, quoi], { encoding: 'utf8', timeout: 120000 }); const m = /^RENDU (.*)$/m.exec(r.stdout); assert.ok(m, `l’application s’ouvre (${r.stderr.slice(-400)})`); return JSON.parse(m[1]); }

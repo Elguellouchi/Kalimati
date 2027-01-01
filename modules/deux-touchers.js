@@ -2,7 +2,7 @@
 // Avant, le 2e toucher était accepté sans délai : un double toucher supprimait une carte ou rangeait toute la grille.
 // Lot 1 (11.18, T2) : sansDoubleToucher(zone), pour ce qui vient de s'ouvrir sous le doigt.
 // Dépendances : aucune.
-// API exportée : TROP_VITE_MS, deuxTouchers, sansDoubleToucher.
+// API exportée : TROP_VITE_MS, deuxTouchers, sansDoubleToucher, vraiDoigt.
 // État partagé : la place du dernier toucher (sansDoubleToucher) ; pour deuxTouchers, chaque bouton crée le sien.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a08.mjs, tools/test-lot-1-gestes.mjs, tools/e2e/lot-1-gestes.spec.mjs.
@@ -19,7 +19,7 @@ const bouton = (cible) => {
   return trouve?.closest?.('label') || trouve?.labels?.[0] || trouve; // toucher un texte de case coche la case : un seul geste
 };
 const nom = (el) => `${el?.tagName}|${el?.getAttribute?.('aria-label') || ''}|${el?.textContent || ''}`; // un bouton redessiné reste le même
-const vraiDoigt = (event) => event.isTrusted === true && event.detail !== 0; // ni le clavier, ni un clic fait par le code
+export const vraiDoigt = (event) => event.isTrusted === true && event.detail !== 0; // ni le clavier, ni un clic fait par le code
 let precedent = null;
 let dernier = null;
 if (typeof document !== 'undefined') {
