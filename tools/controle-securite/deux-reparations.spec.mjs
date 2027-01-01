@@ -60,8 +60,8 @@ for (const [l, reglages] of LANGUES) {
       }
       await onglets(page).nth(1).evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, `${nom}-2`);
       if (adulte && !coupe) { // dix réussites notées par l'adulte : le niveau monte, et son onglet reste ouvert
-        for (let i = 0; i < 6; i += 1) { await page.locator('.exercise-body .rating-adult .rate-plus').first().click(); await page.waitForTimeout(900); const fete = page.locator('.kid-overlay'); if (await fete.count()) { await page.evaluate(() => document.querySelectorAll('.kid-overlay').forEach((x) => x.remove())); } }
-        await page.waitForTimeout(2500); noter(info, `${nom}, après six réussites : onglet ouvert « ${await page.locator('.exercise-body .seg button.active').textContent()} », niveau ${await page.evaluate(async (g) => (await import('/modules/levels.js')).levelOf(g).currentLevel, id)}`);
+        for (let i = 0; i < 12; i += 1) { await page.locator('.exercise-body .rating-adult .rate-plus').first().click(); await page.waitForTimeout(900); const fete = page.locator('.kid-overlay'); if (await fete.count()) { await page.evaluate(() => document.querySelectorAll('.kid-overlay').forEach((x) => x.remove())); } }
+        await page.waitForTimeout(2500); noter(info, `${nom}, après douze réussites : onglet ouvert « ${await page.locator('.exercise-body .seg button.active').textContent()} », niveau ${await page.evaluate(async (g) => (await import('/modules/levels.js')).levelOf(g).currentLevel, id)}`);
       }
     }
   });
