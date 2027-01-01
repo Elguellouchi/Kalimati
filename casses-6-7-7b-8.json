@@ -1,0 +1,134 @@
+{
+ "dossier": "/tmp/copie-kalimati",
+ "controles": 170,
+ "casses": [
+  {
+   "n": "6",
+   "quoi": "Les dessins des cartes bougent sans fin",
+   "ou": "css/lot-i-accueil-parler.css",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-reponses-c.mjs"
+     ],
+     "controle": "test-reponses-c.mjs",
+     "rouge": true,
+     "erreur": "❌ réponse 73"
+    },
+    {
+     "args": [
+      "tools/test-lot-al-out.mjs"
+     ],
+     "controle": "test-lot-al-out.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 231
+  },
+  {
+   "n": "7",
+   "quoi": "« Pause » de l’enfant caché par une règle de style",
+   "ou": "css/lot-l-coque.css",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-reponses-c.mjs"
+     ],
+     "controle": "test-reponses-c.mjs",
+     "rouge": true,
+     "erreur": "❌ réponse 73"
+    },
+    {
+     "args": [
+      "tools/test-lot-al-out.mjs"
+     ],
+     "controle": "test-lot-al-out.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 230
+  },
+  {
+   "n": "7b",
+   "quoi": "« Pause » retiré des trois raccourcis de départ",
+   "ou": "modules/kid-requests.js",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-reponses-c.mjs"
+     ],
+     "controle": "test-reponses-c.mjs",
+     "rouge": true,
+     "erreur": "❌ réponse 73"
+    },
+    {
+     "args": [
+      "tools/test-lot-al-a20.mjs"
+     ],
+     "controle": "test-lot-al-a20.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+    },
+    {
+     "args": [
+      "tools/test-lot-al-out.mjs"
+     ],
+     "controle": "test-lot-al-out.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 231
+  },
+  {
+   "n": "8",
+   "quoi": "Le bouton ▶ envoie une demande à un site inconnu (fetch)",
+   "ou": "modules/strip-controller.js",
+   "verdict": "ATTRAPÉE",
+   "par": [
+    {
+     "args": [
+      "tools/test-network-allowlist.mjs"
+     ],
+     "controle": "test-network-allowlist.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: M-T4 : la liste des modules qui appellent fetch() a changé : mettre à jour ce test (et sa raison)"
+    },
+    {
+     "args": [
+      "tools/test-reponses-c.mjs"
+     ],
+     "controle": "test-reponses-c.mjs",
+     "rouge": true,
+     "erreur": "❌ réponse 73"
+    },
+    {
+     "args": [
+      "tools/test-lot-al-out.mjs"
+     ],
+     "controle": "test-lot-al-out.mjs",
+     "rouge": true,
+     "erreur": "AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)"
+    },
+    {
+     "args": [
+      "tools/audit-global.mjs"
+     ],
+     "controle": "audit-global.mjs",
+     "rouge": true,
+     "erreur": "❌ Appels réseau dans des modules non prévus : ./modules/strip-controller.js"
+    }
+   ],
+   "fragiles": [],
+   "secondes": 246
+  }
+ ]
+}

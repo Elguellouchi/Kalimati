@@ -1,0 +1,17 @@
+6   ATTRAPÉE    Les dessins des cartes bougent sans fin
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+7   ATTRAPÉE    « Pause » de l’enfant caché par une règle de style
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+7b  ATTRAPÉE    « Pause » retiré des trois raccourcis de départ
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-a20.mjs : AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+8   ATTRAPÉE    Le bouton ▶ envoie une demande à un site inconnu (fetch)
+      test-network-allowlist.mjs : AssertionError [ERR_ASSERTION]: M-T4 : la liste des modules qui appellent fetch() a changé : mettre à jour ce test (et sa raison)
+      test-reponses-c.mjs : ❌ réponse 73
+      test-lot-al-out.mjs : AssertionError [ERR_ASSERTION]: controle-securite.yml « Photos » : sans pipefail, un échec passe en vert (A22-01)
+      audit-global.mjs : ❌ Appels réseau dans des modules non prévus : ./modules/strip-controller.js
+
+4 attrapées, 0 passées sans être vues, 0 pas essayées. La copie est remise comme avant.
