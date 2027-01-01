@@ -1,0 +1,14 @@
+photo 100-carnet-case
+101-carnet-douleur, coché : 🗣️ أخصائي النطق | 🤕 ألم / عدم ارتياح | 💬 مواساة / توبيخ / انتباه | A · رد البال
+101-carnet-douleur, la phrase : السبب المحتمل (مقترح تلقائيا حسب ما قبل السلوك وما بعده، ويمكن تغييره):
+photo 101-carnet-douleur
+bouton touché : الكل
+la note gardée : []
+103-carnet-proposee, coché : 🗣️ أخصائي النطق | 💬 مواساة / توبيخ / انتباه | A · رد البال
+103-carnet-proposee, la phrase : السبب المحتمل (مقترح تلقائيا حسب ما قبل السلوك وما بعده، ويمكن تغييره):
+photo 103-carnet-proposee
+104-carnet-enlevee, coché : 🗣️ أخصائي النطق | 💬 مواساة / توبيخ / انتباه | A · رد البال
+104-carnet-enlevee, la phrase : السبب المحتمل (مقترح تلقائيا حسب ما قبل السلوك وما بعده، ويمكن تغييره):
+photo 104-carnet-enlevee
+« ننشف مزيان » : step:s-devoirs 📷
+photo 105-journee-se-secher
