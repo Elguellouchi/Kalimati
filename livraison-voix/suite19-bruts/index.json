@@ -1,0 +1,811 @@
+[
+ {
+  "cle": "c629a",
+  "texte": "ندورو",
+  "ids": [
+   "dit-4db41ec5"
+  ],
+  "fichier": "c629a__2.5-flash-na-latest_Achird_V7_tdef_g101_seul__e1.wav",
+  "transcription": "ندورو",
+  "parlee": 0.87,
+  "alertes": []
+ },
+ {
+  "cle": "c628a",
+  "texte": "نحلو الكتاب",
+  "ids": [
+   "dit-fda79b8a"
+  ],
+  "fichier": "c628a__2.5-flash-na-latest_Achird_V7_tdef_g101_seul__e1.wav",
+  "transcription": "نحلو الكتابنحلو الكتاب",
+  "parlee": 1.07,
+  "alertes": [
+   "mots en plus: الكتابنحلو"
+  ]
+ },
+ {
+  "cle": "c628b",
+  "texte": "نحلو الكتاب",
+  "ids": [
+   "dit-fda79b8a"
+  ],
+  "fichier": "c628b__2.5-flash-na-latest_Achird_V7_tdef_g101_seul__e1.wav",
+  "transcription": "نْحَلّو الكْتاب",
+  "parlee": 1.56,
+  "alertes": []
+ },
+ {
+  "cle": "c629a",
+  "texte": "ندورو",
+  "ids": [
+   "dit-4db41ec5"
+  ],
+  "fichier": "c629a__2.5-flash-na-latest_Achird_V7_tdef_g202_seul__e1.wav",
+  "transcription": "ندورو",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "cle": "c628a",
+  "texte": "نحلو الكتاب",
+  "ids": [
+   "dit-fda79b8a"
+  ],
+  "fichier": "c628a__2.5-flash-na-latest_Achird_V7_tdef_g202_seul__e1.wav",
+  "transcription": "نحلو الكتاب",
+  "parlee": 1.75,
+  "alertes": []
+ },
+ {
+  "cle": "c628b",
+  "texte": "نحلو الكتاب",
+  "ids": [
+   "dit-fda79b8a"
+  ],
+  "fichier": "c628b__2.5-flash-na-latest_Achird_V7_tdef_g202_seul__e1.wav",
+  "transcription": "نْحَلّو الكْتاب",
+  "parlee": 1.33,
+  "alertes": []
+ },
+ {
+  "cle": "c629a",
+  "texte": "ندورو",
+  "ids": [
+   "dit-4db41ec5"
+  ],
+  "fichier": "c629a__2.5-flash-na-latest_Achird_V7_tdef_g303_seul__e1.wav",
+  "transcription": "ندورو",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "cle": "c628b",
+  "texte": "نحلو الكتاب",
+  "ids": [
+   "dit-fda79b8a"
+  ],
+  "fichier": "c628b__2.5-flash-na-latest_Achird_V7_tdef_g303_seul__e1.wav",
+  "transcription": "نْحَلّو الكْتاب",
+  "parlee": 1.27,
+  "alertes": []
+ },
+ {
+  "cle": "c629a",
+  "texte": "ندورو",
+  "ids": [
+   "dit-4db41ec5"
+  ],
+  "fichier": "c629a__2.5-flash-na-latest_Achird_V7_tdef_g404_seul__e1.wav",
+  "transcription": "ندورو",
+  "parlee": 0.65,
+  "alertes": []
+ },
+ {
+  "cle": "c628a",
+  "texte": "نحلو الكتاب",
+  "ids": [
+   "dit-fda79b8a"
+  ],
+  "fichier": "c628a__2.5-flash-na-latest_Achird_V7_tdef_g404_seul__e1.wav",
+  "transcription": "نحلو الكتاب",
+  "parlee": 1.56,
+  "alertes": []
+ },
+ {
+  "cle": "c628b",
+  "texte": "نحلو الكتاب",
+  "ids": [
+   "dit-fda79b8a"
+  ],
+  "fichier": "c628b__2.5-flash-na-latest_Achird_V7_tdef_g404_seul__e1.wav",
+  "transcription": "نْحَلّو الكْتاب",
+  "parlee": 1.26,
+  "alertes": []
+ },
+ {
+  "cle": "c629a",
+  "texte": "ندورو",
+  "ids": [
+   "dit-4db41ec5"
+  ],
+  "fichier": "c629a__2.5-flash-na-latest_Achird_V8_tdef_g202_seul__e1.wav",
+  "transcription": "ندورو",
+  "parlee": 0.65,
+  "alertes": []
+ },
+ {
+  "cle": "c628a",
+  "texte": "نحلو الكتاب",
+  "ids": [
+   "dit-fda79b8a"
+  ],
+  "fichier": "c628a__2.5-flash-na-latest_Achird_V8_tdef_g202_seul__e1.wav",
+  "transcription": "نحلو الكتاب",
+  "parlee": 1.26,
+  "alertes": []
+ },
+ {
+  "cle": "c628b",
+  "texte": "نحلو الكتاب",
+  "ids": [
+   "dit-fda79b8a"
+  ],
+  "fichier": "c628b__2.5-flash-na-latest_Achird_V8_tdef_g202_seul__e1.wav",
+  "transcription": "نْحَلّو الكْتاب",
+  "parlee": 1.69,
+  "alertes": []
+ },
+ {
+  "cle": "c629a",
+  "texte": "ندورو",
+  "ids": [
+   "dit-4db41ec5"
+  ],
+  "fichier": "c629a__2.5-flash-na-latest_Achird_V8_tdef_g404_seul__e1.wav",
+  "transcription": "ندورو",
+  "parlee": 0.58,
+  "alertes": []
+ },
+ {
+  "cle": "c628a",
+  "texte": "نحلو الكتاب",
+  "ids": [
+   "dit-fda79b8a"
+  ],
+  "fichier": "c628a__2.5-flash-na-latest_Achird_V8_tdef_g303_seul__e1.wav",
+  "transcription": "نحلو الكتاب",
+  "parlee": 1.17,
+  "alertes": []
+ },
+ {
+  "cle": "c628b",
+  "texte": "نحلو الكتاب",
+  "ids": [
+   "dit-fda79b8a"
+  ],
+  "fichier": "c628b__2.5-flash-na-latest_Achird_V8_tdef_g303_seul__e1.wav",
+  "transcription": "نْحَلّو الكْتاب",
+  "parlee": 1.52,
+  "alertes": []
+ },
+ {
+  "cle": "c629b",
+  "texte": "ندورو",
+  "ids": [
+   "dit-4db41ec5"
+  ],
+  "fichier": "c629b__2.5-flash-na-latest_Achird_V7_tdef_g101_seul__e1.wav",
+  "transcription": "نْدورو",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "cle": "c628b",
+  "texte": "نحلو الكتاب",
+  "ids": [
+   "dit-fda79b8a"
+  ],
+  "fichier": "c628b__2.5-flash-na-latest_Achird_V8_tdef_g404_seul__e1.wav",
+  "transcription": "نْحَلّو الكْتاب",
+  "parlee": 1.36,
+  "alertes": []
+ },
+ {
+  "cle": "c630a",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630a__2.5-flash-na-latest_Achird_V7_tdef_g101_seul__e1.wav",
+  "transcription": "نشدو يد فيد باش نقطعو الطريق.",
+  "parlee": 2.76,
+  "alertes": []
+ },
+ {
+  "cle": "c629b",
+  "texte": "ندورو",
+  "ids": [
+   "dit-4db41ec5"
+  ],
+  "fichier": "c629b__2.5-flash-na-latest_Achird_V7_tdef_g303_seul__e1.wav",
+  "transcription": "نْدورو",
+  "parlee": 0.97,
+  "alertes": []
+ },
+ {
+  "cle": "c630b",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630b__2.5-flash-na-latest_Achird_V7_tdef_g101_seul__e1.wav",
+  "transcription": "نْشَدّو يَدّ فْيَدّ باش نْقَطْعو الطّْريق",
+  "parlee": 3,
+  "alertes": []
+ },
+ {
+  "cle": "c630a",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630a__2.5-flash-na-latest_Achird_V7_tdef_g202_seul__e1.wav",
+  "transcription": "نشدو يد فيد باش نقطعو الطريق.",
+  "parlee": 2.73,
+  "alertes": []
+ },
+ {
+  "cle": "c629b",
+  "texte": "ندورو",
+  "ids": [
+   "dit-4db41ec5"
+  ],
+  "fichier": "c629b__2.5-flash-na-latest_Achird_V7_tdef_g404_seul__e1.wav",
+  "transcription": "نْدورو",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "cle": "c630b",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630b__2.5-flash-na-latest_Achird_V7_tdef_g202_seul__e1.wav",
+  "transcription": "نْشَدّو يَدّ فْيَدّ باش نْقَطْعو الطّْريق",
+  "parlee": 3.11,
+  "alertes": []
+ },
+ {
+  "cle": "c629b",
+  "texte": "ندورو",
+  "ids": [
+   "dit-4db41ec5"
+  ],
+  "fichier": "c629b__2.5-flash-na-latest_Achird_V8_tdef_g101_seul__e1.wav",
+  "transcription": "نْدورو",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "cle": "c630a",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630a__2.5-flash-na-latest_Achird_V7_tdef_g303_seul__e1.wav",
+  "transcription": "نشدو يد فيد باش نقطعو الطريق",
+  "parlee": 3.22,
+  "alertes": []
+ },
+ {
+  "cle": "c630b",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630b__2.5-flash-na-latest_Achird_V7_tdef_g303_seul__e1.wav",
+  "transcription": "نْشَدّو يَدّ فْيَدّ باش نْقَطْعو الطّْريق",
+  "parlee": 3.4,
+  "alertes": []
+ },
+ {
+  "cle": "c630a",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630a__2.5-flash-na-latest_Achird_V7_tdef_g404_seul__e1.wav",
+  "transcription": "نشدو يد فيد باش نقطعو",
+  "parlee": 3.31,
+  "alertes": [
+   "mots manquants: الطريق"
+  ]
+ },
+ {
+  "cle": "c629b",
+  "texte": "ندورو",
+  "ids": [
+   "dit-4db41ec5"
+  ],
+  "fichier": "c629b__2.5-flash-na-latest_Achird_V8_tdef_g404_seul__e1.wav",
+  "transcription": "نْدورو",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "cle": "c630b",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630b__2.5-flash-na-latest_Achird_V7_tdef_g404_seul__e1.wav",
+  "transcription": "نْشَدّو يَدّ فْيَدّ باش نْقَطْعو الطّْريق",
+  "parlee": 3.29,
+  "alertes": []
+ },
+ {
+  "cle": "c630a",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630a__2.5-flash-na-latest_Achird_V8_tdef_g101_seul__e1.wav",
+  "transcription": "ncheddou yedd",
+  "parlee": 3.02,
+  "alertes": [
+   "mots manquants: نشدو يد فيد باش نقطعو الطريق",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "c630c",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630c__2.5-flash-na-latest_Achird_V7_tdef_g101_seul__e1.wav",
+  "transcription": "نشدو يد فيد، باش نقطعو الطريق",
+  "parlee": 3.06,
+  "alertes": []
+ },
+ {
+  "cle": "c630b",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630b__2.5-flash-na-latest_Achird_V8_tdef_g101_seul__e1.wav",
+  "transcription": "ncheddou yedd f yedd bach n9et3ou t-tri9",
+  "parlee": 4.25,
+  "alertes": [
+   "mots manquants: نشدو يد فيد باش نقطعو الطريق",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "c630a",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630a__2.5-flash-na-latest_Achird_V8_tdef_g202_seul__e1.wav",
+  "transcription": "نشدو يد",
+  "parlee": 3.06,
+  "alertes": [
+   "mots manquants: فيد باش نقطعو الطريق"
+  ]
+ },
+ {
+  "cle": "c630c",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630c__2.5-flash-na-latest_Achird_V7_tdef_g202_seul__e1.wav",
+  "transcription": "نشدو يد فيد، باش نقطعو الطريق",
+  "parlee": 2.96,
+  "alertes": []
+ },
+ {
+  "cle": "c630b",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630b__2.5-flash-na-latest_Achird_V8_tdef_g202_seul__e1.wav",
+  "transcription": "نْشَدّو يَدّ فْيَدّ باش نْقَطْعو الطّْريق",
+  "parlee": 3.59,
+  "alertes": []
+ },
+ {
+  "cle": "c630a",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630a__2.5-flash-na-latest_Achird_V8_tdef_g303_seul__e1.wav",
+  "transcription": "نشدو يد فيد باش نقطعو الطريق",
+  "parlee": 3.46,
+  "alertes": []
+ },
+ {
+  "cle": "c630c",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630c__2.5-flash-na-latest_Achird_V7_tdef_g303_seul__e1.wav",
+  "transcription": "نشدو يد فيد، باش نقطعو الطريق.",
+  "parlee": 3.22,
+  "alertes": []
+ },
+ {
+  "cle": "c630a",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630a__2.5-flash-na-latest_Achird_V8_tdef_g404_seul__e1.wav",
+  "transcription": "نشدو يد فيد باش نقطعو الطريق",
+  "parlee": 2.77,
+  "alertes": []
+ },
+ {
+  "cle": "c630b",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630b__2.5-flash-na-latest_Achird_V8_tdef_g303_seul__e1.wav",
+  "transcription": "نْشَدّو يَدّ فْيَدّ باش نْقَطْعو الطّْريق",
+  "parlee": 3.79,
+  "alertes": []
+ },
+ {
+  "cle": "c630c",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630c__2.5-flash-na-latest_Achird_V7_tdef_g404_seul__e1.wav",
+  "transcription": "نشدو يد فيد، باش نقطعو الطريق",
+  "parlee": 2.91,
+  "alertes": []
+ },
+ {
+  "cle": "c631a",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631a__2.5-flash-na-latest_Achird_V7_tdef_g101_seul__e1.wav",
+  "transcription": "نجمعو القلم ونڭلسو",
+  "parlee": 2.21,
+  "alertes": []
+ },
+ {
+  "cle": "c630b",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630b__2.5-flash-na-latest_Achird_V8_tdef_g404_seul__e1.wav",
+  "transcription": "نْشَدّو يَدّ باش نْقَطْعو الطّْريق",
+  "parlee": 2.97,
+  "alertes": [
+   "mots manquants: فيد"
+  ]
+ },
+ {
+  "cle": "c630c",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630c__2.5-flash-na-latest_Achird_V8_tdef_g101_seul__e1.wav",
+  "transcription": "نشدو يد فيد، باش نقطعو الطريق.",
+  "parlee": 2.8,
+  "alertes": []
+ },
+ {
+  "cle": "c631a",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631a__2.5-flash-na-latest_Achird_V7_tdef_g202_seul__e1.wav",
+  "transcription": "نجمعو القلم ونڭلسو",
+  "parlee": 1.84,
+  "alertes": []
+ },
+ {
+  "cle": "c631b",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631b__2.5-flash-na-latest_Achird_V7_tdef_g101_seul__e1.wav",
+  "transcription": "نجمعو القلم ونْڭَلْسو",
+  "parlee": 2.22,
+  "alertes": []
+ },
+ {
+  "cle": "c630c",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630c__2.5-flash-na-latest_Achird_V8_tdef_g202_seul__e1.wav",
+  "transcription": "نشدو يد فيد، باش نقطعو",
+  "parlee": 3.22,
+  "alertes": [
+   "mots manquants: الطريق"
+  ]
+ },
+ {
+  "cle": "c631a",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631a__2.5-flash-na-latest_Achird_V7_tdef_g303_seul__e1.wav",
+  "transcription": "نجمعو القلم ونڭلسو",
+  "parlee": 2.4,
+  "alertes": []
+ },
+ {
+  "cle": "c631b",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631b__2.5-flash-na-latest_Achird_V7_tdef_g202_seul__e1.wav",
+  "transcription": "نجمعو القلم ونْڭَلْسو",
+  "parlee": 2.26,
+  "alertes": []
+ },
+ {
+  "cle": "c630c",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630c__2.5-flash-na-latest_Achird_V8_tdef_g303_seul__e1.wav",
+  "transcription": "نشدو يد فيد،",
+  "parlee": 3.85,
+  "alertes": [
+   "mots manquants: باش نقطعو الطريق"
+  ]
+ },
+ {
+  "cle": "c631a",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631a__2.5-flash-na-latest_Achird_V7_tdef_g404_seul__e1.wav",
+  "transcription": "نجمعو القلم ونڭلسو",
+  "parlee": 1.87,
+  "alertes": []
+ },
+ {
+  "cle": "c631b",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631b__2.5-flash-na-latest_Achird_V7_tdef_g303_seul__e1.wav",
+  "transcription": "نجمعو الڨلم ونْڭَلْسو",
+  "parlee": 2.29,
+  "alertes": [
+   "mots en plus: ال لم",
+   "mots manquants: القلم"
+  ]
+ },
+ {
+  "cle": "c630c",
+  "texte": "نشدو يد فيد باش نقطعو الطريق",
+  "ids": [
+   "dit-4a475e67"
+  ],
+  "fichier": "c630c__2.5-flash-na-latest_Achird_V8_tdef_g404_seul__e1.wav",
+  "transcription": "نشدو يد",
+  "parlee": 2.95,
+  "alertes": [
+   "mots manquants: فيد باش نقطعو الطريق"
+  ]
+ },
+ {
+  "cle": "c631a",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631a__2.5-flash-na-latest_Achird_V8_tdef_g101_seul__e1.wav",
+  "transcription": "نجمعو القلم ونڭلسو",
+  "parlee": 2.15,
+  "alertes": []
+ },
+ {
+  "cle": "c631b",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631b__2.5-flash-na-latest_Achird_V7_tdef_g404_seul__e1.wav",
+  "transcription": "نجمعو القلم ونْڭَلْسو",
+  "parlee": 2.03,
+  "alertes": []
+ },
+ {
+  "cle": "c631c",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631c__2.5-flash-na-latest_Achird_V7_tdef_g101_seul__e1.wav",
+  "transcription": "نجمعو القلم ونجلسو",
+  "parlee": 2.1,
+  "alertes": []
+ },
+ {
+  "cle": "c631a",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631a__2.5-flash-na-latest_Achird_V8_tdef_g202_seul__e1.wav",
+  "transcription": "نجمعو القلم",
+  "parlee": 2.15,
+  "alertes": [
+   "mots manquants: ونكلسو"
+  ]
+ },
+ {
+  "cle": "c631b",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631b__2.5-flash-na-latest_Achird_V8_tdef_g101_seul__e1.wav",
+  "transcription": "نجمعو القلم ونْڭَلْسو",
+  "parlee": 2.09,
+  "alertes": []
+ },
+ {
+  "cle": "c631c",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631c__2.5-flash-na-latest_Achird_V7_tdef_g202_seul__e1.wav",
+  "transcription": "نجمعو القلم ونجلسو",
+  "parlee": 1.88,
+  "alertes": []
+ },
+ {
+  "cle": "c631a",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631a__2.5-flash-na-latest_Achird_V8_tdef_g303_seul__e1.wav",
+  "transcription": "نجمعو القلم ونڭلسو",
+  "parlee": 2.09,
+  "alertes": []
+ },
+ {
+  "cle": "c631c",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631c__2.5-flash-na-latest_Achird_V7_tdef_g303_seul__e1.wav",
+  "transcription": "نجمعو القلم ونجلسو",
+  "parlee": 2.16,
+  "alertes": []
+ },
+ {
+  "cle": "c631b",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631b__2.5-flash-na-latest_Achird_V8_tdef_g202_seul__e1.wav",
+  "transcription": "نجمعو القلم ونْڭَلْسو",
+  "parlee": 2.06,
+  "alertes": []
+ },
+ {
+  "cle": "c631a",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631a__2.5-flash-na-latest_Achird_V8_tdef_g404_seul__e1.wav",
+  "transcription": "نجمعو القلم ونڭلسو",
+  "parlee": 2.2,
+  "alertes": []
+ },
+ {
+  "cle": "c631c",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631c__2.5-flash-na-latest_Achird_V7_tdef_g404_seul__e1.wav",
+  "transcription": "نجمعو القلم ونجلسو",
+  "parlee": 2.07,
+  "alertes": []
+ },
+ {
+  "cle": "c631b",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631b__2.5-flash-na-latest_Achird_V8_tdef_g303_seul__e1.wav",
+  "transcription": "نجمعو القلم ونْڭَلْسو",
+  "parlee": 2.04,
+  "alertes": []
+ },
+ {
+  "cle": "c631c",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631c__2.5-flash-na-latest_Achird_V8_tdef_g101_seul__e1.wav",
+  "transcription": "نجمعو القلم ونجلسو",
+  "parlee": 2.04,
+  "alertes": []
+ },
+ {
+  "cle": "c631b",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631b__2.5-flash-na-latest_Achird_V8_tdef_g404_seul__e1.wav",
+  "transcription": "نجمعو لْقَلَم ونْڭَلْسو",
+  "parlee": 2.31,
+  "alertes": [
+   "mots en plus: لقلم",
+   "mots manquants: القلم"
+  ]
+ },
+ {
+  "cle": "c631c",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631c__2.5-flash-na-latest_Achird_V8_tdef_g202_seul__e1.wav",
+  "transcription": "نجمعو القلم ونجلسو",
+  "parlee": 2.16,
+  "alertes": []
+ },
+ {
+  "cle": "c631c",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631c__2.5-flash-na-latest_Achird_V8_tdef_g303_seul__e1.wav",
+  "transcription": "نجمعو القلم ونجلسو",
+  "parlee": 2.25,
+  "alertes": []
+ },
+ {
+  "cle": "c631c",
+  "texte": "نجمعو القلم ونجلسو",
+  "ids": [
+   "dit-6132c871"
+  ],
+  "fichier": "c631c__2.5-flash-na-latest_Achird_V8_tdef_g404_seul__e1.wav",
+  "transcription": "نجمعو القلم ونجلسو",
+  "parlee": 2.72,
+  "alertes": []
+ }
+]
