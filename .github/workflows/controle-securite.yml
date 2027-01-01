@@ -72,6 +72,10 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, '[sans simulateur]') }}
     runs-on: macos-15
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { ios: ['15.5', '16.0', '16.4', '18.5'] }
+    env: { IOS: '${{ matrix.ios }}' }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -86,7 +90,7 @@ jobs:
       - name: Un vieil iPhone simulé par Apple
         continue-on-error: true
         run: sh tools/controle-securite/simulateur.sh 2>&1 | tee /tmp/simulateur.txt
-      - run: mkdir -p /tmp/out && cp /tmp/simulateur.txt /tmp/out/ && sh tools/controle-securite/ranger.sh /tmp/out preuves-securite-simulateur-${{ github.run_number }}
+      - run: mkdir -p /tmp/out && cp /tmp/simulateur.txt /tmp/out/ && sh tools/controle-securite/ranger.sh /tmp/out preuves-securite-simulateur-${{ matrix.ios }}-${{ github.run_number }}
   casses:
     if: ${{ !contains(github.event.head_commit.message, '[sans casses]') }}
     runs-on: ubuntu-latest
@@ -104,6 +108,7 @@ jobs:
       - name: Casser exprès, dans une copie
         continue-on-error: true
         run: |
-          mkdir -p /tmp/out; cp -r . /tmp/copie-kalimati
+          # Le code à casser est celui de la réparation, sans les fichiers de contrôle de cette branche : eux rougissent deux contrôles à eux seuls.
+          mkdir -p /tmp/out; git worktree add -q --detach /tmp/copie-kalimati origin/securite-enfant-vieux-iphone; cp -r node_modules /tmp/copie-kalimati/
           node tools/controle-securite/casser-expres.mjs /tmp/copie-kalimati --copie --a-la-fois 4 --sans-depart --seulement ${{ matrix.lot }} --resultat /tmp/out/casses-$(echo '${{ matrix.lot }}' | tr ',' '-').json 2>&1 | tail -80 | tee /tmp/out/casses-$(echo '${{ matrix.lot }}' | tr ',' '-').txt
       - run: sh tools/controle-securite/ranger.sh /tmp/out preuves-securite-casses-$(echo '${{ matrix.lot }}' | tr ',' '-')-${{ github.run_number }}

@@ -1,5 +1,5 @@
 // Un vrai moteur Safari d'avant (les anciennes images de Playwright), face à l'ancien code puis au nouveau. Usage : node vieux.cjs <adresse> <nom> <dossier>
-const { webkit } = require('playwright'); const fs = require('node:fs');
+const { webkit } = require('playwright'); const fs = require('fs');
 (async () => {
   const [adresse, nom, dossier] = process.argv.slice(2); fs.mkdirSync(dossier, { recursive: true });
   const nav = await webkit.launch(); const ctx = await nav.newContext({ viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'fr-FR' }); const page = await ctx.newPage();
