@@ -288,7 +288,7 @@ export const MOTS_LATINS = [
   'كلمة kelma|كلمتا kalimata|كلمتان kalimatan|كلمتني kellmtni|كلمته kalimatoh|كلمتها kelmtha|كلمتين kelmtin|كله kolloh|كلها kollha|كلو clou|كلوحة ka law7a|كليت klit|كلينيكس Kleenex|كم kam',
   'كما kama|كمامة kmama|كمل kmel|كملت kmelt|كملتي kmelti|كملف ka milaff|كملو kmmlou|كمون kamoun|كمية kemmiya|كناخدو kanakhdo|كناش kennach|كناكل kanakol|كناكلو kanaklo|كنبة kanaba|كنبدل kanbeddel',
   'كنبدلو kanbeddlou|كنبغيك kanbghik|كنت kont|كنتقلق kantt9elle9|كنتم kontom|كنجري kanjri|كنجلسو kanjelsou|كنجهزو kanjehhzou|كنحتارمو kan7tarmou|كنحس kan7ess|كنحط kan7ett|كنحطو kan7ettou',
-  'كنحل kan7ell|كنحلو kan7ellou|كنحيد kan7eyyed|كنخرجو kankherjou|كندخل kandkhel|كندير kandir|كنديرو kandirou|كنربحو kanrbe7ou|كنرتبو kanrettbou|كنرسم kanrssem|كنرفع kanrfe3|كنركبو kanrekbou',
+  'كنحل kan7ell|كنحلو kan7ellou|كنحيد kan7eyyed|كنخرجو kankherjou|كندخل kandkhel|كندير kandir|كنديرو kandirou|كنديروش kandirouch|كنربحو kanrbe7ou|كنرتبو kanrettbou|كنرسم kanrssem|كنرفع kanrfe3|كنركبو kanrekbou',
   'كنزة kanza|كنساليها kansaliha|كنسجلو kansejjlou|كنسد kansedd|كنسمع kansme3|كنشدوهم kanchedouhoum|كنشرب kanchreb|كنشربو kancharbou|كنشوف kanchouf|كنشيرو kanchirou|كنصبر kansber',
   'كنصبغو kansebghou|كنضحك kand7ek|كنطلب kantleb|كنطلبها kantlebha|كنطيبو kantayybou|كنعرف kan3ref|كنعطي kan3ti|كنعلم kan3ellem|كنغر kanghar|كنغسل kanghssel|كنغسلو kanghesslou|كنفطرو kanfetrou',
   'كنقرا kan9ra|كنقطع kan9ette3|كنقطعو kan9et3ou|كنقلد kan9elled|كنكتب kankteb|كنكتبو kanketbou|كنكملو kankemmlou|كنكون kankoun|كنلبس kanlbes|كنلبسو kanelbsou|كنلبسوها kanlebsouha|كنلعب kanl3eb',

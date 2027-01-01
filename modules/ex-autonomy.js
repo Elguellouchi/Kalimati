@@ -21,6 +21,7 @@ import { accidentStats, evaluate } from './progress.js';
 import { goalById } from './goals.js';
 import { visualTimer } from './timer.js';
 import { renderVisual } from './visuals.js';
+import { PAS_DE_VRAIE_PHOTO } from './sans-vraie-photo.js';
 import { TOILET_STEPS } from './content.js';
 import { ecritEnDarija } from './darija-des-jeux.js';
 import { hygieneRoutineView, direSoin, direPhrase, ditPhrase } from './ex-hygiene.js';
@@ -505,6 +506,7 @@ function toiletGames(ctx = {}) {
   const c = { lang: 'fr', ...ctx };
   return h('div', { class: 'stack' },
     h('p', { class: 'note' }, '📷 Mode parent : dans « En vrai », touchez le 📷 d’une étape pour mettre la photo de votre salle de bain.'),
+    c.parent ? h('p', { class: 'note' }, PAS_DE_VRAIE_PHOTO) : null,
     modeTabs([[phraseSoin('puzzle', c.lang) || '🧩 Puzzle', (t) => toiletPuzzle(t)], [phraseSoin('suivante', c.lang) || '🤔 Étape suivante ?', (t) => toiletNextStep(t)],
       [phraseSoin('enVrai', c.lang) || '✅ En vrai', (t) => toiletReal(t)]], 0, c));
 }

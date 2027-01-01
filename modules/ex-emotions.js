@@ -17,6 +17,7 @@ import { enTete } from './articles-fr.js';
 import { choiceBoard, bigCard, praise, autoNext } from './widgets.js';
 import { trialLoop } from './ex-visual.js';
 import { EMOTIONS, B1_OBJECTS, renderVisual, setVisual, clearVisual, hasPhoto, openPhotoPickerModal, fillWithArasaac, keyFor, cleDuMot, photoGardee } from './visuals.js';
+import { PAS_DE_VRAIE_PHOTO } from './sans-vraie-photo.js';
 import { SITUATIONS, SEQUENCES, TACT_ITEMS, VERBS, PAIRS, FUNCTION_BASKETS, CATEGORY_BOXES, ECHO_WORDS, RHYMES, ASSOCIATIONS, REINFORCERS, GESTURE_SEQUENCE, TOUS_LES_GESTES, TWO_STEP_OBJECTS } from './content.js';
 import { answerKey } from './ex-verbal.js';
 import { verbAvant, verbForAdult } from './contenu-arabe.js';
@@ -248,9 +249,9 @@ function groups() {
     { title: '🌟 Le compagnon de l’app', hint: `L’image qui accompagne ${midName()} sur l’accueil et dans les jeux. Choisissez une image de votre téléphone (par exemple son personnage préféré). Sans image, c’est la photo ${ofName()}.`, items: [{ vkey: 'compagnon', emoji: '🌟', label: 'Le compagnon' }] },
     { title: '👨‍👩‍👧‍👧 La famille et les proches', items: family },
     { title: '🍽️ Le repas', items: [{ vkey: 'meal:plat', emoji: '🍛', label: 'Mon plat' }, { vkey: 'obj:prise-tripode', emoji: '✏️', label: 'Prise du crayon' }] },
-    { title: '🧼 Les étapes des routines', items: routines, arasaac: true },
+    { title: '🧼 Les étapes des routines', hint: PAS_DE_VRAIE_PHOTO, items: routines, arasaac: true },
     { title: '🏷️ Les objets à nommer', items: TACT_ITEMS.map((t) => ({ emoji: t.emoji, label: t.fr })), arasaac: true },
-    { title: '🏃 Les verbes', items: VERBS.map((v) => ({ vkey: `verb:${v.id}`, emoji: v.emoji, label: verbForAdult(v) })), arasaac: true },
+    { title: '🏃 Les verbes', hint: PAS_DE_VRAIE_PHOTO, items: VERBS.map((v) => ({ vkey: `verb:${v.id}`, emoji: v.emoji, label: verbForAdult(v) })), arasaac: true },
     { title: '🔗 Ce qui va ensemble (B.4, C.4)', items: uniqueByKey(PAIRS.flatMap((p) => [p.a, p.b]).map((x) => ({ emoji: x.emoji, label: x.fr }))), arasaac: true },
     { title: '🧺 Tri par fonction et par catégorie (B.5, B.6)', items: uniqueByKey([...FUNCTION_BASKETS, ...CATEGORY_BOXES].flatMap((g) => g.items).map((x) => ({ emoji: x.emoji, label: x.fr }))), arasaac: true },
     { title: '👉 Consignes et gestes (C.3, D.1)', items: uniqueByKey([...TWO_STEP_OBJECTS.map((o) => ({ emoji: o.emoji, label: o.fr.replace(/^(la|le) /, '') })), ...GESTURE_SEQUENCE.map(caseGeste), ...gestesAvecPhoto()]), arasaac: true },

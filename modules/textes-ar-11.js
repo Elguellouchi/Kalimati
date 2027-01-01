@@ -249,6 +249,8 @@ export const TEXTES = [
   ['5 compétences réussies dans deux lieux, sur 4 semaines', '5 مهارات ناجحة في مكانين، خلال 4 أسابيع'],
   ['{0}/{1} jours différents', '{0}/{1} أيام مختلفة'],
   ['{0}/{1} réussis (but {2}/{3})', '{0}/{1} ناجحة (الهدف {2}/{3})'],
+  // 01/01/2027, n° 635 : phrase neuve pour l'adulte, à lire par Aziz
+  ["Pas de vraie photo pour une étape où l'enfant est déshabillé.", 'لا نضع صورة حقيقية لخطوة يكون فيها الطفل بدون ملابس.', 'ما كنديروش تصويرة حقيقية للخطوة اللي كيكون فيها الطفل بلا حوايج.'],
   // 31/12/2026 (F.3, sécurité de l'enfant) : phrase neuve pour l'adulte, à lire par Aziz
   ['Meilleure suite : {0}/{1} échanges avec un son (but {2}/{3})', 'أفضل سلسلة: {0}/{1} فيها صوت (الهدف {2}/{3})', 'أحسن سلسلة: {0}/{1} فيها الصوت (الهدف {2}/{3})'],
   ['{0}/{1} lieux', '{0}/{1} أماكن'],

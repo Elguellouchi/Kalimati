@@ -14,6 +14,7 @@ import { tx, getActiveLang } from './section-i18n.js';
 import { premierSigne } from './schedule-day.js';
 import { texteEcran } from './ecran-arabe.js';
 import { imprimerFeuille } from './impression.js';
+import { PAS_DE_VRAIE_PHOTO } from './sans-vraie-photo.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const TROP_VITE_MS = 600; // un double toucher nerveux ne confirme rien (A08-37)
@@ -97,18 +98,20 @@ export function creerEditeur(env) {
 
   function stepEditor(step, i) {
     const visuel = h('span', {}, env.stepVisual(step));
+    let vue = step; // l'image suit le texte à chaque lettre : son bouton 📷 dépend des mots de l'étape (sans-vraie-photo.js)
+    const montrer = (key, v) => { if (vue[key] === v) return; vue = { ...vue, [key]: v }; visuel.replaceChildren(env.stepVisual(vue)); }; // rien de neuf : le bouton reste sous le doigt qui quitte le champ
     const verif = h('p', { class: 'note', role: 'status' }, 'La darija et votre voix disent peut-être encore l’ancien texte : vérifiez-les.');
     const revoir = () => { verif.hidden = !aVerifier.has(step.id); };
     revoir();
     const valeur = (key, v) => (key === 'minutes' ? Math.max(1, Number(v) || 1) : key === 'emoji' ? premierSigne(v) || '⭐' : v);
     const field = (key, label, attrs = {}) => {
       const taper = (e) => tapes.set(step.id, { ...tapes.get(step.id), [key]: valeur(key, e.target.value) });
-      return h('label', { class: 'ed-field' }, h('span', {}, label), h('input', { value: step[key] ?? '', ...attrs, oninput: taper, onchange: (e) => {
+      return h('label', { class: 'ed-field' }, h('span', {}, label), h('input', { value: step[key] ?? '', ...attrs, oninput: (e) => { taper(e); if (['fr', 'dr', 'ar'].includes(key)) montrer(key, e.target.value); }, onchange: (e) => {
         taper(e);
         // Lot AL (A13-04, A13-33) : le français a changé, la darija et la voix enregistrée non : l'adulte est prévenu.
         if (key === 'fr' && (step.dr || step.ar || step.audioFr || step.audioDr)) aVerifier.add(step.id);
         if (key === 'dr' || key === 'ar') aVerifier.delete(step.id);
-        if (key === 'emoji') visuel.replaceChildren(env.stepVisual({ ...step, emoji: valeur(key, e.target.value) }));
+        if (key !== 'minutes') montrer(key, valeur(key, e.target.value));
         revoir();
         valider(); // sans redessiner : le clavier reste ouvert et le champ suivant garde son texte
       } }));
@@ -186,6 +189,7 @@ export function creerEditeur(env) {
         env.onglets(agir),
         voiceWizard(routine),
         h('p', { class: 'note' }, '📷 sur l’image : mettre une vraie photo (son lit, son tapis de prière, sa brosse à dents). 🎙️ : enregistrer votre voix.'),
+        h('p', { class: 'note' }, PAS_DE_VRAIE_PHOTO),
         h('div', { class: 'ed-steps' }, routine.steps.map(stepEditor)),
         btn('➕ Ajouter une étape', agir(env.ajouter), 'primary'));
     },
