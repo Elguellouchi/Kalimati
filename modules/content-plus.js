@@ -10,7 +10,7 @@
 import { CATALOG } from './catalog.js';
 import { sisterName } from './aba.js';
 
-// C.1 : 40 consignes de plus (50 au total). Listes brutes : onze consignes et un geste sont retirés des jeux dans content.js. Un jeu prend
+// C.1 : 43 consignes de plus (53 au total). Listes brutes : des consignes et un geste sont retirés des jeux dans content.js. Un jeu prend
 // COMMANDS et GESTURE_SEQUENCE dans content.js, jamais ces listes-ci. Ne jamais effacer ni déplacer une ligne : sa place donne son numéro.
 export const MORE_COMMANDS = [
   'Lève les bras', 'Touche tes pieds', 'Tape sur la table', 'Ferme les yeux', 'Ouvre la bouche', 'Montre tes mains', 'Touche ton ventre',
@@ -18,7 +18,7 @@ export const MORE_COMMANDS = [
   'Éteins la lumière', 'Mets ton manteau', 'Enlève ta chaussure', 'Range le crayon', 'Jette dans la poubelle', 'Va chercher ton sac', 'Donne la main',
   'Fais un bisou', 'Fais un câlin', 'Dis au revoir', 'Montre tes yeux', 'Montre ta bouche', 'Touche tes oreilles', 'Croise les bras', 'Lève un pied',
   'Tape des pieds', 'Frotte tes mains', 'Souffle', 'Chut, doigt sur la bouche', 'Pointe la fenêtre', 'Mets la main sur la tête', 'Couche-toi', 'Arrête-toi',
-  'Marche doucement', 'Viens t’asseoir à côté de moi',
+  'Marche doucement', 'Viens t’asseoir à côté de moi', 'Ouvre le livre', 'Tourne sur toi-même', 'Donne la main pour traverser',
 ];
 
 // D.1 / D.2 : gestes (20 globaux + 10 fins = 30)

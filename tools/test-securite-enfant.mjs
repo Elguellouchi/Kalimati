@@ -93,31 +93,60 @@ const AVANT = ['Tape des mains', 'Touche ta tête', 'Donne-moi le crayon', 'Assi
   'Arrête-toi', 'Marche doucement', 'Viens t’asseoir à côté de moi'].map((fr, i) => ({ id: `cmd${i + 1}`, fr }));
 const RETIREES = [7, 14, 15, 19, 24, 28, 33, 34, 44, 47, 50].map((n) => AVANT[n - 1]);
 const DOUBLE_RETIREE = 'Ferme la porte et assieds-toi';
+// 01/01/2027 : les consignes qui remplacent trois d'entre elles et la double retirée. Les mots acceptés (phrases 628 à 631) sont recopiés ici ; leur numéro
+// est neuf et ne changera jamais. Une consigne sans son en darija n'est dans aucun jeu : CONSIGNES_SANS_SON (content.js) dit lesquelles attendent encore.
+const NEUVES = [['cmd51', 'Ouvre le livre', 'نفتح الكتاب', 'نحلو الكتاب', 'N7ellou l-ktab'], ['cmd52', 'Tourne sur toi-même', 'ندور في مكاننا', 'ندورو', 'Ndouro'],
+  ['cmd53', 'Donne la main pour traverser', 'نمسك اليد في اليد لنعبر الطريق', 'نشدو يد فيد باش نقطعو الطريق', 'Ncheddou yedd f yedd bach n9et3ou t-tri9']];
+const DOUBLE_NEUVE = ['', 'Range le crayon et assieds-toi', 'نرتب القلم ونجلس', 'نجمعو القلم ونجلسو', 'Njem3o l-9lem w njelsou'];
+// Les listes attendues dans les jeux : 39 et 4 tant qu'aucun des quatre sons n'est là, 41 et 5 quand ils y sont tous (« Donne la main » laisse sa place).
+const attendSonSon = (fr) => Boolean(contenu.CONSIGNES_SANS_SON?.has(fr)); const arrivees = NEUVES.filter(([, fr]) => !attendSonSon(fr)).map(([id, fr]) => ({ id, fr }));
+const SURES = [...AVANT.filter((c) => !RETIREES.includes(c) && !(c.id === 'cmd32' && arrivees.some((n) => n.id === 'cmd53'))), ...arrivees];
+const DOUBLES_SURES = 4 + (attendSonSon(DOUBLE_NEUVE[1]) ? 0 : 1);
 const GESTE_RETIRE = 'Envoyer un bisou';
 const CLE_BISOU = 'obj:envoyer-un-bisou';
 // Une consigne retirée, dans toutes les écritures où l'application sait l'écrire.
 const enToutesLettres = (fr) => [fr, E.arabicText(fr, 'ar'), E.arabicText(fr, 'dr')].map(nu);
-const INTERDITS = new Set([...RETIREES.map((c) => c.fr), DOUBLE_RETIREE, GESTE_RETIRE].flatMap(enToutesLettres));
+const SANS_SON = [...NEUVES, DOUBLE_NEUVE].map(([, fr]) => fr).filter(attendSonSon); // encore interdites partout : ni montrées, ni dites
+const INTERDITS = new Set([...RETIREES.map((c) => c.fr), DOUBLE_RETIREE, GESTE_RETIRE, ...SANS_SON].flatMap(enToutesLettres));
 const options = (select) => select.querySelectorAll('option').map((o) => ({ id: o.value, numero: o.childNodes[0].textContent.trim(), fr: o.childNodes[1]?.textContent ?? o.textContent }));
 
-await essai('A', 'les 39 consignes gardées ont exactement leur numéro d’avant, et la liste complète des 50 reste dans le code', async () => {
+await essai('A', 'les consignes gardées ont exactement leur numéro d’avant, et la liste complète reste dans le code, les neuves à la fin', async () => {
   assert.equal(AVANT.length, 50);
-  assert.deepEqual(contenu.COMMANDS, AVANT.filter((c) => !RETIREES.includes(c)), 'la liste donnée aux jeux est la liste sûre');
-  assert.equal(contenu.COMMANDS.length, 39); assert.ok(contenu.COMMANDS.some((c) => c.id === 'cmd32' && c.fr === 'Donne la main'), '« Donne la main » reste');
-  assert.deepEqual(contenu.TOUTES_LES_CONSIGNES, AVANT, 'la liste complète, numéro par numéro');
+  assert.deepEqual(contenu.COMMANDS, SURES, 'la liste donnée aux jeux est la liste sûre');
+  assert.equal(contenu.COMMANDS.filter((c) => ['cmd32', 'cmd53'].includes(c.id)).length, 1, '« Donne la main », ou la phrase qui la remplace');
+  assert.deepEqual(contenu.TOUTES_LES_CONSIGNES, [...AVANT, ...NEUVES.map(([id, fr]) => ({ id, fr }))], 'la liste complète, numéro par numéro');
   assert.equal(contenu.GESTURE_SEQUENCE.length, 19); assert.equal(contenu.TOUS_LES_GESTES.length, 20); assert.ok(!contenu.GESTURE_SEQUENCE.some((g) => g.id === 'bisou'));
-  assert.equal(contenu.TWO_STEP_REAL.length, 4); assert.equal(contenu.TOUTES_LES_CONSIGNES_DOUBLES.length, 5); assert.ok(!contenu.TWO_STEP_REAL.includes(DOUBLE_RETIREE));
+  assert.equal(contenu.TWO_STEP_REAL.length, DOUBLES_SURES); assert.equal(contenu.TOUTES_LES_CONSIGNES_DOUBLES.length, 6); assert.ok(!contenu.TWO_STEP_REAL.includes(DOUBLE_RETIREE));
+});
+
+await essai('A', 'les quatre consignes neuves : les mots acceptés, et aucune dans un jeu tant que son son n’est pas accepté', async () => {
+  const QUATRE = [...NEUVES, DOUBLE_NEUVE]; const { ACCEPTES, EN_ATTENTE, net } = await import('./consignes-en-attente.mjs');
+  for (const [, fr, ar, dr, latin] of QUATRE) {
+    await langue('ar', 'arabe'); assert.equal(E.texteEcran(fr), ar); await langue('dr', 'arabe'); assert.equal(E.texteEcran(fr), dr);
+    await langue('dr', 'latin'); assert.equal(E.texteEcran(fr).replace(/^./, (c) => c.toUpperCase()), latin); await langue('fr', 'arabe'); assert.equal(E.texteEcran(fr), fr);
+  }
+  // Une seule vérité : la phrase attend dans le jeu exactement tant que son son n'est pas accepté, et la liste des sons à faire nomme les mêmes.
+  const sansSon = QUATRE.filter(([, , , dr]) => !ACCEPTES.has(net(dr)));
+  assert.deepEqual([...contenu.CONSIGNES_SANS_SON].sort(), sansSon.map(([, fr]) => fr).sort(), 'CONSIGNES_SANS_SON (modules/content.js) nomme exactement les phrases sans son accepté : en enlever une quand son son est rangé, jamais avant');
+  for (const [, fr, , dr] of QUATRE) assert.equal(EN_ATTENTE.includes(net(dr)), contenu.CONSIGNES_SANS_SON.has(fr), fr);
+  for (const [, fr] of sansSon) { assert.ok(!contenu.COMMANDS.some((c) => c.fr === fr), fr); assert.ok(!contenu.TWO_STEP_REAL.includes(fr), fr); }
+  // « Donne la main » et la phrase qui la remplace : toujours une des deux, jamais les deux. Les autres arrivent chacune avec son son.
+  const noms = (liste) => liste.map((c) => c.fr); const sures = AVANT.filter((c) => !RETIREES.includes(c)).map((c) => c.fr); const main = NEUVES[2][1];
+  assert.deepEqual(noms(contenu.consignesDesJeux(new Set())), [...sures.filter((fr) => fr !== 'Donne la main'), ...NEUVES.map(([, fr]) => fr)], 'quand tous les sons sont là');
+  assert.deepEqual(noms(contenu.consignesDesJeux(new Set([main]))), [...sures, NEUVES[0][1], NEUVES[1][1]], 'sans le son de la main');
+  assert.deepEqual(contenu.doublesDesJeux(new Set()), [...contenu.TOUTES_LES_CONSIGNES_DOUBLES.filter((t) => t !== DOUBLE_RETIREE)]);
+  assert.equal(contenu.doublesDesJeux(new Set()).at(-1), DOUBLE_NEUVE[1]);
 });
 
 await essai('A', 'C.1 : dans toutes les langues, aucune consigne retirée n’est dans la liste, ni proposée, ni dite, même notée, même quand tout le reste est acquis', async () => {
   // La famille a déjà des notes sur les consignes retirées (pas encore acquises : le jeu voudrait donc y revenir), et toutes les autres sont acquises.
-  await garder([...RETIREES.flatMap((c) => Array.from({ length: 6 }, () => note('C.1', 'minus', { item: c.id }))), ...AVANT.filter((c) => !RETIREES.includes(c)).flatMap((c) => Array.from({ length: 10 }, () => note('C.1', 'plus', { item: c.id })))]);
+  await garder([...RETIREES.flatMap((c) => Array.from({ length: 6 }, () => note('C.1', 'minus', { item: c.id }))), ...SURES.flatMap((c) => Array.from({ length: 10 }, () => note('C.1', 'plus', { item: c.id })))]);
   const interdites = new Set(RETIREES.map((c) => c.id)); const proposees = new Set();
   for (const [l, ecriture] of LANGUES) for (const enLigne of [false, true]) {
     await langue(l, ecriture);
     for (let tour = 0; tour < 4; tour += 1) {
       await ouvrir('C.1', { parent: true, enLigne }); const select = vue.querySelector('.exercise-body select'); const liste = options(select);
-      assert.equal(liste.length, 39, `${l} : ${liste.length} consignes dans la liste`); assert.deepEqual(liste.filter((o) => interdites.has(o.id) || INTERDITS.has(nu(o.fr))), [], l);
+      assert.equal(liste.length, SURES.length, `${l} : ${liste.length} consignes dans la liste`); assert.deepEqual(liste.filter((o) => interdites.has(o.id) || INTERDITS.has(nu(o.fr))), [], l);
       proposees.add(select.value); await toucher(vue.querySelector('.audio-only'));
       assert.ok(journal.length || !['fr', 'dr', 'ar'].includes(l), `${l} : la consigne est dite`); assert.deepEqual(journal.map((x) => nu(x.texte)).filter((t) => INTERDITS.has(t)), [], `${l} : dit`);
     }
@@ -126,16 +155,16 @@ await essai('A', 'C.1 : dans toutes les langues, aucune consigne retirée n’es
   // Une famille toute neuve : les dix premières consignes sûres, tour après tour.
   await vider(); proposees.clear();
   for (let i = 0; i < 80; i += 1) { await ouvrir('C.1', { parent: true }); proposees.add(vue.querySelector('.exercise-body select').value); }
-  const dix = AVANT.filter((c) => !RETIREES.includes(c)).slice(0, 10).map((c) => c.id); assert.deepEqual([...proposees].filter((id) => !dix.includes(id)), []); assert.ok(proposees.size >= 6, [...proposees].join());
+  const dix = SURES.slice(0, 10).map((c) => c.id); assert.deepEqual([...proposees].filter((id) => !dix.includes(id)), []); assert.ok(proposees.size >= 6, [...proposees].join());
 });
 
 await essai('A', 'C.1 : le numéro écrit devant la phrase est celui de la consigne, le même que dans le fichier des essais (« cmd16 »)', async () => {
   await ouvrir('C.1', { parent: true }); const liste = options(vue.querySelector('.exercise-body select'));
-  assert.equal(liste.length, 39); for (const o of liste) { assert.equal(`cmd${parseInt(o.numero, 10)}`, o.id); assert.equal(AVANT[parseInt(o.numero, 10) - 1].fr, o.fr); }
+  assert.equal(liste.length, SURES.length); for (const o of liste) { assert.equal(`cmd${parseInt(o.numero, 10)}`, o.id); assert.equal([...AVANT, ...arrivees].find((c) => c.id === o.id)?.fr, o.fr); }
 });
 
 await essai('A', 'les notes déjà écrites sur une consigne retirée restent, et comptent pour l’objectif C.1 comme avant', async () => {
-  const acquis = [...AVANT.slice(0, 6), ...RETIREES.slice(1, 5)]; assert.equal(new Set(acquis).size, 10); // six gardées et quatre retirées : dix consignes acquises
+  const acquis = [...AVANT.slice(0, 6), AVANT[31], ...RETIREES.slice(1, 4)]; assert.equal(new Set(acquis).size, 10); // six gardées, « Donne la main » et trois retirées : dix consignes acquises
   const notes = acquis.flatMap((c) => Array.from({ length: 10 }, () => note('C.1', 'plus', { item: c.id }))); await garder(notes);
   await ouvrir('C.1', { parent: true }); nav.leave(); const lus = await essaisDe('C.1'); assert.deepEqual(lus, [...notes].sort((a, b) => a.ts - b.ts), 'aucune note changée ni effacée');
   const r = evaluate(goalById('C.1'), lus, lus); assert.equal(r.status, 'done'); assert.match(r.detail, /^10\/10 /);
@@ -154,11 +183,11 @@ await essai('A', 'D.1 et D.4 : le bisou n’est jamais tiré, dans aucune langue
   }
 });
 
-await essai('A', 'C.3 en vrai : quatre consignes doubles, jamais « Ferme la porte et assieds-toi »', async () => {
+await essai('A', 'C.3 en vrai : les consignes doubles sûres, jamais « Ferme la porte et assieds-toi »', async () => {
   for (const [l, ecriture] of LANGUES) {
     await langue(l, ecriture); await ouvrir('C.3', { parent: true }); let select = null;
     for (const b of vue.querySelectorAll('.exercise-body .seg button')) { await toucher(b); select ||= vue.querySelectorAll('.exercise-body select').find((s) => s.querySelectorAll('option').some((o) => contenu.TWO_STEP_REAL.includes(o.value))) || null; if (select) break; }
-    assert.ok(select, `${l} : l’onglet « en vrai »`); const liste = select.querySelectorAll('option').map((o) => o.value); assert.equal(liste.length, 4, l); assert.ok(!liste.includes(DOUBLE_RETIREE));
+    assert.ok(select, `${l} : l’onglet « en vrai »`); const liste = select.querySelectorAll('option').map((o) => o.value); assert.equal(liste.length, DOUBLES_SURES, l); assert.ok(!liste.includes(DOUBLE_RETIREE)); assert.deepEqual(liste.filter((t) => SANS_SON.includes(t)), [], l);
   }
 });
 
@@ -197,9 +226,9 @@ await essai('A', 'aucune liste de contenu, sous aucun nom, ne donne à un jeu un
   // Les seules listes où ils restent : complètes, pour relire d'anciennes notes ou photos.
   const COMPLETES = { 'content.js': ['TOUTES_LES_CONSIGNES', 'TOUS_LES_GESTES', 'TOUTES_LES_CONSIGNES_DOUBLES'], 'content-plus.js': ['MORE_COMMANDS', 'MORE_GESTURES'], 'contenu-niveaux.js': [] };
   const mots = (x, vus = new Set()) => (typeof x === 'string' ? [x] : !x || typeof x !== 'object' || vus.has(x) ? [] : (vus.add(x), (x instanceof Map || x instanceof Set ? [...x] : Object.values(x)).flatMap((y) => mots(y, vus))));
-  for (const [f, completes] of Object.entries(COMPLETES)) { const listes = Object.entries(await M(`modules/${f}`)); assert.ok(listes.length >= 5, f); let lus = 0; for (const [nom, liste] of listes) { const tous = mots(liste); lus += tous.length; const ordres = tous.filter(contientUnInterdit); if (completes.includes(nom)) assert.ok(ordres.length, `${nom} garde les anciens`); else assert.deepEqual(ordres, [], `${f}, ${nom}`); } assert.ok(lus > 150, `${f} : ${lus} textes lus`); }
+  for (const [f, completes] of Object.entries(COMPLETES)) { const listes = Object.entries(await M(`modules/${f}`)); assert.ok(listes.length >= 5, f); let lus = 0; for (const [nom, liste] of listes) { if (nom === 'CONSIGNES_SANS_SON') continue; const tous = mots(liste); lus += tous.length; const ordres = tous.filter(contientUnInterdit); if (completes.includes(nom)) assert.ok(ordres.length, `${nom} garde les anciens`); else assert.deepEqual(ordres, [], `${f}, ${nom}`); } assert.ok(lus > 150, `${f} : ${lus} textes lus`); }
   // Et écrit à la main dans un jeu ? Un texte du code qui commence par un de ces ordres n'existe, en français, que dans ces deux listes et dans les dictionnaires.
-  const ordres = [...RETIREES.map((c) => c.fr), DOUBLE_RETIREE, GESTE_RETIRE].map((t) => t.toLowerCase()); const servis = ['.', 'modules'].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith('.js')).map((f) => path.join(d, f)));
+  const ordres = [...RETIREES.map((c) => c.fr), DOUBLE_RETIREE, GESTE_RETIRE, ...SANS_SON].map((t) => t.toLowerCase()); const servis = ['.', 'modules'].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith('.js')).map((f) => path.join(d, f)));
   const ecrits = servis.filter((f) => { const code = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\/.*$/gm, '').replace(/\\?'/g, '’').toLowerCase(); return ordres.some((o) => ['’', '"', '`', '« ', '«\u00a0'].some((debut) => code.includes(debut + o))); }).map((f) => path.basename(f)); assert.ok(servis.length > 200, `${servis.length} fichiers lus`);
   assert.deepEqual(ecrits.filter((f) => !/^textes-ar-\d+\.js$/.test(f)).sort(), ['content-plus.js', 'content.js'], 'aucun autre fichier ne les écrit');
 });
@@ -216,7 +245,7 @@ await essai('A', 'tous les jeux, ouverts un par un en français, en darija et en
 });
 
 await essai('A', 'un jeu futur ne peut pas ressortir un ordre retiré sans le vouloir : les listes complètes ne servent qu’aux fichiers nommés ici', async () => {
-  const PERMIS = { TOUTES_LES_CONSIGNES: [], TOUS_LES_GESTES: ['ex-emotions.js'], TOUTES_LES_CONSIGNES_DOUBLES: [], MORE_COMMANDS: ['content-plus.js'], MORE_GESTURES: ['content-plus.js'] };
+  const PERMIS = { TOUTES_LES_CONSIGNES: [], CONSIGNES_SANS_SON: [], TOUS_LES_GESTES: ['ex-emotions.js'], TOUTES_LES_CONSIGNES_DOUBLES: [], MORE_COMMANDS: ['content-plus.js'], MORE_GESTURES: ['content-plus.js'] };
   for (const [nom, permis] of Object.entries(PERMIS)) {
     const lus = fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => f.endsWith('.js') && new RegExp(`\\b${nom}\\b`).test(fs.readFileSync(path.join(ROOT, 'modules', f), 'utf8')));
     assert.ok(lus.includes('content.js'), `${nom} existe`); assert.deepEqual(lus.filter((f) => f !== 'content.js'), permis, nom);
@@ -846,7 +875,7 @@ nnechef lahmi|nnachef dati b lfouta|آخذ حماما|ألبس ملابسي|أل
 أدخل حوض الاستحمام|أدهن جسمي بالكريم|تبديل الملابس|الاستحمام قبل النوم|أضع الشامبو|أفرك جسمي بالصابون|دخول دورة المياه|ألبس ثيابي|ndkhoul l douche|نتبول|يتبول|آخذ حماماً دافئاً|أبدّل ملابسي|nnachchef
 nnashef|nnachfou|nnechef mli7|nnechef ghir bo7di|nnechef men be3d douch|ننشف براسي|ننشف كلي|ننشف كامل|ننشف مزيان بالفوطة الكبيرة|نشلل بالما سخون|نشلل الرغوة|نشلل الشعر|Rinçage|Essuyage
 ndewwech|ndwwech|ndouchi|douchi|bghit ndouche|n9elle3 7wayji|nlbes triko|nlbes l9amis|nlbes robe|nlbes survet|نلبس تيشورت|نلبس التيشورت|نلبس الشورط|نلبس البنطلون
-نلبس السورفيط|نلبس الروب|نلبس صاية|نلبس فستاني|نلبس الفسطان|نلبس سليبي|نلبس صدرية|نحيد الكوش|Mettre mes fringues|Mettre mon chemisier|Mettre mon polo|Je me savonne|Mettre de l’huile|Massage
+نلبس السورفيط|نلبس الروب|نلبس صاية|نلبس فستاني|نلبس الفسطان|نلبس سليبي|نلبس صدرية|نحيد الكوش|Mettre mes fringues|Mettre mon chemisier|Mettre mon polo|Je me savonne|Massage
 Mettre la pommade|Gommage|Savon noir|M’asseoir dans la bassine|Je vais me laver|Mettre la chemise|Mettre le débardeur|Mettre mon tricot de peau|Mettre le sous-pull|Mettre le boxer|Mettre mon caleçon|Mettre le jogging|Mettre la grenouillère|M’asseoir sur le trône
 Aux cabinets|Faire la grosse commission|Me laver le derrière|Douchette|Utiliser la douchette|Uriner debout|Pisser|Changer la protection|Serviette périodique|Se raser sous les bras|Passer chez le médecin et enlever le haut|Mettre un suppositoire|Bain moussant|Se baigner
 Je me baigne|Baignade|Se changer au vestiaire|كنغسل لحمي|نغسل كرشي|نغسل يديا ولحمي|نغسل رجليا وظهري|ماما كتغسل ليا|ماما كتغسلني|تغسلني ماما|بابا كيغسل ليا راسي|ماما كتلبسني|ماما كتلبس ليا حوايجي|ماما كتبدل ليا
@@ -891,8 +920,8 @@ n7eyyed l7wayej|nhbet serwal|ntelle3 sserwal|nlbes l7wayej|nbeddel serwali|nghse
 // Deux gestes dans la même étape, trouvés par les deux relecteurs.
 OUI.push(...`Enlever mes vêtements sales et les mettre au panier|M’asseoir sur la chaise et mettre mon pantalon|نحيد حوايجي ونحطهم فالماكينة|نلبس حوايجي اللي فالماريو|Choisir mon pyjama et le mettre|Ouvrir la douche et entrer|Fermer la douche|Tout enlever avant la douche
 Se brosser les dents et se laver|Se brosser les dents puis se mouiller|Me laver et manger|Me laver sans oublier les oreilles|Après les toilettes, je m’essuie et je me lave les mains|من بعد الطواليط ننشف ونغسل يدي|S’essuyer et se laver les mains|S’essuyer, tirer la chasse, laver les mains|Je me sèche, je me brosse les dents
-Enlever le body et le mettre au sale|نحيد القندورة ونحطها فالسلة|ندير الكريم فجسمي|نحط الكريم لجسمي|نغسل ضهري|أمسح مؤخرتي|نمسح الترمة|Mettre la crème sur le ventre|Passer le gant sur le dos|Se laver le visage puis le dos|Tout enlever|se deshabiler|s’habiler tout seul|Je vais aux toillettes|Descendre mon pantalon|Ouvrir mon pantalon|enlever mes vettements|n9ela3 7wayji|nzowel sserwal|أرتدي بنطالا|Prendre mon bain avec mon doudou|Me sécher avec mon doudou|Enlever le maillot mouillé et prendre le doudou|Mettre la couche de nuit|neghsel kerchi w dehri|neghssel rassi|neghsel dati|أخرج من الدش|آخذ دشاً|أخلع حذائي وملابسي|أبقى عاريا|نقلع حوايجي|نزول حوايجي|نعوم|n3oum|Je quitte mes habits|Mettre ma serviette autour de la taille|Mettre du savon sous les bras|Aux cabinets|ندير حاجتي|S’asseoir sur la cuvette|nbol|ndir bipi|n7ek dehri|nbdel lakouche|mama katdouchni`.split(/[|\n]/));
-NON.push(...`Se laver les mains, puis se sécher|Mains : savonner, rincer, se sécher|Se rincer et se sécher les mains|Se laver les dents, se rincer|Laver les pinceaux et sécher|Boire le lait puis caresser la tête du chat|l pot dyal lward|Aller au cabinet de l’orthophoniste|Attendre au cabinet du médecin|Aller au cabinet de Sarah|Mettre du gel dans les cheveux|Se moucher avec un papier et s’essuyer le nez|Porter le cahier sous les bras|Faire la commission chez l’épicier|Mettre le maillot du Wydad|أضع الخبز في الكيس|نمشيو للخلاء|نجمع حاجتي|neghsel yeddi|Prendre le verre, le rincer|Se brosser les dents et se rincer|Me brosser les dents, puis m’essuyer|Se laver les mains, le visage|Mettre de la crème sur les mains|Massage des mains|Laver les légumes dans la bassine|Mettre ma djellaba pour la mosquée|نلبس الجلابة للجامع|Mettre le body dans le tiroir|Laver la tête de la poupée|Étaler une couche de colle|نغسل يديا ووجهي|nghsel yeddi w nnechef`.split(/[|\n]/));
+Enlever le body et le mettre au sale|نحيد القندورة ونحطها فالسلة|ندير الكريم فجسمي|نحط الكريم لجسمي|نغسل ضهري|أمسح مؤخرتي|نمسح الترمة|Mettre la crème sur le ventre|Passer le gant sur le dos|Se laver le visage puis le dos|Tout enlever|se deshabiler|Quitter tous mes habits|Enlevez tous vos vêtements|Enlevez le pantalon|Ouvrir la fermeture du pantalon|Descendre un peu mon pantalon|نحيد كلشي بوحدي|n7eyed kolchi bo7di|Mettre la serviette autour de ma taille|Sortir avec la serviette autour de la taille|Changer avec une serviette hygiénique|Fermer le bouton du pantalon|ماما كتغسل ليا|mama katghsel liya|ماما كتلبسني|نحيد كلشي|n7eyyed kolchi|s’habiler tout seul|Je vais aux toillettes|Descendre mon pantalon|Ouvrir mon pantalon|enlever mes vettements|n9ela3 7wayji|nzowel sserwal|أرتدي بنطالا|Prendre mon bain avec mon doudou|Me sécher avec mon doudou|Enlever le maillot mouillé et prendre le doudou|Mettre la couche de nuit|neghsel kerchi w dehri|neghssel rassi|neghsel dati|أخرج من الدش|آخذ دشاً|أخلع حذائي وملابسي|أبقى عاريا|نقلع حوايجي|نزول حوايجي|نعوم|n3oum|Je quitte mes habits|Mettre ma serviette autour de la taille|Mettre du savon sous les bras|Aux cabinets|ندير حاجتي|S’asseoir sur la cuvette|nbol|ndir bipi|n7ek dehri|nbdel lakouche|mama katdouchni`.split(/[|\n]/));
+NON.push(...`Se laver les mains, puis se sécher|Mains : savonner, rincer, se sécher|Se rincer et se sécher les mains|Se laver les dents, se rincer|Ouvrir le tiroir et prendre un pantalon|n7eyyed kolchi men tabla|Ouvrir l’armoire et prendre mes vêtements|Ouvrir le placard et ranger mes vêtements|Fermer le tiroir des habits|Descendre les vêtements sales|Mettre la serviette autour du cou pour manger|ماما كتغسل ليا يدي|mama katghsel liya yeddi|ماما كتلبسني السباط|نحيد كلشي من الطبلة|nakol bibi|Faire une petite commission à l’épicerie|Laver la serviette|Laver les pinceaux et sécher|Boire le lait puis caresser la tête du chat|l pot dyal lward|Aller au cabinet de l’orthophoniste|Attendre au cabinet du médecin|Aller au cabinet de Sarah|Mettre du gel dans les cheveux|Se moucher avec un papier et s’essuyer le nez|Porter le cahier sous les bras|Faire la commission chez l’épicier|Mettre le maillot du Wydad|أضع الخبز في الكيس|نمشيو للخلاء|نجمع حاجتي|neghsel yeddi|Prendre le verre, le rincer|Se brosser les dents et se rincer|Me brosser les dents, puis m’essuyer|Se laver les mains, le visage|Mettre de la crème sur les mains|Massage des mains|Laver les légumes dans la bassine|Mettre ma djellaba pour la mosquée|نلبس الجلابة للجامع|Mettre le body dans le tiroir|Laver la tête de la poupée|Étaler une couche de colle|نغسل يديا ووجهي|nghsel yeddi w nnechef`.split(/[|\n]/));
 const LOIN = `${'une étape très longue, '.repeat(60)}se doucher`; OUI.push(LOIN);
 // Chaque partie du corps, une par une : le corps garde un dessin, même sans « me » ; la main, le visage, la bouche et les pieds gardent 📷, même avec « me ».
 OUI.push(...'le corps|le ventre|le dos|le cou|la nuque|les jambes|la cuisse|la tête|les cheveux|les aisselles|sous les bras|les épaules|la poitrine|le torse|les hanches|les parties intimes|partout'.split('|').map((x) => `Laver ${x}`));
@@ -1185,5 +1214,6 @@ await essai('I', 'aucune étoile sur les trois écrans des toilettes, dans toute
 
 nav.leave();
 assert.deepEqual(rejets.map(String), [], 'aucune erreur cachée');
+assert.ok(F.heureAvancee() < 16 * 3600000, `l'heure d'essai a avancé de ${(F.heureAvancee() / 3600000).toFixed(1)} h : au-delà de 16 h, un essai finirait le lendemain`);
 console.log(`BONS ${bons} RATES ${rates.length}`);
 process.exit(rates.length ? 1 : 0);

@@ -130,6 +130,6 @@ export function formeDarija(forme, couleur, taille = '', envers = false, avant =
 }
 
 // ---------- G.7 : qui fait quoi, écrit pour l'adulte (n° 59 à 66) ----------
-const G7 = [['🍎', 'كياكل تفاحة', 'kayaakol teffa7a'], ['🥛', 'كيشرب الحليب', 'kaychreb l-7lib'], ['📖', 'كيقرا كتاب', 'kay9ra kteb'], ['⚽', 'كيرمي الكورة', 'kayrmi l-koura'],
+const G7 = [['🍎', 'كياكل تفاحة', 'kayaakol teffa7a'], ['🥛', 'كيشرب الحليب', 'kaychreb l-7lib'], ['📖', 'كيقرا كتاب', 'kay9ra ktab'], ['⚽', 'كيرمي الكورة', 'kayrmi l-koura'],
   ['✂️', 'كيقطع الورقة', 'kay9te3 l-wer9a'], ['🧼', 'كيغسل يديه', 'kayghssel yeddih'], ['🖍️', 'كيرسم وردة', 'kayrssem werda'], ['🎒', 'كيهز الشكارة', 'kayhezz ch-chkara']];
 export const G7_DR = G7.map(([image, ar, lat]) => ({ image, papa: [`بابا ${ar}`, `baba ${lat}`], maman: auFeminin([ar, lat]).map((t, k) => `${['ماما', 'mama'][k]} ${t}`) }));

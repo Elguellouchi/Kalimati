@@ -11,8 +11,12 @@ export const ROOT = process.env.RACINE || path.resolve(path.dirname(fileURLToPat
 const [vraiTimeout, vraiInterval] = [setTimeout, setInterval];
 globalThis.setTimeout = (f, ms = 0, ...a) => vraiTimeout(f, ms / 20, ...a);
 globalThis.setInterval = (f, ms = 0, ...a) => vraiInterval(f, ms / 20, ...a);
-let avance = 0; const vraieHeure = Date.now; Date.now = () => vraieHeure() + avance; const chrono = performance.now.bind(performance); performance.now = () => chrono() + avance;
-export const avancerHeure = (ms) => { avance += ms; }; // un doigt ne touche pas l'image dans la demi-seconde où elle arrive
+// Une seule heure d'essai : « Date.now() » et « new Date() » avancent ensemble. Avant, seule la première avançait : lancé le soir, un essai qui écrit une note
+// « aujourd'hui » la datait de demain, et il devenait rouge selon l'heure de la journée (vu le 01/01/2027 à 17 h 43). L'essai commence toujours à 6 heures.
+const VraieDate = globalThis.Date; const vraieHeure = VraieDate.now; let avance = new VraieDate().setHours(6, 0, 0, 0) - vraieHeure(); let parcouru = 0;
+globalThis.Date = new Proxy(VraieDate, { construct: (cible, valeurs, neuf) => Reflect.construct(cible, valeurs.length ? valeurs : [cible.now()], neuf) });
+Date.now = () => vraieHeure() + avance; const chrono = performance.now.bind(performance); performance.now = () => chrono() + parcouru;
+export const avancerHeure = (ms) => { avance += ms; parcouru += ms; }; export const heureAvancee = () => parcouru; // un doigt ne touche pas l'image dans la demi-seconde où elle arrive
 const DUREE_MS = 2; // un faux son dure 2 ms
 export const attendre = (ms) => new Promise((ok) => { vraiTimeout(ok, ms); });
 export const jusque = async (test, ms = 2500) => { for (const fin = Date.now() + ms; Date.now() < fin;) { if (await test()) return true; await attendre(2); } return false; };
