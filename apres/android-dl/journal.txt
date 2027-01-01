@@ -1,0 +1,24 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+la question : bouton à toucher sous les yeux = true ; panneau « Kaynin tsawer wla aswat dyalkoum f Kalimati. Bghitou tzidouhom f n-⁠nouskha? Iyeh, b t-⁠tsawer w l-⁠aswat La, bla tsawer w bla aswat » ; date « ✅ Akher nouskha: hadi youmayn. »
+photo 03-question ; dépasse de 0 point(s)
+fabriqué : bouton à toucher sous les yeux = true ; panneau « N-⁠nouskha mazal ma salat: ba9yin jouj khotwat. Dghtou 3la « Nezzlou l-⁠milf »: ghadi yemchi l had t-⁠tilifoun. Nezzlou l-⁠milf Ilgha had n-⁠nouskha Had l-⁠milf fih t-⁠tsawer w l-⁠aswat dyalkoum. Khelliwh f blassa amina, w ma tsiftouh ghir l chi wa7ed katti9ou fih. Chno kayn f l-⁠milf » ; date « ⚠️ Akher nouskha: hadi youmayn. Kayna nouskha bditouha w mazal ma salat. »
+photo 04-fabrique ; dépasse de 0 point(s)
+la question : bouton à toucher sous les yeux = true ; panneau « Kaynin tsawer wla aswat dyalkoum f Kalimati. Bghitou tzidouhom f n-⁠nouskha? Iyeh, b t-⁠tsawer w l-⁠aswat La, bla tsawer w bla aswat » ; date « ✅ Akher nouskha: hadi youmayn. »
+téléchargé : bouton à toucher sous les yeux = true ; panneau « N-⁠nouskha mazal ma salat: ba9a khotwa we7da. Kalimati 3tat had l-⁠milf l t-⁠tilifoun: kalimati-sauvegarde-2027-01-01.json T2ekkdou annaho kayn: 9ellbou 3lih f « Téléchargements » wla « Fichiers ». Cheftouh? Dghtou 3la « L9itou ». 3ad ghadi ytbeddel t-⁠tarikh. L9itou Ma l9itouch, n3awdou Had l-⁠milf fih t-⁠tsawer w l-⁠aswat dyalkoum. Khelliwh f blassa amina, w ma tsiftouh ghir l chi wa7ed katti9ou fih. » ; date « ⚠️ Akher nouskha: hadi youmayn. Kayna nouskha bditouha w mazal ma salat. »
+photo 20-question ; dépasse de 0 point(s)
+photo 05-telecharge ; dépasse de 0 point(s)
+application Android, fabriqué : bouton à toucher sous les yeux = true ; panneau « N-⁠nouskha mazal ma salat: ba9yin jouj khotwat. Dghtou 3la « Khtarou fin t7ettou l-⁠milf », mn be3d khtarou blassa: Fichiers, Drive wla l-⁠email. Khtarou fin t7ettou l-⁠milf Ilgha had n-⁠nouskha T-⁠tsawer w l-⁠aswat ma kayninch fih. Chno kayn f l-⁠milf » ; date « ⚠️ Akher nouskha: hadi youmayn. Kayna nouskha bditouha w mazal ma salat. »
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ N-⁠nouskha wajda. Khelliw 7tta nouskha f blassa khra, machi ghir f had t-⁠tilifoun. T-⁠tsawer w l-⁠aswat dyal l-⁠kartat fih. Ila zedtou tsawer wla aswat jdad, 3awdou n-⁠nouskha. » ; date « ✅ Tamma incha2 nouskha 7tiyatiyat l-⁠youm. »
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+photo 21-appli-fabrique ; dépasse de 0 point(s)
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798835871024,"medias":true,"mediasAt":1798835871024}
+revenue : bouton à toucher sous les yeux = true ; panneau « N-⁠nouskha mazal ma salat: ba9a khotwa we7da. Bditouha l-⁠youm, b had l-⁠milf: kalimati-sauvegarde-2027-01-01.json T2ekkdou annaho kayn: 9ellbou 3lih f « Téléchargements » wla « Fichiers ». Cheftouh? Dghtou 3la « L9itou ». 3ad ghadi ytbeddel t-⁠tarikh. L9itou Ma l9itouch, n3awdou Had l-⁠milf fih t-⁠tsawer w l-⁠aswat dyalkoum. Khelliwh f blassa amina, w ma tsiftouh ghir l chi wa7ed katti9ou fih. Ilgha had n-⁠nouskha » ; date « ⚠️ Akher nouskha: hadi youmayn. Kayna nouskha bditouha w mazal ma salat. »
+application Android, donné : bouton à toucher sous les yeux = true ; panneau « N-⁠nouskha mazal ma salat: ba9a khotwa we7da. Kalimati 3tat had l-⁠milf l t-⁠tatbi9 li khtartou: kalimati-sauvegarde-2027-01-01.json 7lou dak t-⁠tatbi9 w t2ekkdou annaho kayn temma. Cheftouh? Dghtou 3la « L9itou ». 3ad ghadi ytbeddel t-⁠tarikh. L9itou Ma l9itouch, n3awdou T-⁠tsawer w l-⁠aswat ma kayninch fih. » ; date « ⚠️ Akher nouskha: hadi youmayn. Kayna nouskha bditouha w mazal ma salat. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+photo 22-appli-donne ; dépasse de 0 point(s)
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = true ; panneau « N-⁠nouskha mazal ma salat: ba9yin jouj khotwat. Dghtou 3la « Nezzlou l-⁠milf »: ghadi yemchi l had t-⁠tilifoun. Nezzlou l-⁠milf Ilgha had n-⁠nouskha T-⁠tsawer w l-⁠aswat ma kayninch fih. Chno kayn f l-⁠milf » ; date « ⚠️ Akher nouskha: hadi youmayn. Kayna nouskha bditouha w mazal ma salat. »
+photo 41-sans-photo ; dépasse de 0 point(s)
+photo 42-detail-ouvert ; dépasse de 0 point(s)

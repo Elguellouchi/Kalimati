@@ -1,0 +1,24 @@
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-emotions-content.mp3?h=d3616b93 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-emotions-triste.mp3?h=6b8c5036 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-emotions-en-colere.mp3?h=eed8c6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-emotions-peur.mp3?h=2860a56e due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-emotions-fatigue.mp3?h=cb45193c due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-emotions-fier.mp3?h=55b33058 due to access control checks.
+boutons de la boîte : 
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+la question : bouton à toucher sous les yeux = true ; panneau « Il y a des photos ou des voix à vous dans Kalimati. Les ajouter à la sauvegarde ? Oui, avec les photos et les voix Non, sans les photos ni les voix » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 03-question ; dépasse de 0 point(s)
+photo 31-chiffree-feuille-fermee ; dépasse de 0 point(s)
+chiffrée, feuille fermée : boîte « 🔐 Sauvegarde chiffrée La sauvegarde est chiffrée avec la clé de ce téléphone. Gardez la clé : elle sert à ouvrir la sauvegarde sur un autre appareil. 🔐 Exporter la sauvegarde chiffrée 🔓 Restaurer une sauvegarde chiffrée 🪄 Assistant de configuration La sauvegarde n’est pas encore finie : il reste un geste. Aucune place n’a été choisie : le fichier n’est pas gardé. Touchez « Choisir où garder le fichier », puis choisissez une place : Fichiers, Drive ou e-mail. Choisir où garder le fichier Annuler cette sauvegarde Ce fichier contient vos photos et vos voix. Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance. Ce qu’il y a dans le fichier Clé de ce téléphone : KALI-AES-DYV8-H92B-Z7G6 💡 Envoyer un retour Bêta ou signaler un bug » ; fenêtres ["🔐 Clé de chiffrement AES-256 pour protéger cette sauvegarde PC / Cloud :\n(Conservez cette clé pour pouvoir restaurer le fichier sur un autre appareil)"] ; date ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie.
+fabriqué : bouton à toucher sous les yeux = true ; panneau « La sauvegarde n’est pas encore finie : il reste un geste. Touchez « Choisir où garder le fichier », puis choisissez une place : Fichiers, Drive ou e-mail. Choisir où garder le fichier Annuler cette sauvegarde Ce fichier contient vos photos et vos voix. Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance. Ce qu’il y a dans le fichier » ; date « ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie. »
+photo 04-fabrique ; dépasse de 0 point(s)
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « La sauvegarde n’est pas encore finie : il reste un geste. Aucune place n’a été choisie : le fichier n’est pas gardé. Touchez « Choisir où garder le fichier », puis choisissez une place : Fichiers, Drive ou e-mail. Choisir où garder le fichier Annuler cette sauvegarde Ce fichier contient vos photos et vos voix. Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance. Ce qu’il y a dans le fichier » ; date « ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie. »
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail). Les photos et les voix des cartes sont dedans. Après de nouvelles photos ou de nouvelles voix, refaites une sauvegarde. » ; date « ✅ Sauvegardé aujourd’hui. »
+revenue : bouton à toucher sous les yeux = true ; panneau « Une sauvegarde est commencée, pas finie. Vous l’avez commencée aujourd’hui, mais le fichier n’a pas été gardé. Il faut recommencer. Recommencer la sauvegarde Annuler cette sauvegarde » ; date « ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798835765289,"medias":true,"mediasAt":1798835765289}
+photo 12-revenue-reglages ; dépasse de 0 point(s)

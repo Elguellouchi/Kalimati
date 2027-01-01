@@ -1,0 +1,24 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+la question : bouton à toucher sous les yeux = true ; panneau « كاينين تصاور ولا أصوات ديالكم فكلماتي. بغيتو تزيدوهم فالنسخة؟ إيه، بالتصاور والأصوات لا، بلا تصاور وبلا أصوات » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 03-question ; dépasse de 0 point(s)
+fabriqué : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقيين جوج خطوات. ضغطو على « نزّلو الملف »: غادي يمشي لهاد التيليفون. نزّلو الملف إلغاء هاد النسخة هاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه. شنو كاين فالملف » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 04-fabrique ; dépasse de 0 point(s)
+téléchargé : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقا خطوة وحدة. كلماتي عطات هاد الملف للتيليفون: kalimati-sauvegarde-2027-01-01.json تأكدو أنه كاين: قلبو عليه ف « التنزيلات » ولا « الملفات ». شفتوه؟ ضغطو على « لقيتو ». عاد غادي يتبدل التاريخ. لقيتو ما لقيتوش، نعاودو هاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه. » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 05-telecharge ; dépasse de 0 point(s)
+la question : bouton à toucher sous les yeux = true ; panneau « كاينين تصاور ولا أصوات ديالكم فكلماتي. بغيتو تزيدوهم فالنسخة؟ إيه، بالتصاور والأصوات لا، بلا تصاور وبلا أصوات » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 20-question ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ النسخة واجدة. خليو حتى نسخة فبلاصة أخرى، ماشي غير فهاد التيليفون. التصاور والأصوات ديال البطاقات فيه. إلا زدتو تصاور ولا أصوات جداد، عاودو النسخة. » ; date « ✅ تم إنشاء نسخة احتياطية اليوم. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798835849591,"medias":true,"mediasAt":1798835849591}
+application Android, fabriqué : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقيين جوج خطوات. ضغطو على « ختارو فين تحطو الملف »، من بعد ختارو بلاصة: الملفات، درايف ولا البريد الإلكتروني. ختارو فين تحطو الملف إلغاء هاد النسخة التصاور والأصوات ما كاينينش فيه. شنو كاين فالملف » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 21-appli-fabrique ; dépasse de 0 point(s)
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+application Android, donné : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقا خطوة وحدة. كلماتي عطات هاد الملف للتطبيق اللي ختارتو: kalimati-sauvegarde-2027-01-01.json حلو داك التطبيق وتأكدو أنه كاين تما. شفتوه؟ ضغطو على « لقيتو ». عاد غادي يتبدل التاريخ. لقيتو ما لقيتوش، نعاودو التصاور والأصوات ما كاينينش فيه. » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+revenue : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقا خطوة وحدة. بديتوها اليوم، بهاد الملف: kalimati-sauvegarde-2027-01-01.json تأكدو أنه كاين: قلبو عليه ف « التنزيلات » ولا « الملفات ». شفتوه؟ ضغطو على « لقيتو ». عاد غادي يتبدل التاريخ. لقيتو ما لقيتوش، نعاودو هاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه. إلغاء هاد النسخة » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 22-appli-donne ; dépasse de 0 point(s)
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقيين جوج خطوات. ضغطو على « نزّلو الملف »: غادي يمشي لهاد التيليفون. نزّلو الملف إلغاء هاد النسخة التصاور والأصوات ما كاينينش فيه. شنو كاين فالملف » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 41-sans-photo ; dépasse de 0 point(s)
+photo 42-detail-ouvert ; dépasse de 0 point(s)

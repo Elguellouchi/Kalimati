@@ -1,0 +1,19 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+la question : bouton à toucher sous les yeux = true ; panneau « كاينين تصاور ولا أصوات ديالكم فكلماتي. بغيتو تزيدوهم فالنسخة؟ إيه، بالتصاور والأصوات لا، بلا تصاور وبلا أصوات » ; date « ✅ آخر نسخة: هادي يوماين. »
+photo 03-question ; dépasse de 0 point(s)
+fabriqué : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقا خطوة وحدة. ضغطو على « ختارو فين تحطو الملف »، من بعد ختارو بلاصة: الملفات، درايف ولا البريد الإلكتروني. ختارو فين تحطو الملف إلغاء هاد النسخة هاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه. شنو كاين فالملف » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 04-fabrique ; dépasse de 0 point(s)
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقا خطوة وحدة. ما ختارتو حتى بلاصة: الملف ما تحفظش. ضغطو على « ختارو فين تحطو الملف »، من بعد ختارو بلاصة: الملفات، درايف ولا البريد الإلكتروني. ختارو فين تحطو الملف إلغاء هاد النسخة هاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه. شنو كاين فالملف » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = true ; panneau « النسخة مازال ما سالات: باقيين جوج خطوات. ضغطو على « نزّلو الملف »: غادي يمشي لهاد التيليفون. نزّلو الملف إلغاء هاد النسخة التصاور والأصوات ما كاينينش فيه. شنو كاين فالملف » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 41-sans-photo ; dépasse de 0 point(s)
+photo 42-detail-ouvert ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ تم إرسال النسخة الاحتياطية. احفظوا هذا الملف في مكان آمن (الملفات أو درايف أو البريد الإلكتروني). التصاور والأصوات ديال البطاقات فيه. إلا زدتو تصاور ولا أصوات جداد، عاودو النسخة. » ; date « ✅ تم إنشاء نسخة احتياطية اليوم. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798835930061,"medias":true,"mediasAt":1798835930061}
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+revenue : bouton à toucher sous les yeux = true ; panneau « كاينة نسخة بديتوها ومازال ما سالات. بديتوها اليوم، ولكن الملف ما تحفظش. خاصكم تعاودو. عاودو النسخة إلغاء هاد النسخة » ; date « ⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+photo 51-vingt-jours ; dépasse de 0 point(s)

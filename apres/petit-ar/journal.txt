@@ -1,0 +1,19 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+la question : bouton à toucher sous les yeux = true ; panneau « توجد صور أو أصوات لكم في كلماتي. هل تريدون إضافتها إلى النسخة؟ نعم، مع الصور والأصوات لا، من دون الصور والأصوات » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 03-question ; dépasse de 0 point(s)
+fabriqué : bouton à toucher sous les yeux = true ; panneau « النسخة الاحتياطية لم تنته بعد: بقيت خطوة واحدة. المسوا « اختيار مكان الملف »، ثم اختاروا مكانا: الملفات أو درايف أو البريد الإلكتروني. اختيار مكان الملف إلغاء هذه النسخة هذا الملف يحتوي على صوركم وأصواتكم. احتفظوا به في مكان آمن، ولا ترسلوه إلا إلى شخص تثقون به. ما يوجد في الملف » ; date « ⚠️ آخر نسخة احتياطية: منذ يومين. هناك نسخة بدأتموها ولم تنته بعد. »
+photo 04-fabrique ; dépasse de 0 point(s)
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = true ; panneau « النسخة الاحتياطية لم تنته بعد: بقيت خطوتان. المسوا « تنزيل الملف »: سيذهب إلى هذا الهاتف. تنزيل الملف إلغاء هذه النسخة الصور والأصوات غير موجودة فيه. ما يوجد في الملف » ; date « ⚠️ آخر نسخة احتياطية: منذ يومين. هناك نسخة بدأتموها ولم تنته بعد. »
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « النسخة الاحتياطية لم تنته بعد: بقيت خطوة واحدة. لم تختاروا أي مكان: الملف لم يُحفظ. المسوا « اختيار مكان الملف »، ثم اختاروا مكانا: الملفات أو درايف أو البريد الإلكتروني. اختيار مكان الملف إلغاء هذه النسخة هذا الملف يحتوي على صوركم وأصواتكم. احتفظوا به في مكان آمن، ولا ترسلوه إلا إلى شخص تثقون به. ما يوجد في الملف » ; date « ⚠️ آخر نسخة احتياطية: منذ يومين. هناك نسخة بدأتموها ولم تنته بعد. »
+photo 41-sans-photo ; dépasse de 0 point(s)
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+photo 42-detail-ouvert ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ تم إرسال النسخة الاحتياطية. احفظوا هذا الملف في مكان آمن (الملفات أو درايف أو البريد الإلكتروني). صور البطاقات وأصواتها موجودة فيه. إذا أضفتم صورا أو أصواتا جديدة، فأعيدوا النسخة. » ; date « ✅ تم إنشاء نسخة احتياطية اليوم. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798835968585,"medias":true,"mediasAt":1798835968585}
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+revenue : bouton à toucher sous les yeux = true ; panneau « هناك نسخة بدأتموها ولم تنته بعد. بدأتموها اليوم، لكن الملف لم يُحفظ. يجب أن تعيدوا المحاولة. إعادة النسخة إلغاء هذه النسخة » ; date « ⚠️ آخر نسخة احتياطية: منذ يومين. هناك نسخة بدأتموها ولم تنته بعد. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+photo 51-vingt-jours ; dépasse de 0 point(s)

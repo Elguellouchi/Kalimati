@@ -1,0 +1,30 @@
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks.
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+la question : bouton à toucher sous les yeux = true ; panneau « Kaynin tsawer wla aswat dyalkoum f Kalimati. Bghitou tzidouhom f n-⁠nouskha? Iyeh, b t-⁠tsawer w l-⁠aswat La, bla tsawer w bla aswat » ; date « ✅ Akher nouskha: hadi youmayn. »
+photo 03-question ; dépasse de 0 point(s)
+fabriqué : bouton à toucher sous les yeux = true ; panneau « N-⁠nouskha mazal ma salat: ba9a khotwa we7da. Dghtou 3la « Khtarou fin t7ettou l-⁠milf », mn be3d khtarou blassa: Fichiers, Drive wla l-⁠email. Khtarou fin t7ettou l-⁠milf Ilgha had n-⁠nouskha Had l-⁠milf fih t-⁠tsawer w l-⁠aswat dyalkoum. Khelliwh f blassa amina, w ma tsiftouh ghir l chi wa7ed katti9ou fih. Chno kayn f l-⁠milf » ; date « ⚠️ Akher nouskha: hadi youmayn. Kayna nouskha bditouha w mazal ma salat. »
+photo 04-fabrique ; dépasse de 0 point(s)
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « N-⁠nouskha mazal ma salat: ba9a khotwa we7da. Ma khtartou 7tta blassa: l-⁠milf ma te7fedch. Dghtou 3la « Khtarou fin t7ettou l-⁠milf », mn be3d khtarou blassa: Fichiers, Drive wla l-⁠email. Khtarou fin t7ettou l-⁠milf Ilgha had n-⁠nouskha Had l-⁠milf fih t-⁠tsawer w l-⁠aswat dyalkoum. Khelliwh f blassa amina, w ma tsiftouh ghir l chi wa7ed katti9ou fih. Chno kayn f l-⁠milf » ; date « ⚠️ Akher nouskha: hadi youmayn. Kayna nouskha bditouha w mazal ma salat. »
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = true ; panneau « N-⁠nouskha mazal ma salat: ba9yin jouj khotwat. Dghtou 3la « Nezzlou l-⁠milf »: ghadi yemchi l had t-⁠tilifoun. Nezzlou l-⁠milf Ilgha had n-⁠nouskha T-⁠tsawer w l-⁠aswat ma kayninch fih. Chno kayn f l-⁠milf » ; date « ⚠️ Akher nouskha: hadi youmayn. Kayna nouskha bditouha w mazal ma salat. »
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+photo 41-sans-photo ; dépasse de 0 point(s)
+photo 42-detail-ouvert ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ Tamma irsal n-⁠nouskha l-⁠7tiyatiya. 7fdou hada l-⁠milf fi makan amin (l-⁠milaffat aw Drive aw l-⁠barid l-⁠ilektroni). T-⁠tsawer w l-⁠aswat dyal l-⁠kartat fih. Ila zedtou tsawer wla aswat jdad, 3awdou n-⁠nouskha. » ; date « ✅ Tamma incha2 nouskha 7tiyatiyat l-⁠youm. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798835949458,"medias":true,"mediasAt":1798835949458}
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+revenue : bouton à toucher sous les yeux = true ; panneau « Kayna nouskha bditouha w mazal ma salat. Bditouha l-⁠youm, walakin l-⁠milf ma te7fedch. Khasskoum t3awdou. 3awdou n-⁠nouskha Ilgha had n-⁠nouskha » ; date « ⚠️ Akher nouskha: hadi youmayn. Kayna nouskha bditouha w mazal ma salat. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+photo 51-vingt-jours ; dépasse de 0 point(s)

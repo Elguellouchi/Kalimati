@@ -1,0 +1,24 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+la question : bouton à toucher sous les yeux = true ; panneau « Il y a des photos ou des voix à vous dans Kalimati. Les ajouter à la sauvegarde ? Oui, avec les photos et les voix Non, sans les photos ni les voix » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 03-question ; dépasse de 0 point(s)
+fabriqué : bouton à toucher sous les yeux = true ; panneau « La sauvegarde n’est pas encore finie : il reste deux gestes. Touchez « Télécharger le fichier » : il ira dans ce téléphone. Télécharger le fichier Annuler cette sauvegarde Ce fichier contient vos photos et vos voix. Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance. Ce qu’il y a dans le fichier » ; date « ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie. »
+photo 04-fabrique ; dépasse de 0 point(s)
+la question : bouton à toucher sous les yeux = true ; panneau « Il y a des photos ou des voix à vous dans Kalimati. Les ajouter à la sauvegarde ? Oui, avec les photos et les voix Non, sans les photos ni les voix » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+téléchargé : bouton à toucher sous les yeux = true ; panneau « La sauvegarde n’est pas encore finie : il reste un geste. Kalimati a donné ce fichier au téléphone : kalimati-sauvegarde-2027-01-01.json Vérifiez qu’il est bien là : cherchez-le dans « Téléchargements » ou « Fichiers ». Vous le voyez ? Touchez « Je l’ai trouvé ». La date changera à ce moment-là. Je l’ai trouvé Je ne le trouve pas, recommencer Ce fichier contient vos photos et vos voix. Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance. » ; date « ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie. »
+photo 20-question ; dépasse de 0 point(s)
+photo 05-telecharge ; dépasse de 0 point(s)
+application Android, fabriqué : bouton à toucher sous les yeux = true ; panneau « La sauvegarde n’est pas encore finie : il reste deux gestes. Touchez « Choisir où garder le fichier », puis choisissez une place : Fichiers, Drive ou e-mail. Choisir où garder le fichier Annuler cette sauvegarde Les photos et les voix ne sont pas dedans. Ce qu’il y a dans le fichier » ; date « ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie. »
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ Sauvegarde faite. Gardez aussi une copie ailleurs que sur ce téléphone. Les photos et les voix des cartes sont dedans. Après de nouvelles photos ou de nouvelles voix, refaites une sauvegarde. » ; date « ✅ Sauvegardé aujourd’hui. »
+photo 21-appli-fabrique ; dépasse de 0 point(s)
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798835829642,"medias":true,"mediasAt":1798835829642}
+application Android, donné : bouton à toucher sous les yeux = true ; panneau « La sauvegarde n’est pas encore finie : il reste un geste. Kalimati a donné ce fichier à l’application choisie : kalimati-sauvegarde-2027-01-01.json Ouvrez cette application et vérifiez qu’il y est bien. Vous le voyez ? Touchez « Je l’ai trouvé ». La date changera à ce moment-là. Je l’ai trouvé Je ne le trouve pas, recommencer Les photos et les voix ne sont pas dedans. » ; date « ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie. »
+photo 22-appli-donne ; dépasse de 0 point(s)
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+revenue : bouton à toucher sous les yeux = true ; panneau « La sauvegarde n’est pas encore finie : il reste un geste. Vous l’avez commencée aujourd’hui, avec ce fichier : kalimati-sauvegarde-2027-01-01.json Vérifiez qu’il est bien là : cherchez-le dans « Téléchargements » ou « Fichiers ». Vous le voyez ? Touchez « Je l’ai trouvé ». La date changera à ce moment-là. Je l’ai trouvé Je ne le trouve pas, recommencer Ce fichier contient vos photos et vos voix. Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance. Annuler cette sauvegarde » ; date « ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = true ; panneau « La sauvegarde n’est pas encore finie : il reste deux gestes. Touchez « Télécharger le fichier » : il ira dans ce téléphone. Télécharger le fichier Annuler cette sauvegarde Les photos et les voix ne sont pas dedans. Ce qu’il y a dans le fichier » ; date « ⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie. »
+photo 41-sans-photo ; dépasse de 0 point(s)
+photo 42-detail-ouvert ; dépasse de 0 point(s)
