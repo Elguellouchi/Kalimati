@@ -1,0 +1,26 @@
+{
+ "nom": "avant-pw1.15.0",
+ "moteur": "15.0",
+ "langues": {
+  "fr": {
+   "etapes": []
+  },
+  "dr": {
+   "etapes": []
+  }
+ },
+ "erreurs": [
+  "fr, arrêt : page.reload: Frame load interrupted\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================",
+  "fr : /127.0.0.1:4173/voix/fr/c-personnes-papa.mp3?h=5e0f2a53 due to access control checks.",
+  "fr : /127.0.0.1:4173/voix/fr/c-personnes-maman.mp3?h=c56cf4d7 due to access control checks.",
+  "fr : /127.0.0.1:4173/voix/fr/c-personnes-maitresse.mp3?h=6328b807 due to access control checks.",
+  "fr : /127.0.0.1:4173/voix/fr/c-personnes-mamie.mp3?h=25b4e100 due to access control checks.",
+  "fr : /127.0.0.1:4173/voix/fr/c-personnes-papi.mp3?h=85a9c7c9 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-personnes-papa.mp3?h=5e0f2a53 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-personnes-maman.mp3?h=c56cf4d7 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-personnes-maitresse.mp3?h=6328b807 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-personnes-mamie.mp3?h=25b4e100 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-personnes-papi.mp3?h=85a9c7c9 due to access control checks.",
+  "dr, arrêt : page.reload: Frame load interrupted\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================"
+ ]
+}

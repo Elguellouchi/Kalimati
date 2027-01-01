@@ -1,0 +1,87 @@
+Unable to find image 'mcr.microsoft.com/playwright:v1.15.0-focal' locally
+v1.15.0-focal: Pulling from playwright
+35807b77a593: Pulling fs layer
+c4000ccefd54: Pulling fs layer
+7433fc64cc85: Pulling fs layer
+f79b58b7298d: Pulling fs layer
+4dd365352754: Pulling fs layer
+212417f95840: Pulling fs layer
+48e78854137d: Pulling fs layer
+f79b58b7298d: Waiting
+4dd365352754: Waiting
+212417f95840: Waiting
+48e78854137d: Waiting
+35807b77a593: Download complete
+f79b58b7298d: Verifying Checksum
+f79b58b7298d: Download complete
+7433fc64cc85: Verifying Checksum
+7433fc64cc85: Download complete
+212417f95840: Verifying Checksum
+212417f95840: Download complete
+c4000ccefd54: Verifying Checksum
+c4000ccefd54: Download complete
+4dd365352754: Verifying Checksum
+4dd365352754: Download complete
+35807b77a593: Pull complete
+c4000ccefd54: Pull complete
+7433fc64cc85: Pull complete
+f79b58b7298d: Pull complete
+48e78854137d: Download complete
+4dd365352754: Pull complete
+212417f95840: Pull complete
+48e78854137d: Pull complete
+Digest: sha256:776f868d63ff001fd8d17a7cfd4ff4fd5dfd6f3d07aec457232d0ced53e64ef6
+Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.15.0-focal
+npm WARN deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm WARN deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm notice created a lockfile as package-lock.json. You should commit this file.
+npm WARN w@1.0.0 No description
+npm WARN w@1.0.0 No repository field.
+
+{
+ "nom": "avant-pw1.15.0",
+ "moteur": "15.0",
+ "langues": {
+  "fr": {
+   "etapes": []
+  },
+  "dr": {
+   "etapes": []
+  }
+ },
+ "erreurs": [
+  "fr, arrêt : page.reload: Frame load interrupted\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================",
+  "fr : /127.0.0.1:4173/voix/fr/c-personnes-papa.mp3?h=5e0f2a53 due to access control checks.",
+  "fr : /127.0.0.1:4173/voix/fr/c-personnes-maman.mp3?h=c56cf4d7 due to access control checks.",
+  "fr : /127.0.0.1:4173/voix/fr/c-personnes-maitresse.mp3?h=6328b807 due to access control checks.",
+  "fr : /127.0.0.1:4173/voix/fr/c-personnes-mamie.mp3?h=25b4e100 due to access control checks.",
+  "fr : /127.0.0.1:4173/voix/fr/c-personnes-papi.mp3?h=85a9c7c9 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-personnes-papa.mp3?h=5e0f2a53 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-personnes-maman.mp3?h=c56cf4d7 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-personnes-maitresse.mp3?h=6328b807 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-personnes-mamie.mp3?h=25b4e100 due to access control checks.",
+  "dr : /127.0.0.1:4173/voix/fr/c-personnes-papi.mp3?h=85a9c7c9 due to access control checks.",
+  "dr, arrêt : page.reload: Frame load interrupted\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================"
+ ]
+}
+{
+ "nom": "apres-pw1.15.0",
+ "moteur": "15.0",
+ "langues": {
+  "fr": {
+   "etapes": []
+  },
+  "dr": {
+   "etapes": []
+  }
+ },
+ "erreurs": [
+  "fr, arrêt : page.reload: Frame load interrupted\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================",
+  "dr, arrêt : page.reload: Frame load interrupted\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-toilettes.mp3?h=a2c61fee due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-dormir.mp3?h=5bff9ba2 due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-calin.mp3?h=3a67e97a due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-bain.mp3?h=a53bcf58 due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-changer.mp3?h=b6009220 due to access control checks."
+ ]
+}

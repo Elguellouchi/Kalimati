@@ -1,0 +1,21 @@
+{
+ "nom": "apres-pw1.15.0",
+ "moteur": "15.0",
+ "langues": {
+  "fr": {
+   "etapes": []
+  },
+  "dr": {
+   "etapes": []
+  }
+ },
+ "erreurs": [
+  "fr, arrêt : page.reload: Frame load interrupted\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================",
+  "dr, arrêt : page.reload: Frame load interrupted\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-toilettes.mp3?h=a2c61fee due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-dormir.mp3?h=5bff9ba2 due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-calin.mp3?h=3a67e97a due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-bain.mp3?h=a53bcf58 due to access control checks.",
+  "dr : /127.0.0.1:4174/voix/fr/c-besoins-changer.mp3?h=b6009220 due to access control checks."
+ ]
+}
