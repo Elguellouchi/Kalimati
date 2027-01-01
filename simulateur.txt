@@ -1,0 +1,26 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+arm64
+Xcode 16.4
+Build version 16F6
+--- demander iOS 16.0 à Apple
+ iOS 16.0 Simulator (20A360): Installing (registering download)...Downloading iOS 16.0 Simulator (20A360): Installing (registering download)...Downloading iOS 16.0 Simulator (20A360): Installing (Mounting)...            Downloading iOS 16.0 Simulator (20A360): Installing (Mounting)...Downloading iOS 16.0 Simulator (20A360): Done.                   
+
+real	0m42.701s
+user	0m19.380s
+sys	0m10.201s
+iOS 16.0 (16.0 - 20A360) - com.apple.CoreSimulator.SimRuntime.iOS-16-0
+iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+iOS 18.6 (18.6 - 22G86) - com.apple.CoreSimulator.SimRuntime.iOS-18-6
+iOS 26.0 (26.0.1 - 23A8464) - com.apple.CoreSimulator.SimRuntime.iOS-26-0
+iOS 26.1 (26.1 - 23B86) - com.apple.CoreSimulator.SimRuntime.iOS-26-1
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+/dev/disk2s1s1   320Gi    10Gi    37Gi    23%    426k  384M    0%   /
+--- iOS 16.0 : com.apple.CoreSimulator.SimRuntime.iOS-16-0
+
+tools/controle-securite/simulateur.sh: line 12:  4215 Terminated: 15          node "$MOI/serveur-journal.mjs" $P $J "/tmp/out/journal-ios$1-$N.txt"
+
+
+tools/controle-securite/simulateur.sh: line 12: 18529 Terminated: 15          node "$MOI/serveur-journal.mjs" $P $J "/tmp/out/journal-ios$1-$N.txt"
+
