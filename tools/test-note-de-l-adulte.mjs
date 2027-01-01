@@ -288,6 +288,13 @@ await essai('C', 'un mot pas encore dit, un soin pas encore fait seul : l’imag
     const apres = await photo(id); assert.deepEqual(apres.images.targets, avant.images.targets, id); assert.equal(apres.niveau.depuisChangement, avant.niveau.depuisChangement, `${id} : le délai`);
   }
 });
+await essai('C', 'pour changer d’étape (neuf réussites sur dix, chaque jour), un « pas encore » en vrai compte toujours, comme avant : il retient au niveau 50, il ne fait pas retomber', async () => {
+  for (const avec of [false, true]) {
+    await vider(); for (const j of [3, 2, 1]) for (let i = 0; i < 13; i += 1) if (i < 12 || avec) await db.addTrial(note('W.1', i < 12 ? 'plus' : 'minus', i < 12 ? `e${i % 6}` : 'x', i < 12 ? { ...ECRAN['W.1'], auto: true, target: `e${i % 6}` } : { mode: 'reel' }, -j * JOUR));
+    await oublier(); await niveaux.setLevel('W.1', 50); await attendre(3); if (avec) for (let i = 0; i < 2; i += 1) await aba.recordTrial('W.1', 'minus', { item: 'x', meta: { mode: 'reel' } });
+    await ecran('W.1', 10); assert.equal(niveau('W.1') > 50, !avec, avec ? 'retenu' : 'monté'); assert.ok(niveau('W.1') >= 50);
+  }
+});
 await essai('C', 'à l’écran, rien n’a changé : trois erreurs juste après une montée ramènent, dans chacun de ces jeux', async () => {
   for (const id of aEssayer) { await vider(); await ecran(id, 10); assert.equal(niveau(id), 11, id); await ecran(id, 3, { erred: true }); assert.equal(niveau(id), 1, id); }
 });
