@@ -1,0 +1,135 @@
+0.1 s · journal ouvert sur 4184, devant 4174
+18.7 s · 200 / 13101 o, 445 ms, encore 0
+19.3 s · 200 /style.css 224387 o, 171 ms, encore 3
+19.4 s · 200 /css/lot-i-admin.css 8219 o, 72 ms, encore 5
+19.4 s · 200 /css/lot-i-parent-progres.css 17258 o, 271 ms, encore 4
+19.5 s · 200 /css/lot-i-accueil-parler.css 33561 o, 261 ms, encore 5
+19.5 s · 200 /css/lot-i-mots-voix.css 7368 o, 105 ms, encore 5
+19.6 s · 200 /css/lot-l-cartes.css 8425 o, 98 ms, encore 4
+19.7 s · 200 /css/lot-i-enfant.css 25338 o, 460 ms, encore 5
+19.7 s · 200 /css/lot-l-journee.css 4684 o, 148 ms, encore 4
+19.7 s · 200 /css/lot-i-pro-lancement.css 25538 o, 174 ms, encore 3
+19.7 s · 200 /css/lot-l-coque.css 3622 o, 231 ms, encore 2
+19.8 s · 200 /css/lot-i-reseau-parcours.css 5705 o, 391 ms, encore 1
+19.8 s · 200 /css/lot-i-coque.css 32621 o, 462 ms, encore 0
+20.2 s · 200 /css/lot-l-parent.css 3373 o, 70 ms, encore 5
+20.2 s · 200 /css/lot-l-emotions.css 7447 o, 73 ms, encore 4
+20.3 s · 200 /css/lot-n-ateliers.css 6197 o, 141 ms, encore 5
+20.3 s · 200 /css/lot-n-contacteurs.css 2101 o, 211 ms, encore 5
+20.6 s · 200 /css/lot-x-carnet.css 4944 o, 496 ms, encore 5
+20.6 s · 200 /css/lot-x-periode.css 4807 o, 508 ms, encore 4
+20.6 s · 200 /css/lot-aa-plan.css 2458 o, 427 ms, encore 3
+20.7 s · 200 /css/lot-x-resume.css 3379 o, 516 ms, encore 2
+20.7 s · 200 /css/lot-am-espaces.css 10849 o, 401 ms, encore 1
+20.8 s · 200 /css/lot-n4-ateliers.css 2541 o, 170 ms, encore 3
+20.8 s · 200 /theme-boot.js 4372 o, 59 ms, encore 3
+21.0 s · PAGE DÉPART Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1 ; regarder derrière : non ; at : function ; service worker : true ; locks : true ; storage : true
+21.1 s · 200 /modules/storage.js 2517 o, 332 ms, encore 2
+21.2 s · 200 /boot-guard.js 2603 o, 401 ms, encore 1
+21.5 s · 200 /modules/demarrage.js 6988 o, 681 ms, encore 3
+21.5 s · 200 /assets/fonts/AtkinsonHyperlegibleNext-Bold.woff2 25928 o, 249 ms, encore 2
+21.5 s · 200 /manifest.webmanifest 556 o, 352 ms, encore 2
+21.6 s · 200 /assets/fonts/AtkinsonHyperlegibleNext-Regular.woff2 24896 o, 320 ms, encore 1
+21.6 s · 200 /sw.js 62779 o, 81 ms, encore 0
+22.1 s · 200 /paquets/liste-dc2f40ef81769eef.json 381525 o, 238 ms, encore 0
+22.1 s · 200 /icons/icon-192.png 1084 o, 41 ms, encore 0
+26.0 s · PAGE ÉTAT 5 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=33 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme 
+29.7 s · 200 / 13101 o, 10 ms, encore 0
+29.8 s · 404 /apple-touch-icon-120x120-precomposed.png 74 o, 45 ms, encore 0
+29.8 s · 404 /apple-touch-icon-120x120.png 74 o, 2 ms, encore 0
+29.9 s · 200 /icons/icon-192.png 1084 o, 4 ms, encore 0
+30.9 s · PAGE ÉTAT 10 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=34 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme 
+35.9 s · PAGE ÉTAT 15 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=35 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+38.2 s · 200 /paquets/code-1-341ac13a48c1cf51.txt 595305 o, 14 ms, encore 3
+38.3 s · 200 /paquets/code-2-96890a57d3953df7.txt 555533 o, 19 ms, encore 2
+38.3 s · 200 /paquets/code-3-688b2aea9b60829c.txt 600224 o, 35 ms, encore 1
+38.3 s · 200 /paquets/code-4-69184c825deb6aaf.txt 585938 o, 37 ms, encore 0
+40.9 s · PAGE ÉTAT 20 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=36 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+45.9 s · PAGE ÉTAT 25 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=37 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+50.9 s · PAGE ÉTAT 30 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=38 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+55.9 s · PAGE ÉTAT 35 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=39 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+60.8 s · PAGE ÉTAT 40 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=40 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+63.4 s · 200 /paquets/code-5-386ffb7b010d1e91.txt 584545 o, 28 ms, encore 1
+63.5 s · 200 /paquets/code-6-50479f3b614662d6.txt 477048 o, 54 ms, encore 0
+63.5 s · 200 /paquets/code-7-a0ed1b5dcfdc4818.txt 597051 o, 12 ms, encore 1
+63.5 s · 200 /paquets/code-8-9f521a3691586d1f.txt 592852 o, 20 ms, encore 0
+65.9 s · PAGE ÉTAT 45 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=41 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+70.9 s · PAGE ÉTAT 50 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=42 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+75.9 s · PAGE ÉTAT 55 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=43 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+80.9 s · PAGE ÉTAT 60 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=44 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+84.6 s · 200 /paquets/code-9-2678a22b5ae8d7e0.txt 595179 o, 24 ms, encore 0
+84.9 s · 200 /paquets/code-10-1c37fe3db23beeb9.txt 591729 o, 4 ms, encore 0
+85.9 s · PAGE ÉTAT 65 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=45 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+88.7 s · 200 /paquets/code-11-dfe453f118a335ab.txt 592491 o, 15 ms, encore 0
+88.8 s · 200 /paquets/code-12-024c7dd1f2f71e46.txt 442652 o, 16 ms, encore 0
+90.9 s · PAGE ÉTAT 70 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=46 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+95.9 s · PAGE ÉTAT 75 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=47 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+100.9 s · PAGE ÉTAT 80 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=48 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+105.9 s · PAGE ÉTAT 85 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=49 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+110.9 s · PAGE ÉTAT 90 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=50 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+115.9 s · PAGE ÉTAT 95 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=51 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+120.0 s · 200 /paquets/images-1-6bde74cb61747d4d.txt 1100475 o, 677 ms, encore 3
+120.1 s · 200 /paquets/images-2-dfea135856ba20eb.txt 1106700 o, 457 ms, encore 2
+120.1 s · 200 /paquets/images-3-9f7337fa668c451d.txt 843902 o, 507 ms, encore 1
+120.2 s · 200 /paquets/sons-1-c72f3c0aeaaedacf.bin 997901 o, 518 ms, encore 0
+121.0 s · PAGE ÉTAT 100 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr"></html> ; fichiers=335 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+121.1 s · 200 /assets/fonts/NunitoSans-800.woff2 13888 o, 12 ms, encore 0
+121.1 s · 200 /assets/fonts/NunitoSans-700.woff2 13800 o, 7 ms, encore 1
+121.1 s · 200 /assets/fonts/NunitoSans-400.woff2 13860 o, 11 ms, encore 0
+121.3 s · 200 /voix/fr/c-jouer-trampoline.mp3?h=1ffa667a 11376 o, 53 ms, encore 5
+121.3 s · 200 /voix/fr/c-jouer-dessin-anime.mp3?h=2c9a39ce 12384 o, 57 ms, encore 5
+121.3 s · 200 /voix/fr/c-jouer-tablette.mp3?h=2312264b 11232 o, 74 ms, encore 5
+121.3 s · 200 /voix/fr/c-jouer-ballon.mp3?h=3c4a4123 11232 o, 77 ms, encore 5
+121.3 s · 200 /voix/fr/c-jouer-balancoire.mp3?h=79703a71 11952 o, 32 ms, encore 4
+121.3 s · 200 /voix/fr/c-manger-pomme.mp3?h=23da03eb 11232 o, 25 ms, encore 3
+121.3 s · 200 /voix/fr/c-manger-pain.mp3?h=412a587d 8208 o, 26 ms, encore 2
+121.3 s · 200 /voix/fr/c-jouer-poupee.mp3?h=42c3f504 11232 o, 71 ms, encore 1
+121.3 s · 200 /voix/fr/c-jouer-musique.mp3?h=bd8dc56e 11232 o, 74 ms, encore 0
+122.6 s · 200 /voix/fr/c-manger-banane.mp3?h=3ffc4b44 11232 o, 3 ms, encore 1
+122.6 s · 200 /voix/fr/c-manger-gateau.mp3?h=3346326f 11232 o, 10 ms, encore 0
+123.0 s · 200 /voix/fr/c-actions-manger.mp3?h=c91c4f71 11232 o, 23 ms, encore 5
+123.0 s · 200 /voix/fr/c-actions-boire.mp3?h=e67de640 11232 o, 18 ms, encore 5
+123.0 s · 200 /voix/fr/c-actions-jouer.mp3?h=2865f09a 11232 o, 21 ms, encore 4
+123.0 s · 200 /voix/fr/c-actions-courir.mp3?h=6f09e8dc 11232 o, 26 ms, encore 5
+123.0 s · 200 /voix/fr/c-actions-couper.mp3?h=7ab72e1d 11232 o, 41 ms, encore 5
+123.0 s · 200 /voix/fr/c-actions-sauter.mp3?h=abd3c4df 11232 o, 59 ms, encore 5
+123.0 s · 200 /voix/fr/c-actions-laver.mp3?h=e07270d2 11232 o, 60 ms, encore 5
+123.0 s · 200 /voix/fr/c-actions-ouvrir.mp3?h=f67ef57d 11232 o, 59 ms, encore 5
+123.0 s · 200 /voix/fr/c-actions-dessiner.mp3?h=1de2f6df 11232 o, 62 ms, encore 5
+123.0 s · 200 /voix/fr/c-actions-lire.mp3?h=16b7a95b 11232 o, 64 ms, encore 5
+123.1 s · 200 /voix/fr/c-actions-ecrire.mp3?h=efa56a87 11232 o, 51 ms, encore 5
+123.1 s · 200 /voix/fr/c-personnes-papa.mp3?h=5e0f2a53 11232 o, 33 ms, encore 4
+123.1 s · 200 /voix/fr/c-personnes-maman.mp3?h=c56cf4d7 11232 o, 29 ms, encore 3
+123.1 s · 200 /voix/fr/c-personnes-maitresse.mp3?h=6328b807 11232 o, 63 ms, encore 5
+123.1 s · 200 /voix/fr/c-personnes-mamie.mp3?h=25b4e100 11232 o, 72 ms, encore 5
+123.1 s · 200 /voix/fr/c-personnes-papi.mp3?h=85a9c7c9 11232 o, 67 ms, encore 5
+123.1 s · 200 /voix/fr/c-besoins-toilettes.mp3?h=a2c61fee 11232 o, 20 ms, encore 4
+123.1 s · 200 /voix/fr/c-besoins-bain.mp3?h=a53bcf58 11232 o, 28 ms, encore 4
+123.1 s · 200 /voix/fr/c-besoins-changer.mp3?h=b6009220 11232 o, 23 ms, encore 3
+123.1 s · 200 /voix/fr/c-besoins-dormir.mp3?h=5bff9ba2 11232 o, 48 ms, encore 2
+123.2 s · 200 /voix/fr/c-besoins-calin.mp3?h=3a67e97a 11232 o, 50 ms, encore 1
+123.2 s · 200 /voix/fr/c-besoins-calme.mp3?h=96ea2218 11232 o, 64 ms, encore 5
+123.2 s · 200 /voix/fr/c-emotions-content.mp3?h=d3616b93 11232 o, 7 ms, encore 5
+123.2 s · 200 /voix/fr/c-emotions-triste.mp3?h=6b8c5036 11232 o, 11 ms, encore 4
+123.2 s · 200 /voix/fr/c-emotions-en-colere.mp3?h=eed8c6df 11232 o, 15 ms, encore 3
+123.2 s · 200 /voix/fr/c-emotions-peur.mp3?h=2860a56e 11232 o, 20 ms, encore 2
+123.2 s · 200 /voix/fr/c-emotions-fatigue.mp3?h=cb45193c 11232 o, 34 ms, encore 1
+123.2 s · 200 /voix/fr/c-emotions-fier.mp3?h=55b33058 11232 o, 35 ms, encore 0
+123.3 s · 200 /voix/fr/c-decrire-grand.mp3?h=4bc0addc 11232 o, 8 ms, encore 5
+123.3 s · 200 /voix/fr/c-decrire-petit.mp3?h=6816179e 11232 o, 8 ms, encore 4
+123.3 s · 200 /voix/fr/c-decrire-rouge.mp3?h=e5026ee0 11232 o, 11 ms, encore 4
+123.3 s · 200 /voix/fr/c-decrire-bleu.mp3?h=a02d373f 11232 o, 30 ms, encore 5
+123.3 s · 200 /voix/fr/c-decrire-jaune.mp3?h=f557ea33 11232 o, 34 ms, encore 5
+123.3 s · 200 /voix/fr/c-decrire-vert.mp3?h=5abd315e 11232 o, 37 ms, encore 5
+123.3 s · 200 /voix/fr/c-decrire-rond.mp3?h=3abb613b 11232 o, 22 ms, encore 4
+123.3 s · 200 /voix/fr/c-decrire-chaud.mp3?h=c8493f1b 11232 o, 37 ms, encore 4
+123.3 s · 200 /voix/fr/c-decrire-froid.mp3?h=475919f7 11232 o, 28 ms, encore 3
+123.4 s · 200 /voix/fr/c-decrire-dans.mp3?h=89683a80 11232 o, 38 ms, encore 5
+123.4 s · 200 /voix/fr/c-decrire-sur.mp3?h=38fa335a 11232 o, 37 ms, encore 4
+123.4 s · 200 /voix/fr/c-decrire-sous.mp3?h=0b574a98 11232 o, 41 ms, encore 5
+123.4 s · 200 /voix/fr/c-lieux-maison.mp3?h=318893ef 11232 o, 29 ms, encore 4
+123.4 s · 200 /voix/fr/c-lieux-dehors.mp3?h=18ccd60c 11232 o, 32 ms, encore 3
+123.4 s · 200 /voix/fr/c-lieux-voiture.mp3?h=fb42b2c6 11232 o, 42 ms, encore 2
+123.4 s · 200 /voix/fr/c-lieux-parc.mp3?h=e360d855 11232 o, 27 ms, encore 1
+123.4 s · 200 /voix/fr/c-lieux-ecole.mp3?h=66edbaf3 11232 o, 40 ms, encore 0
+126.0 s · PAGE ÉTAT 105 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=351 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi

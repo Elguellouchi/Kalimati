@@ -1,0 +1,110 @@
+0.0 s · journal ouvert sur 4183, devant 4173
+9.9 s · 200 / 13101 o, 1011 ms, encore 0
+10.3 s · 200 /style.css 223474 o, 227 ms, encore 5
+10.3 s · 200 /manifest.webmanifest 556 o, 152 ms, encore 6
+10.3 s · 200 /css/lot-i-coque.css 32621 o, 167 ms, encore 5
+10.4 s · 200 /css/lot-i-admin.css 8219 o, 176 ms, encore 4
+10.4 s · 200 /css/lot-i-parent-progres.css 17258 o, 179 ms, encore 3
+10.4 s · 200 /css/lot-i-accueil-parler.css 33561 o, 78 ms, encore 2
+10.4 s · 200 /css/lot-i-enfant.css 25338 o, 140 ms, encore 1
+10.4 s · 200 /css/lot-l-cartes.css 8425 o, 9 ms, encore 3
+10.4 s · 200 /css/lot-i-pro-lancement.css 25538 o, 17 ms, encore 2
+10.4 s · 200 /css/lot-l-coque.css 3622 o, 23 ms, encore 3
+10.4 s · 200 /css/lot-i-mots-voix.css 7368 o, 105 ms, encore 2
+10.4 s · 200 /css/lot-i-reseau-parcours.css 5705 o, 34 ms, encore 5
+10.5 s · 200 /css/lot-l-emotions.css 7447 o, 49 ms, encore 5
+10.5 s · 200 /css/lot-x-carnet.css 4944 o, 12 ms, encore 4
+10.5 s · 200 /css/lot-l-parent.css 3373 o, 41 ms, encore 5
+10.5 s · 200 /css/lot-l-journee.css 4684 o, 34 ms, encore 5
+10.5 s · 200 /css/lot-n-contacteurs.css 2101 o, 55 ms, encore 5
+10.5 s · 200 /css/lot-n-ateliers.css 6197 o, 60 ms, encore 4
+10.5 s · 200 /css/lot-n4-ateliers.css 2541 o, 43 ms, encore 5
+10.5 s · 200 /css/lot-x-periode.css 4807 o, 47 ms, encore 4
+10.6 s · 200 /css/lot-aa-plan.css 2458 o, 112 ms, encore 3
+10.6 s · 200 /css/lot-x-resume.css 3379 o, 132 ms, encore 4
+10.6 s · 200 /css/lot-am-espaces.css 10849 o, 100 ms, encore 3
+10.6 s · 200 /modules/storage.js 2517 o, 101 ms, encore 2
+10.6 s · 200 /modules/demarrage.js 6988 o, 27 ms, encore 2
+10.6 s · PAGE DÉPART Mozilla/5.0 (iPhone; CPU iPhone OS 15_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.5 Mobile/15E148 Safari/604.1 ; regarder derrière : non ; at : function ; service worker : true ; locks : true ; storage : true
+10.7 s · 200 /theme-boot.js 4372 o, 47 ms, encore 1
+10.7 s · 200 /boot-guard.js 2603 o, 28 ms, encore 0
+10.9 s · 200 /assets/fonts/AtkinsonHyperlegibleNext-Bold.woff2 25928 o, 10 ms, encore 2
+10.9 s · 200 /assets/fonts/AtkinsonHyperlegibleNext-Regular.woff2 24896 o, 18 ms, encore 1
+11.0 s · 200 /sw.js 62750 o, 63 ms, encore 0
+11.0 s · 200 /icons/icon-192.png 1084 o, 29 ms, encore 0
+11.1 s · 200 /paquets/liste-360163e9d2bf0a74.json 381454 o, 37 ms, encore 0
+13.0 s · 200 /paquets/code-1-edd6c78319fd5247.txt 593059 o, 12 ms, encore 3
+13.0 s · 200 /paquets/code-2-fe53c41597b16330.txt 598324 o, 13 ms, encore 2
+13.0 s · 200 /paquets/code-3-1d4c8f0554c37ff0.txt 586570 o, 19 ms, encore 1
+13.0 s · 200 /paquets/code-4-a5a853f0eebe1fcc.txt 585411 o, 30 ms, encore 0
+15.7 s · PAGE ÉTAT 5 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=33 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme 
+20.7 s · PAGE ÉTAT 10 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=34 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme 
+22.2 s · 200 /paquets/code-5-2e530532eefa3062.txt 570075 o, 12 ms, encore 0
+22.3 s · 200 /paquets/code-6-6d4b384923d930f0.txt 593102 o, 17 ms, encore 0
+25.6 s · PAGE ÉTAT 15 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=35 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+26.5 s · 200 /paquets/code-7-77fb58bde77ae932.txt 586413 o, 11 ms, encore 0
+27.7 s · 200 /paquets/code-8-7721ad55dfb73aa7.txt 541863 o, 11 ms, encore 0
+30.0 s · 200 /paquets/code-9-76aadc2c14a0b75d.txt 577137 o, 9 ms, encore 0
+30.4 s · 200 /paquets/code-10-f52d273b1734c86e.txt 596089 o, 10 ms, encore 0
+30.6 s · PAGE ÉTAT 20 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=36 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+35.6 s · PAGE ÉTAT 25 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=37 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+36.7 s · 200 /paquets/code-11-f15c289f3c54c210.txt 600923 o, 9 ms, encore 0
+38.2 s · 200 /paquets/code-12-6314185e6b5dca8f.txt 367148 o, 9 ms, encore 0
+40.6 s · PAGE ÉTAT 30 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=38 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+41.9 s · 200 /paquets/images-1-6bde74cb61747d4d.txt 1100475 o, 590 ms, encore 3
+42.0 s · 200 /paquets/images-2-dfea135856ba20eb.txt 1106700 o, 581 ms, encore 2
+42.0 s · 200 /paquets/images-3-9f7337fa668c451d.txt 843902 o, 562 ms, encore 1
+42.0 s · PAGE ERREUR  :: http://127.0.0.1:4183/app.js 
+42.0 s · 200 /paquets/sons-1-c72f3c0aeaaedacf.bin 997901 o, 553 ms, encore 0
+44.7 s · 200 /paquets/sons-2-f4886ff6315fdfc1.bin 1002600 o, 21 ms, encore 0
+45.7 s · PAGE ÉTAT 35 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=318 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+46.7 s · 200 /paquets/sons-3-55810d0cab89e6ae.bin 1003939 o, 8 ms, encore 0
+48.1 s · 200 /paquets/sons-4-30c400211219350b.bin 1002682 o, 8 ms, encore 0
+48.5 s · 200 /paquets/sons-5-2c0fe96b85581c9a.bin 1000042 o, 15 ms, encore 0
+50.1 s · 200 /paquets/sons-6-e61443599f905570.bin 992691 o, 15 ms, encore 0
+50.6 s · PAGE ÉTAT 40 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=319 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+50.9 s · 200 /paquets/sons-7-d3cce79e2fb48d77.bin 992981 o, 21 ms, encore 0
+51.3 s · 200 /paquets/sons-8-f9219dc02d0ff9e9.bin 1001509 o, 15 ms, encore 0
+51.7 s · 200 /paquets/sons-9-d18cb768a5a388d6.bin 994872 o, 16 ms, encore 0
+52.0 s · 200 /paquets/sons-10-68325f866fca9403.bin 995779 o, 18 ms, encore 0
+52.3 s · 200 /paquets/sons-11-38bdf040984811b2.bin 984992 o, 8 ms, encore 0
+52.7 s · 200 /paquets/sons-12-9011fdc1c050958b.bin 1000571 o, 11 ms, encore 0
+53.0 s · 200 /paquets/sons-13-5211a28b4dc93054.bin 993561 o, 8 ms, encore 0
+53.0 s · 200 /paquets/sons-14-0a3130f7105b72d1.bin 990713 o, 7 ms, encore 0
+53.3 s · 200 /paquets/sons-15-622d11a1cb9a9840.bin 994841 o, 7 ms, encore 0
+53.7 s · 200 /paquets/sons-16-da34a31a1b4df55e.bin 990585 o, 5 ms, encore 0
+54.0 s · 200 /paquets/sons-17-2b86b427df687398.bin 949695 o, 11 ms, encore 0
+54.0 s · 200 /paquets/sons-18-f967f32e31a5be31.bin 995542 o, 7 ms, encore 0
+54.4 s · 200 /paquets/sons-19-f4ebfc0daf84e30b.bin 992513 o, 8 ms, encore 0
+55.3 s · 200 /paquets/sons-20-7335089758baa619.bin 992123 o, 12 ms, encore 0
+55.5 s · 200 /paquets/sons-21-3730a75a5dc7d33e.bin 986427 o, 7 ms, encore 0
+55.6 s · 200 /paquets/sons-22-610be8cd8612ca2d.bin 997998 o, 9 ms, encore 0
+55.6 s · PAGE ÉTAT 45 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=320 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+55.8 s · 200 /paquets/sons-23-8725e1a0d2891032.bin 991884 o, 15 ms, encore 0
+58.8 s · 200 /paquets/sons-24-056c556aa75777fd.bin 998975 o, 9 ms, encore 0
+60.6 s · PAGE ÉTAT 50 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=321 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+61.0 s · 200 /paquets/sons-25-483a971885158177.bin 1000659 o, 10 ms, encore 0
+61.1 s · 200 /paquets/sons-26-2a4588eb9523c600.bin 993766 o, 10 ms, encore 0
+61.9 s · 200 /paquets/sons-27-61c887b40fa1a404.bin 997420 o, 10 ms, encore 0
+64.3 s · 200 /paquets/sons-28-a69dc15bc1e9e8a8.bin 999692 o, 10 ms, encore 0
+64.3 s · 200 /paquets/sons-29-c275d49e8249c1e0.bin 997297 o, 8 ms, encore 0
+64.4 s · 200 /paquets/sons-30-d9806c1660aa9ee9.bin 998976 o, 11 ms, encore 0
+65.0 s · 200 /paquets/sons-31-4db7c755002e5c42.bin 992597 o, 10 ms, encore 0
+65.7 s · PAGE ÉTAT 55 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=322 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+67.0 s · 200 /paquets/sons-32-d2d6ead9de4989fb.bin 997479 o, 12 ms, encore 0
+67.0 s · 200 /paquets/sons-33-0335b140e8500a04.bin 998131 o, 9 ms, encore 0
+67.1 s · 200 /paquets/sons-34-1102d234f4a9f3ab.bin 1001160 o, 8 ms, encore 0
+68.2 s · 200 /paquets/sons-35-c0bdfd5cd1dcfa22.bin 1001433 o, 14 ms, encore 0
+69.8 s · 200 /paquets/sons-36-fba722c3f1fdeac1.bin 1001912 o, 13 ms, encore 0
+69.9 s · 200 /paquets/sons-37-ce422bb8e21dfc37.bin 999779 o, 13 ms, encore 0
+70.2 s · 200 /paquets/sons-38-c52ee55ce06280e2.bin 998338 o, 10 ms, encore 0
+70.6 s · 200 /paquets/sons-39-9520e7ef82a3c1b5.bin 496392 o, 9 ms, encore 0
+70.7 s · PAGE ÉTAT 60 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=323 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+75.7 s · PAGE ÉTAT 65 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=324 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+80.7 s · PAGE ÉTAT 70 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=325 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+85.7 s · PAGE ÉTAT 75 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=326 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+90.7 s · PAGE ÉTAT 80 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=327 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+95.7 s · PAGE ÉTAT 85 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=328 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+100.7 s · PAGE ÉTAT 90 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=329 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+105.7 s · PAGE ÉTAT 95 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=330 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui
+110.7 s · PAGE ÉTAT 100 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=331 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme Kalimati met du temps à s’ouvrir. Touchez « Réessayer ». Si cela revient, fermez Safari complètement pui

@@ -1,0 +1,113 @@
+1.0 s · journal ouvert sur 4183, devant 4173
+42.9 s · 200 / 13101 o, 591 ms, encore 0
+43.9 s · 200 /manifest.webmanifest 556 o, 463 ms, encore 5
+44.0 s · 200 /style.css 223474 o, 445 ms, encore 4
+44.1 s · 200 /css/lot-i-accueil-parler.css 33561 o, 526 ms, encore 3
+44.2 s · 200 /css/lot-i-parent-progres.css 17258 o, 616 ms, encore 2
+44.3 s · 200 /css/lot-i-coque.css 32621 o, 728 ms, encore 2
+44.3 s · 200 /css/lot-i-enfant.css 25338 o, 453 ms, encore 4
+44.4 s · 200 /css/lot-i-pro-lancement.css 25538 o, 181 ms, encore 3
+44.4 s · 200 /css/lot-i-admin.css 8219 o, 103 ms, encore 4
+44.5 s · 200 /css/lot-i-reseau-parcours.css 5705 o, 185 ms, encore 3
+44.5 s · 200 /css/lot-i-mots-voix.css 7368 o, 176 ms, encore 2
+44.5 s · 200 /css/lot-l-cartes.css 8425 o, 149 ms, encore 2
+44.5 s · 200 /css/lot-l-coque.css 3622 o, 145 ms, encore 1
+44.5 s · 200 /css/lot-l-journee.css 4684 o, 34 ms, encore 5
+44.6 s · 200 /css/lot-l-emotions.css 7447 o, 46 ms, encore 5
+44.7 s · 200 /css/lot-n-contacteurs.css 2101 o, 145 ms, encore 5
+44.7 s · 200 /css/lot-l-parent.css 3373 o, 146 ms, encore 4
+44.7 s · 200 /css/lot-n4-ateliers.css 2541 o, 157 ms, encore 5
+44.7 s · 200 /css/lot-x-carnet.css 4944 o, 165 ms, encore 5
+45.4 s · 200 /css/lot-x-resume.css 3379 o, 694 ms, encore 5
+45.4 s · 200 /css/lot-aa-plan.css 2458 o, 683 ms, encore 4
+46.1 s · 200 /css/lot-n-ateliers.css 6197 o, 1377 ms, encore 3
+46.1 s · 200 /css/lot-x-periode.css 4807 o, 1493 ms, encore 2
+46.1 s · 200 /css/lot-am-espaces.css 10849 o, 1376 ms, encore 1
+46.1 s · 200 /theme-boot.js 4372 o, 715 ms, encore 2
+46.4 s · PAGE DÉPART Mozilla/5.0 (iPhone; CPU iPhone OS 16_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.4 Mobile/15E148 Safari/604.1 ; regarder derrière : oui ; at : function ; service worker : true ; locks : true ; storage : true
+46.4 s · 200 /modules/storage.js 2517 o, 340 ms, encore 2
+46.4 s · 200 /modules/demarrage.js 6988 o, 349 ms, encore 1
+46.4 s · 200 /boot-guard.js 2603 o, 330 ms, encore 0
+47.0 s · 200 /assets/fonts/AtkinsonHyperlegibleNext-Regular.woff2 24896 o, 139 ms, encore 2
+47.1 s · 200 /assets/fonts/AtkinsonHyperlegibleNext-Bold.woff2 25928 o, 43 ms, encore 1
+47.5 s · 200 /sw.js 62750 o, 486 ms, encore 0
+47.6 s · 200 /icons/icon-192.png 1084 o, 36 ms, encore 0
+48.5 s · 200 /paquets/liste-360163e9d2bf0a74.json 381454 o, 358 ms, encore 0
+49.3 s · 200 /paquets/code-1-edd6c78319fd5247.txt 593059 o, 644 ms, encore 3
+50.0 s · 200 /paquets/code-3-1d4c8f0554c37ff0.txt 586570 o, 1279 ms, encore 2
+50.1 s · 200 /paquets/code-2-fe53c41597b16330.txt 598324 o, 1378 ms, encore 1
+50.3 s · 200 /paquets/code-4-a5a853f0eebe1fcc.txt 585411 o, 1659 ms, encore 1
+50.7 s · 200 /paquets/code-5-2e530532eefa3062.txt 570075 o, 456 ms, encore 0
+50.9 s · 200 /paquets/code-6-6d4b384923d930f0.txt 593102 o, 148 ms, encore 2
+51.3 s · 200 /paquets/code-7-77fb58bde77ae932.txt 586413 o, 583 ms, encore 2
+51.6 s · 200 /paquets/code-8-7721ad55dfb73aa7.txt 541863 o, 854 ms, encore 2
+51.6 s · 200 /paquets/code-9-76aadc2c14a0b75d.txt 577137 o, 732 ms, encore 1
+51.8 s · 200 / 13101 o, 56 ms, encore 2
+51.8 s · 200 /paquets/code-10-f52d273b1734c86e.txt 596089 o, 356 ms, encore 1
+51.8 s · PAGE ÉTAT 5 s ; html=<html lang="fr" data-theme="doux"></html> ; fichiers=33 ; accueil=false ; texte=Aller au contenu FR Toilettes Calme 
+52.0 s · 200 /paquets/code-12-6314185e6b5dca8f.txt 367148 o, 258 ms, encore 1
+52.1 s · 200 /paquets/code-11-f15c289f3c54c210.txt 600923 o, 384 ms, encore 0
+52.2 s · 404 /apple-touch-icon-120x120-precomposed.png 74 o, 48 ms, encore 0
+52.4 s · 404 /apple-touch-icon-120x120.png 74 o, 200 ms, encore 0
+53.0 s · 200 /icons/icon-192.png 1084 o, 250 ms, encore 4
+53.2 s · 200 /paquets/images-1-6bde74cb61747d4d.txt 1100475 o, 518 ms, encore 3
+53.3 s · 200 /paquets/images-3-9f7337fa668c451d.txt 843902 o, 538 ms, encore 2
+53.3 s · 200 /paquets/images-2-dfea135856ba20eb.txt 1106700 o, 596 ms, encore 1
+53.4 s · 200 /paquets/sons-1-c72f3c0aeaaedacf.bin 997901 o, 634 ms, encore 0
+53.7 s · 200 /paquets/sons-2-f4886ff6315fdfc1.bin 1002600 o, 70 ms, encore 0
+53.9 s · 200 /paquets/sons-3-55810d0cab89e6ae.bin 1003939 o, 33 ms, encore 1
+54.0 s · 200 /paquets/sons-4-30c400211219350b.bin 1002682 o, 56 ms, encore 0
+54.1 s · 200 /paquets/sons-5-2c0fe96b85581c9a.bin 1000042 o, 145 ms, encore 0
+57.0 s · PAGE ÉTAT 10 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr"></html> ; fichiers=323 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+57.8 s · 200 /paquets/sons-6-e61443599f905570.bin 992691 o, 1312 ms, encore 5
+58.0 s · 200 /assets/fonts/NunitoSans-800.woff2 13888 o, 1412 ms, encore 4
+58.6 s · 200 /assets/fonts/NunitoSans-700.woff2 13800 o, 2001 ms, encore 3
+58.8 s · 200 /assets/fonts/NunitoSans-400.woff2 13860 o, 2040 ms, encore 2
+59.3 s · 200 /paquets/sons-8-f9219dc02d0ff9e9.bin 1001509 o, 1861 ms, encore 3
+60.3 s · 200 /paquets/sons-7-d3cce79e2fb48d77.bin 992981 o, 2858 ms, encore 2
+60.6 s · 200 /paquets/sons-9-d18cb768a5a388d6.bin 994872 o, 1861 ms, encore 1
+61.2 s · 200 /paquets/sons-10-68325f866fca9403.bin 995779 o, 2466 ms, encore 0
+61.5 s · PAGE ÉTAT 15 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=469 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+61.7 s · 200 /paquets/sons-11-38bdf040984811b2.bin 984992 o, 421 ms, encore 3
+61.9 s · 200 /paquets/sons-12-9011fdc1c050958b.bin 1000571 o, 447 ms, encore 2
+62.0 s · 200 /paquets/sons-13-5211a28b4dc93054.bin 993561 o, 517 ms, encore 1
+62.1 s · 200 /paquets/sons-14-0a3130f7105b72d1.bin 990713 o, 633 ms, encore 0
+62.5 s · 200 /paquets/sons-15-622d11a1cb9a9840.bin 994841 o, 300 ms, encore 3
+62.5 s · 200 /paquets/sons-16-da34a31a1b4df55e.bin 990585 o, 362 ms, encore 2
+62.6 s · 200 /paquets/sons-17-2b86b427df687398.bin 949695 o, 435 ms, encore 1
+62.8 s · 200 /paquets/sons-18-f967f32e31a5be31.bin 995542 o, 555 ms, encore 0
+62.8 s · 200 /paquets/sons-19-f4ebfc0daf84e30b.bin 992513 o, 58 ms, encore 2
+62.9 s · 200 /paquets/sons-20-7335089758baa619.bin 992123 o, 97 ms, encore 1
+62.9 s · 200 /paquets/sons-21-3730a75a5dc7d33e.bin 986427 o, 141 ms, encore 0
+63.0 s · 200 /paquets/sons-22-610be8cd8612ca2d.bin 997998 o, 57 ms, encore 0
+63.1 s · 200 /paquets/sons-23-8725e1a0d2891032.bin 991884 o, 86 ms, encore 0
+63.1 s · 200 /paquets/sons-24-056c556aa75777fd.bin 998975 o, 45 ms, encore 1
+63.2 s · 200 /paquets/sons-25-483a971885158177.bin 1000659 o, 77 ms, encore 1
+63.3 s · 200 /paquets/sons-26-2a4588eb9523c600.bin 993766 o, 137 ms, encore 0
+63.3 s · 200 /paquets/sons-27-61c887b40fa1a404.bin 997420 o, 37 ms, encore 0
+63.5 s · 200 /paquets/sons-28-a69dc15bc1e9e8a8.bin 999692 o, 14 ms, encore 3
+63.8 s · 200 /paquets/sons-29-c275d49e8249c1e0.bin 997297 o, 228 ms, encore 3
+63.9 s · 200 /paquets/sons-30-d9806c1660aa9ee9.bin 998976 o, 334 ms, encore 2
+63.9 s · 200 /paquets/sons-31-4db7c755002e5c42.bin 992597 o, 414 ms, encore 1
+64.1 s · 200 /paquets/sons-32-d2d6ead9de4989fb.bin 997479 o, 473 ms, encore 0
+64.3 s · 200 /paquets/sons-33-0335b140e8500a04.bin 998131 o, 123 ms, encore 3
+64.3 s · 200 /paquets/sons-34-1102d234f4a9f3ab.bin 1001160 o, 147 ms, encore 2
+64.3 s · 200 /paquets/sons-35-c0bdfd5cd1dcfa22.bin 1001433 o, 144 ms, encore 1
+64.3 s · 200 /paquets/sons-36-fba722c3f1fdeac1.bin 1001912 o, 138 ms, encore 1
+64.4 s · 200 /paquets/sons-37-ce422bb8e21dfc37.bin 999779 o, 115 ms, encore 0
+64.9 s · 200 /paquets/sons-38-c52ee55ce06280e2.bin 998338 o, 35 ms, encore 1
+65.0 s · 200 /paquets/sons-39-9520e7ef82a3c1b5.bin 496392 o, 35 ms, encore 0
+66.2 s · PAGE ÉTAT 20 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=472 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+71.3 s · PAGE ÉTAT 25 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=473 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+76.3 s · PAGE ÉTAT 30 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=474 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+81.3 s · PAGE ÉTAT 35 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=475 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+86.3 s · PAGE ÉTAT 40 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=476 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+91.3 s · PAGE ÉTAT 45 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=477 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+96.3 s · PAGE ÉTAT 50 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=478 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+101.3 s · PAGE ÉTAT 55 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=479 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+106.3 s · PAGE ÉTAT 60 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=480 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+111.3 s · PAGE ÉTAT 65 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=481 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+125.5 s · PAGE ÉTAT 70 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=482 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+130.3 s · PAGE ÉTAT 75 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=483 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+135.2 s · PAGE ÉTAT 80 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=484 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
+140.4 s · PAGE ÉTAT 85 s ; html=<html lang="fr-FR" data-theme="doux" data-reading-filter="none" dir="ltr" data-kalimati-started="1"></html> ; fichiers=485 ; accueil=true ; texte=Aller au contenu FR Toilettes ⏸️ Pause 🤝 Aide Bonne nuit aucun compte Bienvenue dans Kalimati Votre enfant peut dire son premier mot ce soi
