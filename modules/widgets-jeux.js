@@ -214,8 +214,8 @@ export function modeTabs(modes, start = 0, ctx = null) {
 }
 
 // Deux onglets : le jeu à l'écran, puis l'adulte qui demande et qui note (C.3 « En vrai », Q.1 « Nomme »). Les versions avec et sans internet d'un jeu
-// passent toutes les deux par ici : une seule liste d'onglets, aucun ne peut manquer dans l'une. Le deuxième ne dépend pas du niveau : le dire à
-// l'écran du jeu (spaces.js), sinon une montée de niveau ramenait l'adulte au premier onglet au milieu de son travail.
+// passent toutes les deux par ici : une seule liste d'onglets, aucun ne peut manquer dans l'une. Le deuxième lit le niveau tout seul à chaque
+// essai : spaces.js ne le relance donc pas, sinon une montée de niveau ramenait l'adulte au premier onglet au milieu de son travail.
 export function ongletsEcranEtAdulte([titreEcran, ecran], [titreAdulte, adulte], ctx = null) {
   const onglet = (rendre, suit) => (own) => { ctx?.suitLeNiveau?.(suit); return rendre(own); };
   return modeTabs([[titreEcran, onglet(ecran, true)], [titreAdulte, onglet(adulte, false)]], 0, ctx);

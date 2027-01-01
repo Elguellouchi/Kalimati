@@ -302,7 +302,7 @@ const vide = (place = '', intervenant = '') => ({
   durationSec: 0, minutes: '', note: '', when: '', place, intervenant,
 });
 const RAISON_PROPOSEE = 'Fonction supposée (suggérée automatiquement d’après A + C, modifiable) :';
-const RAISON_POSEE = 'Fonction supposée :'; // rien n'est proposé : la raison est celle de l'adulte, ou celle d'une ancienne observation
+const RAISON_POSEE = 'Fonction supposée :'; // rien n'est proposé : pas encore, ou la raison est celle de l'adulte ou d'une ancienne observation
 const RAISON_LIBRE = 'Auto-agression : Kalimati ne propose pas de raison. L’enfant a peut-être mal. Choisissez vous-même, ou laissez vide :';
 const RAISON_LIBRE_MAL = 'Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide :';
 // Les deux réponses sans lesquelles l'observation ne dit rien. Le reste peut manquer.
@@ -354,7 +354,7 @@ export function abcScreen(nav) {
 
   const renderFnChips = () => {
     fnLabel.textContent = SANS_RAISON_PROPOSEE.has(state.behavior) ? RAISON_LIBRE : aMal(state.setting) ? RAISON_LIBRE_MAL
-      : state.fnManual || state.origine ? RAISON_POSEE : RAISON_PROPOSEE;
+      : state.fn && !state.fnManual && !state.origine ? RAISON_PROPOSEE : RAISON_POSEE;
     fnButtonsBox.replaceChildren(...FUNCTIONS_SEAT.map((f) => h('button', {
       type: 'button',
       class: `abc-chip${state.fn === f.id ? ' on' : ''}`,

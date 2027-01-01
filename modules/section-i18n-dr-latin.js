@@ -237,7 +237,7 @@ export const MOTS_LATINS = [
   'عادية 3adiya|عاشه 3achah|عاصفة 3asifa|عافاك 3afak|عافية 3afya|عال 3ali|عالق 3ali9|عالمه 3alamoh|عالمية 3alamiya|عالي 3ali|عام 3am|عامة 3amma|عامر 3amer|عامرة 3amra|عاوتاني 3awtani|عاود 3awed',
   'عاودو 3awdou|عاون 3awen|عاونو 3awnou|عاوني 3awenni|عبارات 3ibarat|عبارة 3ibara|عبارتان 3ibaratan|عبد 3abd|عبر 3abra|عبوا 3abbou|عثور 3otour|عجبني 3jebni|عجة 3ojja|عجل 3jel|عجلات 3ajalat',
   'عجلة 3ajala|عجين 3jin|عجينة 3ajina|عد 3add|عدا 3ada|عداد 3eddad|عدادات 3addadat|عدة 3idda|عدد 3adad|عددت 3adadt|عددها 3adadha|عدس 3dess|عدلت 3addalt|عدم 3adam|عدوا 3iddou|عربة 3araba',
-  'عربي 3arabi|عربيا 3arabiyan|عربية 3arabiya|عرض 3ard|عرضت 3aradt|عرضها 3arduha|عرضو 3erdou|عرف 3ref|عرفاتش 3erfatch|عرفتش 3reftch|عرفنا 3refna|عريض 3rid|عريضة 3rida|عسل 3sel|عش 3ochch|عشا 3cha|عشاء 3acha2',
+  'عربي 3arabi|عربيا 3arabiyan|عربية 3arabiya|عرض 3ard|عرضت 3aradt|عرضها 3arduha|عرضو 3erdou|عرف 3ref|عرفاتش 3erfatch|عرفنا 3refna|عريض 3rid|عريضة 3rida|عسل 3sel|عش 3ochch|عشا 3cha|عشاء 3acha2',
   'عشب 3ochb|عشر 3achr|عشرة 3achra|عشرون 3ichroun|عشرين 3achrin|عشوائي 3achwa2i|عشيا 3chiya|عشية 3chia|عصا 3assa|عصام 3issam|عصر 3asr|عصفور 3osfour|عصير 3assir|عض 3edd|عطات 3tat|عطاتني 3tatni',
   'عطاك 3tak|عطاني 3tani|عطاه 3tah|عطاوني 3tawni|عطر 3atar|عطش 3tach|عطل 3otl|عطلة 3otla|عطى 3ta|عطيت 3tit|عطيني 3tini|عطيو 3tiw|عطيوه 3tiwh|عظم 3adm|عقاب 3o9ab|عقد 3a9d|عقرب 3a9reb|عكس 3aks',
   'علاش 3lach|علاقات 3ala9at|علاقة 3ala9a|علامات 3alamat|علامة 3alama|علبة 3olba|علقو 3ell9ou|علقوها 3ell9ouha|علكة 3ilka|علم 3ilm|علمو 3ellmou|علموا 3allimou|علميا 3ilmiyan|علمية 3ilmiya',

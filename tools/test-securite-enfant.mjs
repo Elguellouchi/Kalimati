@@ -1085,10 +1085,10 @@ const notesAbc = async () => (await db.getAllAbcLogs()).sort((a, b) => a.ts - b.
 const modifier = async () => toucher(bouton(/Modifier/));
 await essai('H', 'les six ordres de toucher : avec « 🤕 », aucune raison n’est cochée ; la phrase le dit, dans cinq écritures ; la note s’écrit sans raison', async () => {
   for (const [l, ecriture] of CINQ) for (const ordre of [[TACHE, COUPS, ARRET], [TACHE, ARRET, COUPS], [COUPS, TACHE, ARRET], [COUPS, ARRET, TACHE], [ARRET, COUPS, TACHE], [ARRET, TACHE, COUPS]]) {
-    await langue(l, ecriture); await carnet(); assert.deepEqual(phraseRaison(), [PROPOSEE]); for (const x of ordre) { await poser(x); const coups = puce(COUPS).classList.contains('on'); if (coups) assert.equal(raison(), null, `${l}, ${ordre.join(' → ')}, à ${x}`); assert.deepEqual(phraseRaison(), [coups ? LIBRE : PROPOSEE]); } assert.equal(raison(), null);
+    await langue(l, ecriture); await carnet(); assert.deepEqual(phraseRaison(), [POSEE]); for (const x of ordre) { await poser(x); const coups = puce(COUPS).classList.contains('on'); if (coups) assert.equal(raison(), null, `${l}, ${ordre.join(' → ')}, à ${x}`); assert.deepEqual(phraseRaison(), [coups ? LIBRE : raison() ? PROPOSEE : POSEE]); } assert.equal(raison(), null);
   }
   const EN_DARIJA = { arabe: 'ضرب النفس: كلماتي ما كيقترحش السبب. يمكن شي حاجة كتضرو. ختارو نتوما، ولا خليوها خاوية:', latin: 'Drb n-nefs : Kalimati ma kay9tare7ch s-sabab. Yemken chi 7aja katderrou. Khtarou ntouma, wla khelliwha khawya :' };
-  for (const [l, ecriture] of CINQ) { await langue(l, ecriture); const lu = lisible(LIBRE, l, ecriture); if (l === 'dr') assert.equal(lu, EN_DARIJA[ecriture], 'en darija, pas en arabe classique'); } await langue('fr'); await carnet(); await poser(TACHE, COUPS, ARRET, '3 · '); await enregistrer(); assert.deepEqual((await notesAbc()).map((x) => [x.behavior, x.fn, x.antecedents, x.consequences]), [['sib', '', ['demand'], ['escape_given']]]); assert.deepEqual(phraseRaison(), [PROPOSEE], 'la note suivante repart comme avant'); await poser(TACHE); assert.equal(raison(), 'E');
+  for (const [l, ecriture] of CINQ) { await langue(l, ecriture); const lu = lisible(LIBRE, l, ecriture); if (l === 'dr') assert.equal(lu, EN_DARIJA[ecriture], 'en darija, pas en arabe classique'); } await langue('fr'); await carnet(); await poser(TACHE, COUPS, ARRET, '3 · '); await enregistrer(); assert.deepEqual((await notesAbc()).map((x) => [x.behavior, x.fn, x.antecedents, x.consequences]), [['sib', '', ['demand'], ['escape_given']]]); assert.deepEqual(phraseRaison(), [POSEE], 'la note suivante repart comme avant'); await poser(TACHE); assert.equal(raison(), 'E'); assert.deepEqual(phraseRaison(), [PROPOSEE]);
 });
 
 await essai('H', 'de « 🤕 » à un autre comportement, la proposition revient, et repart ; une raison touchée par l’adulte reste toujours, touchée une fois ou plusieurs ; « Je ne sais pas » la vide', async () => {
@@ -1129,7 +1129,7 @@ await essai('H', 'les sept comportements, « Douleur » et « Maladie », dans t
     await carnet(); const ou = ordre.join(' → ');
     for (const x of ordre) {
       await poser(x); const allume = (p) => puce(p).classList.contains('on'); const coups = allume(COUPS); const malade = allume(mal); const attendue = coups || malade ? null : allume(RECONFORT) ? 'A' : allume(TACHE) ? 'E' : null;
-      assert.equal(raison(), attendue, `${ou}, à ${x}`); assert.deepEqual(phraseRaison(), [coups ? LIBRE : malade ? MAL : PROPOSEE], `${ou}, à ${x}`);
+      assert.equal(raison(), attendue, `${ou}, à ${x}`); assert.deepEqual(phraseRaison(), [coups ? LIBRE : malade ? MAL : attendue ? PROPOSEE : POSEE], `${ou}, à ${x}`);
     }
     if (ordre[0] !== mal) continue;
     await videCarnet(); await poser('2 · '); await enregistrer(); const [note] = await notesAbc(); assert.deepEqual([note.behavior, note.fn, note.setting], [id, '', [mal === DOULEUR ? 'pain' : 'illness']], ou);
@@ -1193,12 +1193,12 @@ await essai('H', 'ce que l’adulte a enlevé ne revient pas : ni sous « Modifi
 await essai('H', 'la phrase au-dessus des raisons dit vrai dans chaque état : « suggérée automatiquement » seulement quand Kalimati propose ; le bouton et la phrase courte se lisent dans cinq écritures', async () => {
   const ouvrirNote = async (behavior, fn, setting = []) => { await videCarnet(); await db.addAbcLog({ ...ancienne('n', behavior, fn), setting }); await carnet(); await modifier(); };
   const dit = (attendue, quoi) => assert.deepEqual(phraseRaison(), [attendue], quoi);
-  await carnet(); dit(PROPOSEE, 'rien de touché'); await poser(CRIS, TACHE); dit(PROPOSEE, 'Kalimati propose'); await poser('E · '); dit(POSEE, 'l’adulte confirme : la raison est la sienne'); await poser(SAIS_PAS); dit(POSEE, 'vidée par l’adulte : rien n’est suggéré'); await poser(ARRET, JET); dit(POSEE);
+  await carnet(); dit(POSEE, 'rien de touché : rien n’est encore suggéré'); await poser(CRIS, '🧘'); assert.equal(raison(), null); dit(POSEE, 'rien qui oriente'); await poser(TACHE); assert.equal(raison(), 'E'); dit(PROPOSEE, 'Kalimati propose'); await poser(TACHE); dit(POSEE, 'la proposition est repartie'); await poser(TACHE); await poser('E · '); dit(POSEE, 'l’adulte confirme : la raison est la sienne'); await poser(SAIS_PAS); dit(POSEE, 'vidée par l’adulte : rien n’est suggéré'); await poser(ARRET, JET); dit(POSEE);
   await poser(DOULEUR); dit(MAL, 'la douleur d’abord'); await poser(COUPS); dit(LIBRE); await poser('S · '); dit(LIBRE); await poser(DOULEUR, CRIS); dit(POSEE); assert.equal(raison(), 'S');
-  await ouvrirNote('scream', 'A'); dit(POSEE, 'une ancienne raison : Kalimati ne sait plus qui l’a mise'); await poser(TACHE); dit(POSEE); await ouvrirNote('scream', ''); dit(POSEE, 'gardée sans raison'); assert.equal(saitPas(), false, 'et le bouton ne dit pas que l’adulte l’a touché'); await toucher(bouton(/^Annuler$/)); dit(PROPOSEE, 'la note neuve, elle, aura une proposition');
+  await ouvrirNote('scream', 'A'); dit(POSEE, 'une ancienne raison : Kalimati ne sait plus qui l’a mise'); await poser(TACHE); dit(POSEE); await ouvrirNote('scream', ''); dit(POSEE, 'gardée sans raison'); assert.equal(saitPas(), false, 'et le bouton ne dit pas que l’adulte l’a touché'); await toucher(bouton(/^Annuler$/)); await poser(CRIS, TACHE); dit(PROPOSEE, 'la note neuve, elle, a une proposition');
   // « Laissez vide » (n° 636 et 639) reste vrai sans ce bouton : ne rien toucher écrit une note sans raison, comme lui.
   for (const geste of [[], [SAIS_PAS]]) { await videCarnet(); await carnet(); await poser(DOULEUR, CRIS, RECONFORT, '2 · ', ...geste); await enregistrer(); assert.equal((await notesAbc())[0].fn, '', geste.join() || 'rien touché'); }
-  const EN_DARIJA = { arabe: ['ما عرفتش', 'السبب المحتمل:'], latin: ['Ma 3reftch', 'S-sabab l-mo7tamal :'] };
+  const EN_DARIJA = { arabe: ['معرفتوش', 'السبب المحتمل:'], latin: ['Ma3reftouch', 'S-sabab l-mo7tamal :'] }; // le mot déjà accepté par Aziz, avec sa voix (test-voix-du-lexique.mjs)
   for (const [l, ecriture] of CINQ) { await langue(l, ecriture); const lus = [SAIS_PAS, POSEE].map((x) => lisible(x, l, ecriture)); if (l === 'dr') assert.deepEqual(lus, EN_DARIJA[ecriture]); await carnet(); assert.equal(puce(SAIS_PAS).parentElement.querySelectorAll('button').length, 5); assert.equal(puce(SAIS_PAS).parentElement.querySelectorAll('button').at(-1), puce(SAIS_PAS), 'le cinquième'); } await langue('fr');
 });
 
