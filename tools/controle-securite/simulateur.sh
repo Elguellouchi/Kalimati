@@ -22,8 +22,10 @@ essayer() { # iOS, modèle
   done
 }
 telecharger() { echo "--- demander iOS $1 à Apple"; (time xcodebuild -downloadPlatform iOS -buildVersion "$1") 2>&1 | tail -c 400; }
-essayer 18.5 "iPhone 16"
-telecharger 16.0; essayer 16.0 "iPhone 8"
-telecharger 16.4; essayer 16.4 "iPhone 8"
-echo "--- demander iOS 15.5"; (time sudo xcodes runtimes install "iOS 15.5") 2>&1 | tail -8; xcrun simctl list runtimes | grep iOS; df -h / | tail -1; essayer 15.5 "iPhone 8"
+case "$IOS" in
+  15.5) echo "--- demander iOS 15.5"; (time sudo xcodes runtimes install "iOS 15.5") 2>&1 | tail -8 ;;
+  *) telecharger "$IOS" ;;
+esac
+xcrun simctl list runtimes | grep iOS; df -h / | tail -1
+essayer "$IOS" "iPhone 8"
 exit 0

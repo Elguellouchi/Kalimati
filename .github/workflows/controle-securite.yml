@@ -72,6 +72,10 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, '[sans simulateur]') }}
     runs-on: macos-15
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { ios: ['16.0', '16.4', '15.5'] }
+    env: { IOS: '${{ matrix.ios }}' }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -86,7 +90,7 @@ jobs:
       - name: Un vieil iPhone simulé par Apple
         continue-on-error: true
         run: sh tools/controle-securite/simulateur.sh 2>&1 | tee /tmp/simulateur.txt
-      - run: mkdir -p /tmp/out && cp /tmp/simulateur.txt /tmp/out/ && sh tools/controle-securite/ranger.sh /tmp/out preuves-securite-simulateur-${{ github.run_number }}
+      - run: mkdir -p /tmp/out && cp /tmp/simulateur.txt /tmp/out/ && sh tools/controle-securite/ranger.sh /tmp/out preuves-securite-simulateur-${{ matrix.ios }}-${{ github.run_number }}
   casses:
     if: ${{ !contains(github.event.head_commit.message, '[sans casses]') }}
     runs-on: ubuntu-latest
