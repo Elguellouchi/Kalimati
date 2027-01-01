@@ -1,0 +1,28 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. من دون الصور والأصوات والفيديوهات وورقة « عني ». للاحتفاظ بها، ضعوا علامة على خانة الصور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف إغلاق » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 04-fabrique ; dépasse de 0 point(s)
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. من دون الصور والأصوات والفيديوهات وورقة « عني ». للاحتفاظ بها، ضعوا علامة على خانة الصور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف إغلاق » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ تم إرسال النسخة الاحتياطية. احفظوا هذا الملف في مكان آمن (الملفات أو درايف أو البريد الإلكتروني). الصور والأصوات غير موجودة فيه. » ; date « ✅ آخر نسخة احتياطية: اليوم. الصور والأصوات: منذ يومين. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798844517568,"medias":false,"mediasAt":1798671703610}
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks.
+boutons de la boîte : 
+photo 31-chiffree-feuille-fermee ; dépasse de 0 point(s)
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+chiffrée, feuille fermée : bouton à toucher sous les yeux = absent
+chiffrée, feuille fermée : boîte « 🔐 نسخة احتياطية مشفرة النسخة الاحتياطية مشفرة بمفتاح هذا الهاتف. احتفظوا بالمفتاح: به تُفتح النسخة الاحتياطية على جهاز آخر. 🔐 تصدير النسخة الاحتياطية المشفرة 🔓 استرجاع نسخة احتياطية مشفرة 🪄 مساعد الإعداد مفتاح هذا الهاتف: KALI-AES-2GLG-CBSJ-Z92W 💡 إرسال رأيكم حول النسخة التجريبية أو الإبلاغ عن خلل » ; fenêtres ["🔐 مفتاح التشفير لحماية هذه النسخة الاحتياطية على الحاسوب / الإنترنت: (احتفظوا بهذا المفتاح لتتمكنوا من استرجاع الملف على جهاز آخر)"] ; date ✅ آخر نسخة احتياطية: منذ يومين.
+revenue : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
