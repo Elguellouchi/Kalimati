@@ -1,0 +1,84 @@
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-papa.mp3?h=5e0f2a53 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-maman.mp3?h=c56cf4d7 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-maitresse.mp3?h=6328b807 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-mamie.mp3?h=25b4e100 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-personnes-papi.mp3?h=85a9c7c9 due to access control checks.
+photo 01-je-fais-seul
+photo 02-V1-debut
+V.1, toucher 1, largeur de l'assiette : [[26,206.8],[89,206.8],[137,206.8],[185,206.8],[234,206.8],[282,206.8],[330,206.8],[378,206.8],[427,206.8],[475,206.8],[523,206.8],[571,206.8]]
+V.1, moins d'animations : [[15,206.8],[79,206.8],[128,206.8],[176,206.8],[224,206.8],[273,206.8],[321,206.8],[369,206.8],[417,206.8],[465,206.8],[514,206.8],[562,206.8],[610,206.8]]
+V.1, toucher 2, largeur de l'assiette : [[12,206.8],[77,206.8],[125,206.8],[174,206.8],[222,206.8],[270,206.8],[318,206.8],[366,206.8],[415,206.8],[463,206.8],[511,206.8],[559,206.8],[608,206.8]]
+film 14-V1-calme-film : 84, 60, 67, 48, 60, 61 ms par image
+V.1, toucher 3, largeur de l'assiette : [[13,206.8],[94,206.8],[142,206.8],[190,206.8],[238,206.8],[287,206.8],[336,206.8],[383,206.8],[432,206.8],[480,206.8],[528,206.8],[576,206.8]]
+film 03-V1-film : 50, 57, 54, 52, 53, 73 ms par image
+photo 04-V1-apres-quatre
+film 15-V1-calme-noir-et-blanc-film : 51, 50, 53, 51, 56, 63 ms par image
+photo 05-V1-apres-cinq
+film 16-V1-calme-doux-nuit-film : 73, 59, 61, 59, 56, 56 ms par image
+photo 06-V2-debut
+photo 07-V2-trois
+photo 08-V2-vide
+C.1 : 50 consignes ; 1. نصفقو بيدينا | 2. نقيسو راسنا | 3. عطيني القلم | 4. نجلسو | 5. نوقفو | 6. أجي هنا | 7. نحلو الباب | 8. نجمعو اللعبة | 9. نوريو نيفنا | 10. نسلمو بيدينا | 11. نهزو يدينا الفوق | 12. نقيسو رجلينا | 13. ندقو على الطابلة | 14. نسدو عينينا | 15. نحلو فمنا | 16. نوريو يدينا | 17. نقيسو كرشنا | 18. ننقزو | 19. دور | 20. نجلسو فالأرض | 21. عطيني الكورة | 22. عطيني الكتاب | 23. ناخدو الكاس | 24. نسدو الباب | 25. نشعلو الضو | 26. نطفيو الضو | 27. نلبسو المانطو | 28. نحيدو الصباط | 29. نجمعو القلم | 30. نرميو فالزبل | 31. نجيبو الشكارة | 32. نشدو يد فيد | 33. عطيني بوسة | 34. عطيني تعنيقة | 35. نقولو بسلامة | 36. نوريو عينينا | 37. نوريو فمنا | 38. نقيسو ودنينا | 39. نربعو يدينا | 40. نهزو رجل وحدة | 41. ندقو برجلينا | 42. نحكو يدينا | 43. ننفخو | 44. هس، الإصبع على الفم | 45. نشيرو للسرجم | 46. نحطو يدنا على راسنا | 47. نعس | 48. نحبسو | 49. نمشيو بشوية | 50. أجي نجلسو بجوج
+photo 20-C1
+photo 21-C1-consigne
+photo 09-V2-vide-trois-secondes-apres
+photo 11-V3-debut
+photo 12-V3-deux-gorgees
+photo 13-V3-vide
+D.1 : 1😘📷إرسال قبلة | 2📷التحية باليد | 3📷لمس الكتفين
+photo 22-D1
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks.
+photo 23-C3
+C.3, listes : 
+C.3, texte : 📱 ف الشاشة🧍 ف الحقيقةنوريو التصويرة فالأول «كتاب»، من بعد «كرسي»🔊📘📷⚽📷🐱📷🪑📷
+photo 30-X4-debut
+photo 40-L1-deux-secondes
+photo 31-X4-dixieme
+X.4, au dixième : 🌟 انتهى المستوى 1! ننتقل إلى المستوى 11
+photo 32-X1
+photo 33-X3
+photo 41-L1-silence
+photo 50-je-parle-enfant
+photo 51-je-fais-seul-enfant
+photo 42-L1-repond-tard
+L.1, après une réponse tardive : من يقول السلام؟ أخي أو أختي بابا ماما الطبيبة الأستاذة صديق من القسم ▶ إلقاء السلام أخي أو أختي يقول: « السلام طفلي! » 👋 السلام عليكم لا يوجد جواب هذه المرة. نحاول من جديد؟ في الحياة اليومية (شخص يلقي السلام)
+Progrès, F.3 : F.3
+إصدار صوت أثناء تبادل PECS
+0/10 في آخر 10 محاولات (الهدف 5/10) · 20 محاولة · 🌟 المستوى 1
+تلقائي 20
+🔄 خدامين عليه 0 %
+photo 52-progres-F.3
+Progrès, V.1 : V.1
+أكل وجبة كاملة بالملعقة
+6/6 ناجحة (الهدف 8/10) · 1/8 أيام مختلفة · 6 محاولة · 🌟 المستوى 1
+🔄 خدامين عليه 13 %
+photo 52-progres-V.1
+Progrès par objectif, F.3 : الهدف F.3 19/12 20/12 21/12 22/12 23/12 24/12 25/12 26/12 27/12 28/12 29/12 30/12 31/12 01/01 نوع المساعدة S46 S47 S48 S49 S50 S51 S52 S53 بلا مساعدة مساعدة شفهية مساعدة بالإشارة مساعدة جزئية مساعدة جسدية مساعدة التطبيق الانتقال من المساعدة الجسدية للمساعدة الشفهية تقدم، حتى إلا ما كانش النجاح بلا مساعدة. أقل من نصف المحاولات نجحت بمفرده: ابقوا في نفس المستوى وساعدوا أبكر.
+photo 53-courbe-F3
+fiches réflexes sur cette page : 0
+écran ABC : true ; boîte : 1
+photo 43-L1-adulte-silence
+fiches : 🔀 انفعال شديد عند التغيير / الانتقال | 🔊 إزعاج حسي كبير (ضجيج، زحام، ضوء) | 💅 رفض العناية بالجسم (الأظافر، الدوش، الأسنان) | ⏳ قلة الصبر / انفعال أثناء الانتظار | 🛡️ إيذاء النفس أو التعرض للخطر
+photo 60-fiches-reflexes
+photo 44-L1-adulte-repond-tard

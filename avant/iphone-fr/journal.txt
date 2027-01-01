@@ -1,0 +1,58 @@
+photo 01-je-fais-seul
+V.1, moins d'animations : [[15,206.8],[532,206.8],[580,206.8]]
+photo 02-V1-debut
+film 14-V1-calme-film : 63, 90, 73, 61, 57, 65 ms par image
+V.1, toucher 1, largeur de l'assiette : [[46,206.8],[132,206.8],[182,206.8],[230,206.8],[280,206.8],[328,206.8],[376,206.8],[424,206.8],[472,206.8],[521,206.8],[569,206.8]]
+V.1, toucher 2, largeur de l'assiette : [[12,206.8],[61,206.8],[109,206.8],[157,206.8],[206,206.8],[254,206.8],[302,206.8],[350,206.8],[400,206.8],[448,206.8],[498,206.8],[546,206.8],[596,206.8]]
+film 15-V1-calme-noir-et-blanc-film : 52, 55, 51, 50, 80, 48 ms par image
+V.1, toucher 3, largeur de l'assiette : [[12,206.8],[93,206.8],[142,206.8],[190,206.8],[239,206.8],[287,206.8],[335,206.8],[383,206.8],[431,206.8],[480,206.8],[528,206.8],[576,206.8]]
+film 03-V1-film : 59, 83, 54, 67, 59, 99 ms par image
+film 16-V1-calme-doux-nuit-film : 61, 75, 85, 94, 45, 53 ms par image
+photo 04-V1-apres-quatre
+photo 05-V1-apres-cinq
+photo 06-V2-debut
+photo 07-V2-trois
+C.1 : 50 consignes ; 1. Tape des mains | 2. Touche ta tête | 3. Donne-moi le crayon | 4. Assieds-toi | 5. Lève-toi | 6. Viens ici | 7. Ouvre la porte | 8. Range le jouet | 9. Montre ton nez | 10. Fais coucou | 11. Lève les bras | 12. Touche tes pieds | 13. Tape sur la table | 14. Ferme les yeux | 15. Ouvre la bouche | 16. Montre tes mains | 17. Touche ton ventre | 18. Saute | 19. Tourne-toi | 20. Assieds-toi par terre | 21. Donne-moi la balle | 22. Donne-moi le livre | 23. Prends le verre | 24. Ferme la porte | 25. Allume la lumière | 26. Éteins la lumière | 27. Mets ton manteau | 28. Enlève ta chaussure | 29. Range le crayon | 30. Jette dans la poubelle | 31. Va chercher ton sac | 32. Donne la main | 33. Fais un bisou | 34. Fais un câlin | 35. Dis au revoir | 36. Montre tes yeux | 37. Montre ta bouche | 38. Touche tes oreilles | 39. Croise les bras | 40. Lève un pied | 41. Tape des pieds | 42. Frotte tes mains | 43. Souffle | 44. Chut, doigt sur la bouche | 45. Pointe la fenêtre | 46. Mets la main sur la tête | 47. Couche-toi | 48. Arrête-toi | 49. Marche doucement | 50. Viens t’asseoir à côté de moi
+photo 20-C1
+photo 21-C1-consigne
+photo 08-V2-vide
+photo 09-V2-vide-trois-secondes-apres
+photo 11-V3-debut
+photo 12-V3-deux-gorgees
+photo 13-V3-vide
+D.1 : 1📷Toucher sa tête | 2😘📷Envoyer un bisou | 3📷Toucher son ventre
+photo 22-D1
+photo 23-C3
+photo 24-C3-en-vrai
+C.3, listes : Donne-moi la balle et assieds-toi | Prends le crayon et viens ici | Touche ta tête et tape des mains | Ferme la porte et assieds-toi | Range le jouet et lève les bras
+C.3, texte : 📱 Sur l’écran🧍 En vraiDonne-moi la balle et assieds-toiPrends le crayon et viens iciTouche ta tête et tape des mainsFerme la porte et assieds-toiRange le jouet et lève les bras🔊 Dire la consigneDeux éléments, bon ordre ✅👉 GuidéOrdre faux / incomplet 🌱GestuelVerbalPartielPhysiqueAujourd'hui : aucun essai noté Cotation détailléeSeulAvec aideNon réussi↩︎ Annuler la dernière note
+photo 30-X4-debut
+photo 40-L1-deux-secondes
+photo 31-X4-dixieme
+X.4, au dixième : 🌟 Niveau 1 terminé ! Passage au niveau 11
+photo 32-X1
+photo 33-X3
+photo 41-L1-silence
+photo 50-je-parle-enfant
+photo 51-je-fais-seul-enfant
+photo 42-L1-repond-tard
+L.1, après une réponse tardive : Qui dit bonjour ? Sœur / Frère Papa Maman Thérapeute La maîtresse Un camarade ▶ Dire bonjour Sœur / Frère dit : « Bonjour mon enfant ! » 👋 Bonjour / Salam Pas de réponse cette fois. On réessaie ? Dans la vraie vie (quelqu’un dit bonjour)
+Progrès, F.3 : F.3
+Vocaliser pendant l’échange PECS
+0/10 sur les 10 derniers essais (but 5/10) · 20 essai(s) · 🌟 niveau 1
+auto 20
+🔄 En cours 0 %
+photo 52-progres-F.3
+Progrès, V.1 : V.1
+Repas complet à la cuillère
+6/6 réussis (but 8/10) · 1/8 jours différents · 6 essai(s) · 🌟 niveau 1
+🔄 En cours 13 %
+photo 52-progres-V.1
+Progrès par objectif, F.3 : Objectif F.3 19/12 20/12 21/12 22/12 23/12 24/12 25/12 26/12 27/12 28/12 29/12 30/12 31/12 01/01 Type d’aide S46 S47 S48 S49 S50 S51 S52 S53 Seul Aide verbale Aide gestuelle Aide partielle Aide physique Aide de l’appli Passer de l’aide physique à l’aide verbale est un progrès, même sans réussite seul. Moins de la moitié réussies sans aide : rester au même niveau et aider plus tôt.
+photo 53-courbe-F3
+fiches réflexes sur cette page : 0
+écran ABC : true ; boîte : 1
+fiches : 🔀 Crise lors d’un changement / transition | 🔊 Surcharge sensorielle (bruit, foule, lumière) | 💅 Refus des soins (ongles, douche, dents) | ⏳ Impatience / crise d’attente | 🛡️ Auto-agression ou mise en danger
+photo 60-fiches-reflexes
+photo 43-L1-adulte-silence
+photo 44-L1-adulte-repond-tard
