@@ -185,9 +185,9 @@ export function anciennesClesDuVerbe(id) {
   return verbesAvant(id).map(cleDuMot).filter((cle) => !clesDesObjets.has(cle));
 }
 
-// Ces verbes sont, ou peuvent être, le mot d'une autre image (« mange », H.3 ; « danse », H.2), sous la même ancienne clé. Liste vérifiée par l'essai
-// qui ouvre tous les jeux.
-export const VERBES_ET_AUTRE_IMAGE = new Set(['boit', 'coupe', 'court', 'danse', 'dessine', 'donne', 'dort', 'ferme', 'joue', 'lance', 'mange', 'nage']);
+// Ces verbes sont aussi le mot d'une autre image (boit, dort et mange : H.3 ; danse : H.2 ; donne : E.2), sous la même ancienne clé. Liste vérifiée par
+// l'essai qui ouvre tous les jeux.
+export const VERBES_ET_AUTRE_IMAGE = new Set(['boit', 'danse', 'donne', 'dort', 'mange']);
 
 // Clé d'un item : explicite (visualKey / vkey), sinon dérivée du mot, sinon de l'emoji.
 export function keyFor(item) {

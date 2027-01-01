@@ -2,12 +2,12 @@
 
 **Préparées seulement, sur la branche `securite-enfant-vieux-iphone`.** Rien n'est en ligne. Le numéro de version ne change pas (11.21). Une mise en ligne demande un nouveau oui écrit d'Aziz.
 
-Partie de la 11.21 préparée (1cc24cd8). Aucun son neuf. Aucune phrase neuve pour l'enfant. Une phrase neuve pour l'adulte attend la lecture d'Aziz.
+Partie de la 11.21 préparée (1cc24cd8). Aucun son neuf. Aucune phrase neuve pour l'enfant. Quelques phrases neuves pour l'adulte attendent la lecture d'Aziz.
 
 ## Ce qui change pour l'enfant
-- **Onze ordres sortent du jeu « 10 consignes simples » (C.1)** : Ouvre la bouche, Ferme les yeux, Tourne-toi, Couche-toi, Fais un bisou, Fais un câlin, Enlève ta chaussure, Ouvre la porte, Ferme la porte, Chut (doigt sur la bouche), Viens t'asseoir à côté de moi. Il reste 39 consignes.
+- **Onze ordres sortent du jeu « 10 consignes simples » (C.1)** : Ouvre la bouche, Ferme les yeux, Tourne-toi, Couche-toi, Fais un bisou, Fais un câlin, Enlève ta chaussure, Ouvre la porte, Ferme la porte, Chut (doigt sur la bouche), Viens t'asseoir à côté de moi. Il reste 39 consignes. « Ferme la porte » (n° 24) n'était pas dans la liste acceptée : c'est une demande du gardien de l'enfant, et une seule ligne la remet.
 - **Le geste « bisou » sort des jeux de gestes (D.1 et D.4).** Il reste 19 gestes.
-- **« Ferme la porte et assieds-toi » sort de « Consigne à deux éléments » (C.3).** Il reste 4 consignes doubles. Ce point n'était pas dans la liste acceptée : c'est une demande du relecteur, et une seule ligne la remet.
+- **« Ferme la porte et assieds-toi » sort de « Consigne à deux éléments » (C.3).** Il reste 4 consignes doubles. Elle était dans la liste acceptée.
 - **Les anciennes notes restent et comptent.** Dans le fichier exporté, un ordre retiré n'a plus que son numéro (cmd33).
 - **Dans les trois jeux du repas (V.1, V.2, V.3), manger ne fait plus rien gagner** : ni étoile, ni jeton, ni niveau, ni applaudissement. Dans V.1, l'assiette répond à chaque toucher. Dans V.2, l'assiette vide reste vide ; l'enfant la touche pour la remplir.
 - **Dans les trois écrans des toilettes (X.1, X.3, X.4) et avec le bouton 🚽, même règle.** « Ce n'est pas grave » reste après un accident.
@@ -39,17 +39,18 @@ Le moteur 16.4 essayé sur ordinateur ne connaît pas encore cette écriture : c
 
 ## Comment c'est vérifié
 - 170 contrôles sur 170, sur le dernier code.
-- Navigateurs de GitHub : les sept groupes d'essais sont bons, sur le dernier code (passage 53088033536).
-- `tools/test-securite-enfant.mjs` : 49 essais. Sur l'ancien code, 42 sont rouges. Les 7 autres vérifient qu'on n'a rien perdu.
-- Fautes faites exprès par les relecteurs : celles qui passaient au premier tour sont maintenant vues. Au moins huit autres passent encore l'essai de sécurité. Aucune n'est dans le code.
-- La liste générale de 25 fautes de l'équipe : 12 vues, 13 pas vues, comme avant ce travail.
+- Navigateurs de GitHub : 1 380 essais bons, 0 rouge, sept groupes sur sept, sur le dernier code (761b6289, passage 53143519671). Les trois codes d'avant aussi : sept sur sept (passages 53124529963, 53134575119, 53139620184). Un passage de la nuit, sur un texte seul (53092891748), avait un rouge : un essai ancien et fragile, pas touché par ce travail. Sa cause n'est pas trouvée.
+- `tools/test-securite-enfant.mjs` : 72 essais. Les 23 derniers sont du 1er janvier. Chacun a été vu rouge avant la réparation, ou devant une faute faite exprès.
+- Fautes faites exprès par les relecteurs : celles qui passaient au premier tour sont maintenant vues. Au moins neuf autres passent encore l'essai de sécurité. Aucune n'est dans le code.
+- La liste générale de 25 fautes de l'équipe : 12 vues, 13 pas vues, comme avant ce travail. Pas relancée le 1er janvier.
 - Contrôle du design : aucun nombre ne monte.
-- Trois relectures complètes, deux petites, et une relecture des images, par des personnes qui n'avaient pas codé. Les deux premières ont refusé. Les autres acceptent de montrer le travail. Le gardien de l'enfant refuse encore une sortie, tant qu'Aziz n'a pas répondu aux trois points ci-dessous. Ces « personnes » sont Claude, pas des professionnels de santé.
+- Relectures par des personnes qui n'avaient pas codé : six de la nuit, puis sept le 1er janvier : quatre pour le code, trois pour l'enfant. Les refus sont levés. Ces « personnes » sont Claude, pas des professionnels de santé.
 
-## Défauts connus qui restent : 36
-**Trois (n° 1 à 3) attendent une réponse d'Aziz avant toute sortie.** Ils sont écrits dans son exemplaire.
+## Défauts connus qui restent : 48
+**Les n° 1 à 3 sont réparés. Les n° 37 à 51 sont écrits dans l'exemplaire d'Aziz.**
 
-**Les autres peuvent attendre :**
+
+**Les numéros 4 à 36 étaient déjà connus cette nuit :**
 4. « Bonjour » : trois silences de suite font passer du niveau 11 au niveau 1.
 5. « Bonjour » : une réponse après 5 secondes est notée « non réussi ».
 6. « Bonjour » : l'enfant voit une barre de 5 secondes se vider.
@@ -75,7 +76,7 @@ Le moteur 16.4 essayé sur ordinateur ne connaît pas encore cette écriture : c
 26. F.3 : le micro mesure seulement le volume. Une toux ou la télé compte comme un son.
 27. « Nos vraies photos » garde une case « bisou » quand la famille avait déjà une image pour ce geste.
 28. Après la mise à jour, une famille qui avait P.3 ou A.2 grâce à F.3 peut lire « à consolider ».
-29. Un téléphone pas mis à jour continue de donner les ordres retirés et de compter les silences.
+29. Un téléphone pas mis à jour garde l'ancien comportement : ordres retirés et silences comptés.
 30. V.2 : l'assiette vide ne dit pas qu'on peut la toucher. Conseil : un bouton « ➜ Encore » dessous. *Vient de cette réparation.*
 31. V.2 : toucher l'endroit d'un morceau déjà piqué ne fait rien.
 32. V.1 : sans réglage spécial, l'assiette se serre peu. Conseil : foncer aussi le bord. *Mieux qu'avant, où rien ne bougeait.*
@@ -90,7 +91,6 @@ Cette liste n'est pas complète : elle contient ce que les relectures ont trouv�
 - Aucun vrai téléphone, aucun vrai micro, aucune vraie voix qui lit l'écran.
 - Aucun parent, aucun professionnel de santé, aucun enfant.
 - L'effort du modèle qui a codé : pas vérifiable. Le modèle demandé était Opus 5.6.
-- Le tout dernier changement (le fond rond du dessin, dans deux thèmes) : proposé par un relecteur, posé et essayé ensuite, vu sur les photos.
 
 ## Si cela sort un jour
 - Deviennent faux : la carte des écrans et des boutons, et toute image montrant les étoiles du repas, le geste « bisou » ou un ordre retiré. Les images des stores et les publications n'ont pas été relues une par une pour cela.
