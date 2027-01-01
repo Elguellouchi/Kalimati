@@ -33,17 +33,17 @@ for (const [l, reglages] of LANGUES) {
       const [{ detailPsy }, { comportementsTab }, { h, dayKey }, db] = await Promise.all([import('/modules/fiche-detail.js'), import('/modules/cabinet-psy.js'), import('/modules/util.js'), import('/db.js')]);
       const detail = detailPsy({ abcLogs: await db.getAllAbcLogs(), day: dayKey() }); const z = document.querySelector('#view') || document.querySelector('main');
       z.replaceChildren(h('div', { class: 'screen' }, comportementsTab({ record: () => ({ id: 'enfant-invente' }), card: { abc: { detail: { ...detail, compare: { abc: false, carnet: false } } }, brief: null }, garderPro: async () => {} })));
-    }); await page.waitForTimeout(700); const c = page.locator('.esp-comportement').first(); await c.evaluate((el) => el.scrollIntoView({ block: 'start' })); noter(info, `ce que lit le professionnel : ${(await c.innerText()).replace(/\s+/g, ' ')}`); await photo(page, info, '102-professionnel');
+    }); await page.waitForTimeout(700); const c = page.locator('.esp-comportement').first(); await c.evaluate((el) => { const bas = [...el.querySelectorAll('*')].find((x) => x.childElementCount === 0 && /✍️/.test(x.textContent)) || [...el.querySelectorAll('*')].filter((x) => /✍️/.test(x.textContent)).at(-1) || el; bas.scrollIntoView({ block: 'center' }); }); noter(info, `ce que lit le professionnel : ${(await c.innerText()).replace(/\s+/g, ' ')}`); await photo(page, info, '102-professionnel');
   });
   un('carnet, enlever', async (page, info) => { await carnet(page); await poser(page, '🗣️', '💬'); await raisons(page, info, '103-carnet-proposee'); await poser(page, /^A · /); await raisons(page, info, '104-carnet-enlevee'); });
   un('journée, se sécher', async (page, info) => {
     await page.locator('#spaces [data-space="day"], #spaces [data-space="schedule"], #spaces [data-space="routines"]').first().dispatchEvent('click'); await expect(page.locator('.sched-tab').first()).toBeVisible();
     await page.locator('.sched-parent .row button').nth(1).click(); await page.waitForTimeout(900); const [rang, ...mots] = ETAPE[l];
     for (const [n, mot] of mots.entries()) {
-      const champs = page.locator('.ed-step').nth(n).locator('.ed-grid input'); for (const i of [1, 2, 3]) await champs.nth(i).fill(''); await champs.nth(rang).fill(mot); await page.waitForTimeout(400);
+      const champs = page.locator('.ed-step').nth(n).locator('.ed-grid input'); await champs.nth(0).fill(n ? '🫧' : '🧺'); for (const i of [1, 2, 3]) await champs.nth(i).fill(''); await champs.nth(rang).fill(mot); await page.waitForTimeout(400);
       noter(info, `« ${mot} » : ${await page.locator('.ed-step').nth(n).locator('.visual').first().evaluate((x) => `${x.dataset.vkey} ${x.querySelector('.photo-btn')?.textContent || 'sans bouton'}`)}`);
     }
-    await page.locator('.ed-step .visual').first().evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, '105-journee-se-secher');
+    await page.evaluate(() => document.activeElement?.blur()); await page.locator('.ed-step').first().locator('.ed-grid input').nth(0).evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, '105-journee-se-secher'); await page.locator('.ed-step').first().locator('.ed-grid input').nth(rang).evaluate((el) => el.scrollIntoView({ block: 'center' })); await photo(page, info, '105b-journee-plus-bas');
   });
   // 01/01/2027 : les quatre consignes neuves. Ce que l'écran écrit, le son demandé, et aucune voix du téléphone.
   un('consignes neuves', async (page, info) => {
