@@ -1,0 +1,38 @@
+201-proposee : boutons [S · حسي / تلقائي | E · تجنب / هروب | A · رد البال | T · ملموس / الحصول على شيء] ; allumé [A · رد البال] ; phrase « السبب المحتمل (مقترح تلقائيا حسب ما قبل السلوك وما بعده، ويمكن تغييره): »
+photo 201-proposee
+202-raison-touchee : boutons [S · حسي / تلقائي | E · تجنب / هروب | A · رد البال | T · ملموس / الحصول على شيء] ; allumé [] ; phrase « السبب المحتمل (مقترح تلقائيا حسب ما قبل السلوك وما بعده، ويمكن تغييره): »
+photo 202-raison-touchee
+211-C3-avec-internet, cadenas fermé : onglets []
+photo 211-C3-avec-internet-1
+202b-touchee-encore : boutons [S · حسي / تلقائي | E · تجنب / هروب | A · رد البال | T · ملموس / الحصول على شيء] ; allumé [A · رد البال] ; phrase « السبب المحتمل (مقترح تلقائيا حسب ما قبل السلوك وما بعده، ويمكن تغييره): »
+photo 202b-touchee-encore
+« Je ne sais pas » : absent
+203-je-ne-sais-pas : boutons [S · حسي / تلقائي | E · تجنب / هروب | A · رد البال | T · ملموس / الحصول على شيء] ; allumé [A · رد البال] ; phrase « السبب المحتمل (مقترح تلقائيا حسب ما قبل السلوك وما بعده، ويمكن تغييره): »
+photo 203-je-ne-sais-pas
+212-Q1-avec-internet, cadenas fermé : onglets []
+204-douleur : boutons [S · حسي / تلقائي | E · تجنب / هروب | A · رد البال | T · ملموس / الحصول على شيء] ; allumé [] ; phrase « شي حاجة كتضرو ولا هو مريض: كلماتي ما كيقترحش السبب. ختارو نتوما، ولا خليوها خاوية: »
+photo 212-Q1-avec-internet-1
+photo 204-douleur
+205-douleur-je-ne-sais-pas : boutons [S · حسي / تلقائي | E · تجنب / هروب | A · رد البال | T · ملموس / الحصول على شيء] ; allumé [] ; phrase « شي حاجة كتضرو ولا هو مريض: كلماتي ما كيقترحش السبب. ختارو نتوما، ولا خليوها خاوية: »
+photo 205-douleur-je-ne-sais-pas
+boutons coupés ou hors de l’écran : 0 
+211-C3-sans-internet, cadenas fermé : onglets [📱 ف الشاشة | 🧍 ف الحقيقة]
+photo 211-C3-sans-internet-1
+211-C3-sans-internet, « En vrai », 5 consignes : عطيني الكورة ونجلسو | ناخدو القلم ونجيو لهنا | نقيسو راسنا ونصفقو بيدينا | نجمعو اللعبة ونهزو يدينا الفوق | نجمعو القلم ونجلسو
+211-C3-sans-internet, la dernière consigne : son demandé dr/dit-6132c871.mp3 ; voix du téléphone []
+photo 211-C3-sans-internet-2
+221-C3-avec-internet, cadenas ouvert : onglets []
+photo 221-C3-avec-internet-1
+212-Q1-sans-internet, cadenas fermé : onglets [👉 نشير | 🗣️ نسمي]
+photo 212-Q1-sans-internet-1
+photo 212-Q1-sans-internet-2
+222-Q1-avec-internet, cadenas ouvert : onglets []
+photo 222-Q1-avec-internet-1
+221-C3-sans-internet, cadenas ouvert : onglets [📱 ف الشاشة | 🧍 ف الحقيقة]
+photo 221-C3-sans-internet-1
+221-C3-sans-internet, « En vrai », 5 consignes : عطيني الكورة ونجلسو | ناخدو القلم ونجيو لهنا | نقيسو راسنا ونصفقو بيدينا | نجمعو اللعبة ونهزو يدينا الفوق | نجمعو القلم ونجلسو
+221-C3-sans-internet, la dernière consigne : son demandé dr/dit-6132c871.mp3 ; voix du téléphone []
+photo 221-C3-sans-internet-2
+222-Q1-sans-internet, cadenas ouvert : onglets [👉 نشير | 🗣️ نسمي]
+photo 222-Q1-sans-internet-1
+photo 222-Q1-sans-internet-2

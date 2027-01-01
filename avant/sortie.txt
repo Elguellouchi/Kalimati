@@ -1,0 +1,23 @@
+
+Running 18 tests using 2 workers
+
+  ✓   2 [iphone] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › carnet fr (17.7s)
+  ✓   1 [iphone] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › jeux, cadenas fermé fr (21.5s)
+  ✓   4 [iphone] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › carnet dr (16.5s)
+  ✓   3 [iphone] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › jeux, cadenas ouvert fr (23.5s)
+  ✓   5 [iphone] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › jeux, cadenas fermé dr (20.1s)
+  ✓   6 [iphone] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › jeux, cadenas ouvert dr (23.9s)
+  ✓   7 [iphone] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › carnet dl (16.2s)
+  ✓   8 [iphone] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › jeux, cadenas fermé dl (20.1s)
+  ✓   9 [iphone] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › jeux, cadenas ouvert dl (23.7s)
+  ✓  10 [android] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › carnet fr (15.2s)
+  ✓  11 [android] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › jeux, cadenas fermé fr (18.9s)
+  ✓  12 [android] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › jeux, cadenas ouvert fr (22.2s)
+  ✓  13 [android] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › carnet dr (15.3s)
+  ✓  14 [android] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › jeux, cadenas fermé dr (18.9s)
+  ✓  15 [android] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › jeux, cadenas ouvert dr (22.5s)
+  ✓  16 [android] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › carnet dl (15.2s)
+  ✓  17 [android] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › jeux, cadenas fermé dl (19.0s)
+  ✓  18 [android] › tools/controle-securite/deux-reparations.spec.mjs:19:36 › jeux, cadenas ouvert dl (22.5s)
+
+  18 passed (3.0m)

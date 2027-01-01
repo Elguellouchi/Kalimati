@@ -1,0 +1,38 @@
+201-proposee : boutons [S · 7issi / til9a2i | E · tajannob / horoub | A · redd l-⁠bal | T · malmous / l-⁠7ossoul 3la chay2] ; allumé [A · redd l-⁠bal] ; phrase « S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) : »
+photo 201-proposee
+202-raison-touchee : boutons [S · 7issi / til9a2i | E · tajannob / horoub | A · redd l-⁠bal | T · malmous / l-⁠7ossoul 3la chay2] ; allumé [] ; phrase « S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) : »
+photo 202-raison-touchee
+202b-touchee-encore : boutons [S · 7issi / til9a2i | E · tajannob / horoub | A · redd l-⁠bal | T · malmous / l-⁠7ossoul 3la chay2] ; allumé [A · redd l-⁠bal] ; phrase « S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) : »
+photo 202b-touchee-encore
+« Je ne sais pas » : absent
+203-je-ne-sais-pas : boutons [S · 7issi / til9a2i | E · tajannob / horoub | A · redd l-⁠bal | T · malmous / l-⁠7ossoul 3la chay2] ; allumé [A · redd l-⁠bal] ; phrase « S-⁠sabab l-⁠mo7tamal (mo9tara7 til9a2iyan 7assab ma 9bel s-⁠solouk w ma ba3dah, w yemken taghyiroh) : »
+photo 203-je-ne-sais-pas
+204-douleur : boutons [S · 7issi / til9a2i | E · tajannob / horoub | A · redd l-⁠bal | T · malmous / l-⁠7ossoul 3la chay2] ; allumé [] ; phrase « Chi 7aja katderrou wla houwa mrid : Kalimati ma kay9tare7ch s-⁠sabab. Khtarou ntouma, wla khelliwha khawya : »
+photo 204-douleur
+205-douleur-je-ne-sais-pas : boutons [S · 7issi / til9a2i | E · tajannob / horoub | A · redd l-⁠bal | T · malmous / l-⁠7ossoul 3la chay2] ; allumé [] ; phrase « Chi 7aja katderrou wla houwa mrid : Kalimati ma kay9tare7ch s-⁠sabab. Khtarou ntouma, wla khelliwha khawya : »
+photo 205-douleur-je-ne-sais-pas
+boutons coupés ou hors de l’écran : 0 
+211-C3-avec-internet, cadenas fermé : onglets []
+photo 211-C3-avec-internet-1
+212-Q1-avec-internet, cadenas fermé : onglets []
+photo 212-Q1-avec-internet-1
+221-C3-avec-internet, cadenas ouvert : onglets []
+photo 221-C3-avec-internet-1
+211-C3-sans-internet, cadenas fermé : onglets [📱 F ch-⁠chacha | 🧍 F l7a9i9a]
+photo 211-C3-sans-internet-1
+211-C3-sans-internet, « En vrai », 5 consignes : 3tini l-koura w njelsou | Nakhdou l-9lem w njiw l hna | N9issou rasna w nseff9ou b yeddina | Njem3o l-le3ba w nhezzou yeddina l-fou9 | Njem3o l-9lem w njelsou
+211-C3-sans-internet, la dernière consigne : son demandé dr/dit-6132c871.mp3 ; voix du téléphone []
+photo 211-C3-sans-internet-2
+222-Q1-avec-internet, cadenas ouvert : onglets []
+photo 222-Q1-avec-internet-1
+221-C3-sans-internet, cadenas ouvert : onglets [📱 F ch-⁠chacha | 🧍 F l7a9i9a]
+photo 221-C3-sans-internet-1
+221-C3-sans-internet, « En vrai », 5 consignes : 3tini l-koura w njelsou | Nakhdou l-9lem w njiw l hna | N9issou rasna w nseff9ou b yeddina | Njem3o l-le3ba w nhezzou yeddina l-fou9 | Njem3o l-9lem w njelsou
+212-Q1-sans-internet, cadenas fermé : onglets [👉 Nochir | 🗣️ Nsemmi]
+photo 212-Q1-sans-internet-1
+221-C3-sans-internet, la dernière consigne : son demandé dr/dit-6132c871.mp3 ; voix du téléphone []
+photo 212-Q1-sans-internet-2
+photo 221-C3-sans-internet-2
+222-Q1-sans-internet, cadenas ouvert : onglets [👉 Nochir | 🗣️ Nsemmi]
+photo 222-Q1-sans-internet-1
+photo 222-Q1-sans-internet-2
