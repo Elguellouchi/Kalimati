@@ -493,7 +493,7 @@ export function createNavigator(app) {
         niveau && !isStudyMode() ? starBar(app.state.lang) : null, levelLine || bar, adultClinicBar(), adulte ? indice : null,
       ].filter(Boolean);
       ecran.className = `screen${adulte ? '' : ' kid-screen screen-exercise'}`;
-      holder.before(...haut);
+      ecran.prepend(...haut);
     };
     dessinerHaut();
     surCadenas.push(dessinerHaut);

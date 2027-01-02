@@ -2,7 +2,8 @@
 // test-note-de-l-adulte.mjs — 01/01/2027 (n° 61) : l'adulte note aussi ce que l'enfant dit ou fait hors de l'écran (« Nomme », « En vrai », « Dans la vraie
 // vie », « Je dis le mot »). Trois « pas encore » notés là faisaient retomber le jeu de l'écran du niveau 11 au niveau 1, et reculer l'objectif des lettres.
 //   A : « Nomme » (Q.1) et « En vrai » (C.3) ne touchent plus le jeu, dans aucun sens ;  B : l'objectif des lettres ;
-//   C : soins, toilettes, « Bonjour », comptines, associations : la réussite fait avancer comme avant, le reste ne fait plus retomber ;
+//   A aussi, depuis le 02/01/2027 (partie 2) : « En vrai » des toilettes (X.2), sans étoile ni ami en plus : les toilettes ne se gagnent pas ;
+//   C : soins, « Bonjour », comptines, associations : la réussite fait avancer comme avant, le reste ne fait plus retomber (les toilettes non plus) ;
 //   D : tous les jeux ouverts un par un : un jeu nouveau qui mélange les deux sortes de notes se voit.
 //       (Deux ateliers, « Aimants syllabes » et « Miroir », écrivent aussi dans Q.3 et D.1 : ils ne s'ouvrent pas ici, voir essais-comptes.js.)
 // Les vrais écrans sont ouverts et touchés dans la fausse page. Node seul. Enfant inventé, aucune donnée de famille.
@@ -52,17 +53,19 @@ const sansPlaces = (garde) => garde && { ...garde, recentPositions: undefined };
 // L'adulte note : la note est écrite, et le panneau est prêt pour la suivante (il ne répond pas tant qu'il écrit).
 const combien = () => tables.get('trials').size;
 const noter = async (sorte, panneau = corps()) => {
-  const avant = combien(); const p = panneau.querySelector('.rating-adult'); await toucher(p.querySelector(`.rate-${sorte}`)); if (sorte === 'prompt') await toucher(p.querySelector('.prompt-row button'));
+  const avant = combien(); const p = panneau.querySelector('.rating.rating-adult'); /* le panneau ; depuis la partie 2, une phrase d'adulte peut être sous le cadenas avant lui */ await toucher(p.querySelector(`.rate-${sorte}`)); if (sorte === 'prompt') await toucher(p.querySelector('.prompt-row button'));
   await voir(() => combien() === avant + 1, `la note « ${sorte} » est écrite`); await attendre(3);
 };
 
+// Le chemin jusqu'au panneau de l'adulte, sur le vrai écran.
+const finir = async () => { for (let i = 0; i < 14 && !corps().querySelector('.rating.rating-adult'); i += 1) await toucher(corps().querySelectorAll('button.wide').find((b) => /fait/.test(b.textContent))); };
 const parties = (process.env.PARTIE || 'A,B,C,D').split(','); let bons = 0; const rates = [];
 async function essai(partie, nom, fn) {
   if (!parties.includes(partie)) return;
   await vider();
   try { await fn(); bons += 1; console.log(`✅ ${partie} ${nom}`); } catch (e) { rates.push(nom); console.log(`❌ ${partie} ${nom}\n   ${String(e?.stack || e).split('\n').slice(0, 7).join('\n   ')}`); }
 }
-const DEUX = [['Q.1', /Nomme/, 'expressif'], ['C.3', /En vrai/, 'reel']];
+const DEUX = [['Q.1', /Nomme/, 'expressif'], ['C.3', /En vrai/, 'reel']]; const TROIS = [...DEUX, ['X.2', /En vrai/, 'reel']]; // X.2 : même règle pour le jeu, et rien à gagner en plus
 const familles = async (fn) => { for (const [id, onglet, mode] of DEUX) for (const enLigne of [false, true]) { await vider(); await fn(id, { onglet, enLigne }, mode, `${id} ${enLigne ? 'avec' : 'sans'} internet`); } };
 
 // ==================== A. « Nomme » et « En vrai » ====================
@@ -102,7 +105,7 @@ await essai('A', 'annuler une note, ou corriger son aide, ne touche ni le niveau
 }));
 
 await essai('A', 'corriger une note de l’écran refait la mémoire de son image avec l’écran seul : les « pas encore » de l’adulte sur la même lettre n’y entrent pas', async () => {
-  for (const [id, , mode] of DEUX) {
+  for (const [id, , mode] of TROIS) {
     const memoires = []; for (const avecAdulte of [false, true]) {
       await vider(); await ecran(id, 10); if (avecAdulte) for (let i = 0; i < 4; i += 1) await aba.recordTrial(id, 'minus', { item: 'e0', meta: { mode, target: 'e0' } });
       await aba.corrigerEssai((await essais(id)).find((t) => t.item === 'e0'), 'prompt'); await attendre(5); const { e0 } = images.getTrialState(id).targets; memoires.push(JSON.parse(JSON.stringify(e0)));
@@ -112,7 +115,7 @@ await essai('A', 'corriger une note de l’écran refait la mémoire de son imag
 });
 
 await essai('A', 'l’application rouverte : d’anciens « pas encore » d’avant la réparation ne retiennent plus l’enfant, et n’entrent pas dans la mémoire des images d’un autre téléphone', async () => {
-  for (const [id, , mode] of DEUX) {
+  for (const [id, , mode] of TROIS) {
     await vider(); for (let i = 0; i < 60; i += 1) await db.addTrial(note(id, 'minus', `ancien${i % 8}`, { mode, engine: 'R1', target: `ancien${i % 8}` }, -2 * JOUR));
     await db.addTrial(note(id, 'plus', 'vue', { ...ECRAN[id], engine: 'R1', target: 'vue' }, -2 * JOUR)); await oublier(); await images.loadTrialState(id);
     assert.deepEqual(images.getTrialState(id).targetOrder.filter((x) => x !== 'vieux'), ['vue'], `${id} : seules les images de l’écran sont apprises`);
@@ -121,10 +124,19 @@ await essai('A', 'l’application rouverte : d’anciens « pas encore » d’av
 });
 
 await essai('A', 'l’application rouverte entre des notes : l’enfant monte avec ses dix dernières réponses à l’écran ; les notes de l’adulte prises entre-temps n’y sont pas', async () => {
-  for (const [id, , mode] of DEUX) {
+  for (const [id, , mode] of TROIS) {
     await vider(); await ecran(id, 5); for (let i = 0; i < 12; i += 1) await aba.recordTrial(id, 'minus', { item: 'x', meta: { mode } }); await oublier(); await ecran(id, 5); assert.equal(niveau(id), 11, id);
     await vider(); for (let i = 0; i < 12; i += 1) await aba.recordTrial(id, 'plus', { item: `x${i % 9}`, meta: { mode } }); await ecran(id, 2); await aba.corrigerEssai((await essais(id)).at(-1), 'prompt'); await attendre(5);
     assert.equal(niveau(id), 1, `${id} : refaire le calcul du jour ne compte pas non plus les notes de l’adulte`);
+  }
+});
+await essai('A', 'les toilettes « En vrai » (X.2), sur le vrai écran : monté au niveau 11 à l’écran, puis « pas encore », « avec aide », et quatorze réussites : ni niveau, ni barre, ni mémoire des images, ni étoile, ni ami, ni fête ; les notes sont écrites, annulées et corrigées comme ailleurs', async () => {
+  for (const enLigne of [false, true]) {
+    await vider(); await ecran('X.2', 10); assert.equal(niveau('X.2'), 11); await ouvrir('X.2', { enLigne, onglet: /En vrai/ }); await finir(); const avant = await photo('X.2'); const etoiles = JSON.stringify(recompenses.rewardState());
+    for (const sorte of ['minus', 'minus', 'minus', 'prompt', 'prompt', 'prompt', ...Array(14).fill('plus')]) await noter(sorte); await attendre(3);
+    assert.deepEqual(await photo('X.2'), avant, 'le jeu ne bouge pas'); assert.equal(JSON.stringify(recompenses.rewardState()), etoiles, 'aucune étoile'); assert.ok(!vue.querySelector('.friend-reward-slot')?.firstChild, 'aucun ami'); assert.equal(document.body.querySelectorAll('.level-toast').length, 0);
+    const notes = (await essais('X.2')).slice(10); assert.equal(notes.length, 20); assert.ok(notes.every((t) => t.meta.mode === 'reel'));
+    await toucher(corps().querySelectorAll('.rating-adult button').find((b) => /Annuler/.test(b.textContent))); await attendre(5); assert.equal((await essais('X.2')).length, 29); await aba.corrigerEssai((await essais('X.2')).at(-1), 'minus'); await attendre(5); assert.deepEqual(await photo('X.2'), avant, 'annulée, corrigée');
   }
 });
 await essai('A', 'les jours suivants, « Nomme » propose d’autres lettres, pas toujours les mêmes dans le même ordre', async () => {
@@ -137,10 +149,10 @@ await essai('A', 'les jours suivants, « Nomme » propose d’autres lettres, pa
   }
 });
 await essai('A', 'le jour de la mise à jour : le matin, l’ancienne version a fait monter avec des notes de l’adulte ; corriger une note de l’écran l’après-midi ne fait pas tomber', async () => {
-  for (const [id, , mode] of DEUX) {
+  for (const [id, , mode] of TROIS) {
     await vider(); const debut = JSON.parse(JSON.stringify(niveaux.levelOf(id))); delete debut.debutJour; const at = Date.now();
     for (let i = 0; i < 15; i += 1) await db.addTrial(note(id, 'plus', `x${i % 9}`, { mode, engine: 'R1' })); await attendre(3); await ecran(id, 2);
-    await db.setSetting('levels', { [id]: { ...debut, currentLevel: 50, maxLevelReached: 50, debutJour: { day: jourDe(at), at, state: debut } } }); await oublier(); assert.equal(niveau(id), 50);
+    await db.setSetting('levels', { [id]: { ...debut, currentLevel: 50, maxLevelReached: 50, debutJour: { day: jourDe(at), at, state: debut, ...(id === 'X.2' ? { regle: 61 } : {}) } } }); /* X.2 : même un niveau posé avec la règle d'hier (61) */ await oublier(); assert.equal(niveau(id), 50);
     await aba.corrigerEssai((await essais(id)).find((t) => t.item === 'e1'), 'prompt'); await attendre(5); assert.equal(niveau(id), 50, `${id} : ce jour-là, le niveau reste`);
   }
 });
@@ -149,7 +161,7 @@ await essai('A', 'Q.1 avec internet, « par quelle lettre commence… » : c’e
   await jouer(10, false); assert.equal(niveau('Q.1'), 11); await jouer(3, true); assert.equal(niveau('Q.1'), 1);
 });
 await essai('A', 'une ancienne note de l’adulte, entrée dans la mémoire des images avant la réparation, puis annulée : l’image oubliée à cause d’elle revient', async () => {
-  for (const [id, , mode] of DEUX) {
+  for (const [id, , mode] of TROIS) {
     await vider(); await ecran(id, 10); const sans = images.getTrialState(id).targets.e1; const ancienne = { ...note(id, 'minus', 'e1', { mode, engine: 'R1', target: 'e1' }) }; await db.addTrial(ancienne);
     const garde = JSON.parse(JSON.stringify(images.getTrialState(id))); garde.targets.e1 = { ...garde.targets.e1, aloneStreak: 0, errorStreak: 1 }; await db.setSetting(`trialState:${id}`, garde); await oublier(); await images.loadTrialState(id); assert.equal(images.getTrialState(id).targets.e1.aloneStreak, 0);
     await aba.corrigerEssai(ancienne, 'prompt'); await attendre(5); assert.deepEqual({ ...images.getTrialState(id).targets.e1 }, { ...sans }, id);
@@ -214,8 +226,6 @@ await essai('B', 'dans « En vrai » (C.3), rien ne change pour l’objectif : m
 });
 
 // ==================== C. Les autres jeux qui ont les deux sortes de notes ====================
-// Le chemin jusqu'au panneau de l'adulte, sur le vrai écran.
-const finir = async () => { for (let i = 0; i < 14 && !corps().querySelector('.rating-adult'); i += 1) await toucher(corps().querySelectorAll('button.wide').find((b) => /fait/.test(b.textContent))); };
 const AILLEURS = [
   ['X.2', 'les toilettes', () => ouvrir('X.2', { onglet: /En vrai/ }).then(finir)], ['W.1', 'les mains', () => ouvrir('W.1', { onglet: /En vrai/ }).then(finir)], ['W.2', 'le visage', () => ouvrir('W.2', { onglet: /En vrai/ }).then(finir)],
   ['W.3', 'les dents', () => ouvrir('W.3', { onglet: /En vrai/ }).then(finir)], ['W.3', 'le minuteur des dents', () => ouvrir('W.3', { onglet: /Minuteur/ })], ['L.1', '« Dans la vraie vie »', () => ouvrir('L.1')],

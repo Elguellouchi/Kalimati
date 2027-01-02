@@ -53,7 +53,7 @@ const noter = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'mod
 // les portes de niveau/palier ni la descente. Ils restent enregistrés dans la base.
 // 11.07 (réponse 50) : la même règle que les objectifs et les courbes (essais-comptes.js).
 // 31/12/2026 : les jeux du repas, les toilettes et F.3 n'ont pas de niveau (faitMonter). Le niveau déjà atteint reste rangé, il ne bouge plus.
-// 01/01/2027 (n° 61) : ni « Ma journée », ni les notes de « Nomme » et « En vrai » (estDuJeu, choice-trial.js).
+// 01/01/2027 (n° 61) : ni « Ma journée », ni les notes de « Nomme » et « En vrai » (estDuJeu, choice-trial.js). 02/01/2027 : ni un vrai passage aux toilettes (X.2).
 const countsForLevel = (trial) => compteAuBut(trial) && faitMonter(trial?.goalId) && estDuJeu(trial);
 const gatesEnabledFor = (goalId) => {
   try { return trialSwitchesFor(goalId).gates !== false; } catch (e) {
@@ -61,7 +61,7 @@ const gatesEnabledFor = (goalId) => {
     return true;
   }
 };
-const REGLE = 61; // debutJour.regle
+const REGLE = 62; // debutJour.regle ; 61 : « Nomme » et « En vrai » (C.3) à part ; 62 (partie 2) : « En vrai » des toilettes (X.2) aussi
 // Suggestion adulte « À essayer en vrai… » après un passage d'étape réussi (jamais en mode enfant).
 const realWorldByGoal = new Map();
 
