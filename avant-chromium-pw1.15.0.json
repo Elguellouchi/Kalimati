@@ -1,0 +1,13 @@
+{
+ "nom": "avant-chromium-pw1.15.0",
+ "moteur": "chromium",
+ "dits": [
+  "C’est bien une sauvegarde, mais elle est coupée ou abîmée. Essayez une autre sauvegarde. Rien n’a changé sur ce téléphone. Rien n’a été changé sur ce téléphone."
+ ],
+ "erreurs": [],
+ "version": "96.0.4641.0",
+ "taille": 566236083,
+ "enUnSeulTexte": "0 lettres",
+ "secondes": 2.8,
+ "identiques": "0 sur 27"
+}
