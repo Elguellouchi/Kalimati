@@ -292,10 +292,10 @@ async function rejouer(goalId) {
   return { avant: avant.currentLevel, apres: state.currentLevel };
 }
 
-async function essaiChange(trial, { removed = false } = {}) {
+async function essaiChange(trial, { removed = false, previous = null } = {}) {
   if (!trial || !trial.goalId) return;
   const { goalId } = trial;
-  await rebuildTarget(goalId, trial, { removed });
+  await rebuildTarget(goalId, trial, { removed, previous });
   if (!countsForLevel(trial)) { notify(goalId, 'suggestion'); return; } // L S-08 : hors étoiles, portes et descente.
   try {
     const res = await rejouer(goalId);
@@ -307,7 +307,7 @@ async function essaiChange(trial, { removed = false } = {}) {
   }
 }
 // Préciser seulement le type d'aide ne change ni le résultat, ni le niveau.
-onTrialCorrection(({ trial, previous }) => { if (!previous || !trial || previous.result !== trial.result) essaiChange(trial); });
+onTrialCorrection(({ trial, previous }) => { if (!previous || !trial || previous.result !== trial.result) essaiChange(trial, { previous }); });
 onTrialRemoved((trial) => essaiChange(trial, { removed: true }));
 
 // ---------- Hasard déterministe : (objectif, niveau, essai) donne toujours la même combinaison ----------
