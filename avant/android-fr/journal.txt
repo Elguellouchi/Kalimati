@@ -1,0 +1,50 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 04-fabrique ; dépasse de 0 point(s)
+téléchargé : bouton à toucher sous les yeux = true ; panneau « Kalimati a donné ce fichier au téléphone : kalimati-sauvegarde-2027-01-02.json Vérifiez qu’il est bien là : cherchez-le dans « Téléchargements » ou « Fichiers ». Les photos et les voix ne sont pas dedans. Je l’ai trouvé Je ne le trouve pas, recommencer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 05-telecharge ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = true ; panneau « ✅ Sauvegarde faite. Gardez aussi une copie ailleurs que sur ce téléphone. Les photos et les voix ne sont pas dedans. » ; date « ✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798852790655,"medias":false,"mediasAt":1798679977521}
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+application Android, fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 21-appli-fabrique ; dépasse de 0 point(s)
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 41-sans-photo ; dépasse de 0 point(s)
+revenue : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+application Android, donné : bouton à toucher sous les yeux = absent ; panneau « ✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail). Les photos et les voix ne sont pas dedans. » ; date « ✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours. »
+photo 22-appli-donne ; dépasse de 0 point(s)
+photo 42-detail-ouvert ; dépasse de 0 point(s)
+photo 71-sans-les-photos ; dépasse de 0 point(s)
+deux jours après : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 9 jours. »
+photo 61-deux-jours-apres ; dépasse de 0 point(s)
+sans les photos, fini : bouton à toucher sous les yeux = true ; panneau « ✅ Sauvegarde faite. Gardez aussi une copie ailleurs que sur ce téléphone. Les photos et les voix ne sont pas dedans. » ; date « ✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours. »
+photo 72-sans-les-photos-fini ; dépasse de 0 point(s)
+jamais gardée : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 63-jamais-gardee ; dépasse de 0 point(s)
+chiffrée, téléchargée : « Je l’ai trouvé » sous les yeux = false
+photo 81-chiffree-telechargee ; dépasse de 0 point(s)
+deux jours après, fini : bouton à toucher sous les yeux = false ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 9 jours. »
+photo 62-deux-jours-apres-fini ; dépasse de 0 point(s)
+écritures pendant l’étape : []
+photo s1-stockage ; dépasse de 0 point(s)
+stockage, premier toucher : 3 vidéo(s) dans le téléphone ; 🎬 Appuyer encore pour confirmer 3 vidéos seront retirées pour toujours. Sauvegardez-les d’abord. Les images et les voix restent. [435 à 604 sur 640, bas caché] | 💾 Sauvegarder avant de nettoyer Avec les photos, les voix et les vidéos des cartes [616 à 741 sur 640, bas caché] | 🗑️ Vider les anciens essais 3 essais de plus de six mois · rien d’autre n’est touché [753 à 855 sur 640, bas caché] | Rien ne se supprime sans un second appui de confirmation. [865 à 903 sur 640, bas caché]
+photo s2-premier-toucher ; dépasse de 0 point(s)
+stockage, second toucher : 0 vidéo(s) dans le téléphone ; 🎬 Retirer les vidéos des cartes Aucune vidéo sur les cartes [397 à 501 sur 640, bas visible] | 💾 Sauvegarder avant de nettoyer Avec les photos, les voix et les vidéos des cartes [513 à 638 sur 640, bas caché] | 🗑️ Vider les anciens essais 3 essais de plus de six mois · rien d’autre n’est touché [650 à 752 sur 640, bas caché] | 3 vidéos retirées. Les images et les voix sont restées. [762 à 800 sur 640, bas caché]
+chiffrée quittée : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo s3-apres ; dépasse de 0 point(s)
+photo 82-chiffree-dans-les-reglages ; dépasse de 0 point(s)
+stockage, les vidéos restantes : 0 vidéo(s) dans le téléphone ; 🎬 Retirer les vidéos des cartes Aucune vidéo sur les cartes [397 à 501 sur 640, bas visible] | 💾 Sauvegarder avant de nettoyer Avec les photos, les voix et les vidéos des cartes [513 à 638 sur 640, bas caché] | 🗑️ Vider les anciens essais 3 essais de plus de six mois · rien d’autre n’est touché [650 à 752 sur 640, bas caché] | 3 vidéos retirées. Les images et les voix sont restées. [762 à 800 sur 640, bas caché]
+photo s4-restantes ; dépasse de 0 point(s)
+stockage, les essais : 0 vidéo(s) dans le téléphone ; 🎬 Retirer les vidéos des cartes Aucune vidéo sur les cartes [153 à 257 sur 640, bas visible] | 💾 Sauvegarder avant de nettoyer Avec les photos, les voix et les vidéos des cartes [269 à 394 sur 640, bas visible] | 🗑️ Appuyer encore pour confirmer 3 essais seront supprimés pour toujours. Ils manqueront dans les courbes. Sauvegardez d’abord. [406 à 574 sur 640, bas caché] | 3 vidéos retirées. Les images et les voix sont restées. [584 à 622 sur 640, bas caché]
+photo s5-essais ; dépasse de 0 point(s)
+retouché sans ajout, six secondes après : « Je l’ai trouvé » toujours là = absent
+question par-dessus, première réponse : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+question par-dessus, seconde réponse : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 91-question-par-dessus ; dépasse de 0 point(s)
+ancienne, après un ajout : bouton à toucher sous les yeux = absent ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 92-ancienne-apres-un-ajout ; dépasse de 0 point(s)
+photo 93-ancienne-finie ; dépasse de 0 point(s)
