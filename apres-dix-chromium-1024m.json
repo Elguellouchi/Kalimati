@@ -1,0 +1,11 @@
+{
+ "nom": "apres-dix-chromium-1024m",
+ "moteur": "chromium",
+ "dits": [],
+ "erreurs": [
+  "LA PAGE EST TOMBÉE"
+ ],
+ "version": "159.0.8154.6",
+ "taille": 209717166,
+ "debut": 1798861101011
+}

@@ -1,0 +1,12 @@
+47752f912df1: Pull complete
+80e9d9e1b5bb: Pull complete
+Digest: sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.65.1-noble
+{"nom":"avant-dix-chromium-1024m","moteur":"chromium","dits":[],"erreurs":["LA PAGE EST TOMBÉE"],"version":"159.0.8154.6","taille":209717166,"debut":1798861095389}
+fin 4173:avant:dix : 0
+{"nom":"apres-dix-chromium-1024m","moteur":"chromium","dits":[],"erreurs":["LA PAGE EST TOMBÉE"],"version":"159.0.8154.6","taille":209717166,"debut":1798861101011}
+fin 4174:apres:dix : 0
+{"nom":"avant-vingt-sept-chromium-1024m","moteur":"chromium","dits":[],"erreurs":["LA PAGE EST TOMBÉE"],"version":"159.0.8154.6","taille":566236083,"debut":1798861107473}
+fin 4173:avant:vingt-sept : 0
+{"nom":"apres-vingt-sept-chromium-1024m","moteur":"chromium","dits":[],"erreurs":["LA PAGE EST TOMBÉE"],"version":"159.0.8154.6","taille":566236083,"debut":1798861113037}
+fin 4174:apres:vingt-sept : 0
