@@ -81,7 +81,7 @@ for (const [l, reglages] of LANGUES) {
     const db = await import('/db.js'); const cartes = (await db.getAllCards()).sort((a, b) => (a.id < b.id ? -1 : 1)); const mettre = async (i) => db.putCard({ ...cartes[i], video: new Blob([`film inventé ${i}`.repeat(4000)], { type: 'video/mp4' }) });
     if (!n) { for (const i of liste) await mettre(i); return; }
     for (const i of liste.slice(0, 2)) await mettre(i); const E = await import('/modules/etat-sauvegarde.js'); const at = Date.now() - 86400000;
-    await E.noterSauvegarde({ medias: true, dedans: E.contenuDuFichier ? await E.contenuDuFichier({ cards: await db.getAllCards(), trials: await db.getAllTrials(), includeMedia: true }) : null }, at); await mettre(liste[2]);
+    await E.noterSauvegarde({ medias: true, dedans: E.contenuDuFichier ? await E.contenuDuFichier({ cards: await db.getAllCards(), trials: await db.getAllTrials(), includeMedia: true }, 200000) : null }, at); await mettre(liste[2]);
     await db.putTrials([1, 2, 3].map((x) => ({ id: `vieux-${x}`, goalId: 'C.1', ts: Date.now() - (230 + x) * 86400000, day: '2026-05-10', week: '2026-W19', result: 'plus', meta: {} })));
   }, { liste: rangs, noter: noter3 });
   const stockage = async (page) => { await page.locator('#spaces [data-space="progress"]').click(); await page.locator('#storage-warning .storage-open').click(); await expect(page.locator('.storage-row')).toHaveCount(3); await page.waitForTimeout(700); };
