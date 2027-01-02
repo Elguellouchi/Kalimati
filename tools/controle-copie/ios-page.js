@@ -10,11 +10,11 @@
   const r = { n, gestes: {}, plusLongTexte: 0 };
   try {
     const B = await import(new URL('backup.js', location.href).href); const P = await import(new URL('modules/native-bridge.js', location.href).href);
-    C.nativePromise = (q, m, o) => { r.gestes[`${q}.${m}`] = (r.gestes[`${q}.${m}`] || 0) + 1; r.plusLongTexte = Math.max(r.plusLongTexte, o?.data?.length || 0); return q === 'Share' ? Promise.resolve({ activityType: 'essai' }) : vrai(q, m, o); };
+    C.nativePromise = (q, m, o) => { r.gestes[`${q}.${m}`] = (r.gestes[`${q}.${m}`] || 0) + 1; r.plusLongTexte = Math.max(r.plusLongTexte, o?.data?.length || 0); if (q === 'Share') { [r.donne] = o.files; return Promise.resolve({ activityType: 'essai' }); } return vrai(q, m, o); };
     const cards = Array.from({ length: n }, (_, i) => ({ id: `c-film-${i}`, cat: 'jouer', fr: `Mot ${i} é`, dr: '😀', video: new Blob([film(i)], { type: 'video/mp4' }), photo: null, audios: {} }));
     const debut = Date.now(); const f = await B.buildBackupFile({ cards, includeMedia: true }); r.taille = f.size; r.nom = f.name; r.rendu = await P.nativeSaveFile(f); r.secondes = Math.round((Date.now() - debut) / 1000); await dire(`${n}-ecrit`, r);
     if (r.rendu === 'shared') {
-      const { uri } = await vrai('Filesystem', 'getUri', { path: f.name, directory: 'CACHE' }); const b = await (await fetch(C.convertFileSrc(uri))).blob(); r.surLeTelephone = b.size; const lu = await B.readBackup(new File([b], f.name)); let bons = 0;
+      r.encore = await P.nativeSaveFile(f); const b = await (await fetch(C.convertFileSrc(r.donne))).blob(); r.donne = r.donne.split('/').slice(-3).join('/'); r.surLeTelephone = b.size; const lu = await B.readBackup(new File([b], f.name)); let bons = 0;
       for (const [i, c] of lu.cards.entries()) { const a = new Uint32Array(await c.video.arrayBuffer()); const v = film(i); if (a.length === v.length && a.every((x, k) => x === v[k])) bons += 1; }
       r.relues = `${bons} sur ${n}`;
     }

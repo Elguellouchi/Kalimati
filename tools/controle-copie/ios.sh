@@ -12,7 +12,7 @@ for code in avant apres; do
   while [ $((SECONDS-debut)) -lt 480 ]; do
     for f in "$DATA"/Documents/essai-*.json; do [ -e "$f" ] || continue; q=$(basename "$f" .json); q=${q#essai-}; case " $vus " in *" $q "*) continue;; esac
       vus="$vus $q"; cp "$f" "$SORTIE/$code-$q.json"; echo "$code $q à $((SECONDS-debut)) s : $(cat "$f")"
-      case "$q" in *-fin) for s in "$DATA"/Library/Caches/kalimati-*.json; do [ -e "$s" ] && { echo "$code fichier gardé : $(stat -f %z "$s") octets"; rm -f "$s"; }; done;; esac; done
+      case "$q" in *-fin) for s in "$DATA"/Library/Caches/kalimati-*.json "$DATA"/Library/Caches/envoi-*/kalimati-*.json; do [ -e "$s" ] && { echo "$code fichier gardé : $(stat -f %z "$s") octets"; rm -f "$s"; }; done;; esac; done
     case " $vus " in *" FIN "*) break;; esac
     xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -q ma.kalimati.app || { echo "$code : l'application s'est fermée à $((SECONDS-debut)) s, rouverte"; xcrun simctl launch "$UDID" ma.kalimati.app; sleep 5; }
     sleep 1
