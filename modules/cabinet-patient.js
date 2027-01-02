@@ -7,7 +7,7 @@
 // Journal erreurs : aucun.
 import { h, svgNode } from './util.js';
 import { uiIcon } from './ui-icons.js';
-import { summaryOf, shortDay, latestCard } from './followup-schema.js';
+import { summaryOf, echangesSeuls, shortDay, latestCard } from './followup-schema.js';
 import { briefSummaryCard } from './brief-view.js';
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -27,11 +27,13 @@ export function snapRow(snap, isLatest) {
   const summary = summaryOf(snap);
   const [tone, label] = goalChip(summary);
   const autonomy = summary.autonomy === null ? '' : ` · autonomie ${summary.autonomy}%`;
+  const echanges = echangesSeuls(snap); // F.3 seul : pas de taux, donc pas d'autonomie non plus
   return h('div', { class: 'pro-row pro-row--static cab-session-row' },
     h('span', { class: 'pro-lead cab-session-frac', 'aria-hidden': 'true' }, `${summary.goalsDone}/${summary.goalsWorked || 0}`),
     h('div', { class: 'pro-row-main' },
       h('b', {}, `Fiche du ${shortDay(snap.day)}`),
-      h('small', {}, `${summary.trials} essai${summary.trials > 1 ? 's' : ''}${autonomy}${isLatest ? ' · la plus récente' : ''}`)),
+      h('small', {}, echanges ? `${echanges} échange${echanges > 1 ? 's' : ''}${isLatest ? ' · la plus récente' : ''}`
+        : `${summary.trials} essai${summary.trials > 1 ? 's' : ''}${autonomy}${isLatest ? ' · la plus récente' : ''}`)),
     h('span', { class: 'pro-row-side' }, h('span', { class: `pro-chip pro-chip--${tone === 'done' ? 'done' : tone === 'progress' ? 'progress' : 'ghost'}` }, label)));
 }
 

@@ -16,6 +16,7 @@ import { SECTIONS, GOALS, goalById, goalsOf } from './goals.js';
 import { evaluate } from './progress.js';
 import { avecDates } from './objectifs-atteints.js';
 import { faitMonter } from './essais-comptes.js';
+import { ligneAnciennesNotes } from './anciennes-notes.js';
 import { formatDate } from './intl-format.js';
 import { starBar } from './rewards-kids.js';
 import { renderVisual } from './visuals.js';
@@ -469,7 +470,7 @@ export function createNavigator(app) {
     const headTitle = kid && group ? kidText(group.title, app.state.lang) : title;
     return h('div', { class: `screen${kid ? ' kid-screen screen-exercise' : ''}` },
       header(app.state.parent ? `${goal.id} · ${title}` : headTitle, app.state.parent ? tx('criterion', app.state.lang, { text: goal.criterion }) : title, levelChip),
-      niveau && !isStudyMode() ? starBar(app.state.lang) : null, kid && niveau ? levelLine : bar, adultClinicBar(), indice, holder, niveau ? missionReward(friendOfGoal(goalId), (trial) => trial.goalId === goalId) : null);
+      niveau && !isStudyMode() ? starBar(app.state.lang) : null, kid && niveau ? levelLine : bar, adultClinicBar(), indice, holder, ligneAnciennesNotes(goalId), niveau ? missionReward(friendOfGoal(goalId), (trial) => trial.goalId === goalId) : null);
   }
 
   // Liste d'objectifs d'une activité enfant (I5, maquette E06).

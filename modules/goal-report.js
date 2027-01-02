@@ -18,7 +18,7 @@ import {
 } from './choice-trial.js';
 import { GOALS } from './goals.js';
 import { evaluate } from './progress.js';
-import { aUnTaux, dansUnTaux } from './essais-comptes.js';
+import { aUnTaux, dansUnTaux, nombreDit } from './essais-comptes.js';
 import { tx, getActiveLang, goalTitle as titleIn } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 // Lot X (L X-03, L X-06, L X-07, L X-12) : repères du carnet, barres d'aide sur 8 semaines, objectifs de la période.
@@ -67,7 +67,7 @@ const sansCourbe = (trials, today, days = 14) => {
 };
 const phraseDuBut = (goalId, trials) => {
   const { detail, count } = evaluate(GOALS.find((g) => g.id === goalId), trials.filter((t) => t && t.goalId === goalId), trials);
-  return `${detail} · ${count} essai${count > 1 ? 's' : ''}`;
+  return `${detail} · ${nombreDit(goalId, count)}`;
 };
 
 // Petites barres empilées par semaine (8 semaines, de la plus ancienne à la plus récente).

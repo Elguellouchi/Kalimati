@@ -14,9 +14,10 @@ import * as db from '../db.js';
 import { h, btn, dayKey, mettreEnVue, retenir, svgNode } from './util.js';
 import { GOALS, SECTIONS } from './goals.js';
 import {
-  summaryOf, weatherBetween, comparables, collectiveKpis, avsRows, seriesOf, shortDay, newFollowupCode, parseFollowupText, latestCard, previousCard, cardDeLEspace, completerDetails, isFutureDay, goalStateText, CODE_RE,
+  summaryOf, echangesSeuls, weatherBetween, comparables, collectiveKpis, avsRows, seriesOf, shortDay, newFollowupCode, parseFollowupText, latestCard, previousCard, cardDeLEspace, completerDetails, isFutureDay, goalStateText, CODE_RE,
 } from './followup-schema.js';
-import { aUnTaux } from './essais-comptes.js';
+import { aUnTaux, nombreDit } from './essais-comptes.js';
+import { ANCIENNES_NOTES } from './anciennes-notes.js'; // n° 707
 import { CODE_INTERDIT, codeProblem, readFollowupFile } from './followup.js';
 import { TYPES_ACCEPTES, expliquer, montrerLignes } from './fichier-recu.js'; // Lot 1 (1.b)
 import { msg } from './messages-adultes.js';
@@ -597,7 +598,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         const delta = summary.autonomy !== null && before !== null && comparables(snap, snaps[index + 1]) ? summary.autonomy - before : null;
         return h('div', { class: 'cab-history-row' },
           h('strong', {}, shortDay(snap.day)),
-          h('span', {}, `${summary.trials} essais`),
+          h('span', {}, echangesSeuls(snap) ? nombreDit('F.3', echangesSeuls(snap)) : `${summary.trials} essais`),
           h('span', {}, summary.autonomy === null ? '—' : `${summary.autonomy}%`),
           delta === null ? h('span', { class: 'note' }, '') : h('span', { class: `cab-delta ${delta >= 0 ? 'up' : 'down'}` }, delta >= 0 ? `+${delta}` : String(delta)));
       })),
@@ -620,7 +621,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
           const label = goalStateText(result, taux ? `${result.pct} %` : undefined);
           return h('div', { class: 'cab-goal-row' },
             h('strong', {}, goal.id),
-            h('span', { class: 'cab-goal-title' }, goal.title),
+            h('span', { class: 'cab-goal-title' }, goal.title, result.avant ? h('small', { class: 'note' }, ANCIENNES_NOTES) : null),
             h('span', { class: `chip ${result.status}` }, label),
             taux ? h('div', { class: 'progress-bar' }, h('span', { style: { width: `${result.pct}%` } })) : null);
         }));
@@ -771,7 +772,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
           h('thead', {}, h('tr', {}, h('th', {}, 'Code'), h('th', {}, 'Statut'), h('th', {}, 'Progression'), h('th', {}, 'Essais'))),
           h('tbody', {}, goals.map((goal) => {
             const title = GOALS.find((entry) => entry.id === goal.id)?.title || '';
-            return h('tr', {}, h('td', {}, goal.id), h('td', {}, `${title} — ${goalStateText(goal)}`), h('td', {}, aUnTaux(goal.id) ? `${goal.pct} %` : '—'), h('td', {}, String(goal.count)));
+            return h('tr', {}, h('td', {}, goal.id), h('td', {}, `${title} — ${goalStateText(goal)}`, goal.avant ? ` · ${ANCIENNES_NOTES}` : null), h('td', {}, aUnTaux(goal.id) ? `${goal.pct} %` : '—'), h('td', {}, aUnTaux(goal.id) ? String(goal.count) : nombreDit(goal.id, goal.count)));
           }))) : h('p', {}, 'Aucun objectif travaillé.'),
         latest ? h('p', { class: 'print-note' }, `Accompagnement : ${latest.intervenants.map((row) => `${roleName(row.id)} ${row.autonomy === null ? '—' : `${row.autonomy} %`}`).join(' · ') || '—'}. Routines : ${latest.routines.autonomous}/${latest.routines.logs} réussies sans aide.`) : null,
       ];

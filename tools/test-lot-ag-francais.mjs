@@ -62,7 +62,7 @@ const PERMIS = [
 ];
 // Phrases dont un trou ne reçoit jamais un prénom (nombre, verbe) : essayées avec un nombre seulement.
 // Lot AL (A19, A14-75) : « 5 étapes », « 5 enfants sur ce téléphone » comptent. Le traducteur demande maintenant un vrai nombre devant (« Mon enfant » donnait « عدد الأطفال »).
-const SANS_PRENOM = /^(?:Aujourd'hui : 5 essai|et 5$|Montre 5$|un 5$|Je 5|5 : 5 sur 5$|Case 5 : « 5 » ✔$|(?:5 · )?5 (?:essai|dossier|épisode|étape|enfant|vidéo))/;
+const SANS_PRENOM = /^(?:Aujourd'hui : 5 essai|et 5$|Montre 5$|un 5$|Je 5|5 : 5 sur 5$|Case 5 : « 5 » ✔$|(?:5 · )?5 (?:essai|échange|dossier|épisode|étape|enfant|vidéo))/;
 const servis = new Set();
 const permis = (texte, fichier) => {
   const i = PERMIS.findIndex(([re, f]) => (f === '*' || f === fichier) && re.test(texte));

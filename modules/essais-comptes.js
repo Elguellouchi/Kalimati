@@ -1,9 +1,9 @@
 // essais-comptes.js — Quels essais comptent pour les étoiles, les niveaux, les objectifs, les courbes et les pourcentages : une seule règle pour tous (11.07).
 // Dépendances : aucune.
-// API exportée : GENRES_NON_COMPTES, compteAuBut, noteParAdulte, faitMonter, horsEcran, toucheLeJeu, peutFaireRetomber, aUnTaux, dansUnTaux.
+// API exportée : GENRES_NON_COMPTES, compteAuBut, noteParAdulte, faitMonter, horsEcran, toucheLeJeu, peutFaireRetomber, aUnTaux, dansUnTaux, nombreDit.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (repas, toilettes, F.3), tools/test-note-de-l-adulte.mjs (les notes prises hors de l'écran).
+// Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (repas, toilettes, F.3), tools/test-note-de-l-adulte.mjs (les notes prises hors de l'écran), tools/test-partie-2-c.mjs (« 20 échanges »).
 
 // Réponse 50 (Aziz) : « Compter seulement les nouvelles images ». L'échauffement, la révision, le contrôle et le nouvel essai d'une image
 // ratée montrent des images déjà vues : ils sont enregistrés, mais ne montent ni étoile, ni niveau, ni taux de réussite.
@@ -45,3 +45,9 @@ const SANS_TAUX = ['F.3'];
 export const aUnTaux = (goalId) => !SANS_TAUX.includes(goalId);
 // Un essai noté (seul, avec aide, non réussi) qui entre dans un pourcentage ou un total. Un simple passage (« log ») n'en est pas un.
 export const dansUnTaux = (trial) => ['plus', 'prompt', 'minus'].includes(trial?.result) && aUnTaux(trial.goalId);
+
+// 01/01/2027 (partie 2) : le nombre de F.3 se lit « 20 échanges ». « 20 essais » à côté de « Essais notés : 0 », c'était deux nombres sous le même mot.
+export function nombreDit(goalId, n, dit = n) {
+  if (aUnTaux(goalId)) return n > 1 ? `${dit} essais` : `${dit} essai`;
+  return n > 1 ? `${dit} échanges` : `${dit} échange`;
+}
