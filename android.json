@@ -1,0 +1,30 @@
+{
+ "infos": {
+  "telephone": "sdk_gphone64_x86_64",
+  "android": "15",
+  "webview": "124.0.6367.219",
+  "memoire": "MemTotal:        4014404 kB",
+  "memoireJava": "192m / 576m"
+ },
+ "essais": [
+  {
+   "version": "avant",
+   "combien": 22,
+   "videos": 22,
+   "gestes": "",
+   "plusLongTexte": 0,
+   "ecran": "La sauvegarde n’est pas encore finie : il reste deux étapes. Après la première, revenez dans Kalimati.⚠️ L’enregistrement n’a pas marché. Réessayez. (Le téléphone n’a pas pu créer le fichier. Libérez ",
+   "fichier": "absent",
+   "journal": [],
+   "vivante": true
+  },
+  {
+   "version": "apres",
+   "combien": 22,
+   "videos": 22,
+   "arret": "page.waitForLoadState: Target page, context or browser has been closed",
+   "journal": [],
+   "vivante": true
+  }
+ ]
+}
