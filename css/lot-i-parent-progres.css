@@ -476,7 +476,7 @@ body #parent-bar .hub-privacy svg { width: 17px; height: 17px; flex: none; margi
 .storage-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .storage-row-text strong { font-size: 17px; color: var(--text); }
 .storage-row-chevron { color: var(--muted); }
-.storage-row.is-empty { opacity: .55; }
+.storage-row.is-empty, .storage-row[aria-busy="true"] { opacity: .55; }
 .storage-row[data-armed="true"] { outline: 2px solid var(--amber-ink); outline-offset: 2px; }
 .storage-row[data-armed="true"] strong { color: var(--amber-ink); }
 .storage-note { margin: 10px 2px 0; color: var(--muted); }

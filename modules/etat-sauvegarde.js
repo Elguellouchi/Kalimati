@@ -56,22 +56,23 @@ const numeroEssai = (id) => { let n = 2166136261; for (const lettre of String(id
 // `options` : ce que collectBackup vient de lire, donc exactement ce qui part dans le fichier.
 export async function contenuDuFichier({ cards = [], trials = [], includeMedia = false }) {
   const videos = {};
-  for (const card of includeMedia ? cards : []) { const signe = isBlobLike(card.video) && card.video.size ? await empreinteVideo(card.video) : null; if (signe) videos[card.id] = signe; }
+  for (const card of includeMedia ? cards : []) if (isBlobLike(card.video) && card.video.size) videos[card.id] = await empreinteVideo(card.video);
   return { videos: includeMedia ? videos : null, essais: Uint32Array.from(trials, (trial) => numeroEssai(trial.id)) };
 }
-// Pour « Stockage », juste avant d'effacer. `sait` : ce qui n'est pas dans la liste n'est vraiment pas dans le dernier fichier. Faux si un fichier plus
-// récent vient d'une version qui ne notait rien : là, on ne sait pas. Une sauvegarde faite sans les photos ne fait pas oublier celle qui les a.
-export async function ceQuiEstGarde(now = Date.now()) {
-  const [at, contenu, dedans] = await db.getSettings(['lastBackupAt', 'lastBackupContent', 'lastBackupInside']);
+// Pour « Stockage », juste avant d'effacer. Seul le DERNIER fichier compte : c'est celui que la famille a en tête. Si elle a sauvegardé sans les photos
+// depuis, ses vidéos sont absentes, même si un fichier plus ancien les a. `sait` : ce qui n'est pas dans la liste n'est vraiment pas dans le fichier.
+// Faux si la date vient d'une version qui ne notait rien, ou si une vidéo n'a pas pu être lue.
+export async function ceQuiEstGarde() {
+  const [at, contenu, note] = await db.getSettings(['lastBackupAt', 'lastBackupContent', 'lastBackupInside']);
+  const dedans = at && note?.at === at ? note : null;
   const videos = dedans?.videos || null;
-  const essais = dedans?.essais || null;
-  const numeros = new Set(essais?.liste || []);
-  const jamaisAvecPhotos = !videos && contenu?.at === at && contenu?.medias === false && !contenu?.mediasAt;
+  const numeros = new Set(dedans?.essais || []);
   return {
     jamais: !at,
-    videos: { a: (id, signe) => Boolean(signe) && videos?.liste?.[id] === signe,
-      sait: jamaisAvecPhotos || Boolean(videos && videos.at >= (Number(contenu?.mediasAt) || 0)), jours: joursDuCalendrier(videos?.at, now), motDePasse: Boolean(videos?.motDePasse) },
-    essais: { a: (id) => numeros.has(numeroEssai(id)), sait: Boolean(essais && essais.at >= (Number(at) || 0)), jours: joursDuCalendrier(essais?.at, now), motDePasse: Boolean(essais?.motDePasse) },
+    motDePasse: Boolean(dedans?.motDePasse),
+    jours: () => joursDuCalendrier(at), // demandé au moment du toucher : l'écran peut rester ouvert jusqu'au lendemain
+    videos: { a: (id, signe) => Boolean(signe) && videos?.[id] === signe, sait: videos ? !Object.values(videos).includes(null) : contenu?.at === at && contenu?.medias === false },
+    essais: { a: (id) => numeros.has(numeroEssai(id)), sait: Boolean(dedans) },
   };
 }
 
@@ -95,18 +96,15 @@ export const aRefaire = (etat) => Boolean(!etat || etat.late || etat.etat === 's
 // `dedans` : ce que contenuDuFichier a noté en le fabriquant.
 export async function noterSauvegarde({ medias, illisibles = 0, dedans = null, motDePasse = false, chiffree = false }, fabriquee = Date.now()) {
   const at = Math.min(fabriquee, Date.now()); // l'heure du téléphone a reculé depuis : une date future aurait fait taire le rappel pendant des mois
-  const [dateAvant, avant, commencee, dedansAvant] = await db.getSettings(['lastBackupAt', 'lastBackupContent', 'backupPending', 'lastBackupInside']).catch(() => []);
+  const [dateAvant, avant, commencee] = await db.getSettings(['lastBackupAt', 'lastBackupContent', 'backupPending']).catch(() => []);
   const complet = Boolean(medias) && !illisibles;
   const ecrire = { backupPending: Number(commencee?.at) > fabriquee ? commencee : null }; // une autre, commencée depuis, reste à finir
   const ancienne = Number(dateAvant) > at && Number(dateAvant) <= Date.now(); // trouvée après une plus récente : la date ne recule pas
   const mediasAt = Math.max(complet ? at : 0, Number(avant?.mediasAt) || 0) || null;
   if (ancienne) { if (avant && typeof avant === 'object') ecrire.lastBackupContent = { ...avant, mediasAt }; }
   else Object.assign(ecrire, { lastBackupAt: at, lastBackupContent: { at, medias: medias && illisibles ? null : Boolean(medias), mediasAt: complet ? at : Number(avant?.mediasAt) || null } });
-  if (dedans) {
-    // Chaque liste garde le fichier le plus récent qui l'a. Une plus ancienne trouvée tard ne la remplace pas ; une date future (horloge reculée), si.
-    const garder = (quoi) => { const deja = dedansAvant?.[quoi] || null; return !dedans[quoi] || (Number(deja?.at) > at && Number(deja.at) <= Date.now()) ? deja : { at, liste: dedans[quoi], motDePasse: Boolean(motDePasse || chiffree) }; };
-    ecrire.lastBackupInside = { videos: garder('videos'), essais: garder('essais') };
-  }
+  // Avec la date, dans la même écriture : la liste est toujours celle du fichier que cette date annonce.
+  if (dedans && !ancienne) ecrire.lastBackupInside = { at, ...dedans, motDePasse: Boolean(motDePasse || chiffree) };
   await db.setSettings(ecrire);
   document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-faite', { detail: { at: fabriquee, medias: complet, illisibles: medias ? Number(illisibles) || 0 : 0 } }));
 }

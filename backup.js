@@ -11,6 +11,7 @@ import { retentionCutoff, validateUtteranceLogEntry } from './modules/utterance-
 import { estFichier, estSon, fichierDuSon, fusionnerReglage, phrasesPropres, rangerSons, reglagesValides } from './modules/donnees-famille.js';
 import { GRID_SIZES } from './modules/grid-layout.js';
 import { dayKey } from './modules/util.js';
+import { dateHeure } from './modules/nom-fichier.js';
 
 // v10.21 (Lot 1) : les voix se gardent par langue dans card.audios[code] ; photo et vidéo gardent leur champ.
 const BLOB_FIELDS = ['photo', 'video'];
@@ -200,7 +201,10 @@ export async function buildBackupFile({
   onProgress(100);
   // Lot AL (A02-40) : le jour du téléphone, pas celui de l'heure universelle (la veille entre minuit et 1 h au Maroc).
   // 11.07 (réponse 71) : jamais le prénom. `repere` (« -enfant-2 ») n'est là qu'avec plusieurs enfants sur le téléphone (nom-fichier.js).
-  const name = `kalimati-sauvegarde-${dayKey()}${/^-enfant-\d+$/.test(repere) ? repere : ''}.json`;
+  // 02/01/2027 : l'heure aussi. Deux sauvegardes du même jour avaient le même nom : « Remplacer », dans Fichiers, effaçait la première, et avec elle des
+  // vidéos que « Stockage » avait déjà retirées du téléphone.
+  const maintenant = new Date();
+  const name = `kalimati-sauvegarde-${dateHeure(maintenant)}m${String(maintenant.getSeconds()).padStart(2, '0')}${/^-enfant-\d+$/.test(repere) ? repere : ''}.json`;
   return new File(parts, name, { type: 'application/json' });
 }
 

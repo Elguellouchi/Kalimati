@@ -238,10 +238,10 @@ await reponse(71, async () => {
   const sansPrenom = (nom) => vrai(!/zouzou/i.test(nom), `le prénom est dans « ${nom} »`);
   // Un enfant : le nom de la sauvegarde ne change pas.
   reglages([{ id: 'main', name: PRENOM, emoji: '🙂' }]);
-  const seule = await buildBackupFile(await collectBackup()); egal(seule.name, `kalimati-sauvegarde-${util.dayKey()}.json`, 'un enfant : nom de la sauvegarde');
+  const seule = await buildBackupFile(await collectBackup()); egal(seule.name.replace(/-\d\dh\d\dm\d\d/, '-HEURE'), `kalimati-sauvegarde-${util.dayKey()}-HEURE.json`, 'un enfant : nom de la sauvegarde');
   // Deux enfants : un numéro, et l'écran dit de qui il s'agit.
   reglages([{ id: 'main', name: PRENOM, emoji: '🙂' }, { id: 'c1234', name: 'Autretest', emoji: '🙂' }]);
-  const simple = await buildBackupFile(await collectBackup()); sansPrenom(simple.name); egal(simple.name, `kalimati-sauvegarde-${util.dayKey()}-enfant-1.json`, 'deux enfants : le numéro dans le nom');
+  const simple = await buildBackupFile(await collectBackup()); sansPrenom(simple.name); egal(simple.name.replace(/-\d\dh\d\dm\d\d/, '-HEURE'), `kalimati-sauvegarde-${util.dayKey()}-HEURE-enfant-1.json`, 'deux enfants : le numéro dans le nom');
   const zone = util.h('div', {}); telecharges.length = 0; questions.length = 0; await fichiers.exportEncryptedBackup({ zone }); await jusque(() => telecharges.length); const chiffree = telecharges[0];
   sansPrenom(chiffree?.nom || ''); vrai(/^kalimati-dossier-\d{4}-\d\d-\d\d-\d\dh\d\d-enfant-1\.kalimati\.enc$/.test(chiffree?.nom), `date, heure et numéro : ${chiffree?.nom}`); vrai(!(await lireTexte(chiffree.blob)).includes(PRENOM), 'le contenu est chiffré');
   vrai(texteDe(zone).includes('numéro 1') && texteDe(zone).includes(PRENOM) && texteDe(zone).includes(chiffree.nom), 'l’écran dit quel enfant est le numéro 1, et le nom du fichier'); // lot 1 : dit sous le bouton, plus dans une alerte
