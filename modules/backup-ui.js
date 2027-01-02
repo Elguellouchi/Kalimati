@@ -459,10 +459,10 @@ export function createBackupUi(app) {
     }
     async function garder(copie) {
       if (ouverte !== copie || (copie.enRoute && Date.now() - copie.enRoute < SANS_REPONSE)) return;
-      copie.enRoute = Date.now();
+      copie.enRoute = Infinity; // 02/01/2027 : tant que le fichier s'écrit, le bouton attend. Les cinq secondes partent de la feuille de partage.
       let result;
       try {
-        result = await deliverBackup(copie.fichier);
+        result = await deliverBackup(copie.fichier, { onFeuille: () => { copie.enRoute = Date.now(); } });
       } catch (error) {
         failed('backup_save_failed');
         if (ouverte === copie) aGarder(copie, () => `⚠️ L’enregistrement n’a pas marché. Réessayez. (${reason(error)})`);

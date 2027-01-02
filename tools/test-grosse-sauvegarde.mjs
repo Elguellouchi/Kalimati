@@ -151,7 +151,7 @@ await partie('geste', 'par le vrai chemin de l’écran : un gros fichier abîm�
 
 await partie('fabrique', 'un gros fichier est fabriqué sans garder le texte de toutes les vidéos, et son contenu est le même', async () => {
   const video = new Blob([alea(15 * 1024 * 1024)], { type: 'video/mp4' }); const cards = Array.from({ length: 6 }, (_, i) => ({ id: `c-${i}`, cat: 'jouer', fr: 'é', dr: '😀', video, photo: image(i), audios: { fr: voix(i) } }));
-  const autour = { visuals: [{ key: 'obj:pomme', blob: image(7), ts: 5 }], sceneImages: [{ id: 's-1', blob: image(8) }], trials: [{ id: 't' }], includeMedia: true };
+  const autour = { visuals: [7, 8, 9].map((n) => ({ key: `obj:pomme-${n}`, blob: image(n), ts: 5 })), sceneImages: [1, 2, 3].map((n) => ({ id: `s-${n}`, blob: image(n) })), trials: [{ id: 't' }], includeMedia: true };
   const VraiFile = globalThis.File; let plusLourd = 0; globalThis.File = new Proxy(VraiFile, { construct(C, a) { plusLourd = Math.max(plusLourd, a[0].reduce((t, x) => t + (typeof x === 'string' ? x.length : 0), 0)); return new C(...a); } });
   let gros; try { gros = await B.buildBackupFile({ cards, ...autour }); } finally { globalThis.File = VraiFile; }
   vrai(gros.size > 1.2e8 && plusLourd < 7.5e7, `texte encore en mémoire à la fin : ${plusLourd} lettres pour ${gros.size} octets`);
@@ -171,16 +171,18 @@ await partie('chiffree', 'avec un mot de passe : lue par morceaux aussi, même p
   // Le contenu chiffré est plus long que la limite : il s'écrit et se relit en plusieurs textes.
   const clair = new File([sauvegarde, new Blob([new Uint8Array(41e7).fill(0x20)])], 'kalimati-sauvegarde.json'); const long = await B.encryptBackupFile(clair, MOT);
   vrai(long.size > LIMITE, `plus long que la limite : ${long.size}`); pareil(await aPlat((await B.readBackup(long, MOT)).cards), petit, 'les cartes reviennent');
-  const court = JSON.parse(await (await B.encryptBackupFile(new File([sauvegarde], 'a.json'), MOT)).text()); pareil(Object.keys(court), ['format', 'cipher', 'kdf', 'iterations', 'exportedAt', 'originalName', 'salt', 'iv', 'ciphertext'], 'un petit fichier chiffré est écrit comme avant');
+  const court = JSON.parse(await (await B.encryptBackupFile(new File([sauvegarde], 'a.json'), MOT)).text()); const ancienne = await crypto.subtle.importKey('raw', new TextEncoder().encode(MOT), 'PBKDF2', false, ['deriveKey']); const gens = [court, JSON.parse(await chiffre.text())];
+  for (const c of gens) { const o = (x) => Uint8Array.from(Buffer.from(atob(x), 'latin1')); const cle = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: o(c.salt), iterations: 310000, hash: 'SHA-256' }, ancienne, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); const ouvert = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o(c.iv) }, cle, o(c.ciphertext))); vrai(ouvert[0] === 0x7b && ouvert.at(-1) === 0x7d, 'un téléphone pas à jour, qui lit le contenu d’un seul coup, l’ouvre aussi'); }
+  pareil(Object.keys(court), ['format', 'cipher', 'kdf', 'iterations', 'exportedAt', 'originalName', 'salt', 'iv', 'ciphertext'], 'un petit fichier chiffré est écrit comme avant');
 });
 
 await partie('application', 'dans l’application, un gros fichier est écrit en entier, et un fichier incomplet n’est jamais dit « gardé »', async () => {
-  const { nativeSaveFile } = await mod('modules/native-bridge.js'); const ecrits = new Map(); const gestes = []; let perdre = 0;
+  const { nativeSaveFile } = await mod('modules/native-bridge.js'); const ecrits = new Map(); const gestes = []; let perdre = 0; let lent = 0; let plusLong = 0;
   // Le rangement du téléphone : les octets vraiment écrits (@capacitor/filesystem 9.0.0 : un ajout se met à la fin, le contenu est du base64).
   globalThis.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', isPluginAvailable: () => true, nativePromise: async (plugin, methode, { path: ou, data }) => {
-    gestes.push(methode); if (plugin === 'Share') return {};
+    gestes.push(methode); plusLong = Math.max(plusLong, data?.length || 0); if (lent) await attendre(lent); if (plugin === 'Share') return {};
     if (methode === 'stat') return { size: ecrits.get(ou).reduce((t, b) => t + b.length, 0) };
-    const octets = Buffer.from(data, 'base64'); ecrits.set(ou, [...(methode === 'appendFile' ? ecrits.get(ou) : []), perdre && methode === 'appendFile' ? octets.subarray(perdre) : octets]); return { uri: `file:///cache/${ou}` };
+    const octets = Buffer.from(data, 'base64'); ecrits.set(ou, [...(methode === 'appendFile' ? ecrits.get(ou) : []), perdre > 0 && methode === 'appendFile' ? octets.subarray(perdre) : octets, ...(perdre < 0 ? [Buffer.from('x')] : [])]); return { uri: `file:///cache/${ou}` };
   } };
   // Ce que fait Chrome au-delà de sa limite (402 Mo, ici 45) : un texte vide, et aucune erreur.
   const lecteur = globalThis.FileReader; globalThis.FileReader = class extends lecteur { readAsDataURL(blob) { if (blob.size > 4.5e7) { this.result = ''; setTimeout(() => this.onload(), 1); } else super.readAsDataURL(blob); } };
@@ -188,6 +190,11 @@ await partie('application', 'dans l’application, un gros fichier est écrit en
     const petit = new File([alea(4e6)], 'petit.json'); pareil([await nativeSaveFile(petit), gestes.splice(0)], ['shared', ['writeFile', 'share']], 'un petit fichier : comme avant, en une fois'); pareil(await empreinte(new Blob(ecrits.get('petit.json'))), await empreinte(petit), 'le petit est entier');
     const gros = new File([alea(6.1e7)], 'gros.json'); // au-delà de la limite imitée
     gestes.length = 0; pareil(await nativeSaveFile(gros), 'shared', 'le gros est gardé'); pareil(await empreinte(new Blob(ecrits.get('gros.json'))), await empreinte(gros), 'le gros est entier, octet par octet');
+    const moyen = new File([alea(2.2e7)], 'moyen.json'); plusLong = 0; await nativeSaveFile(moyen); vrai(plusLong < 1e7 && gestes.splice(0).includes('appendFile'), `dès 20 Mo, jamais un long texte : la mémoire de Java d’un téléphone modeste ne le tient pas (${plusLong})`);
+    // Deux touchers pendant l'écriture : une seule écriture, et un fichier juste. Un autre fichier du même nom attend son tour.
+    const feuilles = []; lent = 2; const autre = new File([alea(2.6e7)], 'gros.json'); const [a, b, c] = [nativeSaveFile(gros, { onFeuille: () => feuilles.push(gestes.filter((g) => g === 'writeFile').length) }), nativeSaveFile(gros), nativeSaveFile(autre)];
+    pareil(await Promise.all([a, b]), ['shared', 'shared'], 'les deux réponses'); pareil(feuilles, [1], 'une seule écriture pour deux touchers'); pareil(await c, 'shared', 'l’autre fichier aussi'); pareil(gestes.filter((g) => g === 'writeFile').length, 2, 'l’autre est écrit après'); pareil(await empreinte(new Blob(ecrits.get('gros.json'))), await empreinte(autre), 'sans se mélanger'); lent = 0;
+    perdre = -1; pareil(await nativeSaveFile(gros), 'failed', 'un fichier plus long que prévu est refusé aussi');
     gestes.length = 0; perdre = 1; pareil(await nativeSaveFile(gros), 'failed', 'un octet manque : l’écran ne dira pas que c’est fait'); vrai(!gestes.includes('share'), 'et le fichier incomplet n’est pas donné');
   } finally { globalThis.FileReader = lecteur; delete globalThis.Capacitor; }
 });
