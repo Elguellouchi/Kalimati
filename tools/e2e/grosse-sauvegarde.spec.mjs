@@ -37,7 +37,7 @@ test('Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent tout
     }
   }, FILMS);
   const avant = await cartes(page); expect(Object.keys(avant)).toHaveLength(FILMS);
-  await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await reglages(page);
+  await page.reload(); await expect(page.locator(HOME_TILE_TALK), 'avec 27 vidéos, une machine lente met plus de 5 secondes à s’ouvrir').toBeVisible({ timeout: 60_000 }); await reglages(page);
   const panneau = page.locator('#backup-panel');
   await page.locator('#export').click(); const oui = panneau.locator('.backup-actions .btn').first(); await expect(oui).toBeVisible(); await page.waitForTimeout(DOUBLE); await oui.click();
   await expect(page.locator('#backup-save')).toBeVisible(long); await page.waitForTimeout(DOUBLE);
@@ -53,7 +53,7 @@ test('Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent tout
   await expect.poll(() => dits.at(-1) || '', { ...long, message: 'la réponse de l’écran' }).toMatch(/Sauvegarde ajoutée|Rien n’a été changé/); const duree = Math.round((Date.now() - depart) / 1000);
   testInfo.annotations.push({ type: 'retour', description: `${duree} s` }); console.log(`${testInfo.project.name} : ${statSync(fichier).size} octets, retour en ${duree} s, ${dits.length} fenêtres`);
   expect(dits.at(-1)).toContain('✅ Sauvegarde ajoutée'); expect(dits.at(-1)).not.toContain('abîmées');
-  await neuf.waitForLoadState('load'); await expect(neuf.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 30_000 });
+  await neuf.waitForLoadState('load'); await expect(neuf.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 60_000 });
   const apres = await cartes(neuf); for (const id of Object.keys(avant)) expect(apres[id], id).toEqual(avant[id]); expect(Object.keys(apres)).toHaveLength(FILMS);
   await autre.close();
 });

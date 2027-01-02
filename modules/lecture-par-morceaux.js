@@ -9,7 +9,7 @@
 //   Les signes cherchés (guillemet, crochet, accolade, virgule) tiennent sur un octet qui ne sert à aucune lettre arabe ni à aucun emoji en UTF-8 :
 //   un caractère coupé entre deux morceaux ne trompe pas la recherche.
 // Dépendances : aucune.
-// API exportée : GROS_FICHIER, ouvrirJson, lireParMorceaux, estListe, octetsDuTexte.
+// API exportée : GROS_FICHIER, ouvrirJson, lireParMorceaux, estListe, octetsDuTexte, commeUnFichier.
 // État partagé : aucun. Journal erreurs : aucun (backup.js dit ce qui ne va pas).
 // Tests : tools/test-grosse-sauvegarde.mjs, tools/e2e/grosse-sauvegarde.spec.mjs.
 
@@ -49,6 +49,8 @@ class TexteDuFichier {
     return sortie.subarray(0, plein);
   }
 }
+// Des octets déjà en mémoire (le contenu déchiffré), lus comme un fichier, sans en faire une seconde copie.
+export const commeUnFichier = (octets) => ({ size: octets.byteLength, slice: (de, a) => new Blob([new Uint8Array(octets, de, Math.min(a, octets.byteLength) - de)]) });
 export const octetsDuTexte = (valeur) => (valeur instanceof TexteDuFichier ? valeur.octets() : null);
 
 // Parcourt le fichier. Rend les places des listes et des longs textes, et les bords du reste.
@@ -123,7 +125,7 @@ async function reperer(fichier, pas) {
 export async function lireParMorceaux(fichier, pas = MORCEAU) {
   const { listes, textes, reste } = await reperer(fichier, pas);
   const lu = JSON.parse(await new Blob(reste.map(([de, a]) => fichier.slice(de, a))).text());
-  if (lu?.kalimatiEncrypted) return JSON.parse(await fichier.text()); // ancien dossier chiffré : relu par admin-beta.js, d'un seul texte
+  if (lu?.kalimatiEncrypted) return JSON.parse(await texteDe(fichier, 0, fichier.size)); // ancien dossier chiffré : relu par admin-beta.js, d'un seul texte
   for (const [nom, places] of listes) if (Array.isArray(lu?.[nom])) lu[nom] = new ListeDuFichier(fichier, places);
   for (const [nom, [de, a]] of textes) if (typeof lu?.[nom] === 'string') lu[nom] = new TexteDuFichier(fichier, de, a);
   return lu;
