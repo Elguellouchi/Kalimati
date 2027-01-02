@@ -4,7 +4,7 @@
 // API exportée : hygieneRoutineView, hygieneHubScreen, HYGIENE_ROUTINES, getHygieneRoutine.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-al-a13.mjs et e2e généraux.
+// Tests : tools/test-lot-al-a13.mjs, tools/test-partie-2-b2.mjs (la note de l'adulte) et e2e généraux.
 // 🫧 Pôle Hygiène & Soins du corps (Analyse de tâches ABA / Ergothérapie TSA).
 // Couvre dans le détail : Brossage des dents (8 étapes ; le minuteur 4 coins est dans W.3, ex-autonomy.js), Lavage des mains (7 étapes OMS + 20s bulles),
 // Lavage du visage (6 étapes), Douche complète (10 étapes), Shampoing & Cheveux (8 étapes),
@@ -457,7 +457,7 @@ function hygieneReal(routine, ctx) {
       root.replaceChildren(
         praise(arabicAsk(ctx.lang) ? `${routine.emoji} ${routineTitle(routine, ctx.lang)}: ${ctx.lang === 'ar' ? 'أحسنت' : 'برافو'}!` : phraseSoin('bravoPropre', ctx.lang) || `${routine.emoji} ${routine.title} terminé ! Bravo !`),
         btn(phraseSoin('recommencer', ctx.lang) || '🔄 Recommencer la routine', recommencer, 'primary'),
-        h('details', { open: Boolean(ctx.parent) },
+        h('details', { class: 'rating-adult', open: true }, // partie 2 : à l'adulte seul, donc ouvert dès que le cadenas s'ouvre
           h('summary', {}, '📝 Note de l’adulte'),
           ratingPanel(routine.goalId, {
             item: `hygiene-${routine.id}`,

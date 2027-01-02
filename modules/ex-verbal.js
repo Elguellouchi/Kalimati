@@ -378,7 +378,7 @@ function h1(ctx) {
     // « 5… » donnait toute la réponse : pour l'âge, l'indice est seulement « … ans ».
     const part = q.field === 'age' ? pickContent('… ans', '… سنوات') : `${[...answer].slice(0, 1).join('')}…`;
     let hint = null;
-    if (!answer) hint = h('p', { class: 'note' }, 'Remplissez le profil (📊 Progrès ➜ 👧 Profil, en mode parent) pour cette réponse.');
+    if (!answer) hint = h('p', { class: 'note rating-adult' }, 'Remplissez le profil (📊 Progrès ➜ 👧 Profil, en mode parent) pour cette réponse.');
     else if (level === 'full') hint = bigCard(q.emoji, answer, '', q.vkey || `question:${q.id}`);
     else if (level === 'partial') hint = bigCard(q.emoji, part, '', q.vkey || `question:${q.id}`);
     stage.replaceChildren(h('p', { class: 'ask' }, askOf(q), btn('🔊', () => speak(askOf(q)), 'ghost tiny')), hint,

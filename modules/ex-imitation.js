@@ -1,10 +1,10 @@
 // ex-imitation.js — Sections D et E : imitation motrice (miroir, gestes fins, chansons) et vocale (écho, phrases, atelier /t/ /d/ /k/).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, speech.js, media.js, capteurs.js, aba.js, widgets.js, nour.js, visuals.js…
+// Dépendances : db.js, util.js, speech.js, media.js, capteurs.js, aba.js, widgets.js, nour.js, visuals.js, cadenas-referme.js…
 // API exportée : EXERCISES.
 // État partagé : aucun.
 // Journal erreurs : caméra ou micro refusé, voix non gardée ou non effacée, essai non enregistré.
-// Tests : tools/test-lot-al-a15.mjs et les e2e généraux.
+// Tests : tools/test-lot-al-a15.mjs, tools/test-partie-2-b2.mjs (E.3) et les e2e généraux.
 // Sections D et E : imitation motrice (miroir, gestes fins, chansons) et vocale (écho, phrases, atelier /t/ /d/ /k/).
 // La caméra du miroir n'enregistre rien. Les voix de l'enfant restent dans le téléphone et ne sont jamais exportées.
 import * as db from '../db.js';
@@ -25,6 +25,7 @@ import { arabicText, syllabeEcran } from './ecran-arabe.js';
 import { syllabeDite } from './catalog.js'; // 11.07 (réponse 38)
 import { inArabic, pickContent, ECHO_WORDS_AR, SONGS_AR, PHONEME_WORDS_AR } from './contenu-arabe.js'; // Lot AE
 import { chansonsDarija } from './darija-des-jeux.js';
+import { adulteOuvert } from './cadenas-referme.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
@@ -262,10 +263,12 @@ function e2(ctx) {
 }
 
 // E.3 : atelier phonémique, enregistrements horodatés + grille orthophonique.
+// Partie 2 : l'enfant écoute et s'enregistre (sa voix est gardée, aucune note). La grille et la relecture de l'orthophoniste s'ouvrent avec le cadenas.
 // Lot AL (A15-16) : un seul micro pour l'onglet ; la voix en cours est gardée quand on change de son ou qu'on quitte l'écran.
 function phonemeTab(phoneme, ctx) {
   const list = h('div', { class: 'stack' });
   const avis = h('p', { class: 'note', role: 'status' });
+  const avisAdulte = h('p', { class: 'note rating-adult', role: 'status' }); // une note refusée par la mémoire : pas devant l'enfant
   const micro = creerMicro();
   let enCours = null; // { key, bouton, montrer } du mot enregistré en ce moment
   const garder = async (son) => {
@@ -286,15 +289,16 @@ function phonemeTab(phoneme, ctx) {
   };
   ctx?.onCleanup?.(() => garder(micro.fermer()));
   const noterEssai = async (result, options) => {
-    try { await recordTrial('E.3', result, options); return true; } catch {
+    if (!adulteOuvert()) return false;
+    try { await recordTrial('E.3', result, options); avisAdulte.textContent = ''; return true; } catch {
       noteErreur('caught_phoneme_essai_non_ecrit', 'error');
-      avis.textContent = ESSAI_PERDU;
+      avisAdulte.textContent = ESSAI_PERDU;
       return false;
     }
   };
   const wordRow = (word) => {
     const key = `e3:${phoneme.id}:${word}`;
-    const recs = voixDeLEnfant(key, { parent: ctx?.parent === true, avis }); // Lot AL (A15-23) : réécouter, et effacer en mode parent
+    const recs = voixDeLEnfant(key, { parent: true, avis: avisAdulte }); // Lot AL (A15-23) : réécouter ; effacer, cadenas ouvert seulement (rating-adult)
     const rec = btn('🎙️', async () => {
       if (enCours) {
         const memeMot = enCours.key === key;
@@ -316,7 +320,7 @@ function phonemeTab(phoneme, ctx) {
       const b = e.target;
       if (!await noterEssai(result, { item: `${phoneme.id}:${word}` })) return;
       b.classList.add('active'); setTimeout(() => b.classList.remove('active'), 800);
-    }, 'ghost tiny');
+    }, 'ghost tiny rating-adult');
     void recs.montrer();
     return h('div', { class: 'phon-word' },
       h('strong', {}, word), btn('🔊', () => speak(word, { rate: 0.7 }), 'ghost'), rec,
@@ -326,15 +330,16 @@ function phonemeTab(phoneme, ctx) {
   const garde = deuxTouchers();
   ctx?.onCleanup?.(garde.annuler);
   const validate = btn(VALIDER, async () => {
+    if (!adulteOuvert()) return;
     if (!garde.confirme({ montrer: () => { validate.textContent = 'Confirmer la validation orthophoniste ?'; }, cacher: () => { validate.textContent = VALIDER; } })) return;
     validate.disabled = true; // une seule validation, même touchée deux fois
     if (await noterEssai('plus', { item: 'validation', meta: { validated: true, phoneme: phoneme.id } })) validate.textContent = 'Validation enregistrée ✅';
     else validate.disabled = false;
-  }, 'ghost');
+  }, 'ghost rating-adult');
   list.append(
     h('div', { class: 'phon-cue' }, renderVisual({ emoji: phoneme.emoji, vkey: `phoneme:${phoneme.id}`, label: `bouche son ${phoneme.id}` }), h('p', {}, phoneme.cue)),
     ...(inArabic() ? PHONEME_WORDS_AR[phoneme.id] || phoneme.words : phoneme.words).map(wordRow),
-    avis, validate);
+    avis, avisAdulte, validate);
   return list;
 }
 

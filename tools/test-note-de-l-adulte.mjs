@@ -52,7 +52,7 @@ const sansPlaces = (garde) => garde && { ...garde, recentPositions: undefined };
 // L'adulte note : la note est écrite, et le panneau est prêt pour la suivante (il ne répond pas tant qu'il écrit).
 const combien = () => tables.get('trials').size;
 const noter = async (sorte, panneau = corps()) => {
-  const avant = combien(); const p = panneau.querySelector('.rating-adult'); await toucher(p.querySelector(`.rate-${sorte}`)); if (sorte === 'prompt') await toucher(p.querySelector('.prompt-row button'));
+  const avant = combien(); const p = panneau.querySelector('.rating'); await toucher(p.querySelector(`.rate-${sorte}`)); if (sorte === 'prompt') await toucher(p.querySelector('.prompt-row button'));
   await voir(() => combien() === avant + 1, `la note « ${sorte} » est écrite`); await attendre(3);
 };
 

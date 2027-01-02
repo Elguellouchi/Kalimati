@@ -48,7 +48,8 @@ function mealShell(game, goalId, ratingOptions, ctx) {
     h('h3', {}, `🍽️ ${mealTitle()}`), familyTable(), game,
     h('details', {}, h('summary', {}, '⏳ Sablier du repas'), timer.element),
     // === [DEBUT MODIF v10.5 : 4.18 · G-03 & 4.21 · F07 — Panneau de notation adulte replié par défaut pendant le jeu de l'enfant] ===
-    h('details', {}, h('summary', {}, '📝 Note de l’adulte'), ratingPanel(goalId, ratingOptions)));
+    // Partie 2 : le tiroir entier est à l'adulte. Avant, l'enfant le voyait et l'ouvrait vide.
+    h('details', { class: 'rating-adult' }, h('summary', {}, '📝 Note de l’adulte'), ratingPanel(goalId, ratingOptions)));
     // === [FIN MODIF v10.5 : 4.18 · G-03 & 4.21 · F07] ===
 }
 
@@ -143,8 +144,8 @@ function brushing(ctx) {
     };
     onglet.onCleanup?.(arreter); // écran quitté ou onglet changé
     return h('div', { class: 'stack' },
-      h('div', { class: 'brush-row' }, videoModel('brossage', '🪥', { canEdit: ctx.parent }), mouth), clock,
-      h('p', { class: 'note' }, `En mode parent, filmez ${midName()} ou ${midSister(false)} qui se brosse les dents : la vidéo sert de modèle.`),
+      h('div', { class: 'brush-row' }, videoModel('brossage', '🪥', { canEdit: true }), mouth), clock,
+      h('p', { class: 'note rating-adult' }, `En mode parent, filmez ${midName()} ou ${midSister(false)} qui se brosse les dents : la vidéo sert de modèle.`),
       h('div', { class: 'row center' }, select, btn('▶ Lancer le minuteur 4 coins', run, 'primary'), btn('⏹', arreter, 'ghost')),
       ratingPanel('W.3', { item: 'brossage', meta: { mode: 'reel' } })); // un vrai brossage, comme « En vrai » (essais-comptes.js, horsEcran)
   };
