@@ -24,6 +24,7 @@ const states = new Map();
 const loaded = new Set(); // jeux dont l'état a vraiment été lu dans le téléphone (ou dont on sait qu'il n'existe pas)
 const loading = new Map(); // lectures en cours : tous les appelants attendent la même
 const avantLecture = new Map(); // changements faits avant la fin de la lecture, à rejouer sur l'état lu
+const notesAvantLecture = new Map(); // l'heure de ces notes : déjà dans la base, elles seraient comptées une deuxième fois par completerMemoire
 const boards = new Map();
 const lastTap = new Map();
 const pendingKinds = new Map();
@@ -162,7 +163,7 @@ async function completerMemoire(id, raw) {
   try {
     const state = normalizeTrialState(raw);
     const parImage = new Map();
-    (await db.getTrialsOf(id)).filter((t) => t && t.day && ['plus', 'prompt', 'minus'].includes(t.result) && resteEnMemoire(t))
+    (await db.getTrialsOf(id)).filter((t) => t && t.day && ['plus', 'prompt', 'minus'].includes(t.result) && resteEnMemoire(t) && !notesAvantLecture.get(id)?.has(t.ts))
       .sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach((t) => {
         const image = trialTargetId(t);
         if (!image || state.targets[image]) return;
@@ -192,7 +193,7 @@ export function loadTrialState(goalId) {
     loading.delete(id);
     loaded.add(id);
     const aRejouer = avantLecture.get(id) || [];
-    avantLecture.delete(id);
+    avantLecture.delete(id); notesAvantLecture.delete(id);
     if (raw) states.set(id, aRejouer.reduce((state, change) => change(state), normalizeTrialState(raw)));
     else if (!states.has(id)) states.set(id, defaultTrialState());
     if (aRejouer.length) persistState(id);
@@ -236,16 +237,22 @@ export function clearStageReviewSuggestion(goalId) {
 }
 
 // Lot AL (A10-12) : un essai a été corrigé, ou annulé (`removed`) : la mémoire de son image est refaite.
-export async function rebuildTarget(goalId, trial, { removed = false } = {}) {
+// `previous` : la note avant la correction. `before` : ce que la mémoire contenait, pour que le moteur la refasse avec les mêmes essais.
+export async function rebuildTarget(goalId, trial, { removed = false, previous = null } = {}) {
   const id = String(goalId || 'default');
   try {
     const trials = (await db.getTrialsOf(id)).filter(resteEnMemoire);
     await loadTrialState(id);
     if (!loaded.has(id)) return;
-    // Une note qui n'est jamais entrée dans la mémoire n'en est pas décomptée ; une ancienne y était entrée (avant le 01/01/2027) : elle en sort.
-    const entree = (state) => resteEnMemoire(trial) || state.recentOutcomes.some((o) => o && o.ts === trial.ts);
-    // Elle ne fait pas revenir non plus une image sortie de la mémoire.
-    changeState(id, (state) => (entree(state) || state.targets[trialTargetId(trial)] ? replayTarget(state, trial, trials, { removed: removed && entree(state) }) : state));
+    // Une note qui n'est jamais entrée dans la mémoire (« Nomme », un mot pas encore dit) n'y change rien, annulée ou corrigée. Une ancienne y était
+    // entrée (avant le 01/01/2027) : elle en sort.
+    const note = removed ? trial : previous || trial;
+    changeState(id, (state) => {
+      const entree = resteEnMemoire(note) || state.recentOutcomes.some((o) => o && o.ts === note.ts);
+      if (!entree && (removed || !resteEnMemoire(trial))) return state;
+      const before = [...trials.filter((t) => t.id !== trial.id), ...(entree ? [note] : [])];
+      return replayTarget(state, trial, trials, { removed, before });
+    });
     persistState(id);
   } catch {
     noter('caught_correction_memoire_image');
@@ -553,6 +560,7 @@ export function observeRecordedTrial(trial) {
   const rand = trialRands.get(id);
   const equalPraise = equalPraiseFor() || trialSwitchesFor(id).soloPraise === false;
   let celebration = null;
+  if (!loaded.has(id) && trial.ts) notesAvantLecture.set(id, (notesAvantLecture.get(id) || new Set()).add(trial.ts));
   changeState(id, (state) => {
     const res = applyTrial(state, {
       targetId, result: trial.result, day, kind, stage, hadError, equalPraise,
@@ -583,6 +591,6 @@ export function currentSessionCount(goalId) {
 }
 
 export function resetChoiceTrialCache() {
-  loading.clear(); avantLecture.clear();
+  loading.clear(); avantLecture.clear(); notesAvantLecture.clear();
   states.clear(); loaded.clear(); boards.clear(); lastTap.clear(); pendingKinds.clear(); pendingRands.clear(); trialRands.clear();
 }

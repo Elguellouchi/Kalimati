@@ -735,24 +735,34 @@ export function stepDown(recentTrials, ctx = {}) {
 
 // Lot AL (A10-12) : après la correction ou l'annulation d'un essai, la mémoire de SON image est refaite à partir des
 // essais enregistrés du jeu (`trials`, déjà corrigés ou sans l'essai annulé). Fonction pure.
-// 02/01/2027 : tous les essais enregistrés de l'image comptent, aussi ceux d'avant le moteur R1. Depuis la 11.07, la mémoire d'une image part aussi de ces
-// anciens essais (choice-trial.js, completerMemoire). Les laisser de côté ici faisait oublier une image apprise, rien qu'en annulant ou en corrigeant une note.
+// 02/01/2027 : la mémoire d'une image vient, selon le jour où elle a commencé, de tous ses essais (depuis la 11.07, choice-trial.js, completerMemoire) ou
+// seulement de ceux du moteur R1. Prendre la mauvaise liste faisait oublier une image apprise, ou en donnait une pour apprise, rien qu'en annulant une note.
+// `before` (les essais avant le geste) dit laquelle : celle qui redonne la mémoire d'aujourd'hui. Si aucune ne la redonne (de vieux essais ont été effacés,
+// ou viennent d'un autre téléphone), une image apprise reste apprise.
 // L'affichage « sans erreur » (errorless) ne vient pas des essais : il est gardé tel quel.
-export function replayTarget(state, trial, trials, { removed = false } = {}) {
+const R1 = (t) => Boolean(t && t.meta && t.meta.engine === 'R1');
+const MEME_MEMOIRE = ['presentations', 'aloneStreak', 'aloneTotal', 'errorStreak', 'consecutiveErrors', 'acquired', 'acquiredDay'];
+const memeMemoire = (a, b) => Boolean(a && b) && MEME_MEMOIRE.every((k) => a[k] === b[k]);
+export function replayTarget(state, trial, trials, { removed = false, before = null } = {}) {
   const s = normalizeTrialState(state);
   if (!trial || typeof trial !== 'object') return s;
   const genre = (t) => (t.meta && t.meta.kind) || 'target';
   const difficile = (t) => Boolean(t.meta && t.meta.hardDay === true);
-  const notes = (Array.isArray(trials) ? trials : [])
-    .filter((t) => t && ['plus', 'prompt', 'minus'].includes(t.result) && (t.day || (t.meta && t.meta.engine === 'R1')))
+  const ranger = (liste) => (Array.isArray(liste) ? liste : []).filter((t) => t && ['plus', 'prompt', 'minus'].includes(t.result) && (t.day || R1(t)))
     .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  const notes = ranger(trials);
   const id = trialTargetId(trial);
   if (id) {
-    const siens = notes.filter((t) => trialTargetId(t) === id);
-    const errorless = s.targets[id] ? s.targets[id].errorless : 0;
-    const neuf = siens.reduce((acc, t) => applyTrial(acc, {
+    const refaire = (liste) => liste.reduce((acc, t) => applyTrial(acc, {
       targetId: id, result: t.result, day: t.day, kind: genre(t), stage: t.meta?.stage, form: t.meta?.form || null, hardDay: difficile(t),
     }).state, defaultTrialState()).targets[id];
+    const avant = s.targets[id];
+    const dAvant = ranger(before).filter((t) => trialTargetId(t) === id);
+    const liste = before && avant ? [() => true, R1].find((choix) => memeMemoire(refaire(dAvant.filter(choix)), avant)) : null;
+    const siens = notes.filter((t) => trialTargetId(t) === id && (!liste || liste(t)));
+    const errorless = s.targets[id] ? s.targets[id].errorless : 0;
+    const refait = refaire(siens);
+    const neuf = before && !liste && avant?.acquired && !refait?.acquired ? avant : refait;
     if (neuf || errorless) {
       ensureTarget(s, id);
       s.targets[id] = { ...EMPTY_TARGET(), ...neuf, errorless };
