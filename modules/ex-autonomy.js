@@ -1,10 +1,10 @@
 // ex-autonomy.js — Sections U à Z : habillage, repas en famille, hygiène, toilettes, motricité globale et fine.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : db.js, util.js, speech.js, media.js, aba.js, widgets.js, drag.js, levels.js…
-// API exportée : logToilet, mealTitle, toiletReminder, EXERCISES.
+// API exportée : mealTitle, toiletReminder (rappel-toilettes.js), EXERCISES.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-al-a13.mjs, tools/test-securite-enfant.mjs (repas) et e2e généraux.
+// Tests : tools/test-lot-al-a13.mjs, tools/test-securite-enfant.mjs (repas), tools/test-partie-2-a.mjs (X.1 et X.3) et e2e généraux.
 // Sections U à Z : habillage, repas en famille, hygiène, toilettes, motricité globale et fine.
 import * as db from '../db.js';
 import { h, btn, sleep, formatTime, shuffle } from './util.js';
@@ -17,7 +17,8 @@ import { TROP_VITE_MS, vraiDoigt } from './deux-touchers.js';
 import { draggable, hitTest } from './drag.js';
 import { levelOf } from './levels.js';
 import { sequenceExercise, boutonObservation, ligneStatut, ECRITURE_REFUSEE } from './ex-social.js';
-import { accidentStats, evaluate } from './progress.js';
+import { accidentSentence, accidentStats, evaluate, passagesNotes, TROP_PEU } from './progress.js';
+import { adulteOuvert, lireRappels, noterPassage, RAPPEL_CHANGE, remettreAvant, toiletReminder } from './rappel-toilettes.js';
 import { goalById } from './goals.js';
 import { visualTimer } from './timer.js';
 import { renderVisual } from './visuals.js';
@@ -152,21 +153,17 @@ function brushing(ctx) {
 }
 
 // ---------- X : toilettes ----------
-// X.3 : rappel planifié (90 / 120 min) — partagé avec app.js pour afficher le rappel partout.
-export const toiletReminder = {
-  async get() { return (await db.getSetting('toiletReminder')) || { interval: 0, next: 0 }; },
-  async start(minutes) { const value = { interval: minutes, next: Date.now() + minutes * 60000 }; await db.setSetting('toiletReminder', value); return value; },
-  async stop() { await db.setSetting('toiletReminder', { interval: 0, next: 0 }); },
-  async restart() { const r = await this.get(); return r.interval ? this.start(r.interval) : r; },
-};
+// X.3 : rappel planifié (90 / 120 min). Sa logique et la note d'un passage sont dans rappel-toilettes.js ; le bandeau du haut est dans bandeau-rappel.js.
+export { toiletReminder };
 
-// Journal du passage : sec / demande spontanée / accident (une demande spontanée compte aussi pour X.1).
-export async function logToilet(kind) {
-  const essais = [await recordTrial('X.3', 'log', { item: kind, meta: { kind } })];
-  if (kind === 'request') essais.push(await recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'journal' } }));
-  await toiletReminder.restart().catch((error) => noter('rappel_toilettes_non_relance', error)); // la note, elle, est gardée
-  return essais;
-}
+// 01/01/2027, partie 2 : X.1 et X.3 sont des carnets d'adulte. Cadenas fermé, rien ne s'y voit (« rating-adult ») et rien ne s'y écrit, même par un
+// toucher parti juste avant la fermeture.
+const pourAdulte = (bouton) => { const faire = bouton.onclick; bouton.onclick = (e) => (adulteOuvert() ? faire(e) : undefined); return bouton; };
+const observation = (label, cls, statut, ecrire, apres) => pourAdulte(boutonObservation(label, cls, statut, ecrire, (etat) => {
+  if (etat === 'note') pourAdulte(statut.querySelector('button')); // « Annuler »
+  return apres(etat);
+}));
+const ecranAdulte = (...contenu) => h('div', { class: 'stack rating-adult' }, ...contenu);
 
 function toiletPlan(ctx) {
   const countdown = h('div', { class: 'timer-clock' }, '—');
@@ -188,37 +185,42 @@ function toiletPlan(ctx) {
     } catch (error) { noter('rappel_toilettes_illisible', error); }
   };
   const drawStats = async () => {
-    const essais = await db.getTrialsOf('X.3').catch((error) => { noter('passages_illisibles', error); return null; });
+    const [essais] = await Promise.all([db.getTrialsOf('X.3').catch((error) => { noter('passages_illisibles', error); return null; }), lireRappels()]);
     if (!essais) return;
     const s = accidentStats(essais);
-    stats.textContent = s.weeks
-      ? `Semaine 1 : ${s.baseline.toFixed(1)} accident/jour · cette semaine : ${s.current.toFixed(1)} · baisse : ${Math.round(s.reduction)} % (but : 50 %)`
-      : 'Notez chaque passage : la semaine 1 sert de point de départ.';
+    if (!s.weeks) { stats.textContent = 'Notez chaque passage : la semaine 1 sert de point de départ.'; return; }
+    const comparaison = `Semaine 1 : ${s.baseline.toFixed(1)} accident/jour · cette semaine : ${s.current.toFixed(1)} · baisse : ${Math.round(s.reduction)} % (but : 50 %)`;
+    // Avec des rappels : combien de passages sont notés, puis la comparaison seulement si elle est vraie. Chaque phrase a son morceau : l'écran les traduit à part.
+    stats.replaceChildren(...(s.genre === 'rappel' ? [s.passages ? h('span', {}, passagesNotes(s)) : null, ' ', h('span', {}, !s.comparable ? TROP_PEU : s.comparees < 2 ? accidentSentence({ ...s, passages: null }) : comparaison)] : [comparaison]));
   };
+  const relire = () => { lire(); drawStats(); };
   const timer = setInterval(tick, 1000);
-  ctx.onCleanup(() => clearInterval(timer));
-  lire(); drawStats();
-  const log = (kind, label, cls) => {
-    let avant = null;
-    return boutonObservation(label, cls, statut, () => { avant = rappel; return logToilet(kind); }, async (etat) => {
-      if (etat === 'note' && kind === 'accident') speak('Ce n’est pas grave.'); // 31/12/2026 : ni bravo ni fête aux toilettes, un besoin n'est pas un jeu
-      // Note annulée : le rappel reprend l'heure qu'il avait avant.
-      if (etat === 'annule' && avant?.next && rappel?.next && rappel.interval === avant.interval) await db.setSetting('toiletReminder', avant).catch((error) => noter('rappel_toilettes_non_relance', error));
-      drawStats(); lire();
+  document.addEventListener(RAPPEL_CHANGE, relire); // le bandeau du haut a noté, ou un rappel vient de sonner
+  ctx.onCleanup(() => { clearInterval(timer); document.removeEventListener(RAPPEL_CHANGE, relire); });
+  relire();
+  // Les trois boutons se ressemblent : un accident n'est pas une alerte.
+  const log = (kind, label) => {
+    let fait = null;
+    return observation(label, 'note-egale', statut, async () => { fait = await noterPassage(kind); return fait.essais; }, async (etat) => {
+      // 01/01/2027 : la voix l'annonçait à toute la pièce. La phrase est écrite, pour l'adulte seul.
+      if (etat === 'note' && kind === 'accident') statut.replaceChildren('Noté ✔', ' ', h('span', {}, 'Ce n’est pas grave.'), ' ', statut.querySelector('button'));
+      if (etat === 'annule' && fait) await remettreAvant(fait); // le passage attend de nouveau sa note, et le rappel reprend l'heure qu'il avait
+      relire();
     });
   };
   const regler = (action) => async () => {
+    if (!adulteOuvert()) return;
     try { await action(); } catch (error) { noter('rappel_toilettes_non_enregistre', error); statut.replaceChildren(ECRITURE_REFUSEE); }
     lire();
   };
-  return h('div', { class: 'stack' },
+  return ecranAdulte(
     h('div', { class: 'row center' }, intervalSelect, btn('▶ Démarrer le rappel', regler(() => toiletReminder.start(Number(intervalSelect.value))), 'primary'), btn('⏹ Arrêter', regler(() => toiletReminder.stop()), 'ghost')),
     countdown,
-    h('div', { class: 'row center' }, log('dry', 'Passage sec ✅', 'rate-plus'), log('request', 'Demande spontanée', 'rate-prompt'), log('accident', 'Accident ⚠️', 'rate-minus')),
+    h('div', { class: 'row center' }, log('dry', 'Passage sec'), log('request', 'Demande spontanée'), log('accident', 'Accident')),
     statut, stats);
 }
 
-// X.1 : compteur du jour (le bouton 🚽 en haut de l'écran compte aussi).
+// X.1 : compteur du jour (le bouton 🚽 en haut de l'écran compte aussi, cadenas fermé).
 function x1() {
   const status = h('p', { class: 'ask' });
   const statut = ligneStatut();
@@ -226,12 +228,12 @@ function x1() {
     try { status.textContent = evaluate(goalById('X.1'), await db.getTrialsOf('X.1'), []).detail; } catch (error) { noter('demandes_illisibles', error); }
   };
   draw();
-  return h('div', { class: 'stack' },
+  return ecranAdulte(
     h('p', { class: 'note' }, 'Chaque appui sur le bouton 🚽 en haut de l’écran compte une demande spontanée.'),
     status,
     // Lot AL (A13-52) : une note par toucher, et « Annuler » juste après.
-    boutonObservation('Demande spontanée observée (sans le téléphone)', 'primary wide', statut, () => recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'observee' } }), draw),
-    boutonObservation('Demande après rappel de l’adulte', 'ghost', statut, () => recordTrial('X.1', 'prompt', { item: 'rappel' }), draw),
+    observation('Demande spontanée observée (sans le téléphone)', 'primary wide', statut, () => recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'observee' } }), draw),
+    observation('Demande après rappel de l’adulte', 'ghost', statut, () => recordTrial('X.1', 'prompt', { item: 'rappel' }), draw),
     statut);
 }
 

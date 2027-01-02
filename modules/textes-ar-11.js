@@ -263,6 +263,7 @@ export const TEXTES = [
   ['On soigne la poupée', 'نعالج الدمية', 'نداويو المونيكة'],
   ["Demandes aujourd'hui : {0}", 'الطلبات اليوم: {0}', 'الطلبات ديال اليوم: {0}'],
   ['Cette semaine : {0} passages notés sur {1} rappels.', 'هذا الأسبوع: {0} مرات مسجلة من {1} تذكيرا.', 'هاد السيمانة: {0} مرات مسجلة من {1} تذكير.'],
+  ['Cette semaine : {0} passages notés sur {1} rappels', 'هذا الأسبوع: {0} مرات مسجلة من {1} تذكيرا', 'هاد السيمانة: {0} مرات مسجلة من {1} تذكير'], // la même, suivie d'une autre phrase : l'écran les sépare au point
   ["Avant la mise à jour, l'enfant pouvait toucher ces boutons.", 'قبل التحديث، كان الطفل يستطيع لمس هذه الأزرار.', 'قبل ما يتجدد التطبيق، الطفل كان يقدر يضغط على هاد الأزرار.'],
   ['On compte', 'نعد', 'نحسبو'],
   ['Sabliers finis, sans note : {0}', 'ساعات رملية انتهت بدون ملاحظة: {0}', 'الساعة الرملية سالات بلا ملاحظة: {0}'],

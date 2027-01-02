@@ -1,0 +1,327 @@
+#!/usr/bin/env node
+// test-partie-2-a.mjs — 01/01/2027, partie 2 du lot, codeur A : le rappel des toilettes, le carnet X.3, le bouton « Toilettes » et la moyenne des accidents.
+// La règle : cadenas fermé, l'enfant demande, joue et refuse ; il n'écrit jamais une note d'adulte et ne voit plus les notes de l'adulte.
+// La VRAIE application est ouverte dans la fausse page (page-factice.mjs), et ses vrais boutons sont touchés. Node seul, sans dépendance. Enfant inventé.
+//   3 : ce que l'enfant voit et touche ;  4 : une note tardive ne repousse rien ;  5 : fermer le cadenas ;  6 : la moyenne ;  10 : le bouton du haut ;
+//   11 : sauvegarde et synchro.
+// RACINE=/autre/copie essaie une autre version de l'application (celle d'avant doit être rouge). PARTIE=3,4 n'essaie que ces parties.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ICI = fileURLToPath(import.meta.url);
+const ROOT = process.env.RACINE || path.resolve(path.dirname(ICI), '..');
+const parties = (process.env.PARTIE || '3,4,5,6,10,11').split(',');
+const ecriture = process.argv[2] || 'fr'; // « fr », « dr-arabe », « dr-latin », « ar » : une application ouverte par langue
+const [lang, script = 'arabe'] = ecriture.split('-');
+
+// ---------- L'heure : un dimanche de janvier, à 14 h 10 ----------
+// « Date.now() », « new Date() » et « performance.now() » avancent ensemble, comme dans fausse-page-j.mjs.
+const VraieDate = Date; const vraieHeure = VraieDate.now; const DEPART = new VraieDate(2027, 0, 31, 14, 10, 0).getTime();
+let avance = DEPART - vraieHeure(); let parcouru = 0;
+globalThis.Date = new Proxy(VraieDate, { construct: (cible, valeurs, neuf) => Reflect.construct(cible, valeurs.length ? valeurs : [cible.now()], neuf) });
+Date.now = () => vraieHeure() + avance; const chrono = performance.now.bind(performance); performance.now = () => chrono() + parcouru;
+const avancer = (ms) => { avance += ms; parcouru += Math.max(0, ms); };
+let serie = 0; // jamais deux fois la même milliseconde : l'heure où un rappel sonne est son identité
+const regler = (heure, minute, jour = 31) => { serie += 200; const ms = new VraieDate(2027, 0, jour, heure, minute, 0).getTime() + serie - Date.now(); avance += ms; parcouru += Math.max(0, ms); return Date.now(); };
+const MIN = 60000; const H = 60 * MIN; const JOUR = 24 * H;
+
+// Les minuteurs courts de l'application sont comptés : on attend qu'ils aient tous fini, au lieu de deviner une durée (une machine chargée va moins vite).
+const courts = new Set(); const vraiTimeout = setTimeout; const vraiClear = clearTimeout;
+globalThis.setTimeout = (f, ms = 0, ...a) => { const id = vraiTimeout(() => { courts.delete(id); f(...a); }, ms); if (ms <= 100) courts.add(id); return id; };
+globalThis.clearTimeout = (id) => { courts.delete(id); vraiClear(id); };
+const tour = () => new Promise((ok) => { vraiTimeout(ok, 0); });
+const repos = async () => { let calme = 0; while (calme < 3) { await tour(); calme = courts.size ? 0 : calme + 1; } };
+
+const P = await import(path.join(ROOT, 'tools/page-factice.mjs'));
+const M = (f) => import(path.join(ROOT, f));
+// La mémoire du téléphone peut être pleine : « refuser » fait échouer chaque écriture.
+let refuser = false; const ouvrirLaBase = indexedDB.open;
+indexedDB.open = (...a) => { const r = ouvrirLaBase(...a); const { transaction } = r.result; r.result.transaction = (...b) => { const tx = transaction(...b); const { objectStore } = tx; tx.objectStore = (nom) => { const o = objectStore(nom); const { put } = o; o.put = (...x) => { if (refuser) throw Object.assign(new Error('plein'), { name: 'QuotaExceededError' }); return put(...x); }; return o; }; return tx; }; return r; };
+const app = await P.ouvrirLApplication({ lang, darijaScript: script });
+const spaces = await M('modules/spaces.js'); const db = await M('db.js'); const E = await M('modules/ecran-arabe.js');
+await E.syncArabicScreen(lang);
+
+// ---------- Outils ----------
+const jusque = async (test, quoi, ms = 4000) => { for (const fin = vraieHeure() + ms; vraieHeure() < fin;) { if (await test()) return true; await P.dodo(5); } if (quoi) assert.fail(quoi); return false; };
+const bandeau = () => document.getElementById('reminder');
+const vue = () => document.getElementById('view');
+const ouvert = () => document.body.classList.contains('parent');
+// Ce qui se voit vraiment : la feuille de style cache « rating-adult » quand le cadenas est fermé.
+const cache = (n) => n.hidden || (!ouvert() && n.classList?.contains('rating-adult'));
+const visible = (n) => { for (let x = n; x && x !== document.body; x = x.parentElement) if (cache(x)) return false; return true; };
+const textes = (n) => (n.nodeType === 3 ? [n.textContent.trim()].filter(Boolean) : cache(n) ? [] : n.childNodes.flatMap(textes));
+const lu = (n) => textes(n).join(' ');
+const boutons = (n) => n.querySelectorAll('button').filter(visible);
+const bouton = (re, n = bandeau()) => boutons(n).find((b) => re.test(b.textContent));
+const carte = (id) => boutons(bandeau()).find((b) => b.dataset.cardId === id);
+const essais = (id = null) => [...(P.magasins.trials?.values() || [])].filter((t) => !id || t.goalId === id).sort((a, b) => a.ts - b.ts);
+const rappel = () => P.regle('toiletReminder');
+const comptes = () => Object.values(P.regle('toiletRappels')?.jours || {}).flat();
+const dits = () => P.entendu.map((x) => x.texte);
+// Un vrai toucher : le bouton existe et se voit, puis tout ce qu'il a lancé finit.
+const toucher = async (b, quoi = 'le bouton existe') => { assert.ok(b, quoi); assert.ok(visible(b), 'il se voit'); b.click(); await repos(); };
+const battre = async () => { document.dispatchEvent({ type: 'visibilitychange' }); await repos(); }; // le téléphone revient au premier plan : l'heure est relue
+const cadenas = (oui) => { app.state.parent = oui; app.renderAll(); };
+const sonner = async ({ interval = 90, il = 1000 } = {}) => { P.garder('toiletReminder', { interval, next: Date.now() - il }); await battre(); avancer(1500); };
+const vider = async () => {
+  app.nav.leave(); cadenas(false); regler(14, 10);
+  for (const s of ['trials', 'utterance_log']) P.magasins[s]?.clear();
+  P.garder('toiletReminder', { interval: 0, next: 0 }); P.garder('toiletRappels', undefined); P.garder('goalsReached', undefined);
+  app.openSpace('session'); await battre(); document.body.click(); await repos(); P.entendu.length = 0;
+};
+const X3 = async () => { cadenas(true); app.nav.openGoal('X.3'); await jusque(() => vue().querySelector('.exercise-body'), 'X.3 s’ouvre'); await repos(); return vue().querySelector('.exercise-body'); };
+const jourDe = (ts) => { const d = new VraieDate(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const PHRASE = (mot, h = 14, m = '10') => `${h} h ${m}, l'enfant a touché « ${mot} ». À noter :`;
+const ADULTE = /Accident|Passage sec|Dans 10 min|Ne rien noter|À noter|Noté|Annuler|accident|Rappel|rappel|Demande spontanée/;
+
+let bons = 0; const rates = [];
+async function essai(partie, nom, fn) {
+  if (!parties.includes(partie)) return;
+  try { await vider(); await fn(); bons += 1; console.log(`✅ ${partie} ${nom}`); } catch (e) { rates.push(nom); console.log(`❌ ${partie} ${nom}\n   ${String(e?.stack || e).split('\n').slice(0, 5).join('\n   ')}`); }
+}
+
+// ==================== Dans les autres langues : les mots du bandeau ====================
+const MOTS = {
+  'dr-arabe': { titre: 'وقت الطواليط', cartes: ['صافي', 'تسنى', 'لا'], sec: 'بقى ناشف', accident: 'الحادثة', dix: 'ف 10 دقايق', fini: '14:10، الطفل ضغط على « صافي ». شنو نسجلو؟', non: '14:10، الطفل ضغط على « لا ». شنو نسجلو؟', rien: 'ما نسجلو والو', compte: 'هاد السيمانة: 1 مرات مسجلة من 3 تذكير. الملاحظات قليلة جدا للمقارنة.' },
+  'dr-latin': { titre: 'W9t twalit', cartes: ['Safi', 'Tsenna', 'La'], sec: 'B9a nachef', accident: 'L7adssa', dix: 'F 10 d9ayq' },
+  ar: { titre: 'وقت المرحاض', cartes: ['انتهى', 'انتظر', 'لا'], sec: 'بقي جافا', accident: 'حادث', dix: 'بعد 10 دقائق', fini: '14:10، لمس الطفل « انتهى ». ماذا نسجل؟', non: '14:10، لمس الطفل « لا ». ماذا نسجل؟', rien: 'لا نسجل شيئا', compte: 'هذا الأسبوع: 1 مرات مسجلة من 3 تذكيرا. الملاحظات قليلة جدا للمقارنة.' },
+}[ecriture];
+if (MOTS) {
+  const ecran = (t) => E.texteEcran(t).replace(/\u2060/g, '');
+  await essai('3', `${ecriture} : le titre, les trois cartes et les boutons de l’adulte, sans un mot de français`, async () => {
+    await sonner(); assert.ok(lu(bandeau()).startsWith(MOTS.titre), lu(bandeau())); assert.deepEqual(boutons(bandeau()).map((b) => b.querySelector('.label')?.textContent), MOTS.cartes);
+    if (script === 'arabe') assert.doesNotMatch(lu(bandeau()), /[A-Za-zÀ-ÿ]/); P.entendu.length = 0; await toucher(carte('c-base-fini')); assert.equal(P.entendu.length, 1);
+    if (lang === 'dr') assert.deepEqual([P.entendu[0].par, P.entendu[0].texte], ['son', 'صافي'], 'le son déjà accepté de Parler, jamais la voix du téléphone');
+    cadenas(true); await repos(); if (MOTS.fini) assert.equal(ecran(lu(bandeau().querySelector('strong'))), MOTS.fini); if (MOTS.rien) assert.ok(boutons(bandeau()).some((b) => ecran(b.textContent) === MOTS.rien));
+    await vider(); await sonner(); await toucher(carte('c-base-non')); cadenas(true); if (MOTS.non) assert.equal(ecran(lu(bandeau().querySelector('strong'))), MOTS.non);
+    await vider(); cadenas(true); await sonner(); assert.deepEqual(boutons(bandeau()).map((b) => b.textContent), [MOTS.sec, MOTS.accident, MOTS.dix]);
+  });
+  await essai('6', `${ecriture} : la ligne des passages notés et « trop peu de notes »`, async () => {
+    const { accidentStats, accidentSentence } = await M('modules/progress.js'); const t = Date.now(); P.garder('toiletRappels', { v: 1, jours: { [jourDe(t)]: [t, t + 1, t + 2] } });
+    await db.addTrial({ id: 'n1', goalId: 'X.3', result: 'log', item: 'dry', ts: t, day: jourDe(t), week: '2027-W04', meta: { kind: 'dry', rappel: t } }); const corps = await X3(); const ligne = corps.querySelectorAll('.note').map((n) => textes(n).map(ecran).join(' ')).find((x) => /3/.test(x)) || '';
+    const phrase = ecran(accidentSentence(accidentStats(essais('X.3')))); if (MOTS.compte) { assert.equal(ligne, MOTS.compte, 'X.3'); assert.equal(phrase, MOTS.compte, 'là où le professionnel lit la moyenne'); } else { assert.doesNotMatch(`${ligne} ${phrase}`, /passages|rappels|peu de notes/); assert.doesNotMatch(phrase, /[\u0600-\u06FF]/); }
+    const mots = boutons(corps).map((b) => ecran(b.textContent).replace(/-/g, '')); assert.ok(mots.includes(MOTS.accident), `« ${MOTS.accident} », le même mot que sur le rappel : ${mots.join(' / ')}`);
+  });
+  fin();
+}
+
+// ==================== 3. Le rappel, cadenas fermé ====================
+await essai('3', 'cadenas fermé : le dessin des toilettes, la phrase, et les trois cartes de Parler ; aucun mot d’adulte', async () => {
+  await sonner(); assert.equal(bandeau().hidden, false, 'le rappel se voit');
+  assert.deepEqual(boutons(bandeau()).map((b) => [b.dataset.cardId, b.querySelector('.label')?.textContent]), [['c-base-fini', 'Fini'], ['c-base-attends', 'Attends'], ['c-base-non', 'Non']]);
+  assert.match(lu(bandeau()), /^C’est l’heure des toilettes/, lu(bandeau())); assert.doesNotMatch(bandeau().textContent, ADULTE, 'rien d’adulte, même caché'); assert.doesNotMatch(lu(bandeau()), /🚽|✅|⚠️/u);
+  assert.deepEqual(dits(), ['C’est l’heure des toilettes'], 'la phrase est dite une fois'); assert.ok(bandeau().querySelectorAll('.visual').length >= 4, 'un dessin des toilettes et un par carte');
+  // Le même dessin que dans Parler.
+  const dessin = (n) => n?.querySelector('.visual')?.querySelector('img')?.getAttribute('src') || n?.querySelector('.visual')?.textContent; app.openSpace('talk'); await repos(); const parler = vue().querySelectorAll('.card').find((c) => c.dataset.cardId === 'c-base-fini'); if (parler) assert.equal(dessin(carte('c-base-fini')), dessin(parler));
+});
+
+for (const [id, mot] of [['c-base-fini', 'Fini'], ['c-base-non', 'Non']]) await essai('3', `« ${mot} » : dit son mot, range le rappel jusqu’au suivant, et n’écrit ni note, ni demande, ni mot du jour`, async () => {
+  await sonner(); P.entendu.length = 0; const etoiles = globalThis.KalimatiStorage.getItem('kalimati-rewards-v1'); const quand = Date.now(); await toucher(carte(id), `la carte « ${mot} »`);
+  assert.deepEqual(dits(), [mot]); assert.equal(bandeau().hidden, true, 'rangé'); assert.deepEqual(essais(), [], 'aucune note'); assert.equal(P.magasins.utterance_log?.size || 0, 0, 'pas un mot du jour'); assert.equal(globalThis.KalimatiStorage.getItem('kalimati-rewards-v1'), etoiles); assert.equal(document.body.querySelectorAll('.praise, .kid-overlay').length, 0);
+  assert.ok(Math.abs(rappel().next - (quand + 90 * MIN)) < 5000, 'le suivant est dans une heure et demie');
+  // Plus tard, l'adulte ouvre le cadenas : il voit l'heure, et le mot touché.
+  regler(15, 35); await battre(); assert.equal(bandeau().hidden, true, 'l’enfant ne voit rien'); cadenas(true); await repos(); assert.ok(lu(bandeau()).startsWith(PHRASE(mot)), lu(bandeau())); assert.deepEqual(boutons(bandeau()).map((b) => b.textContent), ['Passage sec', 'Accident', 'Ne rien noter']);
+  cadenas(false); assert.equal(bandeau().hidden, true, 'cadenas refermé : plus rien, tout de suite');
+});
+
+await essai('3', '« Ne rien noter » n’écrit rien et ne revient pas ; un passage d’hier ne revient pas non plus', async () => {
+  await sonner(); await toucher(carte('c-base-fini')); cadenas(true); await repos(); await toucher(bouton(/^Ne rien noter$/)); assert.equal(bandeau().hidden, true); assert.deepEqual(essais(), []); cadenas(false); cadenas(true); await battre(); assert.equal(bandeau().hidden, true, 'ne revient pas');
+  await vider(); await sonner(); await toucher(carte('c-base-non')); P.garder('toiletReminder', { ...rappel(), interval: 0, next: 0 }); avancer(JOUR); await battre(); cadenas(true); await battre(); assert.doesNotMatch(lu(bandeau()), /À noter/, 'hier'); assert.equal(bandeau().hidden, true);
+});
+
+await essai('3', 'un toucher pendant la première seconde dit le mot mais ne range rien ; ensuite, la carte range', async () => {
+  for (const id of ['c-base-fini', 'c-base-attends', 'c-base-non']) {
+    await vider(); P.garder('toiletReminder', { interval: 90, next: Date.now() - 1000 }); await battre(); const avant = rappel(); P.entendu.length = 0; await toucher(carte(id)); assert.equal(dits().length, 1, 'le mot est dit'); assert.equal(bandeau().hidden, false, `${id} : toujours là`); assert.deepEqual(rappel(), avant);
+    avancer(1500); await toucher(carte(id)); assert.equal(dits().length, 2); assert.equal(bandeau().hidden, true, `${id} : rangé`);
+  }
+});
+
+await essai('3', '« Attends » : le même rappel revient dans dix minutes, et compte une seule fois', async () => {
+  await sonner(); const id = rappel().next; const quand = Date.now(); await toucher(carte('c-base-attends')); assert.ok(Math.abs(rappel().next - (quand + 10 * MIN)) < 5000); assert.deepEqual(comptes(), [id]);
+  cadenas(true); await repos(); assert.equal(bandeau().hidden, true, 'rien à noter : il revient'); cadenas(false); avancer(9 * MIN); await battre(); assert.equal(bandeau().hidden, true, 'pas avant'); avancer(2 * MIN); P.entendu.length = 0; await battre(); assert.ok(carte('c-base-attends'), 'le voilà'); assert.equal(dits().length, 1, 'redit'); assert.deepEqual(comptes(), [id], 'le même rappel');
+  avancer(1500); await toucher(carte('c-base-fini')); cadenas(true); await repos(); await toucher(bouton(/^Passage sec$/)); assert.equal(essais('X.3')[0].meta.rappel, id, 'la note garde l’identité du premier');
+});
+
+await essai('3', 'la carte changée par la famille garde son mot et son dessin ; une carte supprimée ou cachée laisse la réponse d’origine', async () => {
+  const avant = app.state.cards; const change = (id, f) => { app.state.cards = avant.flatMap((c) => (c.id === id ? f(c) : [c])); };
+  try {
+    change('c-base-fini', (c) => [{ ...c, fr: 'Terminé', audios: { fr: new Blob(['x'], { type: 'audio/webm' }) } }]); await sonner(); assert.equal(carte('c-base-fini').querySelector('.label').textContent, 'Terminé'); P.entendu.length = 0; await toucher(carte('c-base-fini')); assert.equal(P.entendu[0]?.par, 'parent', 'la voix de la famille');
+    for (const f of [() => [], (c) => [{ ...c, fr: 'Pas envie', hidden: true }]]) { await vider(); change('c-base-non', f); await sonner(); assert.deepEqual(boutons(bandeau()).map((b) => b.querySelector('.label').textContent), ['Fini', 'Attends', 'Non']); P.entendu.length = 0; await toucher(carte('c-base-non')); assert.deepEqual(dits(), ['Non']); assert.equal(bandeau().hidden, true); }
+  } finally { app.state.cards = avant; }
+});
+
+await essai('3', 'toutes les trente secondes, le bandeau n’est pas redessiné sous le doigt si rien n’a changé', async () => {
+  await sonner(); const avant = carte('c-base-fini'); assert.ok(avant); for (let i = 0; i < 3; i += 1) { avancer(30000); await battre(); app.renderAll(); } document.dispatchEvent({ type: 'kalimati-data-updated' }); await repos(); await app.refreshAfterDataUpdate(); assert.equal(carte('c-base-fini'), avant, 'la même carte, même après une synchro'); assert.equal(dits().length, 1, 'et la phrase n’est pas redite');
+});
+
+await essai('3', 'un enfant au contacteur atteint les trois réponses, après les cartes de son écran ; un enfant au regard aussi', async () => {
+  const touche = async (key) => { dispatchEvent({ type: 'keydown', key, code: '', target: document.body, preventDefault() {}, stopPropagation() {} }); await repos(); }; const entoure = () => document.body.querySelector('.scan-focus')?.dataset.cardId;
+  app.openSpace('talk'); await sonner(); P.garder('switchScan', { enabled: true, switches: 2, delayMs: 2500 }); document.dispatchEvent({ type: 'kalimati-data-updated' }); await jusque(() => entoure(), 'l’anneau avance'); const vus = [entoure()];
+  try { for (let i = 0; i < 60 && vus.at(-1) !== 'c-base-non'; i += 1) { await touche('F1'); vus.push(document.body.querySelector('.scan-focus')?.classList.contains('reminder-carte') || entoure() !== 'c-base-non' ? entoure() : 'parler'); } assert.ok(vus.length > 5, 'les cartes de Parler d’abord'); assert.deepEqual(vus.slice(-3), ['c-base-fini', 'c-base-attends', 'c-base-non']); P.entendu.length = 0; await touche('F2'); assert.deepEqual(dits(), ['Non']); assert.equal(bandeau().hidden, true); }
+  finally { P.garder('switchScan', { enabled: false }); document.dispatchEvent({ type: 'kalimati-data-updated' }); await jusque(() => !entoure()); await repos(); }
+  assert.match(P.lire('modules/eye-and-packs.js'), /const ZONES = '[^']*#reminder/, 'le regard');
+});
+
+await essai('3', 'le style : des cartes d’au moins 56 points de haut, trois colonnes égales, aucun côté nommé, aucun rouge, rien d’adulte sans « rating-adult »', async () => {
+  const css = P.lire('style.css'); const bloc = css.slice(css.indexOf('.reminder {'), css.indexOf('/* ---------- Mode parent')); const hauteurs = [...bloc.matchAll(/reminder-cartes \.card\.small \{[^}]*min-height: (\d+)px/g)].map((m) => Number(m[1])); assert.equal(hauteurs.length, 2, 'écran ordinaire et écran bas'); assert.ok(hauteurs.every((x) => x >= 56), hauteurs.join()); assert.match(bloc, /repeat\(3, minmax\(0, 1fr\)\)/); assert.doesNotMatch(bloc, /\b(?:left|right)\b|#[fF][0-4]{2}|red\b/);
+  cadenas(true); await sonner(); assert.ok([...bandeau().children].every((n) => n.classList.contains('rating-adult')), 'la feuille de style cache tout dès que le cadenas se ferme'); assert.match(css, /body:not\(\.parent\) \.rating-adult \{ display: none !important; \}/);
+});
+
+await essai('3', 'l’adulte, à l’heure : « Passage sec », « Accident » et « Dans 10 min » ; les deux résultats ont le même bouton ; rien n’attend une seconde', async () => {
+  cadenas(true); P.garder('toiletReminder', { interval: 90, next: Date.now() - 1000 }); await battre(); const id = rappel().next; assert.deepEqual(boutons(bandeau()).map((b) => b.textContent), ['Passage sec', 'Accident', 'Dans 10 min']); assert.equal(bouton(/^Passage sec$/).className, bouton(/^Accident$/).className);
+  const quand = Date.now(); await toucher(bouton(/^Accident$/)); const [note] = essais(); assert.deepEqual([note.goalId, note.result, note.item, note.meta.kind, note.meta.rappel], ['X.3', 'log', 'accident', 'accident', id]); assert.ok(Math.abs(note.ts - quand) < 5000, 'à l’heure même'); assert.ok(Math.abs(rappel().next - (quand + 90 * MIN)) < 5000, 'le suivant repart');
+  assert.match(lu(bandeau()), /^Noté ✔ Annuler$/); await toucher(bouton(/^Annuler$/)); assert.deepEqual(essais(), []); assert.equal(rappel().next, id, 'le rappel sonne de nouveau'); assert.ok(bouton(/^Accident$/)); assert.deepEqual(comptes(), [id]);
+  await toucher(bouton(/^Dans 10 min$/)); assert.equal(bandeau().hidden, true); assert.deepEqual(essais(), []); avancer(11 * MIN); await battre(); assert.ok(bouton(/^Accident$/), 'il revient'); assert.deepEqual(comptes(), [id]);
+});
+
+await essai('3', '« Noté ✔ » s’en va au toucher suivant, ou après une minute', async () => {
+  cadenas(true); await sonner(); await toucher(bouton(/^Passage sec$/)); assert.match(lu(bandeau()), /Noté ✔/); await toucher(document.getElementById('spaces').querySelector('button')); assert.equal(bandeau().hidden, true, 'au toucher suivant');
+  await sonner(); await toucher(bouton(/^Passage sec$/)); assert.match(lu(bandeau()), /Noté ✔/); avancer(61000); await battre(); assert.equal(bandeau().hidden, true, 'après une minute');
+});
+
+await essai('3', 'un nouveau rappel qui sonne remplace celui qui attendait sa note', async () => {
+  await sonner(); const premier = comptes()[0]; await toucher(carte('c-base-fini')); regler(15, 42); await battre(); assert.ok(carte('c-base-fini'), 'le rappel de 15 h 40'); cadenas(true); await repos(); assert.match(lu(bandeau()), /^C’est l’heure des toilettes/); await toucher(bouton(/^Passage sec$/)); const [note] = essais(); assert.notEqual(note.meta.rappel, premier); assert.ok(note.meta.rappel); assert.equal(comptes().length, 2);
+  document.body.click(); await repos(); await battre(); assert.equal(bandeau().hidden, true, 'celui de 14 h 10 ne revient pas');
+});
+
+// ==================== 4. Une note tardive ne repousse pas le rappel suivant ====================
+await essai('4', 'passage à 14 h 10, note à 15 h 35 : écrite à 14 h 10, et le rappel de 15 h 40 reste à 15 h 40 ; « Annuler » remet tout comme avant', async () => {
+  await sonner(); const id = rappel().next; const passage = Date.now(); await toucher(carte('c-base-fini')); const suivant = rappel().next; regler(15, 35); cadenas(true); await repos(); await toucher(bouton(/^Passage sec$/));
+  const [note] = essais(); assert.ok(Math.abs(note.ts - passage) < 5000, `à l’heure du passage, pas à ${new VraieDate(note.ts).toTimeString()}`); assert.equal(note.day, jourDe(passage)); assert.ok(note.week); assert.equal(note.meta.rappel, id); assert.equal(rappel().next, suivant, 'le suivant n’a pas bougé');
+  await toucher(bouton(/^Annuler$/)); assert.deepEqual(essais(), []); assert.equal(rappel().next, suivant); assert.ok(lu(bandeau()).startsWith(PHRASE('Fini')), 'le passage attend de nouveau sa note'); await toucher(bouton(/^Accident$/)); assert.equal(essais().length, 1); assert.equal(essais()[0].item, 'accident');
+  document.body.click(); regler(15, 42); await battre(); assert.match(lu(bandeau()), /^C’est l’heure des toilettes/, 'le rappel de 15 h 40 sonne');
+});
+
+await essai('4', 'la même note écrite dans X.3 : rattachée au rappel, à l’heure de maintenant, rien n’est relancé, et le bandeau d’attente s’en va', async () => {
+  for (const [re, kind] of [[/^Passage sec/, 'dry'], [/^Accident/, 'accident']]) {
+    await vider(); await sonner(); const id = rappel().next; await toucher(carte('c-base-fini')); const suivant = rappel().next; regler(15, 35); const corps = await X3(); assert.match(lu(bandeau()), /À noter/); await toucher(bouton(re, corps)); const [note] = essais('X.3');
+    assert.deepEqual([note.item, note.meta.rappel], [kind, id]); assert.ok(Math.abs(note.ts - Date.now()) < 5000); assert.equal(rappel().next, suivant, 'rien n’est relancé'); assert.equal(bandeau().hidden, true, 'le bandeau s’en va');
+    await toucher(bouton(/^Annuler$/, corps)); assert.deepEqual(essais(), []); assert.equal(rappel().next, suivant); assert.match(lu(bandeau()), /À noter/, 'et revient avec « Annuler »');
+  }
+  // Une demande spontanée n'est jamais rattachée, et tant qu'un rappel reste sans note, elle ne relance rien.
+  await vider(); await sonner(); await toucher(carte('c-base-non')); const suivant = rappel().next; regler(15, 35); const corps = await X3(); await toucher(bouton(/^Demande spontanée$/, corps)); assert.ok(!('rappel' in essais('X.3')[0].meta)); assert.equal(rappel().next, suivant); assert.match(lu(bandeau()), /À noter/, 'le passage attend toujours');
+});
+
+await essai('4', 'X.3 pendant que le rappel sonne : la note lui est rattachée et le suivant repart ; sans rappel en attente, une note relance comme avant', async () => {
+  await sonner(); const id = comptes()[0]; assert.ok(id); let corps = await X3(); await toucher(bouton(/^Accident/, corps)); assert.equal(essais('X.3')[0].meta.rappel, id); assert.ok(Math.abs(rappel().next - (Date.now() + 90 * MIN)) < 5000); assert.equal(bandeau().hidden, true);
+  avancer(20 * MIN); await toucher(bouton(/^Passage sec/, corps)); assert.ok(!('rappel' in essais('X.3')[1].meta), 'un passage en plus : rattaché à rien'); assert.ok(Math.abs(rappel().next - (Date.now() + 90 * MIN)) < 5000, 'relance, comme avant');
+  // Le rappel remis à dix minutes est toujours le même rappel : la note lui va, et il ne sonne pas juste après.
+  await vider(); await sonner(); const remis = comptes()[0]; await toucher(carte('c-base-attends')); avancer(5 * MIN); corps = await X3(); await toucher(bouton(/^Passage sec/, corps)); assert.equal(essais('X.3')[0].meta.rappel, remis); assert.ok(rappel().next > Date.now() + 80 * MIN);
+});
+
+await essai('4', 'le téléphone refuse d’écrire : l’adulte le lit, rien ne dit « Noté », et le rappel attend toujours', async () => {
+  cadenas(true); await sonner(); const avant = rappel(); refuser = true;
+  try { await toucher(bouton(/^Accident$/)); assert.match(lu(bandeau()), /refuse l'écriture/); assert.doesNotMatch(lu(bandeau()), /Noté/); assert.ok(bouton(/^Accident$/)); assert.deepEqual(rappel(), avant); cadenas(false); assert.doesNotMatch(lu(bandeau()), /refuse/, 'pas devant l’enfant'); avancer(1500); await toucher(carte('c-base-fini')); assert.ok(carte('c-base-fini'), 'l’enfant garde ses trois réponses'); } finally { refuser = false; }
+  cadenas(true); await repos();
+  assert.deepEqual(essais(), []); await toucher(bouton(/^Accident$/)); assert.equal(essais().length, 1); assert.match(lu(bandeau()), /Noté ✔/);
+});
+
+// ==================== 5. Fermer et ouvrir le cadenas ====================
+await essai('5', 'pendant le rappel : cadenas fermé, rien d’adulte ne reste, tout de suite ; ouvert, les boutons arrivent', async () => {
+  cadenas(true); await sonner(); const accident = bouton(/^Accident$/); assert.ok(accident); cadenas(false); assert.doesNotMatch(lu(bandeau()), ADULTE); assert.ok(carte('c-base-non'), 'les trois cartes de l’enfant'); accident.click(); await repos(); assert.deepEqual(essais(), [], 'un toucher parti juste avant la fermeture n’écrit rien');
+  const fini = carte('c-base-fini'); cadenas(true); assert.deepEqual(boutons(bandeau()).map((b) => b.textContent), ['Passage sec', 'Accident', 'Dans 10 min']); fini.click(); await repos(); assert.ok(bouton(/^Accident$/), 'la carte partie ne range plus rien');
+  await toucher(bouton(/^Passage sec$/)); assert.match(lu(bandeau()), /Noté/); const annuler = bouton(/^Annuler$/); cadenas(false); assert.equal(bandeau().hidden, true); annuler.click(); await repos(); assert.equal(essais().length, 1, 'cadenas fermé, « Annuler » n’enlève rien');
+});
+
+await essai('5', 'X.3 : cadenas fermé, aucun texte ni bouton d’adulte ne reste et aucun toucher n’écrit ; ouvert, tout revient', async () => {
+  await X3(); const corps = () => vue().querySelector('.exercise-body'); const avant = boutons(corps()); assert.ok(avant.some((b) => /^Accident/.test(b.textContent))); await toucher(bouton(/^Accident/, corps())); assert.equal(essais('X.3').length, 1);
+  cadenas(false); await repos(); if (corps()) { assert.doesNotMatch(lu(corps()), ADULTE, lu(corps())); assert.doesNotMatch(lu(corps()), /pas grave|Semaine|Notez/); assert.deepEqual(boutons(corps()).map((b) => b.textContent), []); } avancer(2000); for (const b of avant) b.click(); await repos(); assert.equal(essais('X.3').length, 1, 'rien de plus'); assert.equal(rappel().interval, 0, 'le rappel n’est pas démarré');
+  cadenas(true); await repos(); if (corps()) assert.ok(bouton(/^Accident/, corps()));
+});
+
+await essai('5', 'X.1 : la même règle', async () => {
+  cadenas(true); app.nav.openGoal('X.1'); await jusque(() => vue().querySelector('.exercise-body')); await repos(); const corps = vue().querySelector('.exercise-body'); const avant = boutons(corps); await toucher(bouton(/Demande après rappel/, corps)); assert.equal(essais('X.1').length, 1);
+  cadenas(false); await repos(); assert.doesNotMatch(lu(corps), /Demande|demande|Aujourd/); avancer(2000); for (const b of avant) b.click(); await repos(); assert.equal(essais('X.1').length, 1);
+});
+
+await essai('5', 'X.3 : ni ✅ ni ⚠️, un seul dessin de bouton ; après un accident la voix se tait, et « Ce n’est pas grave. » est écrit à côté de « Noté ✔ »', async () => {
+  const corps = await X3(); const [sec, demande, accident] = [/^Passage sec$/, /^Demande spontanée$/, /^Accident$/].map((re) => bouton(re, corps)); assert.ok(sec && demande && accident, boutons(corps).map((b) => b.textContent).join(' / ')); assert.equal(sec.className, accident.className); P.entendu.length = 0;
+  await toucher(accident); assert.deepEqual(dits(), [], 'rien n’est dit à toute la pièce'); const ligne = corps.querySelectorAll('.note').find((n) => /Noté ✔/.test(n.textContent)); assert.match(lu(ligne), /^Noté ✔ Ce n’est pas grave\. Annuler$/); avancer(2000); await toucher(sec); assert.doesNotMatch(lu(corps), /pas grave/);
+});
+
+// ==================== 6. La moyenne des accidents reste vraie ====================
+// Des semaines entières : cinq rappels par jour, sept jours. `notes(semaine, jour, i)` : 'dry', 'accident' ou rien. La dernière est la semaine en cours.
+const LUNDI = new VraieDate(2027, 0, 4, 9, 0, 0).getTime(); // quatre semaines : du 4 au 31 janvier (un dimanche)
+const semaines = async (noter, { nombre = 4, parJour = 5, rappels = () => parJour } = {}) => {
+  const jours = {}; let n = 0; const debut = LUNDI + (4 - nombre) * 7 * JOUR;
+  for (let s = 0; s < nombre; s += 1) for (let j = 0; j < 7; j += 1) for (let i = 0; i < parJour; i += 1) {
+    const ts = debut + (s * 7 + j) * JOUR + i * 90 * MIN; const avec = i < rappels(s, j); if (avec) (jours[jourDe(ts)] ||= []).push(ts); const kind = noter(s, j, i); if (!kind) continue; n += 1;
+    await db.addTrial({ id: `m${n}`, goalId: 'X.3', result: 'log', item: kind, prompt: null, ts: ts + MIN, day: jourDe(ts), week: '2027-W01', meta: { kind, ...(avec ? { rappel: ts } : {}) }, intervenant: 'parents', environment: 'home', reinforcer: null });
+  }
+  P.garder('toiletRappels', { v: 1, jours }); regler(20, 0); P.garder('goalsReached', undefined);
+};
+const TROIS = (j, i) => i === 2 && [1, 3, 5].includes(j); // trois accidents par semaine, toujours
+const lire = async () => { const { results } = await spaces.evaluateAll(); const r = results.get('X.3'); const corps = await X3(); const ligne = corps.querySelectorAll('.note').map(lu).find((t) => /Semaine|semaine|comparer/.test(t)) || ''; const { dashboardScreen } = await M('modules/dashboard.js'); const page = dashboardScreen(app.nav); document.body.append(page); await jusque(() => page.querySelectorAll('.card-box').some((b) => /X\.3 Accidents/.test(b.textContent)), 'Progrès'); const pro = lu(page.querySelectorAll('.card-box').find((b) => /X\.3 Accidents/.test(b.textContent)).querySelector('p')); page.remove(); return { r, ligne, pro }; };
+const MOYENNE = /baisse|hausse|\d %|accident\/jour/; const PEU = 'Trop peu de notes pour comparer.';
+const pasDeComparaison = ({ r, ligne, pro }, notes, total, quoi) => {
+  const phrase = `Cette semaine : ${notes} passages notés sur ${total} rappels. ${PEU}`; assert.equal(ligne, phrase, `${quoi}, dans X.3`); assert.equal(pro, phrase, `${quoi}, chez le professionnel`); assert.ok(r.detail.startsWith(phrase), `${quoi} : ${r.detail}`); assert.doesNotMatch(`${r.detail} ${spaces.statusText(r)}`, MOYENNE, quoi); assert.notEqual(r.status, 'done', `${quoi} : jamais « atteint »`);
+};
+
+await essai('6', 'trois accidents par semaine, toujours ; la semaine 1 notée en entier, ensuite seulement les accidents : jamais « hausse »', async () => {
+  await semaines((s, j, i) => (TROIS(j, i) ? 'accident' : s === 0 ? 'dry' : null)); pasDeComparaison(await lire(), 3, 35, 'seulement les accidents');
+});
+await essai('6', 'un seul passage noté par jour : jamais « atteint »', async () => {
+  await semaines((s, j, i) => (s === 0 ? (TROIS(j, i) ? 'accident' : 'dry') : i === 0 ? 'dry' : null)); pasDeComparaison(await lire(), 7, 35, 'un par jour');
+});
+await essai('6', '21 notes sur 35, un accident sur deux oublié ; et 20 sur 35 groupées sur quatre jours : pas de comparaison', async () => {
+  await semaines((s, j, i) => (s === 0 ? (TROIS(j, i) ? 'accident' : 'dry') : i < 3 ? (TROIS(j, i) && j !== 3 ? 'accident' : 'dry') : null)); pasDeComparaison(await lire(), 21, 35, '21 sur 35');
+  await vider(); await semaines((s, j, i) => (s === 0 || j < 4 ? (TROIS(j, i) ? 'accident' : 'dry') : null)); pasDeComparaison(await lire(), 20, 35, '20 sur 35');
+});
+await essai('6', 'la semaine 1 avec seulement ses accidents : elle n’est pas le point de départ, et rien n’est comparé', async () => {
+  await semaines((s, j, i) => (TROIS(j, i) ? 'accident' : s === 1 ? 'dry' : null), { nombre: 2 }); const { r, ligne, pro } = await lire(); for (const t of [ligne, pro, r.detail]) { assert.match(t, /^Cette semaine : 35 passages notés sur 35 rappels\. /); assert.doesNotMatch(t, /baisse|hausse/); } assert.notEqual(r.status, 'done');
+});
+await essai('6', '28 sur 35 : comparaison permise, divisée par les jours où il y a eu un rappel ; avec quatre semaines assez notées, l’objectif est atteint', async () => {
+  const huitSurDix = (accidents) => (s, j, i) => (i === 4 ? null : i === 2 && accidents(s).includes(j) ? 'accident' : 'dry'); await semaines(huitSurDix((s) => (s === 0 ? [0, 1, 2, 3, 4, 5, 6] : s === 3 ? [1, 3] : [1, 2, 3, 4])));
+  const { r, ligne, pro } = await lire(); assert.match(ligne, /^Cette semaine : 28 passages notés sur 35 rappels\. Semaine 1 : 1\.0 accident\/jour · cette semaine : 0\.3 · baisse : 71 %/); assert.equal(pro, 'Cette semaine : 28 passages notés sur 35 rappels. Semaine 1 : 1.0 accident/jour · cette semaine : 0.3 · baisse 71 %'); assert.equal(r.status, 'done', r.detail);
+  // Une semaine du milieu trop peu notée ne compte pas dans les quatre.
+  await vider(); await semaines((s, j, i) => (s === 1 && i ? null : huitSurDix((x) => (x === 0 ? [0, 1, 2, 3, 4, 5, 6] : [1, 3]))(s, j, i))); const trois = await lire(); assert.notEqual(trois.r.status, 'done'); assert.match(trois.r.detail, /3\/4 semaines/);
+});
+await essai('6', 'un objectif déjà atteint le reste, et n’est pas dit « à consolider » quand on ne sait pas comparer', async () => {
+  await semaines((s, j, i) => (s === 3 && i ? null : TROIS(j, i) ? 'accident' : 'dry')); P.garder('goalsReached', { v: 1, depuis: 1, vus: 0, jour: jourDe(Date.now()), lus: 999, atteints: { 'X.3': { jour: '2027-01-20' } } }); const { r } = await lire(); assert.equal(r.status, 'done'); assert.equal(r.day, '2027-01-20'); assert.ok(!r.aConsolider, 'on ne sait pas : on ne dit pas qu’il a reculé'); assert.match(r.detail, /^Cette semaine : 7 passages notés sur 35 rappels\. Trop peu/); assert.doesNotMatch(spaces.statusText(r), /consolider/);
+  // Atteint sans rappel, puis la famille commence le rappel : ses quatre semaines recommencent. On ne sait pas encore.
+  await vider(); await semaines((s, j, i) => (s < 3 ? (i === 0 ? (s === 0 ? 'accident' : 'dry') : null) : TROIS(j, i) ? 'accident' : 'dry'), { rappels: (s) => (s < 3 ? 0 : 5) }); P.garder('goalsReached', { v: 1, depuis: 1, vus: 0, jour: jourDe(Date.now()), lus: 999, atteints: { 'X.3': { jour: '2027-01-20' } } }); const neuf = (await lire()).r; assert.deepEqual([neuf.status, Boolean(neuf.aConsolider)], ['done', false]); assert.match(neuf.detail, /Semaine 1 : 0\.4 accident\/jour/);
+  // Assez de notes, et vraiment remonté : là, « à consolider » est vrai.
+  await vider(); await semaines((s, j, i) => (i === 2 && (s === 3 || TROIS(j, i)) ? 'accident' : 'dry')); P.garder('goalsReached', { v: 1, depuis: 1, vus: 0, jour: jourDe(Date.now()), lus: 999, atteints: { 'X.3': { jour: '2027-01-20' } } }); assert.equal((await lire()).r.aConsolider, true);
+});
+await essai('6', 'une famille qui note sans rappel : mêmes phrases, même état qu’avant ; sans aucune note, « Notez chaque passage… » reste', async () => {
+  await semaines((s, j, i) => (i < 2 ? (i === 0 && (s === 0 || j === 0) ? 'accident' : 'dry') : null), { rappels: () => 0 }); P.garder('toiletRappels', undefined); const { r, ligne, pro } = await lire(); assert.match(ligne, /^Semaine 1 : 1\.0 accident\/jour · cette semaine : 0\.1 · baisse : 86 % \(but : 50 %\)$/); assert.equal(pro, 'Semaine 1 : 1.0 accident/jour · cette semaine : 0.1 · baisse 86 %'); assert.equal(r.status, 'done');
+  await vider(); const corps = await X3(); assert.match(lu(corps), /Notez chaque passage : la semaine 1 sert de point de départ\./); await vider(); await sonner(); assert.match(lu(await X3()), /Notez chaque passage/, 'des rappels, mais aucune note');
+});
+await essai('6', 'une semaine avec rappel ne se compare jamais à une semaine sans rappel', async () => {
+  const sans = (s) => s < 2; await semaines((s, j, i) => (sans(s) ? (i === 0 ? 'accident' : null) : TROIS(j, i) ? 'accident' : 'dry'), { rappels: (s) => (sans(s) ? 0 : 5) }); const { r, pro } = await lire(); assert.equal(pro, 'Cette semaine : 35 passages notés sur 35 rappels. Semaine 1 : 0.4 accident/jour · cette semaine : 0.4 · baisse 0 %', 'la semaine 1 est la première du même genre'); assert.match(r.detail, /2\/4 semaines/);
+});
+await essai('6', 'le compte se fait tout seul : un rappel affiché compte une fois, « Fini » sans note reste sans note, et une demande spontanée n’y entre pas', async () => {
+  await sonner(); await toucher(carte('c-base-non')); await sonner(); cadenas(true); await repos(); await toucher(bouton(/^Passage sec$/)); const corps = await X3(); await toucher(bouton(/^Demande spontanée$/, corps)); assert.equal(comptes().length, 2); assert.match(lu(corps), /Cette semaine : 1 passages notés sur 2 rappels\. Trop peu de notes pour comparer\./); assert.equal(essais().filter((t) => t.goalId !== 'X.1').length, 2, 'rien d’autre ne s’écrit dans les notes');
+});
+
+// ==================== 10. Le bouton « Toilettes » du haut ====================
+await essai('10', 'il dit toujours le mot ; cadenas ouvert, il ne compte rien ; l’adulte lit « 12 », pas « 12/4 »', async () => {
+  const haut = document.getElementById('toilet'); const nombre = document.getElementById('toilet-count'); for (let i = 0; i < 12; i += 1) { avancer(61000); haut.click(); await repos(); } assert.deepEqual(dits(), Array.from({ length: 12 }, () => 'Toilettes')); assert.equal(essais('X.1').length, 12); assert.equal(haut.getAttribute('aria-label'), 'Toilettes', 'pour l’enfant, le mot seul');
+  cadenas(true); await repos(); assert.equal(nombre.textContent, '12'); assert.match(haut.getAttribute('aria-label'), /Demandes aujourd'hui : 12$/); for (let i = 0; i < 3; i += 1) { avancer(61000); haut.click(); await repos(); } assert.equal(dits().length, 15, 'le mot est dit à chaque toucher'); assert.equal(essais('X.1').length, 12, 'un toucher de l’adulte n’est pas une demande'); assert.equal(nombre.textContent, '12');
+  cadenas(false); await repos(); assert.equal(haut.getAttribute('aria-label'), 'Toilettes'); haut.click(); await repos(); assert.equal(essais('X.1').length, 13, 'refermé : la demande de l’enfant compte, même juste après un toucher de l’adulte');
+});
+
+// ==================== 11. Sauvegarde et synchro ====================
+await essai('11', 'une ancienne sauvegarde reprend toutes ses notes ; une neuve garde aussi le compte des rappels et le lien de chaque note', async () => {
+  const B = await M('backup.js'); const t = Date.now(); const notes = ['dry', 'request', 'accident'].map((kind, i) => ({ id: `v${i}`, goalId: 'X.3', result: 'log', item: kind, prompt: null, ts: t - i * JOUR, day: jourDe(t - i * JOUR), week: '2027-W04', meta: { kind }, intervenant: 'parents', environment: 'home', reinforcer: null }));
+  const vieille = new Blob([JSON.stringify({ format: 'kalimati-backup-v5', exportedAt: new Date().toISOString(), cards: [], trials: notes, settings: { toiletReminder: { interval: 90, next: t + H } } })]); const lue = await B.readBackup(vieille); assert.deepEqual(lue.trials.map((x) => [x.id, x.goalId, x.result, x.item, x.ts, x.day, x.meta.kind]), notes.map((x) => [x.id, x.goalId, x.result, x.item, x.ts, x.day, x.meta.kind])); assert.deepEqual(lue.settings.toiletReminder, { interval: 90, next: t + H });
+  const compte = { v: 1, jours: { [jourDe(t)]: [t, t + 1] } }; const neuve = await B.readBackup(await B.buildBackupFile({ cards: [], trials: [{ ...notes[0], meta: { kind: 'dry', rappel: t } }], settings: { toiletRappels: compte } })); assert.deepEqual(neuve.settings.toiletRappels, compte); assert.equal(neuve.trials[0].meta.rappel, t);
+  const F = await M('modules/donnees-famille.js'); assert.ok(F.isExportedKey('toiletRappels'), 'il entre dans la sauvegarde'); const ici = { v: 1, jours: { '2027-01-30': [10, 11], '2027-01-31': [20] } }; const recu = { v: 1, jours: { '2027-01-30': [11, 12], '2027-01-29': [20, 5] } };
+  for (const neuf of [false, true]) for (const [a, b] of [[ici, recu], [recu, ici]]) assert.deepEqual(F.fusionnerReglage('toiletRappels', a, b, { neuf }), { v: 1, jours: { '2027-01-29': [5, 20], '2027-01-30': [10, 11, 12] } }, 'réunis jour par jour, un rappel compte une fois'); assert.deepEqual(F.fusionnerReglage('toiletRappels', ici, { v: 1, jours: { hier: 'x', '2027-01-31': [null, 'a', -3] } }), ici, 'un fichier abîmé n’enlève rien');
+});
+await essai('11', 'deux téléphones, la vraie synchronisation : un même rappel compte une fois, rien ne se perd, et une ancienne version le reçoit sans casser', async () => {
+  const { fauxServeur, fauxTelephone } = await M('tools/sync-contexte.mjs'); const serveur = fauxServeur(); const [papa, maman] = [await fauxTelephone(serveur), await fauxTelephone(serveur, { role: 'psy' })]; const lus = async (x) => (await x.db.getSetting('toiletRappels'))?.jours;
+  await papa.db.setSetting('toiletRappels', { v: 1, jours: { '2027-01-30': [1, 2] } }); await maman.db.setSetting('toiletRappels', { v: 1, jours: { '2027-01-30': [2, 3], '2027-01-31': [9] } }); for (const x of [papa, maman, papa, maman]) await x.syncNowWithTeam(); const tous = { '2027-01-30': [1, 2, 3], '2027-01-31': [9] }; assert.deepEqual(await lus(papa), tous); assert.deepEqual(await lus(maman), tous);
+  const avant = [...serveur.salons.values()][0]; const paquet = JSON.parse(avant.contenu.clair); assert.ok(!('toiletRappels' in paquet.settings), 'l’ancienne version remplace sans regarder : il voyage dans « suite », qu’elle ignore'); assert.deepEqual(paquet.suite.reglages.toiletRappels.jours, tous);
+  const depart = process.env.DEPART || path.resolve(ROOT, '../depart'); const ancien = await import(path.join(depart, 'tools/sync-contexte.mjs')).then((m) => m.fauxTelephone(serveur), () => null); if (!ancien) { console.log('   (pas de copie d’avant à côté : la réception par l’ancienne version n’est pas essayée)'); return; }
+  await ancien.db.putTrials({ id: 'a1', goalId: 'X.3', result: 'log', item: 'dry', ts: Date.now(), day: '2027-01-31', meta: { kind: 'dry' } }); const r = await ancien.syncNowWithTeam(); assert.ok(r); await papa.syncNowWithTeam(); assert.deepEqual(await lus(papa), tous, 'après son envoi, rien n’est perdu'); assert.ok((await papa.db.getAllTrials()).some((t) => t.id === 'a1'), 'et sa note arrive');
+});
+fin();
+
+function fin() {
+  console.log(`${ecriture} : ${bons} essais bons, ${rates.length} ratés`); let code = rates.length ? 1 : 0;
+  if (ecriture === 'fr') for (const autre of ['dr-arabe', 'dr-latin', 'ar']) { const r = spawnSync(process.execPath, [ICI, autre], { encoding: 'utf8', timeout: 240000 }); process.stdout.write(r.stdout); if (r.status !== 0) { code = 1; if (!/essais bons/.test(r.stdout)) console.log(r.stderr.slice(-800)); } }
+  process.exit(code);
+}

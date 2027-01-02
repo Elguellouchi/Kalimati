@@ -160,7 +160,7 @@ function clearDwell() {
 // Lot AL (A09-47) : tout ce que l'enfant peut toucher se choisit aussi au regard (dossiers, jeux, visages, barre du bas,
 // toilettes, boutons des fenêtres). Les outils de l'adulte restent au doigt.
 const CIBLES = 'button, summary, a[href], [role="button"]';
-const ZONES = '#view, #strip, #spaces, #morph-slot, .util-rail, [role="dialog"]';
+const ZONES = '#view, #strip, #spaces, #morph-slot, #reminder, .util-rail, [role="dialog"]'; // #reminder : les trois réponses au rappel des toilettes
 const HORS_REGARD = '#lock, #pb-toggle, #backup-pill, #parent-bar, .talk-adult, .home-adult, .parent-shortcuts, .rating, .level-bar, .choice-parent-tools, [data-scan-ignore], [disabled], [inert]';
 function cibleRegard(node) {
   let el = node?.closest?.(CIBLES);

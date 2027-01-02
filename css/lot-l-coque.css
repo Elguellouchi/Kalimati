@@ -20,7 +20,7 @@ body:not(.parent) .util-rail #calm {
   font-size: 13px;
 }
 
-/* Le parent garde le compteur Toilettes 0/4 visible (L1-b), même sur téléphone. */
+/* Le parent garde le compteur de « Toilettes » visible (L1-b), même sur téléphone. */
 body.parent .util-rail #toilet {
   display: inline-flex !important;
 }
@@ -40,7 +40,7 @@ body:not(.parent) .util-rail .kid-ico {
   line-height: 1;
 }
 
-/* Le compteur 0/4 reste dans la page pour le parent, jamais affiché à l'enfant. */
+/* Le compteur reste dans la page pour le parent, jamais affiché à l'enfant. */
 body:not(.parent) #toilet-count {
   display: none !important;
 }

@@ -194,6 +194,7 @@ export function createScanVoice(getState) {
 export function setupSwitchScan(app = {}) {
   const getLang = () => (app.state && app.state.lang) || 'fr';
   const engine = createSwitchScan({
+    getRoot: () => document.body, // l'écran, et le bandeau du rappel des toilettes (bandeau-rappel.js), balayé après lui
     isBlocked: () => Boolean(app.state && app.state.parent),
     isPaused,
     isTalking: voixOccupee,

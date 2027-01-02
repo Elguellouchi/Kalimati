@@ -142,7 +142,8 @@ export async function corrigerEssai(trial, result, meta = {}, { prompt = null } 
 // result : 'plus' (autonome) | 'prompt' (guidé) | 'minus' (non réussi) | 'log' (simple pointage)
 // Lot N1 : skipOutcome = true quand la cotation vient déjà d'un résultat de jeu mesuré
 // (modules/auto-rating.js). L'aide en attente n'est alors pas relue, donc jamais deux fois la même aide.
-export async function recordTrial(goalId, result, { item = null, prompt = null, meta = {}, skipOutcome = false } = {}) {
+// quand (01/01/2027) : l'heure de ce qui est noté, si l'adulte le note après coup (le passage aux toilettes de 14 h 10, noté à 15 h 35).
+export async function recordTrial(goalId, result, { item = null, prompt = null, meta = {}, skipOutcome = false, quand = null } = {}) {
   // v10.9 : réussite après l'aide visuelle (avant toute erreur) = « avec aide » ('prompt'), jamais « premier coup ».
   const outcome = skipOutcome ? null : consumeLastChoiceOutcome(goalId);
   if (outcome && outcome.helped && !outcome.erred) {
@@ -150,7 +151,7 @@ export async function recordTrial(goalId, result, { item = null, prompt = null, 
     prompt = prompt || 'aide-visuelle';
     meta = { ...meta, aide: 'avec_aide', score: 0.5 };
   }
-  const now = new Date();
+  const now = quand ? new Date(quand) : new Date();
   const day = dayKey(now);
   // Lot R (L R-01) : méta complètes de l'essai (cible, position, latence, aide, séance, jour difficile).
   const bm = consumeBoardMeta(goalId) || {};

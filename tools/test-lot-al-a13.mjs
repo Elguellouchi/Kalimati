@@ -107,7 +107,7 @@ const tables = new Map();
 let refuser = false; // vrai = la mémoire du téléphone est pleine
 const table = (nom, mode) => {
   if (!tables.has(nom)) tables.set(nom, new Map());
-  const t = tables.get(nom); const req = (result) => Object.assign(new IDBRequest(), { result });
+  const t = tables.get(nom); const req = (result) => { const r = Object.assign(new IDBRequest(), { result }); queueMicrotask(() => r.onsuccess?.({ target: r })); return r; }; // updateSetting lit puis écrit
   const ecrire = (f) => { if (refuser) throw Object.assign(new Error('plein'), { name: 'QuotaExceededError' }); assert.equal(mode, 'readwrite'); return req(f()); };
   const copie = (x) => (x && typeof x === 'object' ? { ...x } : x);
   return { put: (v, k) => ecrire(() => { t.set(k ?? v.id ?? v.key, copie(v)); }), add: (v, k) => ecrire(() => { t.set(k ?? v.id ?? v.key, copie(v)); }), delete: (k) => ecrire(() => { t.delete(k); }), clear: () => ecrire(() => t.clear()),
@@ -447,11 +447,11 @@ await langue('fr');
 
   // Une observation : un toucher = une note ; « Annuler » l'enlève. 01/01/2027 : les boutons des toilettes se trouvent par leur texte (ils n'ont plus d'étoile).
   for (const [id, m, re, n] of [['L.2', social, /🌟/, 1], ['P.1', social, /Confirmer/, 1], ['X.1', autonomie, /Demande spontanée/, 1], ['X.3', autonomie, /Demande spontanée/, 2]]) {
-    await vider('trials'); o = ouvrir(m.EXERCISES[id], 'fr');
+    await vider('trials'); document.body.className = /^X/.test(id) ? 'parent' : ''; o = ouvrir(m.EXERCISES[id], 'fr'); // X.1 et X.3 : cadenas ouvert (partie 2, 01/01/2027)
     const b = o.bouton(re); b.click(); b.click(); await jusque(() => o.bouton(/^Annuler$/)); b.click(); await attendre(10);
     verifier((await essais()).length === n, `${id} : deux touchers, ${n} note(s) attendue(s), ${(await essais()).length} écrite(s)`);
     o.bouton(/^Annuler$/).click(); await attendre(15);
-    verifier((await essais()).length === 0, `${id} : « Annuler » enlève la note`); o.quitter();
+    verifier((await essais()).length === 0, `${id} : « Annuler » enlève la note`); o.quitter(); document.body.className = '';
   }
   await vider('trials'); refuser = true; o = ouvrir(social.EXERCISES['L.2'], 'fr'); o.bouton(/🌟/).click(); await jusque(() => /refuse/.test(o.vue.textContent)); refuser = false;
   verifier(/refuse l'écriture/.test(o.vue.textContent), 'observation non enregistrée : l’écran le dit'); o.quitter();

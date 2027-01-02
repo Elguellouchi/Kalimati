@@ -193,6 +193,31 @@ body.parent .lock .lock-on { display: inline; }
 }
 .reminder[hidden] { display: none; }
 .reminder .btn.ghost { color: inherit; } /* Lot AL (C01-08) : ce bandeau reste clair en sombre, « plus tard » y était écrit en blanc */
+/* 01/01/2027, partie 2 : le dessin des toilettes et la phrase, puis trois cartes de Parler (enfant) ou les boutons de l'adulte.
+   Petit téléphone : deux rangées ; tablette : une seule. Tout se retourne avec la page en arabe (rangées souples, aucun côté nommé). */
+.reminder-tete { display: flex; flex: 1 1 220px; min-width: 0; align-items: center; gap: 10px; }
+.reminder-tete strong { min-width: 0; font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
+.reminder-dessin { flex: none; }
+.reminder-dessin .visual { --vs: 44px; }
+.reminder-adulte { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.reminder-boutons { display: flex; flex: 1 1 260px; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.reminder-cartes { display: grid; flex: 1 1 260px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-width: 0; max-width: 460px; }
+.reminder .reminder-cartes .card.small { width: auto; min-width: 0; height: auto; min-height: 92px; padding: 8px 4px 6px; gap: 4px; border: 1.5px solid var(--line); color: var(--text); box-shadow: none; } /* le bord et le bandeau des cartes de Parler */
+.reminder .reminder-cartes .card.small::before { height: 4px; background: var(--cat-soft, var(--cat)); }
+.reminder .reminder-cartes .card.small > .visual { flex: none; width: 100%; height: 48px; --vs: 48px; }
+.reminder .reminder-cartes .card.small > .emoji { flex: none; font-size: 40px; }
+.reminder .reminder-cartes .card.small .label { max-height: none; overflow: visible; white-space: normal; overflow-wrap: anywhere; font-size: clamp(14px, 4.2vw, 18px); line-height: 1.15; }
+.reminder .reminder-cartes .card.small .label.long { font-size: clamp(12px, 3.6vw, 16px); }
+.reminder .reminder-cartes .card.small .label.tres-long { font-size: clamp(11px, 3vw, 14px); }
+html.large-text .reminder .reminder-cartes .card.small .label:not(.long, .tres-long) { font-size: clamp(16px, 4.8vw, 21px); }
+/* Téléphone ou tablette couchés : l'écran est bas, les cartes restent hautes d'un doigt. */
+@media (max-height: 480px) {
+  .reminder { padding-block: 6px; }
+  .reminder .reminder-cartes .card.small { min-height: 64px; padding: 6px 4px 4px; gap: 2px; }
+  .reminder .reminder-cartes .card.small > .visual { height: 30px; --vs: 30px; }
+}
+/* « Passage sec », « Accident », « Demande spontanée » : le même bouton. Un accident n'est pas une alerte. */
+.btn.note-egale { background: var(--surface); color: var(--text); border: 2px solid var(--line-strong); font-weight: 700; }
 
 /* ---------- Mode parent ---------- */
 .parent-bar { display: none; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 var(--gap) var(--gap); font-size: 15px; }

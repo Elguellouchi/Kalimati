@@ -53,7 +53,7 @@ const nav = createNavigator({ container: vue, state, goHome() {} });
 const LANGUES = langues.LANGS.flatMap((l) => (l.code === 'dr' ? [['dr', 'arabe'], ['dr', 'latin']] : [[l.code, 'arabe']]));
 const langue = async (l, ecriture = 'arabe') => { langues.setDarijaScript(ecriture); S.setActiveLang(l); state.lang = l; await E.syncArabicScreen(l); await speech.loadDefaultVoices(); };
 const ouvrir = async (id, { parent = false, enLigne = false } = {}) => {
-  nav.leave(); state.parent = parent; navigator.onLine = enLigne; nav.openGoal(id);
+  nav.leave(); state.parent = parent; document.body.classList.toggle('parent', parent); navigator.onLine = enLigne; nav.openGoal(id); // le cadenas se lit aussi sur la page, comme dans la vraie application
   await voir(() => vue.querySelector('.exercise-body'), `${id} s’ouvre`); await fini(); journal.length = 0;
 };
 // Un vrai toucher : le bouton existe, il n'est pas éteint, et on attend que tout ce qu'il a lancé soit fini.
@@ -633,13 +633,14 @@ await essai('D', 'un silence, corrigé ou non, passe par la sauvegarde et par la
 
 // ==================== E. Les toilettes : un besoin, pas un jeu ====================
 const BOUTONS_TOILETTES = { 'X.1': [/Demande spontanée observée/, /Demande après rappel/], 'X.3': [/Passage sec/, /Demande spontanée/, /Accident/], 'X.4': [/Aux toilettes sans rappel/, /Avec un rappel/] };
-await essai('E', 'les trois écrans, tous leurs vrais boutons, douze fois chacun : ni niveau, ni bravo, ni applaudissement, ni ami, ni étoile ; un accident se dit gentiment, et les notes de l’adulte avancent comme avant', async () => {
+await essai('E', 'les trois écrans, tous leurs vrais boutons, douze fois chacun : ni niveau, ni bravo, ni applaudissement, ni ami, ni étoile ; un accident n’est jamais dit à voix haute, et les notes de l’adulte avancent comme avant ; cadenas fermé, X.1 et X.3 n’écrivent rien', async () => {
   for (const [l, ecriture] of [['fr', 'arabe'], ['dr', 'arabe'], ['ar', 'arabe']]) for (const parent of [false, true]) for (const [id, boutons] of Object.entries(BOUTONS_TOILETTES)) {
     await vider(); await langue(l, ecriture); const avant = await gains(); await ouvrir(id, { parent }); const dire = `${id} en ${l}, cadenas ${parent ? 'ouvert' : 'fermé'}`; const images = () => [...new Set(vue.textContent.match(/\p{Extended_Pictographic}/gu))]; const images0 = images();
     for (const c of RECOMPENSES) assert.equal(vue.querySelectorAll(c).length, 0, `${dire} : ${c}`);
-    for (const re of boutons) for (let i = 0; i < 12; i += 1) await toucher(bouton(re)); await repos(); if (!parent) assert.deepEqual(images().filter((x) => !images0.includes(x)), ['✔'], `${dire} : aucune image neuve, seulement « Noté ✔ »`);
-    assert.deepEqual(await gains(), avant, dire); const dits = [...new Set(journal.map((x) => x.texte))]; assert.equal(dits.length, id === 'X.3' ? 1 : 0, `${dire}, dit : ${dits.join(' / ')}`); assert.equal(journal.length, id === 'X.3' ? 12 : 0, `${dire} : seulement après un accident`);
-    if (id === 'X.3' && l === 'fr') assert.match(dits[0], /Ce n.est pas grave/); const notes = await essaisDe(id); assert.equal(notes.length, 12 * boutons.length, `${dire} : chaque toucher est noté`);
+    for (const re of boutons) for (let i = 0; i < 12; i += 1) await toucher(bouton(re)); await repos(); if (!parent) assert.deepEqual(images().filter((x) => !images0.includes(x)), id === 'X.4' ? ['✔'] : [], `${dire} : aucune image neuve, au plus « Noté ✔ »`);
+    assert.deepEqual(await gains(), avant, dire); assert.deepEqual(journal.map((x) => x.texte), [], `${dire} : rien n’est dit, un accident non plus`);
+    const notes = await essaisDe(id); if (!parent && id !== 'X.4') { assert.equal(notes.length, 0, `${dire} : un carnet d’adulte, rien ne s’écrit`); assert.equal((await essaisDe('X.1')).length, 0); continue; } // 01/01/2027, partie 2
+    if (id === 'X.3') assert.ok(vue.textContent.includes('Ce n’est pas grave.'), `${dire} : la phrase est écrite, à côté de « Noté ✔ »`); assert.equal(notes.length, 12 * boutons.length, `${dire} : chaque toucher est noté`);
     if (id === 'X.3') { assert.deepEqual([...new Set(notes.map((t) => t.result))], ['log']); assert.equal((await essaisDe('X.1')).filter((t) => t.result === 'plus').length, 12, 'une demande du journal compte aussi pour X.1'); } else assert.match(evaluate(goalById(id), notes, notes).detail, /12\/4/, `${dire} : les douze passages restent comptés pour l’adulte`);
   }
 });
@@ -698,7 +699,7 @@ async function assietteAuDoigt(P, app, calme) {
 }
 function lancerLApplication(lang, quoi = 'toilettes') { const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'application', lang, quoi], { encoding: 'utf8', timeout: 120000 }); const m = /^RENDU (.*)$/m.exec(r.stdout); assert.ok(m, `l’application s’ouvre (${r.stderr.slice(-400)})`); return JSON.parse(m[1]); }
 await essai('E', 'le bouton 🚽 du haut, dans la vraie application : douze demandes disent douze fois le mot, et rien d’autre : ni bravo, ni son, ni bandeau, ni niveau ; douze demandes sont notées', async () => {
-  for (const [lang, mot] of [['fr', /^Toilettes$/], ['dr', /طواليط/]]) { const r = lancerLApplication(lang); assert.equal(r.dits.length, 12, `${lang} : ${r.dits.join(' / ')}`); for (const d of r.dits) assert.match(d, mot, lang); assert.deepEqual([r.sons, r.bandeaux, r.niveau], [0, [], 1], lang); assert.deepEqual(r.bouton, Array.from({ length: 12 }, (_, i) => [`${i + 1}/4`, true]), `${lang} : le bouton dit seulement le nombre, sans fête`); assert.deepEqual(r.notes, Array.from({ length: 12 }, () => ['X.1', 'plus', 'bouton']), lang); }
+  for (const [lang, mot] of [['fr', /^Toilettes$/], ['dr', /طواليط/]]) { const r = lancerLApplication(lang); assert.equal(r.dits.length, 12, `${lang} : ${r.dits.join(' / ')}`); for (const d of r.dits) assert.match(d, mot, lang); assert.deepEqual([r.sons, r.bandeaux, r.niveau], [0, [], 1], lang); assert.deepEqual(r.bouton, Array.from({ length: 12 }, (_, i) => [String(i + 1), true]), `${lang} : le bouton dit seulement le nombre, sans fête`); assert.deepEqual(r.notes, Array.from({ length: 12 }, () => ['X.1', 'plus', 'bouton']), lang); }
 });
 
 // ---------- « Bonjour » (L.1) : cinq secondes sans réponse, c'est une mesure pour l'adulte. L'enfant ne la lit pas, et 👋 lui répond toujours. Le niveau,

@@ -11,14 +11,14 @@ import { h, btn, skeleton, sleep } from './modules/util.js';
 import { loadContext, recordTrial, todayTrials, profile, saveProfile } from './modules/aba.js';
 import { listChildren, activeChildId, MAIN_ID } from './modules/child-profiles.js';
 import { createNavigator } from './modules/spaces.js';
-import { toiletReminder, logToilet } from './modules/ex-autonomy.js';
+import { carteOuOrigine, createBandeauRappel } from './modules/bandeau-rappel.js';
 import { loadLevels } from './modules/levels.js';
 import { marquerDepart } from './modules/objectifs-atteints.js';
 import { openCalm } from './modules/calm.js';
 import { setupPause } from './modules/pause.js'; import { versLEnfant } from './modules/cadenas-referme.js'; import { startReadyServices } from './modules/boot-readiness.js';
 import { paintBackupPill, setupShellPills, paintCalmLabel } from './modules/shell-pills.js'; // Lot I (v10.79) : pilules de la coque
 import { setupParentHub } from './modules/parent-hub.js'; import { setupSwitchScan } from './modules/switch-scan-ui.js'; // Lot C (v10.73), Lot N2
-import { langInfo, isAmazighLang, isAmazighScript, isDarijaScript, setDarijaScript, isExtraLang, cardWord, hasWord, cardSpeechText, ui, spokenUi } from './modules/languages.js';
+import { langInfo, isAmazighLang, isAmazighScript, isDarijaScript, setDarijaScript, isExtraLang, cardWord, hasWord, cardSpeechText, spokenUi } from './modules/languages.js';
 import { loadAmazighVoices, amazighVoiceFor, autoInstallAmazighVoicePack, readAmazighPackState } from './modules/voice-packs.js';
 import { loadAacPlus, learnTap } from './modules/aac-plus.js';
 // v10.23 (Sprint 1) : un seul moteur tactile pour toute l'application (Sprint 1).
@@ -68,7 +68,6 @@ markStartupStart();
 const MAX_STRIP = 8;
 const CORE_CAT = 'base';
 const REMINDER_CHECK_MS = 30000;
-const SNOOZE_MS = 10 * 60000;
 const TOILET_ASK_MS = 60000; // Lot AL (A01-11) : dix touchers de suite sur 🚽 sont une seule demande
 // Lot AL (A01-10) : quatre colonnes (« Moyennes ») tant que le parent n'a rien choisi dans « Taille ». C'est la grille que les familles voient.
 // Le dossier « Essentiel » ouvre Parler, comme « Mes mots » sur l'image E02.
@@ -229,6 +228,7 @@ const { loadCards, saveLayoutFingerprint } = createCardLoader(() => state.cols);
 Object.assign(app, { $, label, sayMenu, cardElement, cardVisual, fillLabel, onCardTap, tappableCard, renderAll, renderView, loadCards, saveLayoutFingerprint, showBackupAge, refreshAfterDataUpdate });
 // v10.42 (Lot 4.1) : Bande de phrase : cartes touchées, accords, temps, suggestions, lecture → modules/strip-controller.js
 Object.assign(app, createStripController(app));
+const bandeauRappel = createBandeauRappel(app);
 const { renderStrip, renderMorphSlot, renderModel, setupStrip } = app;
 // v10.42 (Lot 4.1) : Vues : espace Parler, les 5 espaces et l’écran d’accueil → modules/views.js
 Object.assign(app, createViews(app));
@@ -352,16 +352,16 @@ function renderAll({ doux = false } = {}) {
 async function renderToiletCount() {
   // L1-07 : en mode secours, on n'interroge pas une base qui ne répond pas.
   const count = isFallbackMode() ? 0 : (await todayTrials('X.1')).filter((t) => t.result === 'plus').length;
-  // Lot I (E01) : la pilule montre « Toilettes 0/4 » pour l'enfant comme pour l'adulte.
-  $('#toilet-count').textContent = `${count}/4`;
+  // Lot I (E01), 01/01/2027 : le nombre seul, pour l'adulte (« 12/4 » ne veut rien dire). L'enfant ne le voit pas (css/lot-l-coque.css).
+  $('#toilet-count').textContent = String(count);
   // v10.24 : l'étiquette était écrite en dur « Toilettes / Twalit » : elle ne suivait jamais la langue.
   // Elle prend maintenant le mot de la carte dans la langue choisie — en darija, en lettres arabes.
-  const card = state.cards.find((c) => c.id === TOILET_CARD_ID);
-  const word = card ? label(card) : ui('toiletTime', state.lang);
+  const word = label(state.cards.find((c) => c.id === TOILET_CARD_ID) || carteOuOrigine([], TOILET_CARD_ID));
   const span = $('#toilet span');
   // Lot I (E01) : une seule ligne, comme la maquette. Le mot darija n'est plus empilé dessous.
   if (span) span.textContent = word;
-  $('#toilet').setAttribute('aria-label', `${word}, ${count} sur 4`);
+  const demandes = `Demandes aujourd'hui : ${count}`;
+  $('#toilet').setAttribute('aria-label', state.parent ? `${word} · ${demandes}` : word);
 }
 
 function setupToilet() {
@@ -377,38 +377,19 @@ function setupToilet() {
     else speak(state.lang === 'dr' ? 'طواليط' : 'Toilettes', { lang: state.lang === 'dr' ? 'ar' : 'fr' });
     $('#toilet').classList.add('pressed');
     setTimeout(() => $('#toilet').classList.remove('pressed'), 600);
-    // Lot AL (A01-11) : le mot est dit à chaque toucher ; une seule demande par minute est comptée.
-    if (isFallbackMode() || Date.now() - demandeA < TOILET_ASK_MS) return;
+    // Lot AL (A01-11) : le mot est dit à chaque toucher ; une seule demande par minute est comptée. 01/01/2027 : un toucher de l'adulte n'en est pas une.
+    if (state.parent || isFallbackMode() || Date.now() - demandeA < TOILET_ASK_MS) return;
     demandeA = Date.now();
     try { await recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'bouton' } }); } catch (error) { demandeA = 0; noter('toilet_request_save_failed')(error); }
     renderToiletCount();
   };
 }
 
-// Rappel planifié X.3 : bandeau doux, sans son agressif.
-let reminderShown = false;
-async function checkReminder() {
-  if (isFallbackMode()) return; // L1-07 : base indisponible, on n'essaie pas de lire le rappel
-  const reminder = await toiletReminder.get();
-  const banner = $('#reminder');
-  if (!reminder.next || Date.now() < reminder.next) { banner.hidden = true; reminderShown = false; return; }
-  if (!reminderShown) {
-    reminderShown = true;
-    const said = spokenUi('toiletTime', state.lang);
-    speak(said.text, { lang: said.lang });
-  }
-  const done = async (kind) => { await logToilet(kind); banner.hidden = true; reminderShown = false; renderToiletCount(); };
-  banner.replaceChildren(h('strong', {}, `🚽 ${ui('toiletTime', state.lang)}`),
-    h('button', { type: 'button', class: 'btn rate-plus', onclick: () => done('dry') }, `${ui('toiletDry', state.lang)} ✅`),
-    h('button', { type: 'button', class: 'btn rate-minus', onclick: () => done('accident') }, `${ui('toiletAccident', state.lang)} ⚠️`),
-    h('button', { type: 'button', class: 'btn ghost', onclick: async () => { await db.setSetting('toiletReminder', { ...reminder, next: Date.now() + SNOOZE_MS }); banner.hidden = true; reminderShown = false; } }, ui('toiletSnooze', state.lang)));
-  banner.hidden = false;
-}
-
+// Rappel planifié X.3 : le bandeau est dans modules/bandeau-rappel.js.
 // Lot AL (A01-03) : sur iPhone, une page mise en réserve puis rouverte ne redémarre pas. Le rappel repart à son retour ; avant, il restait
 // arrêté jusqu'au prochain démarrage. Au retour au premier plan, l'heure est vérifiée tout de suite.
 let reminderTimer = 0;
-const verifierRappel = () => checkReminder().catch(noter('toilet_reminder_failed'));
+const verifierRappel = () => bandeauRappel.verifier().catch(noter('toilet_reminder_failed'));
 function relancerRappel() {
   verifierRappel();
   if (!reminderTimer) reminderTimer = setInterval(verifierRappel, REMINDER_CHECK_MS);
@@ -486,6 +467,7 @@ function bindStartupListeners() {
 // reposée quand les visuels sont là. Avant, on attendait jusqu'à 2,5 s sur réseau lent.
 function warmVisuals() {
   loadVisuals().then(() => {
+    bandeauRappel.redessiner();
     if (state.space === 'talk') { repeindre(); renderStrip(); }
   }).catch(noter('visuals_load_failed'));
 }
@@ -648,7 +630,7 @@ async function init() {
   // v10.4 : après un pack de cartes ou une synchro, on relit les données sans recharger la page
   // (la phrase en cours et le son ne sont pas coupés).
   document.addEventListener('kalimati-data-updated', () => { void refreshAfterDataUpdate(); }); window.addEventListener('kalimati-open-abc', async () => { if (state.parent !== true) return; try { const { abcScreen } = await import('./modules/ex-abc.js'); if (state.parent === true) nav.openScreen(() => abcScreen(nav)); } catch (error) { noter('lot_x_abc_ouverture')(error); } }); window.addEventListener('kalimati-period-changed', () => { if (state.space === 'home') repeindre(); }); // Lot X : lien ABC depuis le carnet, et carte « Pour cette période »
-  document.addEventListener('visual-changed', () => { if (['talk', 'home'].includes(state.space)) repeindre(); renderStrip(); });
+  document.addEventListener('visual-changed', () => { bandeauRappel.redessiner(); if (['talk', 'home'].includes(state.space)) repeindre(); renderStrip(); });
   renderAll();
   // Lot 13 (C1) : les grilles importées reviennent au démarrage, sans retenir le premier écran.
   // En mode secours la base ne répond pas : la reprise se fera au prochain démarrage où elle répond.

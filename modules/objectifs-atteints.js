@@ -3,7 +3,7 @@
 // API exportée : ATTEINTS_KEY, marquerDepart, chercherAtteints, avecDates. La réunion de deux téléphones : fusionnerAtteints (donnees-famille.js).
 // État partagé : aucun ; tout est dans le réglage « goalsReached » (sauvegardé et synchronisé).
 // Journal erreurs : dates illisibles ou non enregistrées (JS_RUNTIME).
-// Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (la date de F.3, P.3 et A.2).
+// Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (la date de F.3, P.3 et A.2), tools/test-partie-2-a.mjs (X.3, trop peu de notes).
 //
 // Le réglage : { v: 1, depuis, vus, jour, lus, atteints: { 'F.2': { jour: '2026-10-24' }, 'U.1': { jour: '2026-11-12', avant: true } } }
 //   depuis   : heure de la première ouverture avec cette version (la 11.07) ; les essais d'avant sont jugés aussi avec la règle d'avant.
@@ -78,6 +78,8 @@ export function chercherAtteints(garde, essais, { jour = dayKey() } = {}) {
 function habiller(goal, resultat, atteint, siens, essais) {
   if (!atteint || !resultat) return resultat;
   if (resultat.status === 'done') return { ...resultat, day: atteint.jour, aConsolider: false };
+  // X.3, 01/01/2027 : trop peu de passages notés, ou un rappel qui vient de commencer. On ne sait pas s'il a reculé : « à consolider » mentirait.
+  if (resultat.sansVerdict) return { ...resultat, status: 'done', done: true, pct: 100, sansTaux: false, day: atteint.jour, aConsolider: false };
   if (atteint.avant && evaluer1106(goal, siens, essais).status === 'done') {
     return { ...resultat, status: 'done', done: true, pct: 100, day: atteint.jour, aConsolider: false, detail: [resultat.detail, 'atteint avec la règle d’avant'].filter(Boolean).join(' · ') };
   }

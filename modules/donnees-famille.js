@@ -21,6 +21,8 @@
 //                              Rend null si les deux sont illisibles.
 //   fusionnerReglage(cle, local, recu, { neuf = false, origine })   règle de fusion d'un réglage. neuf = téléphone sans vraies données.
 //   fusionnerAtteints(local, recu)   dates « Atteint le… » (objectifs-atteints.js) : aucune ne se perd, la plus ancienne gagne.
+//   rappelsPropres(valeur), fusionnerRappels(local, recu)   01/01/2027 : le compte des rappels des toilettes (rappel-toilettes.js). Réunion, jour par jour ;
+//                              un rappel vu sur deux téléphones compte une fois.
 //   phrasesPropres(valeur), fusionnerPhrases(local, recu, { neuf })   11.19 : les phrases des jeux changées par la famille (voix-famille.js).
 //   estSon(valeur), rangerSon(fichier), fichierDuSon(son), rangerSons(valeur)   11.19 : une voix rangée en octets { octets, type }. En navigation
 //                              privée, Safari refuse de ranger un fichier entier, et la voix n'était pas gardée ; les octets passent partout.
@@ -28,7 +30,7 @@
 // Règle commune : un son ou une photo du téléphone n'est JAMAIS remplacé par rien ni par {} ; il ne peut l'être que par un vrai fichier.
 // Aucune fonction ne modifie ce qu'elle reçoit.
 // Dépendances : carnet.js, focus-goals.js, followup-schema.js, grid-layout.js, languages.js. Journal erreurs : aucun.
-// Tests : tools/test-lot-al-a02.mjs, tools/test-lot-al-a04.mjs, tools/test-lexique.mjs.
+// Tests : tools/test-lot-al-a02.mjs, tools/test-lot-al-a04.mjs, tools/test-lexique.mjs, tools/test-partie-2-a.mjs (rappels).
 import { mergeCarnet } from './carnet.js';
 import { normalizeFocus, normalizePinned, mergeById as mergeFocusById } from './focus-goals.js';
 import { completerDetails, normalizeFollowup } from './followup-schema.js';
@@ -42,6 +44,7 @@ export const EXPORTED_SETTINGS = ['lang', 'twinLang', 'cols', 'darijaScript', 'a
   'pinnedTips', 'obfGrids', 'installedThematicPacks', 'orthoPath', 'wordOfWeekId', 'sessionLength', 'helpTypes', 'lotSSwitches', 'equalPraise',
   'hintDelaySec', 'fixedChoiceCount', 'calmMode', 'ratingDetail', 'lotAGameStats', 'lotADemosSeen', 'decisionSwitchLog', 'followupCode',
   'followupTherapistCode', 'goalsReached',
+  'toiletRappels', // 01/01/2027 : sans ce compte, la moyenne des accidents redeviendrait fausse après une restauration (rappel-toilettes.js)
   'phrasesJeux', // 11.19 : la voix et les mots de la famille dans les jeux (voix-famille.js)
   'ficheFor', 'ficheWords', 'proPlans', 'proPlanAnswers']; // Lot AM : pour qui est la fiche, et les plans reçus du psychologue et de l'orthophoniste
 export const EXPORTED_PREFIXES = ['trialState:']; // les essais en cours de chaque jeu
@@ -360,6 +363,24 @@ export function fusionnerPhrases(local, recu, { neuf = false } = {}) {
   return out;
 }
 
+// 01/01/2027 : { v: 1, jours: { '2027-01-31': [identités] } }. L'identité d'un rappel est l'heure où il devait sonner la première fois. Un rappel
+// affiché à deux jours différents (deux téléphones, autour de minuit) reste au premier : il ne compte qu'une fois.
+const JOUR = /^\d{4}-\d{2}-\d{2}$/;
+export function rappelsPropres(valeur) {
+  const vus = new Set();
+  const jours = {};
+  for (const [jour, liste] of Object.entries(isPlain(valeur?.jours) ? valeur.jours : {}).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const neufs = JOUR.test(jour) ? [...new Set(asList(liste))].filter((id) => Number.isFinite(id) && id > 0 && !vus.has(id)).sort((a, b) => a - b) : [];
+    neufs.forEach((id) => vus.add(id));
+    if (neufs.length) jours[jour] = neufs;
+  }
+  return { v: 1, jours };
+}
+export function fusionnerRappels(local, recu) {
+  const [a, b] = [rappelsPropres(local).jours, rappelsPropres(recu).jours];
+  return rappelsPropres({ jours: Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((jour) => [jour, [...asList(a[jour]), ...asList(b[jour])]])) });
+}
+
 const LIST_LIMITS = { atecHistory: Infinity, atec_history: Infinity, placeBoards: 20, visualScenes: 12, obfGrids: 200, installedThematicPacks: Infinity, decisionSwitchLog: 100 };
 const FORMS = ['profile', 'clinic', 'aboutMe']; // fiches remplies par l'adulte : case par case
 const TABLES = ['customSchedules', 'scheduleTempOverrides', 'touch', 'helpTypes', 'lotSSwitches', 'lotAGameStats', 'lotADemosSeen', 'eyeTrackingConfig', 'switchScan'];
@@ -369,6 +390,7 @@ function mergeObjects(key, local, incoming, neuf) {
   if (key === 'aacHistory') return mergeAacHistory(local, incoming);
   if (key === 'friendsAlbum') return mergeAlbum(local, incoming);
   if (key === 'goalsReached') return fusionnerAtteints(local, incoming);
+  if (key === 'toiletRappels') return fusionnerRappels(local, incoming);
   if (key === 'orthoPath') return mergePath(local, incoming);
   if (hasPrefix(key)) return (Number(incoming.trialCount) || 0) > (Number(local.trialCount) || 0) ? incoming : local;
   // Ce que l'adulte a écrit ici (prénom, âge, fiche « Sur moi ») reste toujours ; « clinic » a des valeurs toutes faites, elle ne compte pas.
@@ -402,7 +424,7 @@ export function fusionnerReglage(cle, local, recu, { neuf = false, origine = [] 
 // ---------- Contrôle d'un fichier (A02-47) ----------
 const LISTS = ['stories', 'atecHistory', 'atec_history', 'placeBoards', 'visualScenes', 'obfGrids', 'installedThematicPacks', 'decisionSwitchLog',
   'kidShortcuts', 'carnetJour', 'focusGoals', 'pinnedTips'];
-const OBJECTS = ['phrasesJeux', 'proPlans', 'proPlanAnswers', 'goalsReached', 'levels', 'aacHistory', 'friendsAlbum', 'orthoPath', 'toiletReminder', ...FORMS, ...TABLES];
+const OBJECTS = ['phrasesJeux', 'proPlans', 'proPlanAnswers', 'goalsReached', 'levels', 'aacHistory', 'friendsAlbum', 'orthoPath', 'toiletReminder', 'toiletRappels', ...FORMS, ...TABLES];
 const SIMPLE = ['string', 'number', 'boolean'];
 function validSetting(key, value) {
   if (!filled(value)) return key === 'therapistName' && value === '';

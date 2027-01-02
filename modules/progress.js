@@ -1,16 +1,17 @@
 // progress.js — Calcule l'état de chaque objectif du PEI à partir des essais notés (critères de réussite du PEI).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : content.js, aba.js, util.js, essais-comptes.js.
-// API exportée : accidentStats, accidentSentence, reinforcerStats, matrix, competencesParLieu, evaluate.
+// Dépendances : content.js, aba.js, util.js, essais-comptes.js, rappel-toilettes.js.
+// API exportée : accidentStats, accidentSentence, passagesNotes, TROP_PEU, reinforcerStats, matrix, competencesParLieu, evaluate.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a16.mjs (un essai chiffré par règle), tools/test-reponses-m.mjs (réponses d'Aziz 44, 46, 47 et 50),
-//   tools/test-securite-enfant.mjs (F.3), tools/test-note-de-l-adulte.mjs (montrer et nommer les lettres, n° 61).
+//   tools/test-securite-enfant.mjs (F.3), tools/test-note-de-l-adulte.mjs (montrer et nommer les lettres, n° 61), tools/test-partie-2-a.mjs (X.3).
 // Calcule l'état de chaque objectif du PEI à partir des essais notés (critères de réussite du PEI).
 import { REINFORCERS } from './content.js';
 import { INTERVENANTS, ENVIRONMENTS } from './aba.js';
 import { addDays, dayKey, percent } from './util.js';
 import { aUnTaux, compteAuBut, dansUnTaux, horsEcran, noteParAdulte } from './essais-comptes.js';
+import { rappelsConnus } from './rappel-toilettes.js';
 
 const isScored = (t) => t.result === 'plus' || t.result === 'prompt' || t.result === 'minus';
 const isPlus = (t) => t.result === 'plus';
@@ -209,12 +210,16 @@ const RULES = {
     const today = (counts.get(dayKey()) || []).length;
     return { done: run >= rule.days, pct: clamp((100 * run) / rule.days), detail: `Aujourd'hui : ${today}/${rule.perDay} · ${run}/${rule.days} jours de suite` };
   },
-  reduction(rule, trials) {
-    const stats = accidentStats(trials);
+  reduction(rule, trials, notes, day) {
+    const stats = accidentStats(trials, { day });
     if (!stats.weeks) return { done: false, pct: 0, detail: 'Notez chaque passage pour établir la semaine 1.' };
-    const done = stats.baseline > 0 && stats.weeks >= 4 && stats.reduction >= rule.pct;
-    const weeks = stats.weeks < 4 ? ` · ${stats.weeks}/4 semaines` : '';
-    return { done, pct: least(Math.max(0, stats.reduction) / rule.pct, stats.weeks / 4), detail: `${accidentSentence(stats)}${weeks}` };
+    const pct = least(Math.max(0, stats.reduction) / rule.pct, stats.comparees / 4);
+    const sansVerdict = stats.jugeable ? {} : { sansVerdict: true }; // objectifs-atteints.js : ne pas dire « à consolider » quand on ne sait pas
+    // 01/01/2027 : trop peu de passages notés cette semaine. Ni baisse, ni hausse, ni « % » à l'écran.
+    if (!stats.comparable) return { done: false, pct, ...sansVerdict, sansTaux: true, detail: accidentSentence(stats) };
+    const done = stats.baseline > 0 && stats.comparees >= 4 && stats.reduction >= rule.pct;
+    const weeks = stats.comparees < 4 ? ` · ${stats.comparees}/4 semaines` : '';
+    return { done, pct, ...sansVerdict, detail: `${accidentSentence(stats)}${weeks}` };
   },
   manual(rule, trials) {
     // Lot AL (A15-22) : chaque son se valide à part ; relire /t/ ne valide pas /d/ et /k/. Une validation sans son noté vaut pour tous.
@@ -230,28 +235,59 @@ const RULES = {
   },
 };
 
-// X.3 : accidents par jour noté, première semaine notée comparée à la dernière.
-export function accidentStats(trials) {
+// X.3 : accidents par jour, première semaine comparée à la dernière.
+// Sans rappel, la famille note quand elle veut : on divise par les jours notés, comme toujours. Avec des rappels (01/01/2027), ce calcul mentait : une famille
+// qui ne note plus que les accidents voyait la moyenne monter toute seule, et un seul passage noté par jour la faisait baisser jusqu'à « atteint ».
+// Une semaine avec rappel se juge donc seulement si au moins 8 rappels sur 10 ont leur note (meta.rappel), et se divise par les jours où il y a eu un rappel.
+// Les deux sortes de semaines ne se comparent jamais entre elles : la semaine 1 est la première semaine assez notée de la même sorte que la dernière.
+// day : les rappels des jours d'après ne sont pas encore arrivés (chercher la date d'un objectif atteint).
+// Rend, en plus : weeks (semaines qui ont des notes ou des rappels), comparees (celles qui comptent dans les « 4 semaines »), comparable (faux : trop peu
+// de notes dans la dernière), jugeable (faux aussi pour une famille qui vient de commencer le rappel : ses quatre semaines recommencent), genre ('rappel' ou
+// 'notes'), passages (de cette semaine : { notes, rappels }).
+const ASSEZ = { notes: 8, rappels: 10 };
+export function accidentStats(trials, { rappels = rappelsConnus(), day = null } = {}) {
   const logs = trials.filter((t) => t.meta && t.meta.kind);
-  const weeks = [...groupBy(logs, (t) => mondayIndex(t.day)).entries()].sort(([a], [b]) => a - b);
-  if (!weeks.length) return { baseline: 0, current: 0, reduction: 0, weeks: 0, thisWeek: false };
-  const rate = (list) => list.filter((t) => t.meta.kind === 'accident').length / new Set(list.map((t) => t.day)).size;
-  const [lastWeek, lastList] = weeks[weeks.length - 1];
-  const baseline = rate(weeks[0][1]);
-  const current = rate(lastList);
-  const reduction = baseline > 0 ? (100 * (baseline - current)) / baseline : 0;
-  return { baseline, current, reduction, weeks: weeks.length, thisWeek: lastWeek === mondayIndex(dayKey()) };
+  const vide = { baseline: 0, current: 0, reduction: 0, weeks: 0, comparees: 0, comparable: true, jugeable: true, genre: 'notes', passages: null, thisWeek: false };
+  if (!logs.length) return vide;
+  const jourDuRappel = new Map(Object.entries(rappels.jours).filter(([jour]) => !day || jour <= day).flatMap(([jour, ids]) => ids.map((id) => [id, jour])));
+  const jourDe = (t) => jourDuRappel.get(t.meta.rappel) || t.day; // une note autour de minuit reste avec son rappel
+  const parSemaine = groupBy(logs, (t) => mondayIndex(jourDe(t)));
+  const rappelsDe = groupBy([...jourDuRappel], ([, jour]) => mondayIndex(jour));
+  const semaines = [...new Set([...parSemaine.keys(), ...rappelsDe.keys()])].sort((a, b) => a - b).map((index) => {
+    const liste = parSemaine.get(index) || [];
+    const sonnes = new Map(rappelsDe.get(index) || []);
+    if (!sonnes.size) return { index, genre: 'notes', assez: true, taux: liste.filter((t) => t.meta.kind === 'accident').length / new Set(liste.map((t) => t.day)).size };
+    const jours = new Set(sonnes.values());
+    const notes = new Set(liste.map((t) => t.meta.rappel).filter((id) => sonnes.has(id))).size;
+    const accidents = new Set(liste.filter((t) => t.meta.kind === 'accident' && jours.has(jourDe(t))).map((t) => t.meta.rappel || t.id)).size; // noté sur deux téléphones : un seul
+    return { index, genre: 'rappel', assez: notes * ASSEZ.rappels >= sonnes.size * ASSEZ.notes, taux: accidents / jours.size, passages: { notes, rappels: sonnes.size } };
+  });
+  const derniere = semaines[semaines.length - 1];
+  const comparees = semaines.filter((s) => s.genre === derniere.genre && s.assez);
+  const baseline = comparees[0]?.taux || 0;
+  const current = comparees[comparees.length - 1]?.taux || 0;
+  const thisWeek = derniere.index === mondayIndex(dayKey());
+  return {
+    baseline, current, reduction: baseline > 0 ? (100 * (baseline - current)) / baseline : 0, weeks: semaines.length, comparees: comparees.length,
+    comparable: derniere.assez, jugeable: derniere.assez && (comparees.length >= 4 || !jourDuRappel.size), genre: derniere.genre, passages: (thisWeek && derniere.passages) || null, thisWeek,
+  };
 }
 
+// n° 706 et la phrase du cabinet : les mêmes dans X.3, dans Progrès et dans le bilan.
+export const TROP_PEU = 'Trop peu de notes pour comparer.';
+export const passagesNotes = (stats) => `Cette semaine : ${stats.passages.notes} passages notés sur ${stats.passages.rappels} rappels.`;
+
 // Lot AL (A16-15) : une première semaine sans accident se dit, une hausse s'écrit « hausse », et une vieille semaine n'est pas « cette semaine ».
-export function accidentSentence(stats) {
+function comparaison(stats) {
+  if (!stats.comparable) return TROP_PEU;
   const first = `Semaine 1 : ${stats.baseline ? `${stats.baseline.toFixed(1)} accident/jour` : 'aucun accident'}`;
-  if (stats.weeks < 2) return first;
+  if (stats.comparees < 2) return first;
   const last = `${stats.thisWeek ? 'cette semaine' : 'dernière semaine notée'} : ${stats.current.toFixed(1)}`;
   if (!stats.baseline) return `${first} · ${last} accident/jour`;
   const change = Math.round(stats.reduction);
   return `${first} · ${last} · ${change < 0 ? 'hausse' : 'baisse'} ${Math.abs(change)} %`;
 }
+export const accidentSentence = (stats) => [stats.passages ? passagesNotes(stats) : '', comparaison(stats)].filter(Boolean).join(' ');
 
 // A.2 : efficacité de chaque renforçateur = taux de réussite des essais faits pendant qu'il était actif.
 export function reinforcerStats(allTrials) {
@@ -331,7 +367,7 @@ export function evaluate(goal, goalTrials, allTrials, { day = dayKey() } = {}) {
     const notes = goal.rule.type === 'reduction' || goal.rule.meilleureSuite ? trials : trials.filter(isScored);
     const seul = goal.rule.noteur === 'adulte' ? notes.filter((t) => !noteParAdulte(t)) : [];
     const comptes = goal.rule.type === 'reduction' ? notes : notes.filter((t) => compteAuBut(t) && !seul.includes(t));
-    result = RULES[goal.rule.type](goal.rule, comptes, notes);
+    result = RULES[goal.rule.type](goal.rule, comptes, notes, day);
     // 11.07 (réponse 40) : une séance courte sans rupture est « faite » ; elle se voit ici, sans être ni réussie ni ratée.
     const faites = goal.rule.type === 'validSessions' ? trials.filter((t) => t.result === 'log' && t.meta?.faite === true).length : 0;
     if (faites) result.detail += ` · séances courtes faites : ${faites}`;
