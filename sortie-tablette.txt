@@ -1,0 +1,23 @@
+
+Running 18 tests using 2 workers
+
+  ✓   2 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 1 rappel enfant fr (17.0s)
+  ✓   1 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 2 rappel adulte fr (17.2s)
+  ✓   3 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 3 listes fr (11.7s)
+  ✓   4 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 4 carnet fr (1.0m)
+  ✓   6 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 9 conseil photo fr (8.1s)
+  ✓   7 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 1 rappel enfant dr (12.0s)
+  ✓   5 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 5 jeux de l’enfant fr (1.3m)
+  ✓   8 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 2 rappel adulte dr (12.7s)
+  ✓   9 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 3 listes dr (11.1s)
+  ✓  10 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 4 carnet dr (1.0m)
+  ✓  12 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 9 conseil photo dr (8.3s)
+  ✓  11 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 5 jeux de l’enfant dr (1.3m)
+  ✓  13 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 1 rappel enfant dl (12.2s)
+  ✓  15 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 3 listes dl (11.8s)
+  ✓  14 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 2 rappel adulte dl (13.2s)
+  ✓  16 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 4 carnet dl (1.0m)
+  ✓  18 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 9 conseil photo dl (8.3s)
+  ✓  17 [tablette] › tools/controle-lot/partie-2.spec.mjs:49:27 › 5 jeux de l’enfant dl (1.3m)
+
+  18 passed (4.8m)
