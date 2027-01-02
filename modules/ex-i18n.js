@@ -77,6 +77,7 @@ const DICT = {
   'Assiette, verre, cuillère, fourchette': { dr: 'Tbsil, kass, m3il9a, frchiTa', dra: 'طبسيل، كاس، معيلقة، فرشيطة', ar: 'صحن، كأس، ملعقة، شوكة' },
   'On se trompe, ce n’est pas grave. On recommence !': { dr: 'Ghletna, la bas. N3awdo !', dra: 'غلطنا، لا بأس. نعاودو!', ar: 'أخطأنا، لا بأس. نعيد من جديد!' },
   'Ce n’est pas grave.': { dr: 'La bas.', dra: 'لا بأس.', ar: 'لا بأس.' },
+  'On soigne la poupée': { dr: 'Ndawiw l-mounika', dra: 'نداويو المونيكة', ar: 'نعالج الدمية' }, // n° 704 : K.2, « Le docteur »
   'Suis le trait avec ton doigt.': { dr: 'Ntab3o lkhett b sbe3.', dra: 'نتبعو الخط بالصبع.', ar: 'نتبع الخط بالإصبع.' },
   'Fais pareil': { dr: 'Ndirou kif kif', dra: 'نديرو كيف كيف', ar: 'نفعل مثله' },
   'Cherche la même image': { dr: 'N9elbou 3la nafs tsawra', dra: 'نقلبو على نفس التصويرة', ar: 'نبحث عن الصورة نفسها' },
