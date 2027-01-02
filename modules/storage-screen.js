@@ -197,7 +197,7 @@ export function storageScreen(nav, state = {}) {
             ? `${n} vidéos seront retirées pour toujours. Sauvegardez-les d’abord. Les images et les voix restent.`
             : '1 vidéo sera retirée pour toujours. Sauvegardez-la d’abord. Les images et les voix restent.'];
         if (arm(videoRow, 'videos', lignes.filter(Boolean))) return;
-        await clean(() => removeCardVideos(partent), (count) => [`${count} vidéo${count > 1 ? 's' : ''} retirée${count > 1 ? 's' : ''}. Les images et les voix sont restées.`, dedans.size && restantes ? msg('stock_restent', nombre(restantes)) : '']); // comptées après : une vidéo a pu arriver entre-temps
+        await clean(() => removeCardVideos(partent), (count) => [`${count} vidéo${count > 1 ? 's' : ''} retirée${count > 1 ? 's' : ''}. Les images et les voix sont restées.`, dedans.size && restantes ? msg('stock_restent', nombre(restantes)) : '', dedans.size ? msg('stock_garder') : '']); // comptées après : une vidéo a pu arriver entre-temps
       },
     });
     videoRow.classList.toggle('is-empty', !videoCards);
@@ -228,7 +228,7 @@ export function storageScreen(nav, state = {}) {
           : [msg('stock_essais', { ...nombre(oldTrials), quand: quand(connu.jours()) }), connu.motDePasse ? NOTE_MOT_DE_PASSE : ''];
         if (arm(trialsRow, 'trials', lignes.filter(Boolean))) return;
         const annonces = new Set(anciens.map((trial) => trial.id));
-        await clean(() => clearOldTrials(annonces), (count) => `${count} ancien${count > 1 ? 's' : ''} essai${count > 1 ? 's' : ''} supprimé${count > 1 ? 's' : ''}.`);
+        await clean(() => clearOldTrials(annonces), (count) => [`${count} ancien${count > 1 ? 's' : ''} essai${count > 1 ? 's' : ''} supprimé${count > 1 ? 's' : ''}.`, absents < oldTrials ? msg('stock_garder') : '']);
       },
     });
     trialsRow.classList.toggle('is-empty', !oldTrials);
