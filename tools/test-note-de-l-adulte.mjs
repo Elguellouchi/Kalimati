@@ -132,7 +132,7 @@ await essai('A', 'l’application rouverte entre des notes : l’enfant monte av
 });
 await essai('A', 'les toilettes « En vrai » (X.2), sur le vrai écran : monté au niveau 11 à l’écran, puis « pas encore », « avec aide », et quatorze réussites : ni niveau, ni barre, ni mémoire des images, ni étoile, ni ami, ni fête ; les notes sont écrites, annulées et corrigées comme ailleurs', async () => {
   for (const enLigne of [false, true]) {
-    await vider(); await ecran('X.2', 10); assert.equal(niveau('X.2'), 11); await ouvrir('X.2', { enLigne, onglet: /En vrai/ }); await finir(); const avant = await photo('X.2'); const etoiles = JSON.stringify(recompenses.rewardState());
+    await vider(); await ecran('X.2', 10); assert.equal(niveau('X.2'), 11); await ouvrir('X.2', { enLigne, onglet: /En vrai/ }); await finir(); document.body.querySelectorAll('.level-toast').forEach((f) => f.remove()); /* la fête du jeu de l'écran, gagnée juste avant */ const avant = await photo('X.2'); const etoiles = JSON.stringify(recompenses.rewardState());
     for (const sorte of ['minus', 'minus', 'minus', 'prompt', 'prompt', 'prompt', ...Array(14).fill('plus')]) await noter(sorte); await attendre(3);
     assert.deepEqual(await photo('X.2'), avant, 'le jeu ne bouge pas'); assert.equal(JSON.stringify(recompenses.rewardState()), etoiles, 'aucune étoile'); assert.ok(!vue.querySelector('.friend-reward-slot')?.firstChild, 'aucun ami'); assert.equal(document.body.querySelectorAll('.level-toast').length, 0);
     const notes = (await essais('X.2')).slice(10); assert.equal(notes.length, 20); assert.ok(notes.every((t) => t.meta.mode === 'reel'));
