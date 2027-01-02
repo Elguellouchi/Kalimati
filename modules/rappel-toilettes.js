@@ -98,7 +98,14 @@ export const neRienNoter = (r) => changer(r, () => avecAttente(r));
 
 // La note de l'adulte : 'dry' (passage sec), 'accident' ou 'request' (demande spontanée, qui compte aussi pour X.1).
 // Rend { essais, avant, apres }, à donner à annulerPassage ; rien si le passage à noter est déjà parti (minuit, un autre téléphone).
-export async function noterPassage(kind, { tard = false } = {}) {
+// Une note à la fois : deux boutons touchés au même instant allaient tous les deux au même rappel.
+let avantElle = Promise.resolve();
+export function noterPassage(kind, { tard = false } = {}) {
+  const fait = avantElle.then(() => ecrirePassage(kind, tard));
+  avantElle = fait.catch(() => {}); // une note refusée est dite par celui qui l'a demandée ; la suivante part quand même
+  return fait;
+}
+async function ecrirePassage(kind, tard) {
   const maintenant = Date.now();
   const avant = await toiletReminder.get();
   if (tard && !enAttente(avant, maintenant)) return null;

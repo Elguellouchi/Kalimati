@@ -249,6 +249,9 @@ await essai('4', 'les notes du soir : cinq rappels répondus, le dernier noté a
   // Hier est oublié : une note d'aujourd'hui ne va pas à un rappel d'hier.
   await vider(); P.garder('toiletRappels', { v: 1, jours: { '2027-01-30': [Date.now() - JOUR] } }); await toucher(bouton(/^Passage sec/, await X3())); assert.ok(!('rappel' in essais('X.3')[0].meta));
 });
+await essai('4', 'X.3, deux boutons touchés au même instant : deux notes, jamais deux pour le même rappel', async () => {
+  await sonner(); await toucher(carte('c-base-fini')); const corps = await X3(); const [sec, accident] = [bouton(/^Passage sec$/, corps), bouton(/^Accident$/, corps)]; sec.click(); accident.click(); await repos(); assert.deepEqual(essais('X.3').map((t) => 'rappel' in t.meta).sort(), [false, true]);
+});
 await essai('4', 'un deuxième toucher, juste avant que le bandeau ne se redessine, n’écrit pas la note deux fois', async () => {
   for (const mot of [/^Accident$/, /^Passage sec$/]) { await vider(); await sonner(); await toucher(carte('c-base-fini')); cadenas(true); await repos(); const b = bouton(mot); for (let i = 0; i < 400 && b.isConnected; i += 1) { b.click(); await (i % 3 ? Promise.resolve() : tour()); } await repos(); assert.ok(!b.isConnected); assert.equal(essais('X.3').length, 1, String(mot)); }
 });
@@ -341,6 +344,18 @@ await essai('6', 'atteint avec l’ancienne version, puis le rappel commence : z
   }
   // Atteint par l'ancienne version dès le mardi de la quatrième semaine : rien à redire avant que cette semaine soit finie.
   await vider(); await semaines((s, j, i) => (s === 3 && j > 1 ? null : !s && TROIS(j, i) ? 'accident' : 'dry'), { rappels: () => 0 }); garder('2027-01-25'); assert.deepEqual([(await lire()).r.status, Boolean((await lire()).r.aConsolider)], ['done', false]);
+});
+await essai('6', 'un objectif vraiment remonté redevient « à consolider », même si la famille a d’abord noté sans rappel ; une semaine en cours mal notée ne l’efface pas, une semaine finie mal notée, si', async () => {
+  const garder = () => P.garder('goalsReached', { v: 1, depuis: 1, vus: 0, jour: jourDe(Date.now()), lus: 9999, atteints: { 'X.3': { jour: '2026-12-31' } } }); const dit = async () => { garder(); const { r } = await lire(); assert.equal(r.status, 'done'); return Boolean(r.aConsolider); };
+  // Semaine 1 à la main, seulement ses trois accidents (divisés par trois jours : 1,0) ; puis le rappel : trois accidents, quatre semaines sans, et de nouveau trois.
+  const remonte = (rechute) => (s, j, i) => (s === 0 ? (TROIS(j, i) ? 'accident' : null) : TROIS(j, i) && (s === 1 || s >= rechute) ? 'accident' : 'dry'); const avecRappel = { nombre: 8, rappels: (s) => (s ? 5 : 0) };
+  await semaines(remonte(99), avecRappel); lendemain(); assert.equal(await dit(), false, 'quatre semaines sans accident'); await vider(); await semaines(remonte(6), avecRappel); lendemain(); assert.equal(await dit(), true, 'revenu au début');
+  // Atteint avant le rappel, puis retour aux accidents du début.
+  await vider(); await semaines((s, j, i) => ((s === 0 || s > 3) && i === 2 && j < 6 ? 'accident' : 'dry'), { nombre: 8, rappels: (s) => (s < 4 ? 0 : 5) }); lendemain(); assert.equal(await dit(), true);
+  // Atteint avec le rappel, puis le rappel est arrêté : un seul accident par semaine, noté seul (divisé par un jour : 1,0), ce n'est pas remonté ; trois, si.
+  for (const [jours, attendu] of [[[3], false], [[1, 3, 5], true]]) { await vider(); await semaines((s, j, i) => (s < 4 ? (!s && TROIS(j, i) ? 'accident' : 'dry') : i === 2 && jours.includes(j) ? 'accident' : null), { nombre: 8, rappels: (s) => (s < 4 ? 5 : 0) }); lendemain(); assert.equal(await dit(), attendu, `${jours.length} par semaine`); }
+  // Remonté ; la semaine suivante commence mal notée : on le sait encore. Finie et mal notée : on ne sait plus.
+  await vider(); await semaines((s, j, i) => (s === 7 && i ? null : TROIS(j, i) && (!s || s > 4) ? 'accident' : 'dry'), { nombre: 8 }); assert.equal(await dit(), true, 'la semaine en cours'); lendemain(); assert.equal(await dit(), false, 'la semaine est finie');
 });
 await essai('6', 'trop peu de notes : la fiche envoyée au professionnel le dit ; avec assez de notes, elle ne change pas', async () => {
   const { buildFollowupCard } = await M('modules/followup.js'); const { normalizeFollowup } = await M('modules/followup-schema.js'); const but = async () => normalizeFollowup(JSON.parse(JSON.stringify(await buildFollowupCard()))).goals.find((g) => g.id === 'X.3');
