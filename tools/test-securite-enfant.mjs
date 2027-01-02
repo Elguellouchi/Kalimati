@@ -974,7 +974,7 @@ await essai('G', 'le modèle en vidéo (G.2) : « se lave » et « s’habille �
   const film = async (id) => db.putRecording({ id: `v-${id}`, key: `model:verb:${id}`, ts: 1, kind: 'model', blob: Object.assign(new Blob(['v'], { type: 'video/mp4' }), { nom: id }) });
   for (const [l, ecriture] of CINQ) { await langue(l, ecriture); await ouvrir('G.2', { parent: true }); for (const v of contenu.VERBS) { await choisir(v.id); assert.equal(filmer(), VERBES.includes(v.id) ? 0 : 1, `${v.id} en ${l}`); assert.ok(!enlever(), `${v.id} : rien à enlever`); } }
   await langue('fr'); for (const id of [...VERBES, 'mange']) await film(id);
-  for (const parent of [false, true]) { await ouvrir('G.2', { parent }); for (const id of [...VERBES, 'mange']) { await choisir(id); await voir(() => vue.querySelector('video'), `${id} : la vidéo se voit`); assert.equal(Boolean(enlever()), parent && id !== 'mange', `${id}, cadenas ${parent ? 'ouvert' : 'fermé'}`); } }
+  for (const parent of [false, true]) { await ouvrir('G.2', { parent }); for (const id of [...VERBES, 'mange']) { await choisir(id); await voir(() => vue.querySelector('video'), `${id} : la vidéo se voit`); assert.equal(Boolean(enlever()) && (parent || !enlever().closest('.rating-adult')), parent && id !== 'mange', `${id}, cadenas ${parent ? 'ouvert' : 'fermé'}`); } } // partie 2 : le bouton est dessiné, la feuille de style le cache à l'enfant (rating-adult)
   for (const id of VERBES) { await choisir(id); await voir(enlever, 'enlever'); assert.equal(enlever().textContent, ENLEVER); await toucher(enlever()); assert.equal(await videos(id), 1, 'un toucher n’efface rien'); assert.equal(enlever().textContent, 'Supprimer ?'); await toucher(enlever()); await voir(() => !enlever(), 'le bouton part'); assert.equal(await videos(id), 0); assert.ok(!vue.querySelector('video') && filmer() === 0); } assert.equal(await videos('mange'), 1);
 });
 
@@ -994,7 +994,7 @@ await essai('G', 'X.4, la phrase « toilettes » (E.2) et les cartes « Bain »,
   } finally { state.cards = cards; }
   // Parler : l'éditeur ne lit pas la règle, et l'avis « image absente » offre les mêmes choix que lui.
   assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'editor.js'), 'utf8'), /sans-vraie-photo|sansPhoto/); const { signalerImageAbsente } = await M('modules/missing-visual.js'); const parler = h('div', { class: 'screen talk' }); document.body.append(parler); document.body.classList.add('parent');
-  try { signalerImageAbsente({ key: 'card:c-besoins-toilettes', label: 'Toilettes' }); await toucher(bouton(/Choisir une image/, parler)); verifierFenetre('card:c-besoins-toilettes', false, 'fr', 'arabe').close(); } finally { parler.remove(); }
+  try { signalerImageAbsente({ key: 'card:c-besoins-toilettes', label: 'Toilettes' }); await toucher(bouton(/Choisir une image/, parler)); const f = verifierFenetre('card:c-besoins-toilettes', false, 'fr', 'arabe'); assert.match(f.textContent, /faites la photo sans l.enfant/, 'le conseil avant une photo, ici aussi'); f.close(); } finally { parler.remove(); }
 });
 
 await essai('G', '↺ sur un verbe, pour les 45 verbes, dans un jeu comme dans « Nos vraies photos » : son ancienne photo ne revient pas, ni en rouvrant, ni après un redémarrage, ni dans une autre langue ; elle est effacée, sauf si une autre image peut la montrer (« mange », H.3)', async () => {
@@ -1028,7 +1028,7 @@ await essai('G', 'l’aide « touchez le 📷 d’une étape » dit « une étap
 });
 
 await essai('G', 'G.2, « se lave » et « s’habille » sans vidéo : « Voir le modèle » et « Ralenti » ne sont pas là, dès l’ouverture ; avec une vidéo, ils y sont ; les 43 autres verbes comme avant', async () => {
-  const VERBES = ['se lave', 's’habille']; const choisir = (id) => { const s = vue.querySelector('.exercise-body select'); s.value = id; s.onchange({ target: s }); }; const visibles = () => vue.querySelectorAll('.video-model-box button').filter((b) => { for (let n = b; n; n = n.parentElement) if (n.hidden) return false; return true; }).length;
+  const VERBES = ['se lave', 's’habille']; const choisir = (id) => { const s = vue.querySelector('.exercise-body select'); s.value = id; s.onchange({ target: s }); }; const visibles = () => vue.querySelectorAll('.video-model-box button').filter((b) => { for (let n = b; n; n = n.parentElement) if (n.hidden || (!document.body.classList.contains('parent') && n.classList?.contains('rating-adult'))) return false; return true; }).length;
   for (const [l, ecriture] of CINQ) for (const parent of [false, true]) { await langue(l, ecriture); await ouvrir('G.2', { parent }); for (const v of contenu.VERBS) { const attendu = VERBES.includes(v.id) ? 0 : 2; choisir(v.id); assert.equal(visibles(), attendu, `${v.id} en ${l}, dès l’ouverture`); await fini(); assert.equal(visibles(), attendu, `${v.id} en ${l}`); } }
   await langue('fr'); for (const id of VERBES) await db.putRecording({ id: `v-${id}`, key: `model:verb:${id}`, ts: 1, kind: 'model', blob: new Blob(['v'], { type: 'video/mp4' }) });
   for (const parent of [false, true]) { await ouvrir('G.2', { parent }); for (const id of VERBES) { choisir(id); await voir(() => vue.querySelector('video'), id); assert.equal(visibles(), parent ? 3 : 2, `${id} : avec une vidéo`); } }

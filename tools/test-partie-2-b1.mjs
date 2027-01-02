@@ -303,6 +303,15 @@ await essai('T', 'L.2 : une seule chose à toucher, la grande carte ; le même d
     journal.length = 0; await toucher(b); await voir(() => journal.length, `${l} : la carte parle`); await attendre(30); assert.equal(journal.length, 1); if (dit) assert.equal(journal[0].texte, dit, l); if (['fr', 'dr'].includes(l)) { assert.equal(journal[0].voix, l); assert.equal(journal[0].id, 'c-base-viens-jouer'); } if (l === 'dr') assert.ok(sonsValides[journal[0].id]); assert.deepEqual(await essais(), [], 'la toucher n’écrit rien');
   }
 });
+await essai('T', 'L.2 : la voix que la famille a enregistrée sur la carte passe d’abord, dans sa langue seulement ; une carte changée par la famille garde le mot du jeu', async () => {
+  const avant = state.cards; const voixPapa = new Blob(['voix de papa'], { type: 'audio/webm' });
+  try {
+    for (const [l, plus, famille] of [['fr', { audios: { fr: voixPapa } }, true], ['fr', { audioFr: voixPapa }, true], ['dr', { audios: { dr: voixPapa } }, true], ['dr', { audioDr: voixPapa }, true], ['en', { audios: { en: voixPapa } }, true], ['dr', { audios: { fr: voixPapa } }, false], ['fr', { fr: 'On joue' }, false]]) {
+      state.cards = avant.map((c) => (c.id === 'c-base-viens-jouer' ? { ...c, ...plus } : c)); await langue(l); await ouvrir('L.2'); journal.length = 0; await toucher(aToucher()[0]); await voir(() => journal.length, `${l} : la carte parle`); await attendre(30); assert.equal(journal.length, 1, 'une seule voix');
+      assert.equal(journal[0].voix === 'famille', famille, `${l}, ${Object.keys(plus)} : ${JSON.stringify(journal[0])}`); if (!famille) assert.equal(journal[0].id, 'c-base-viens-jouer');
+    }
+  } finally { state.cards = avant; }
+});
 await essai('T', 'la phrase n° 702, sous le titre des neuf écrans réservés et d’aucun autre, en gris, sans boîte ni emoji, dans les quatre écritures', async () => {
   for (const { id } of GOALS) { await ouvrir(id, { parent: true }); const p = vue.querySelectorAll('.head-text .note').filter((x) => x.textContent === POUR_L_ADULTE); assert.equal(p.length, RESERVES.includes(id) ? 1 : 0, id); if (p.length) { assert.equal(p[0].className, 'note', 'le gris des notes, rien de plus'); assert.equal(p[0].parentElement.children.at(-1), p[0], 'sous le titre et le critère'); } }
   for (const [l, ecriture, mot] of [['dr', 'arabe', 'ملي كيكون القفل مسدود، الطفل ما كيشوفش هاد الشاشة.'], ['ar', 'arabe', 'عندما يكون القفل مغلقا، لا يرى الطفل هذه الشاشة.']]) { await langue(l, ecriture); assert.equal(E.texteEcran(POUR_L_ADULTE), mot); } await langue('dr', 'latin'); assert.doesNotMatch(E.texteEcran(POUR_L_ADULTE), /[\u0600-\u06FF]|Cadenas/);
