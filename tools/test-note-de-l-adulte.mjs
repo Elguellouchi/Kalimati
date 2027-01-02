@@ -189,6 +189,12 @@ await essai('A', 'une vraie correction compte encore : deux erreurs de suite à 
     await aba.corrigerEssai((await essais(id)).filter((t) => t.item === 'M').at(-2), 'minus'); await attendre(10); assert.equal(images.getTrialState(id).targets.M.acquired, false, id);
   }
 });
+await essai('A', 'des erreurs effacées du téléphone : il ne reste que de vieilles réussites, et corriger une note ne rend pas l’image « apprise »', async () => {
+  for (const [id] of DEUX) {
+    await vider(); for (let i = 0; i < 4; i += 1) await db.addTrial(note(id, 'plus', 'M', ECRAN[id], -60 * JOUR)); await db.setSetting(`trialState:${id}`, { actives: [], targets: { M: { presentations: 7, aloneTotal: 4, errorStreak: 3 } }, targetOrder: ['M'] }); await oublier(); await images.loadTrialState(id);
+    await rateFromOutcome(id, { erred: true, helped: false }, { item: 'M', meta: ECRAN[id] }); await attendre(2); await aba.corrigerEssai((await essais(id)).filter((t) => t.item === 'M').at(-1), 'plus'); await attendre(10); assert.equal(images.getTrialState(id).targets.M.acquired, false, id);
+  }
+});
 await essai('A', 'les toutes premières notes d’un jeu, prises avant que sa mémoire soit lue, comptent une fois, pas deux', async () => {
   for (const [id] of DEUX) for (const n of [1, 3]) { await vider(); images.resetChoiceTrialCache(); for (let i = 0; i < n; i += 1) await rateFromOutcome(id, { erred: false, helped: false }, { item: 'M', meta: ECRAN[id] }); await attendre(10); const { presentations, aloneStreak } = images.getTrialState(id).targets.M; assert.deepEqual([presentations, aloneStreak], [n, n], `${id}, ${n} notes`); }
 });
