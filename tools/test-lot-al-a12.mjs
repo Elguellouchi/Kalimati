@@ -273,7 +273,7 @@ await check('A12-17 : E.4, le micro note une fois ; jeu quitté pendant l’éco
   assert.ok(ecoute.coupe, 'micro coupé à la sortie'); entendre(mot); await dodo(40);
   assert.equal((await essais('E.4')).length, 1); assert.deepEqual(dits, []);
   el = ouvrir('E.4'); mot = el.querySelectorAll('.pill').map((x) => x.textContent).join('');
-  bouton(el, /Parler/).click(); await dodo(5); el.querySelector('.rate-plus').click(); assert.ok(await jusque(async () => (await essais('E.4')).length === 2)); entendre(mot); await dodo(60);
+  bouton(el, /Parler/).click(); await dodo(5); document.body.classList.add('parent'); /* partie 2 : l'adulte ouvre le cadenas pour noter */ el.querySelector('.rate-plus').click(); document.body.classList.remove('parent'); assert.ok(await jusque(async () => (await essais('E.4')).length === 2)); entendre(mot); await dodo(60);
   assert.equal((await essais('E.4')).length, 2, 'noté par l’adulte pendant l’écoute : pas de deuxième essai');
 });
 
@@ -329,7 +329,7 @@ await check('A12-05, A12-31 : S.5, un nom d’exercice par mot dans chaque langu
 });
 await check('A12-31 : aucun prénom dans les résultats de G.7, L.5, L.6, T.2 et T.3', async () => {
   Object.assign(profile, { name: 'Zorglub', sister: 'Zorgette' });
-  for (const id of ['G.7', 'L.5', 'L.6', 'T.2', 'T.3']) for (let i = 0; i < 14; i += 1) { const avant = (await essais(id)).length; const el = ouvrir(id, { niveau: 1 }); el.querySelectorAll('.rate-plus').at(-1).click(); assert.ok(await jusque(async () => (await essais(id)).length > avant), id); await quitter(); }
+  for (const id of ['G.7', 'L.5', 'L.6', 'T.2', 'T.3']) for (let i = 0; i < 14; i += 1) { const avant = (await essais(id)).length; const el = ouvrir(id, { niveau: 1 }); document.body.classList.add('parent'); el.querySelectorAll('.rate-plus').at(-1).click(); document.body.classList.remove('parent'); assert.ok(await jusque(async () => (await essais(id)).length > avant), id); await quitter(); }
   for (const id of ['G.7', 'L.5', 'L.6', 'T.2', 'T.3']) { const items = (await essais(id)).map((t) => JSON.stringify([t.item, t.meta?.target])); assert.ok(items.length >= 14 && !items.some((x) => /zorg/i.test(x)), `${id} : ${items}`); }
   Object.assign(profile, { name: '', sister: '' });
 });

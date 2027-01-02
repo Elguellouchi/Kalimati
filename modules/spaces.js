@@ -16,7 +16,8 @@ import { SECTIONS, GOALS, goalById, goalsOf } from './goals.js';
 import { evaluate } from './progress.js';
 import { avecDates } from './objectifs-atteints.js';
 import { lireRappels } from './rappel-toilettes.js';
-import { faitMonter } from './essais-comptes.js';
+import { faitGagner, faitMonter } from './essais-comptes.js';
+import { ouvertA, titreDuJeu, PHRASE_RESERVE, suivreLeCadenas } from './ecrans-adulte.js'; // partie 2 : les écrans réservés à l'adulte
 import { formatDate } from './intl-format.js';
 import { starBar } from './rewards-kids.js';
 import { renderVisual } from './visuals.js';
@@ -37,7 +38,7 @@ import { levelHeader, onLevelChange, levelOf, TRIALS_PER_LEVEL, levelParams, fol
 import { orthoScreen } from './ex-ortho.js';
 import { hygieneHubScreen } from './ex-hygiene.js';
 import { ateliersScreen } from './ateliers-n3.js';
-import { tx, goalTitle, routineText } from './section-i18n.js';
+import { tx, routineText } from './section-i18n.js';
 import { cardWord, isAmazighLang } from './languages.js';
 import { carteVisage, darijaDuVisage, motVisage } from './section-i18n-emotions.js';
 import { accordFrancais } from './accord-enfant.js';
@@ -249,7 +250,9 @@ export async function evaluateAll() {
 export function createNavigator(app) {
   const history = [];
   let cleanups = [];
+  let surCadenas = []; // ce que l'écran affiché redessine lui-même quand le cadenas change
   let visites = 0; // augmente à chaque écran quitté
+  suivreLeCadenas(() => app.state.parent);
 
   const runCleanups = () => {
     visites += 1;
@@ -258,6 +261,7 @@ export function createNavigator(app) {
     // === [FIN MODIF v10.9-lot-A] ===
     cleanups.forEach((fn) => { try { fn(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_ecran_deja_ferme', { module: 'modules/spaces.js', sev: 'warn' }); } });
     cleanups = [];
+    surCadenas = [];
     retirerFinDeSeance(); // Lot AL (A18-17) : la carte « C'est fini » ne reste pas par-dessus l'écran suivant
     stopSpeaking();
   };
@@ -310,13 +314,29 @@ export function createNavigator(app) {
   // Lot AL (A09-29) : quand l'adulte referme le cadenas, un écran qui montre ses outils est redessiné pour l'enfant. Un jeu,
   // une histoire ou le studio en cours ne sont pas interrompus : seuls la barre de séance et l'aide photo s'en vont.
   const pourAdulte = (screen, quand = () => true) => Object.assign(screen, { pourAdulte: quand });
+  // Partie 2 : un jeu réservé à l'adulte (ecrans-adulte.js) n'est jamais devant l'enfant. Le cadenas se ferme dessus : la liste d'avant revient. Ouvert depuis
+  // Progrès, ou sans écran d'avant : l'accueil, jamais une page de l'adulte.
+  const jeu = (goalId) => Object.assign(() => exerciseScreen(goalId), { goalId });
+  const quitterReserve = () => {
+    history.pop();
+    const avant = history[history.length - 1];
+    if (avant && !avant.pageAdulte) { show(avant); return; }
+    history.length = 0;
+    runCleanups();
+    if (app.goHome) app.goHome();
+  };
   let parentAvant = Boolean(app.state.parent);
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('kalimati-parent', () => {
       const ferme = parentAvant && !app.state.parent;
+      const ouvre = !parentAvant && Boolean(app.state.parent);
       parentAvant = Boolean(app.state.parent);
-      if (!ferme || !affiche?.isConnected) return;
+      if (!affiche?.isConnected) return;
       const screen = history[history.length - 1];
+      if (screen?.goalId && !ouvertA(screen.goalId, app.state.parent)) { quitterReserve(); return; }
+      if (ouvre && screen?.surOuverture) { show(screen); return; }
+      surCadenas.forEach((fn) => fn());
+      if (!ferme) return;
       if (screen?.pourAdulte?.(affiche)) show(screen);
       else affiche.querySelectorAll('.clinic-bar, .photo-hint').forEach((el) => el.remove());
     });
@@ -326,7 +346,7 @@ export function createNavigator(app) {
   // Partout : 🏠 Accueil (retour direct à l'écran d'accueil) et ← Retour (écran précédent).
   // I5 : pour l'enfant, un seul bouton rond « ← » à gauche du titre, comme sur la maquette.
   // Le parent garde ses deux boutons texte.
-  const header = (title, sub, extra = null) => {
+  const header = (title, sub, extra = null, sous = null) => {
     const kid = !app.state.parent;
     const backBtn = kid
       ? h('button', { type: 'button', class: 'btn ghost kid-back', 'aria-label': tx('back', app.state.lang), onclick: back }, appIcon('arrow-left', 22))
@@ -334,7 +354,7 @@ export function createNavigator(app) {
     return h('div', { class: `screen-head${kid ? ' kid-head' : ''}` },
       h('div', { class: 'nav-btns' }, !kid && app.goHome ? btn(tx('home', app.state.lang), () => { runCleanups(); app.goHome(); }, 'home-btn') : null,
         history.length > 1 ? backBtn : null),
-      title ? h('div', { class: 'head-text' }, h('h2', {}, title), sub ? h('p', { class: 'note' }, sub) : null) : null,
+      title ? h('div', { class: 'head-text' }, h('h2', {}, title), sub ? h('p', { class: 'note' }, sub) : null, sous ? h('p', { class: 'note' }, sous) : null) : null,
       extra);
   };
   // v10.9 (lot A, pépite 2) : les jeux ne reçoivent que les cartes non masquées dans Parler.
@@ -361,7 +381,7 @@ export function createNavigator(app) {
     const off = onTrial((trial) => {
       if (!compte(trial)) return;
       // Lot R (L R-10) : seulement les réussites sans aide (avec aide et échecs ne comptent pas).
-      if (trial.result !== 'plus') return;
+      if (trial.result !== 'plus' || !faitGagner(trial)) return;
       count += 1;
       if (count !== MISSION_TRIALS) return;
       gagner(friendId, holder);
@@ -379,6 +399,12 @@ export function createNavigator(app) {
 
   async function exerciseScreen(goalId) {
     const voulu = encoreVoulu();
+    // Garde-fou : si un chemin est oublié, l'écran réservé ne s'ouvre pas quand même. L'écran d'avant reste, sinon l'accueil.
+    if (!ouvertA(goalId, app.state.parent)) {
+      await null;
+      if (voulu()) quitterReserve();
+      return ecranQuitte();
+    }
     // v10.69 : seul un but « next » déclenche l'import ; les autres jeux restent déjà en mémoire.
     if (!REGISTRY[goalId] && NEXT_IDS.has(goalId)) {
       try {
@@ -416,7 +442,7 @@ export function createNavigator(app) {
     };
     const unmount = () => { stopAllChoiceTimers(); local.forEach((fn) => { try { fn(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_deja_ferme', { module: 'modules/spaces.js', sev: 'warn' }); } }); local = []; stopSpeaking(); };
     const holder = h('div', { class: 'exercise-body' }, mount());
-    const indice = photoHint();
+    const indice = h('p', { class: 'photo-hint' }, tx('photoHint', app.state.lang)); // posé seulement devant l'adulte (dessinerHaut)
     const voix = suivreEcran(holder, { parent: app.state.parent, indice });
     // Changer de niveau relance l'exercice avec les nouveaux paramètres.
     const remount = () => { relance += 1; unmount(); holder.replaceChildren(mount()); };
@@ -433,7 +459,6 @@ export function createNavigator(app) {
       };
       minuteurJeu(relancer, AUTO_NEXT_MS - 150);
     };
-    const kid = !app.state.parent;
     // I5 : pour l'enfant, une ligne de niveau simple (nom, barre, « 3/5 ») remplace les outils d'adulte.
     const paintLevel = () => {
       const s = levelOf(goalId);
@@ -445,15 +470,42 @@ export function createNavigator(app) {
     // 31/12/2026, sécurité de l'enfant : rien à gagner à table, aux toilettes, ni pour un son (essais-comptes.js). Ces jeux n'ont donc ni barre d'étoiles, ni
     // ligne de niveau, ni pastille, ni ami à gagner, même en mode adulte : l'enfant est à côté.
     const niveau = faitMonter(goalId);
-    const levelLine = h('div', { class: 'kid-level' }, paintLevel());
     const levelText = () => kidText('level', app.state.lang, { n: levelOf(goalId).currentLevel });
-    const levelChip = kid && niveau ? h('span', { class: 'level-chip' }, levelText()) : null;
-    const bar = kid || !niveau ? null : levelHeader(goalId, remount, { fixedChoices: getFixedChoiceCount() });
+    const ami = niveau ? missionReward(friendOfGoal(goalId), (trial) => trial.goalId === goalId) : null;
+    const ecran = h('div', { class: 'screen' }, holder, ami);
+    // Partie 2 : le haut de l'écran suit le cadenas tout de suite (titre, critère, barres de l'adulte). Avant, « Critère : … » et « X.2 · … » restaient devant
+    // l'enfant. Le jeu, lui, n'est ni relancé ni même retiré de la page : sa question, sa vidéo et sa réponse ne bougent pas.
+    let haut = [];
+    let hautAdulte = null; // pour qui il est dessiné : l'annonce du cadenas arrive aussi quand rien n'a changé (renderAll)
+    let bar = null;
+    let levelLine = null;
+    let levelChip = null;
+    const dessinerHaut = () => {
+      const adulte = Boolean(app.state.parent);
+      if (adulte === hautAdulte) return;
+      hautAdulte = adulte;
+      if (bar) bar.cleanup();
+      bar = adulte && niveau ? levelHeader(goalId, remount, { fixedChoices: getFixedChoiceCount() }) : null;
+      levelLine = !adulte && niveau ? h('div', { class: 'kid-level' }, paintLevel()) : null;
+      levelChip = !adulte && niveau ? h('span', { class: 'level-chip' }, levelText()) : null;
+      const title = titreDuJeu(goal, app.state.lang, adulte);
+      const group = groupOfGoal(goalId);
+      haut.forEach((el) => el.remove());
+      haut = [
+        adulte ? header(`${goal.id} · ${title}`, tx('criterion', app.state.lang, { text: goal.criterion }), null, ouvertA(goalId, false) ? null : PHRASE_RESERVE)
+          : header(group ? kidText(group.title, app.state.lang) : title, title, levelChip),
+        niveau && !isStudyMode() ? starBar(app.state.lang) : null, levelLine || bar, adultClinicBar(), adulte ? indice : null,
+      ].filter(Boolean);
+      ecran.className = `screen${adulte ? '' : ' kid-screen screen-exercise'}`;
+      ecran.prepend(...haut);
+    };
+    dessinerHaut();
+    surCadenas.push(dessinerHaut);
     // Montée de niveau automatique : tout jeu qui suit le niveau repart avec les nouveaux paramètres.
     // Le retour à un niveau précédent reste silencieux : la barre adulte et la ligne enfant se mettent à jour seules.
     const offLevel = onLevelChange((id, state, reason) => {
       if (id !== goalId || !niveau) return;
-      if (kid) { levelLine.replaceChildren(...paintLevel()); levelChip.textContent = levelText(); }
+      if (levelLine) { levelLine.replaceChildren(...paintLevel()); levelChip.textContent = levelText(); }
       const online = typeof navigator === 'undefined' ? true : navigator.onLine;
       if (reason === 'levelup' && followsLevel(goalId, online)) relancerApresBravo();
     });
@@ -465,21 +517,18 @@ export function createNavigator(app) {
       if (bar) bar.cleanup();
       offLevel();
     });
-    const title = goalTitle(goal, app.state.lang);
-    const group = groupOfGoal(goalId);
-    const headTitle = kid && group ? kidText(group.title, app.state.lang) : title;
-    return h('div', { class: `screen${kid ? ' kid-screen screen-exercise' : ''}` },
-      header(app.state.parent ? `${goal.id} · ${title}` : headTitle, app.state.parent ? tx('criterion', app.state.lang, { text: goal.criterion }) : title, levelChip),
-      niveau && !isStudyMode() ? starBar(app.state.lang) : null, kid && niveau ? levelLine : bar, adultClinicBar(), indice, holder, niveau ? missionReward(friendOfGoal(goalId), (trial) => trial.goalId === goalId) : null);
+    return ecran;
   }
 
+  // La liste suit le cadenas dans les deux sens : ouvert, les carnets de l'adulte y sont à leur place ; fermé, ils n'y sont plus (partie 2).
+  const ecranListe = (groupId) => Object.assign(pourAdulte(() => groupScreen(groupId)), { surOuverture: true });
   // Liste d'objectifs d'une activité enfant (I5, maquette E06).
   // Le titre passe avant tout ; le statut est une icône + un mot ; le niveau reste au parent.
   function groupScreen(groupId) {
     const L = app.state.lang;
     const group = KID_GROUPS.find((g) => g.id === groupId) || KID_GROUPS[0];
     const sectionIds = new Set(group.sections);
-    const goals = SECTIONS.filter((s) => sectionIds.has(s.id)).flatMap((s) => goalsOf(s.id));
+    const goals = SECTIONS.filter((s) => sectionIds.has(s.id)).flatMap((s) => goalsOf(s.id)).filter((g) => ouvertA(g.id, app.state.parent));
     const list = h('div', { class: 'goal-list' });
     let cached = null;
     // v10.6 (F14) : le filtre « jeux en cours » reste un outil d'adulte.
@@ -491,10 +540,10 @@ export function createNavigator(app) {
       const sub = result.status === 'todo' && !started
         ? kidText('notStarted', L)
         : kidText('successes', L, { n: Math.max(0, Math.min(level.starsInLevel, TRIALS_PER_LEVEL)), max: TRIALS_PER_LEVEL }); // étoiles du niveau en cours, comme dans le jeu (A09-26)
-      return h('button', { type: 'button', class: 'goal-row kid-goal', onclick: () => go(() => exerciseScreen(g.id)) },
+      return h('button', { type: 'button', class: 'goal-row kid-goal', onclick: () => go(jeu(g.id)) },
         app.state.parent ? h('strong', {}, g.id) : null,
         h('div', { class: 'goal-main' },
-          h('b', { class: 'goal-title' }, goalTitle(g, L)),
+          h('b', { class: 'goal-title' }, titreDuJeu(g, L, app.state.parent)),
           !faitMonter(g.id) ? null : h('div', { class: 'goal-sub' }, app.state.parent && level.currentLevel > 1
             ? `${sub} · ${tx('levelBadge', L, { n: level.currentLevel })}` : sub)),
         faitMonter(g.id) || app.state.parent ? statusChip(result, L, { kid: true }) : null); // là où il n'y a rien à gagner, « En cours » et « Atteint » sont pour l'adulte
@@ -555,7 +604,8 @@ export function createNavigator(app) {
         h('span', { class: 'grow' }, h('b', {}, kidText('parcours', L)), h('span', {}, kidText('parcoursSub', L))),
         h('span', { class: 'tile-chevron', 'aria-hidden': 'true' }, appIcon('chevron', 22))) : null,
       isStudyMode() ? null : starBar(L),
-      h('div', { class: 'section-grid kid-groups' }, KID_GROUPS.map((g) => h('button', { type: 'button', class: 'section-tile kid-tile', onclick: () => go(pourAdulte(() => groupScreen(g.id))) },
+      // Une activité dont tous les jeux sont réservés à l'adulte ne mènerait l'enfant à rien : elle ne serait pas montrée.
+      h('div', { class: 'section-grid kid-groups' }, KID_GROUPS.filter((g) => g.sections.some((s) => goalsOf(s).some((goal) => ouvertA(goal.id, app.state.parent)))).map((g) => h('button', { type: 'button', class: 'section-tile kid-tile', onclick: () => go(ecranListe(g.id)) },
         h('span', { class: 'ico', 'aria-hidden': 'true' }, g.emoji),
         h('span', { class: 'tile-text' }, h('b', {}, kidText(g.title, L)), h('span', {}, kidText(g.sub, L)))))),
       h('button', { type: 'button', class: 'section-tile big ateliers-entry', onclick: () => go(ateliersHome) },
@@ -585,15 +635,26 @@ export function createNavigator(app) {
       onSummary: (text) => { summary.textContent = text; },
       onCleanup: (fn) => cleanups.push(fn),
     });
+    // « Autres activités » suit le cadenas ; le planning au-dessus se gère lui-même. Une famille de jeux vide ne laisse pas son titre.
+    const autres = h('details', { class: 'more-day' });
+    let autresAdulte = null;
+    const dessinerAutres = () => {
+      const adulte = Boolean(app.state.parent);
+      if (adulte === autresAdulte) return;
+      autresAdulte = adulte;
+      const groupes = routines(L).map((group) => ({ ...group, items: group.items.filter(([id]) => ouvertA(id, adulte)) })).filter((group) => group.items.length);
+      autres.replaceChildren(...[h('summary', {}, tx('otherActivities', L)), adultClinicBar(),
+        ...groupes.map((group) => h('section', {}, h('h3', {}, group.title),
+          h('div', { class: 'section-grid' }, group.items.map(([id, emoji, label]) => h('button', { type: 'button', class: 'section-tile', onclick: () => go(jeu(id)) },
+            h('span', { class: 'ico', 'aria-hidden': 'true' }, emoji), h('span', { class: 'tile-text' }, h('b', {}, label)))))))].filter(Boolean));
+    };
+    dessinerAutres();
+    surCadenas.push(dessinerAutres);
     return h('div', { class: 'screen kid-screen screen-day' },
       h('div', { class: 'kid-page-head' }, h('h2', { class: 'kid-title' }, kidText('dayTitle', L)), summary),
       planning,
       h('p', { class: 'ds-banner ds-banner--info day-hint' }, appIcon('info', 18), h('span', {}, kidText('dayParents', L))),
-      h('details', { class: 'more-day' }, h('summary', {}, tx('otherActivities', L)),
-        adultClinicBar(),
-        routines(L).map((group) => h('section', {}, h('h3', {}, group.title),
-          h('div', { class: 'section-grid' }, group.items.map(([id, emoji, label]) => h('button', { type: 'button', class: 'section-tile', onclick: () => go(() => exerciseScreen(id)) },
-            h('span', { class: 'ico', 'aria-hidden': 'true' }, emoji), h('span', { class: 'tile-text' }, h('b', {}, label)))))))));
+      autres);
   }
 
   // v10.69 : les histoires ne sont chargées qu'à l'ouverture de l'écran (13 Ko hors du premier écran).
@@ -679,7 +740,7 @@ export function createNavigator(app) {
     openRoutines() { history.length = 0; go(routinesHome); },
     openEmotions() { history.length = 0; go(pourAdulte(emotionsHome)); },
     openGallery() { history.length = 0; history.push(pourAdulte(emotionsHome)); go(galleryScreen); },
-    openGoal(goalId, home) { history.length = 0; if (home) history.push(home); go(() => exerciseScreen(goalId)); },
+    openGoal(goalId, home) { history.length = 0; if (home) history.push(Object.assign(() => home(), { pageAdulte: true })); go(jeu(goalId)); }, // ouvert par Progrès seulement
     openScreen(screenFn, home) { history.length = 0; if (home) history.push(home); go(screenFn); },
     pushScreen: go, // ouvre un écran par-dessus celui d'avant : « Retour » y ramène (A04-28, A21-13)
     back,

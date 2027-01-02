@@ -16,7 +16,8 @@ import { pickContent } from './contenu-arabe.js'; // Lot AE
 // v10.9 (lot A) : mode calme, délai d'aide et nombre de choix rangés dans le profil ; réussite « avec aide » notée.
 import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from './widgets.js';
 import { LOG_TYPES, logDiagnostic, setDiagnosticForbiddenNames } from './error-log.js';
-import { faitMonter } from './essais-comptes.js';
+import { faitGagner } from './essais-comptes.js';
+import { adulteLa } from './ecrans-adulte.js';
 import { consumeBoardMeta, observeRecordedTrial, sessionMeta, cleanTargetId, refreshTrialSwitches, syncSessionLength, rebuildTarget } from './choice-trial.js';
 // Lot X (L X-05) : cotation détaillée par défaut pour les profils professionnels de l'appareil.
 import { readUsageProfile } from './profile-data.js';
@@ -271,11 +272,10 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   let latestTrial = null; // dernier essai du jour, noté par l'adulte OU par le jeu
   let panneau = null;
   let occupe = false;
-  // Partie 2 : style.css cache ce panneau quand le cadenas est fermé. Un toucher parti juste avant la fermeture n'écrit, n'annule et ne corrige rien.
-  const cache = () => typeof getComputedStyle === 'function' && getComputedStyle(panneau).display === 'none';
   const unSeulGeste = (geste, action) => async (...args) => {
+    if (!adulteLa()) return; // partie 2 : le cadenas vient de se fermer. style.css cache déjà le panneau ; rien ne s'écrit non plus
     const heure = performance.now();
-    if (cache() || occupe || heure - dernierToucher[geste] < DOUBLE_TOUCHER_MS) return;
+    if (occupe || heure - dernierToucher[geste] < DOUBLE_TOUCHER_MS) return;
     dernierToucher[geste] = heure;
     occupe = true;
     try { await action(...args); } finally { occupe = false; }
@@ -323,8 +323,8 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
     notes.push(essai);
     undo.disabled = false;
     await refresh();
-    // v9.9 : réussite autonome = une étoile pour l'enfant. 31/12/2026 : sauf là où il n'y a rien à gagner (essais-comptes.js).
-    if (finalResult === 'plus' && faitMonter(goalId)) addStar();
+    // v9.9 : réussite autonome = une étoile pour l'enfant. 31/12/2026 : sauf là où il n'y a rien à gagner, ni après un vrai passage aux toilettes (essais-comptes.js).
+    if (finalResult === 'plus' && faitGagner(essai)) addStar();
     // Lot AL (A14-05) : le jeu a déjà quitté l'écran (montée de niveau, retour) : il ne pose pas une autre question.
     if (onRated && panneau.isConnected !== false) onRated(finalResult, essai);
   });
@@ -350,7 +350,7 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   // Lot AL (A16-02) : toujours le dernier essai du jour. Avant, un essai corrigé restait la cible : l'essai suivant,
   // noté par le jeu, gardait son erreur et l'ancien changeait encore.
   const corriger = async (choisir) => {
-    if (cache()) return;
+    if (!adulteLa()) return;
     try {
       const jour = await essaisDuJour();
       const target = jour[jour.length - 1];

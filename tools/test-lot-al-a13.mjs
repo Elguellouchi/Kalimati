@@ -292,7 +292,8 @@ for (const lang of ['dr', 'fr']) {
       speech.stopSpeaking(); await attendre(1); journal.length = 0;
       o.bouton(/C’est fait/).click();
     }
-    verifier(Boolean(o.bouton(/Recommencer la routine/)) && Boolean(o.vue.querySelector('.rating')), `${lang} · ${titre} : fin sans « Recommencer » ou sans note de l'adulte`);
+    // 02/01/2027 (partie 2) : aux toilettes, le bouton dit « Recommencer », et la dernière image reste à la place du bravo.
+    verifier(Boolean(o.bouton(onglet ? /^↺ Recommencer$/ : /Recommencer la routine/)) && Boolean(o.vue.querySelector('.rating')) && (!onglet || (Boolean(o.vue.querySelector('.toilet-now')) && !o.vue.querySelector('.praise'))), `${lang} · ${titre} : fin sans « Recommencer » ou sans note de l'adulte`);
     o.quitter();
   }
 }
@@ -446,6 +447,9 @@ await langue('fr');
   verifier(eau() === '0%', 'cinq gorgées après : il est vide'); verifier(!/🏅|⭐/u.test(o.vue.textContent) && !o.vue.querySelector('.token-board'), 'verre fini : ni jeton ni étoile'); o.quitter();
 
   // Une observation : un toucher = une note ; « Annuler » l'enlève. 01/01/2027 : les boutons des toilettes se trouvent par leur texte (ils n'ont plus d'étoile).
+  // 02/01/2027 (partie 2) : ce sont des notes de l'adulte. Cadenas fermé, le même toucher n'écrit rien ; le reste se vérifie cadenas ouvert, comme avant.
+  for (const [id, m, re] of [['L.2', social, /🌟/], ['X.1', autonomie, /Demande spontanée/]]) { await vider('trials'); o = ouvrir(m.EXERCISES[id], 'fr'); o.bouton(re).click(); await attendre(15); verifier((await essais()).length === 0 && !o.bouton(/^Annuler$/), `${id} : cadenas fermé, rien ne s’écrit`); o.quitter(); }
+  document.body.classList.add('parent');
   for (const [id, m, re, n] of [['L.2', social, /🌟/, 1], ['P.1', social, /Confirmer/, 1], ['X.1', autonomie, /Demande spontanée/, 1], ['X.3', autonomie, /Demande spontanée/, 2]]) {
     await vider('trials'); document.body.className = /^X/.test(id) ? 'parent' : ''; o = ouvrir(m.EXERCISES[id], 'fr'); // X.1 et X.3 : cadenas ouvert (partie 2, 01/01/2027)
     const b = o.bouton(re); b.click(); b.click(); await jusque(() => o.bouton(/^Annuler$/)); b.click(); await attendre(10);
@@ -455,6 +459,7 @@ await langue('fr');
   }
   await vider('trials'); refuser = true; o = ouvrir(social.EXERCISES['L.2'], 'fr'); o.bouton(/🌟/).click(); await jusque(() => /refuse/.test(o.vue.textContent)); refuser = false;
   verifier(/refuse l'écriture/.test(o.vue.textContent), 'observation non enregistrée : l’écran le dit'); o.quitter();
+  document.body.classList.remove('parent');
 
   // Rappel des toilettes : la liste montre le rappel en cours. Suite finie : l'enfant peut rejouer.
   await autonomie.toiletReminder.start(120); o = ouvrir(autonomie.EXERCISES['X.3'], 'fr');
