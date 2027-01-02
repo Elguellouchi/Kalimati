@@ -1,0 +1,39 @@
+{
+ "moteur": "webkit",
+ "limites": {
+  "lire 300 Mo en base64 (FileReader)": "string de 400000037 lettres, sans erreur",
+  "btoa de 300 Mo": "400000000 lettres, sans erreur",
+  "lire 420 Mo en base64 (FileReader)": "string de 560000037 lettres, sans erreur",
+  "btoa de 420 Mo": "560000000 lettres, sans erreur"
+ },
+ "avant, mot de passe, 10 vidéos": {
+  "clair": 209716456,
+  "chiffre": 279622251,
+  "revenues": "10 sur 10"
+ },
+ "avant, mot de passe, 22 vidéos": {
+  "clair": 461375992,
+  "chiffre": 615168299,
+  "revenues": "22 sur 22"
+ },
+ "avant, mot de passe, 27 vidéos": {
+  "clair": 566234132,
+  "chiffre": 754979151,
+  "revenues": "27 sur 27"
+ },
+ "apres, mot de passe, 10 vidéos": {
+  "clair": 209716456,
+  "chiffre": 279622251,
+  "revenues": "10 sur 10"
+ },
+ "apres, mot de passe, 22 vidéos": {
+  "clair": 461375992,
+  "chiffre": 615168299,
+  "revenues": "22 sur 22"
+ },
+ "apres, mot de passe, 27 vidéos": {
+  "clair": 566234132,
+  "chiffre": 754979151,
+  "revenues": "27 sur 27"
+ }
+}
