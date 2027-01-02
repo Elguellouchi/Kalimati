@@ -516,7 +516,7 @@ export async function exportEncryptedBackup({ zone = h('div', {}), montrer = nul
     const sealed = await encryptBackupFile(await buildBackupFile(content), pass);
     // 11.07 (réponse 71) : le contenu est chiffré, le nom du fichier ne l'est pas. Les anciens fichiers, avec le prénom, s'ouvrent toujours.
     const file = new File([sealed], `kalimati-dossier-${dateHeure()}${repereEnfant()}.kalimati.enc`, { type: 'application/json' });
-    const copie = { fichier: file, nom: file.name, at, ecritures, medias: true, dedans: await contenuDuFichier(content, file.size), illisibles: db.unreadableCount(), chiffree: true, repere: noteRepere(profile.name), depasse: () => ecritures !== db.nombreEcritures() };
+    const copie = { fichier: file, nom: file.name, at, ecritures, medias: true, dedans: await contenuDuFichier(content), illisibles: db.unreadableCount(), chiffree: true, repere: noteRepere(profile.name), depasse: () => ecritures !== db.nombreEcritures() };
     const notes = [copie.repere, ...backupNotes(content, copie.illisibles)];
     let annulee = false;
     const commencer = (etape) => { copie.etape = etape; return noterCommencee(copie).catch(() => note('backup_pending_save_failed')); };
