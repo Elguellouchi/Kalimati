@@ -150,6 +150,11 @@ export function reachedDayOf(goalId, trials, evaluate, day, { from = null } = {}
     }
     return null;
   }
+  if (rule.type === 'reduction') { // X.3 se juge sur une semaine finie : on la regarde le dimanche, même si rien n'y est noté
+    const dimanche = (d) => addDays(d, (7 - new Date(`${d}T12:00:00`).getDay()) % 7);
+    const semaines = [...new Set(own.map((t) => dimanche(t.day)))].filter((d) => d <= day && (!from || d >= from));
+    return semaines.find((d) => { const part = own.filter((t) => t.day <= d); return evaluate(goal, part, part, { day: d })?.status === 'done'; }) || null;
+  }
   const shared = ['reinforcers', 'envSkills', 'interveners'].includes(rule.type); // règles calculées sur tous les jeux
   const source = shared ? until : own;
   const ends = source.map((_, i) => i).filter((i) => (i + 1 === source.length || source[i + 1].day !== source[i].day) && (!from || source[i].day >= from));

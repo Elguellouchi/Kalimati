@@ -373,7 +373,7 @@ function pinchGame() {
     h('p', { class: 'note' }, 'Pince la perle avec le pouce et l’index, puis glisse-la sur le fil.'),
     area, result,
     h('div', { class: 'row center' }, btn('↺ Recommencer', start, 'ghost'), h('label', { class: 'check' }, oneFinger, ' Mode un doigt')),
-    h('h3', {}, 'Avec de vraies perles'),
+    h('h3', { class: 'rating-adult' }, 'Avec de vraies perles'),
     ratingPanel('Z.3', { item: '5-perles', labels: { plus: '5 perles sans aide ✅' } }));
 }
 

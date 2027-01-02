@@ -12,6 +12,7 @@
 //     rappel  : l'identité d'un rappel remis à dix minutes, c'est-à-dire l'heure où il devait sonner la première fois. « Attends » la garde.
 //     attente : { id, heure, jour, mot } : l'enfant a touché « Fini » ou « Non », l'adulte n'a pas encore noté. Le dernier seulement, et du même jour.
 //   toiletRappels  : { v: 1, jours: { '2027-01-31': [identités] } } : les rappels affichés. « Passages notés » se lit dans les notes (meta.rappel).
+// Une note prise dans X.3 va au rappel qui sonne ; sinon à celui que l'enfant a fermé ; sinon au dernier rappel du jour encore sans note (les notes du soir).
 // L'écran est ailleurs : bandeau-rappel.js (le bandeau du haut) et ex-autonomy.js (X.3).
 import * as db from '../db.js';
 import { dayKey } from './util.js';
@@ -49,13 +50,16 @@ const suivant = (r, maintenant, attente = null) => avecAttente({ interval: r?.in
 
 // À quel rappel va une note prise dans X.3 ou dans le bandeau, et ce que devient le rappel.
 //   tard : l'adulte répond à « À noter : ». Elle s'écrit alors à l'heure du passage.
+//   sansNote : les rappels d'aujourd'hui qui n'ont pas encore leur note, du plus ancien au plus récent.
 // Une note après coup ne repousse pas le rappel suivant : passage à 14 h 10, note à 15 h 35, le rappel de 15 h 40 reste à 15 h 40.
-function rattacher(r, kind, maintenant, tard) {
+// Tant qu'un rappel du jour reste sans note, une note ne relance rien.
+function rattacher(r, kind, maintenant, tard, sansNote) {
   const attente = enAttente(r, maintenant);
   const ouvert = ouvertEncore(r, maintenant);
-  if (kind === 'request') return { apres: attente || ouvert ? r : suivant(r, maintenant) }; // jamais rattachée ; ne relance rien tant qu'un rappel reste sans note
+  if (kind === 'request') return { apres: attente || ouvert || sansNote.length ? r : suivant(r, maintenant) }; // jamais rattachée à un rappel
   if (ouvert && !tard) return { id: identite(r), apres: suivant(r, maintenant) };
   if (attente) return { id: attente.id, quand: tard ? attente.heure : null, apres: avecAttente(r) };
+  if (sansNote.length) return { id: sansNote[sansNote.length - 1], apres: r };
   return { apres: suivant(r, maintenant) };
 }
 
@@ -94,11 +98,18 @@ export const neRienNoter = (r) => changer(r, () => avecAttente(r));
 
 // La note de l'adulte : 'dry' (passage sec), 'accident' ou 'request' (demande spontanée, qui compte aussi pour X.1).
 // Rend { essais, avant, apres }, à donner à annulerPassage ; rien si le passage à noter est déjà parti (minuit, un autre téléphone).
-export async function noterPassage(kind, { tard = false } = {}) {
+// Une note à la fois : deux boutons touchés au même instant allaient tous les deux au même rappel.
+let avantElle = Promise.resolve();
+export function noterPassage(kind, { tard = false } = {}) {
+  const fait = avantElle.then(() => ecrirePassage(kind, tard));
+  avantElle = fait.catch(() => {}); // une note refusée est dite par celui qui l'a demandée ; la suivante part quand même
+  return fait;
+}
+async function ecrirePassage(kind, tard) {
   const maintenant = Date.now();
   const avant = await toiletReminder.get();
   if (tard && !enAttente(avant, maintenant)) return null;
-  const { id = 0, quand = null, apres } = rattacher(avant, kind, maintenant, tard);
+  const { id = 0, quand = null, apres } = rattacher(avant, kind, maintenant, tard, await rappelsSansNote(maintenant));
   if (id) await compter(id, maintenant).catch((error) => noter('rappel_non_compte', error)); // noté avant d'avoir été affiché (l'écran se relit toutes les 30 secondes)
   const essais = [await recordTrial('X.3', 'log', { item: kind, quand, meta: { kind, ...(id ? { rappel: id } : {}) } })];
   if (kind === 'request') essais.push(await recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'journal' } }));
@@ -119,6 +130,13 @@ export const rappelsConnus = () => connus;
 export async function lireRappels() {
   try { connus = rappelsPropres(await db.getSetting(RAPPELS_KEY)); } catch (error) { noter('rappels_illisibles', error); }
   return connus;
+}
+// Ceux d'aujourd'hui seulement : hier est oublié. Une panne de lecture ne bloque pas la note : elle est gardée, sans rappel.
+async function rappelsSansNote(maintenant) {
+  const duJour = (await lireRappels()).jours[jourDe(maintenant)] || [];
+  if (!duJour.length) return [];
+  const notes = new Set((await db.getTrialsOf('X.3').catch((error) => { noter('notes_illisibles', error); return []; })).map((t) => t?.meta?.rappel));
+  return duJour.filter((id) => !notes.has(id)).sort((a, b) => a - b);
 }
 async function compter(id, maintenant) {
   await db.updateSetting(RAPPELS_KEY, (garde) => {

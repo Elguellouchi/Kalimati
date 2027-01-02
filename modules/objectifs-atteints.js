@@ -15,7 +15,7 @@
 import * as db from '../db.js';
 import { dayKey } from './util.js';
 import { GOALS } from './goals.js';
-import { evaluate } from './progress.js';
+import { evaluate, aRecule } from './progress.js';
 import { evaluer1106 } from './regles-1106.js';
 import { reachedDayOf } from './brief-data.js';
 import { onTrialCorrection, onTrialRemoved } from './aba.js';
@@ -78,8 +78,8 @@ export function chercherAtteints(garde, essais, { jour = dayKey() } = {}) {
 function habiller(goal, resultat, atteint, siens, essais) {
   if (!atteint || !resultat) return resultat;
   if (resultat.status === 'done') return { ...resultat, day: atteint.jour, aConsolider: false };
-  // X.3, 01/01/2027 : trop peu de passages notés, ou un rappel qui vient de commencer. On ne sait pas s'il a reculé : « à consolider » mentirait.
-  if (resultat.sansVerdict) return { ...resultat, status: 'done', done: true, pct: 100, sansTaux: false, day: atteint.jour, aConsolider: false };
+  // X.3, 01/01/2027 : trop peu de passages notés, un rappel qui vient de commencer… Si on ne sait pas qu'il a reculé, « à consolider » mentirait.
+  if (goal.rule.type === 'reduction' && !aRecule(goal.rule, siens, atteint.jour)) return { ...resultat, status: 'done', done: true, pct: 100, sansTaux: false, day: atteint.jour, aConsolider: false };
   if (atteint.avant && evaluer1106(goal, siens, essais).status === 'done') {
     return { ...resultat, status: 'done', done: true, pct: 100, day: atteint.jour, aConsolider: false, detail: [resultat.detail, 'atteint avec la règle d’avant'].filter(Boolean).join(' · ') };
   }

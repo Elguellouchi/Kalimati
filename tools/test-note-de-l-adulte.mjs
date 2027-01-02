@@ -419,6 +419,7 @@ await essai('C', 'un autre téléphone : « pas encore » dit après quatre réu
   await oublier(); await images.loadTrialState('H.3'); assert.equal(images.getTrialState('H.3').targets.pain?.acquired, true);
   await vider(); await ecran('H.3', 10); assert.equal(niveau('H.3'), 11);
   for (let i = 0; i < 3; i += 1) { const t = await aba.recordTrial('H.3', 'prompt', { item: `c${i}`, meta: { aide: 'choix-visuel', first: true } }); assert.equal(niveau('H.3'), 11); await aba.corrigerEssai(t, 'minus'); await attendre(10); }
+  for (let i = 0; i < 100 && niveau('H.3') !== 1; i += 1) await attendre(20); // le niveau se refait après l'écriture, sans que l'appel l'attende : 10 ms ne suffisent pas sur une machine occupée
   assert.equal(niveau('H.3'), 1);
 });
 

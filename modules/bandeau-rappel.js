@@ -56,7 +56,9 @@ export function createBandeauRappel(app) {
     occupe = true;
     refus = false;
     try { await action(); } catch (error) { noter('rappel_reponse_non_gardee', error); refus = true; }
-    occupe = false;
+    lu = await toiletReminder.get().catch(() => lu);
+    occupe = false; // le bouton touché reste à l'écran jusqu'à ce dessin : avant lui, un deuxième toucher écrivait la même note deux fois
+    peindre();
     relire();
   }
   // Un toucher parti juste avant la fermeture du cadenas n'écrit rien.

@@ -809,3 +809,8 @@ body.parent .enfant-seul { display: none !important; }
   .big-card.viens-jouer { gap: 8px; padding: 14px 12px; }
   .big-card.viens-jouer .visual { --vs: 92px; }
 }
+/* 320 points de large et 568 de haut : le bas du mot passait encore sous la barre du bas. */
+@media (max-width: 359px) and (max-height: 600px) {
+  .big-card.viens-jouer { gap: 4px; padding: 8px 12px; }
+  .big-card.viens-jouer .visual { --vs: 72px; }
+}
