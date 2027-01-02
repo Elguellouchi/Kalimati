@@ -15,6 +15,7 @@ import { friendCompanionBanner, friendCalmRewardCard, unlockFriendSticker } from
 import { SECTIONS, GOALS, goalById, goalsOf } from './goals.js';
 import { evaluate } from './progress.js';
 import { avecDates } from './objectifs-atteints.js';
+import { lireRappels } from './rappel-toilettes.js';
 import { faitMonter } from './essais-comptes.js';
 import { formatDate } from './intl-format.js';
 import { starBar } from './rewards-kids.js';
@@ -238,7 +239,7 @@ export function statusChip(result, lang = 'fr', { kid = false } = {}) {
 }
 
 export async function evaluateAll() {
-  const all = await db.getAllTrials();
+  const [all] = await Promise.all([db.getAllTrials(), lireRappels()]); // X.3 se juge avec le compte des rappels (rappel-toilettes.js)
   const byGoal = new Map(GOALS.map((g) => [g.id, []]));
   all.forEach((t) => { if (byGoal.has(t.goalId)) byGoal.get(t.goalId).push(t); });
   return { all, results: await avecDates(new Map(GOALS.map((g) => [g.id, evaluate(g, byGoal.get(g.id), all)])), all) };
