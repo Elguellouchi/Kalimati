@@ -1,0 +1,54 @@
+{
+ "infos": {
+  "disque": "/dev/block/dm-46  23G 627M   23G   3% /data/user/0",
+  "telephone": "sdk_gphone64_x86_64",
+  "android": "15",
+  "webview": "124.0.6367.219",
+  "memoire": "MemTotal:        4014392 kB",
+  "memoireJava": "192m / 576m"
+ },
+ "essais": [
+  {
+   "version": "avant",
+   "combien": 22,
+   "videos": 22,
+   "cadenas": true,
+   "fabrique": "10 s",
+   "ecriture": "8 s",
+   "gestes": "Filesystem.writeFile + Share.share",
+   "plusLongTexte": 0,
+   "ecran": "La sauvegarde n’est pas encore finie : il reste une étape.Kalimati a donné ce fichier à l’application choisie : kalimati-sauvegarde-2027-01-02-08h32m54.jsonOuvrez l’application où vous l’avez mis, et ",
+   "place": "cache/kalimati-sauvegarde-2027-01-02-08h32m54.json",
+   "fichier": "0",
+   "journal": [],
+   "vivante": true
+  },
+  {
+   "version": "apres",
+   "combien": 22,
+   "videos": 22,
+   "cadenas": true,
+   "fabrique": "10 s",
+   "ecriture": "15 s",
+   "gestes": "Filesystem.writeFile + Filesystem.appendFile + Filesystem.stat + Share.share",
+   "plusLongTexte": 8388608,
+   "ecran": "La sauvegarde n’est pas encore finie : il reste une étape.Kalimati a donné ce fichier à l’application choisie : kalimati-sauvegarde-2027-01-02-08h34m02.jsonOuvrez l’application où vous l’avez mis, et ",
+   "place": "cache/envoi-1798878844725-1/kalimati-sauvegarde-2027-01-02-08h34m02.json",
+   "fichier": "461408805",
+   "encore": {
+    "gestes": "Filesystem.stat",
+    "refus": "",
+    "pareil": true,
+    "devant": "topResumedActivity=ActivityRecord{1c80d74 u0 com.android.intentresolver/.ChooserActivityLauncher t11}",
+    "apresRetour": "La sauvegarde n’est pas encore finie : il reste deux étapes. Après la première, revenez dans Kalimati.Aucun endroit n’a "
+   },
+   "fini": true,
+   "dansLeFichier": "22 sur 22",
+   "restent": 0,
+   "retour": "⚠️ La sauvegarde n’a pas pu être ajoutée. (Failed to write blobs (InvalidBlob)) Rien n’a été changé sur ce téléphone.",
+   "arret": "locator.waitFor: Timeout 90000ms exceeded. Call log: - waiting for locator('.home-grid .tile-talk') to be visible 183 × locator resolved to hidden <button type=\"button\" class=\"home-tile tile-talk\">…</button> ",
+   "journal": [],
+   "vivante": true
+  }
+ ]
+}
