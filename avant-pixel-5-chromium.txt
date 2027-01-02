@@ -1,0 +1,27 @@
+Running 1 test using 1 worker
+ouverture : navigation 105 ms, accueil 884 ms, toucher 96 ms, grille 15 ms
+ouverture : navigation 97 ms, accueil 1377 ms, toucher 109 ms, grille 12 ms
+pixel-5-chromium : 566265638 octets, retour en 2 s, 1 fenêtres
+  ✘  1 [pixel-5-chromium] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques (59.7s)
+  1) [pixel-5-chromium] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques 
+    Error: expect(received).toContain(expected) // indexOf
+    Expected substring: "✅ Sauvegarde ajoutée"
+    Received string:    "C’est bien une sauvegarde, mais elle est coupée ou abîmée.·
+    Essayez une autre sauvegarde. Rien n’a changé sur ce téléphone.·
+    Rien n’a été changé sur ce téléphone."
+      53 |   await expect.poll(() => dits.at(-1) || '', { ...long, message: 'la réponse de l’écran' }).toMatch(/Sauvegarde ajoutée|Rien n’a été changé/); const duree = Math.round((Date.now() - depart) / 1000);
+      54 |   testInfo.annotations.push({ type: 'retour', description: `${duree} s` }); console.log(`${testInfo.project.name} : ${statSync(fichier).size} octets, retour en ${duree} s, ${dits.length} fenêtres`);
+    > 55 |   expect(dits.at(-1)).toContain('✅ Sauvegarde ajoutée'); expect(dits.at(-1)).not.toContain('abîmées');
+         |                       ^
+      56 |   await neuf.waitForLoadState('load'); await expect(neuf.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 60_000 });
+      57 |   const apres = await cartes(neuf); for (const id of Object.keys(avant)) expect(apres[id], id).toEqual(avant[id]); expect(Object.keys(apres)).toHaveLength(FILMS);
+      58 |   await autre.close();
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/grosse-sauvegarde-Grosse-s-7ac58-tes-sur-un-autre-identiques-pixel-5-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/grosse-sauvegarde-Grosse-s-7ac58-tes-sur-un-autre-identiques-pixel-5-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/grosse-sauvegarde-Grosse-s-7ac58-tes-sur-un-autre-identiques-pixel-5-chromium/error-context.md
+  1 failed
+    [pixel-5-chromium] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques 
