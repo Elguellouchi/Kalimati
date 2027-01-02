@@ -1,0 +1,23 @@
+
+Running 18 tests using 2 workers
+
+  ✓   1 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 1 rappel enfant fr (10.7s)
+  ✓   2 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 2 rappel adulte fr (12.4s)
+  ✓   3 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 3 listes fr (9.3s)
+  ✓   4 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 4 carnet fr (59.1s)
+  ✓   6 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 9 conseil photo fr (6.5s)
+  ✓   7 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 1 rappel enfant dr (10.2s)
+  ✓   5 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 5 jeux de l’enfant fr (1.2m)
+  ✓   8 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 2 rappel adulte dr (11.8s)
+  ✓   9 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 3 listes dr (9.4s)
+  ✓  10 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 4 carnet dr (59.3s)
+  ✓  12 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 9 conseil photo dr (6.7s)
+  ✓  13 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 1 rappel enfant dl (10.1s)
+  ✓  11 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 5 jeux de l’enfant dr (1.2m)
+  ✓  15 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 3 listes dl (9.4s)
+  ✓  14 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 2 rappel adulte dl (11.9s)
+  ✓  16 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 4 carnet dl (59.1s)
+  ✓  18 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 9 conseil photo dl (6.7s)
+  ✓  17 [android] › tools/controle-lot/partie-2.spec.mjs:49:27 › 5 jeux de l’enfant dl (1.2m)
+
+  18 passed (4.4m)
