@@ -435,7 +435,7 @@ export function createBackupUi(app) {
           exportBtn.textContent = '🔒 Chiffrement…';
           fichier = await encryptBackupFile(fichier, passphrase);
         }
-        const dedans = await contenuDuFichier(options);
+        const dedans = await contenuDuFichier(options, fichier.size);
         const illisibles = db.unreadableCount();
         const repere = noteRepere(options.settings?.profile?.name);
         const copie = { fichier, nom: fichier.name, at, ecritures, medias, manque, dedans, illisibles, motDePasse: Boolean(passphrase), journal, repere, notes: () => [repere, ...backupNotes(options, illisibles, manque)] };

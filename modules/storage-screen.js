@@ -133,11 +133,11 @@ export function storageScreen(nav, state = {}) {
   }
 
   // Un échec est dit et noté : jamais « 0 vidéo retirée » (A02-44).
-  async function clean(work, done) {
+  async function clean(button, work, done) {
     let count = 0;
     menage = true;
     dire('⏳');
-    try { count = await work(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'storage_clean_failed', { module: 'modules/storage-screen.js', sev: 'error' }); }
+    try { count = await lire(button, work()); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'storage_clean_failed', { module: 'modules/storage-screen.js', sev: 'error' }); }
     await paint().catch(() => {});
     menage = false;
     dire(count ? done(count) : CLEAN_FAILED);
@@ -155,7 +155,7 @@ export function storageScreen(nav, state = {}) {
   };
   document.addEventListener('kalimati-sauvegarde-faite', finie);
 
-  // Le premier appui peut attendre la lecture des vidéos : la ligne le montre.
+  // Le premier appui peut attendre la lecture des vidéos, et le second le nettoyage : la ligne touchée le montre.
   const lire = async (button, lecture) => { button.setAttribute('aria-busy', 'true'); try { return await lecture; } finally { button.removeAttribute('aria-busy'); } };
 
   let restantes = 0; // les vidéos que les cartes ont encore
@@ -170,12 +170,12 @@ export function storageScreen(nav, state = {}) {
       db.getAllCards().catch(() => []),
       db.getAllTrials().catch(() => []),
     ]);
+    restantes = cards.filter((card) => card.video).length;
     if (ici !== tour) return; // redessiné une autre fois pendant la lecture : la plus récente gagne
     desarmer();
     const percent = percentOf(estimate);
     const nearlyFull = isStorageNearlyFull(estimate);
-    const videoCards = cards.filter((card) => card.video).length;
-    restantes = videoCards;
+    const videoCards = restantes;
     const anciens = oldTrialsOf(trials);
     const oldTrials = anciens.length;
     const note = h('p', { class: 'note storage-note', role: 'status' }, ...phrases(dernier));
@@ -197,7 +197,7 @@ export function storageScreen(nav, state = {}) {
             ? `${n} vidéos seront retirées pour toujours. Sauvegardez-les d’abord. Les images et les voix restent.`
             : '1 vidéo sera retirée pour toujours. Sauvegardez-la d’abord. Les images et les voix restent.'];
         if (arm(videoRow, 'videos', lignes.filter(Boolean))) return;
-        await clean(() => removeCardVideos(partent), (count) => [`${count} vidéo${count > 1 ? 's' : ''} retirée${count > 1 ? 's' : ''}. Les images et les voix sont restées.`, dedans.size && restantes ? msg('stock_restent', nombre(restantes)) : '', dedans.size ? msg('stock_garder') : '']); // comptées après : une vidéo a pu arriver entre-temps
+        await clean(videoRow, () => removeCardVideos(partent), (count) => [`${count} vidéo${count > 1 ? 's' : ''} retirée${count > 1 ? 's' : ''}. Les images et les voix sont restées.`, dedans.size && restantes ? msg('stock_restent', nombre(restantes)) : '', dedans.size ? msg('stock_garder') : '']); // comptées après : une vidéo a pu arriver entre-temps
       },
     });
     videoRow.classList.toggle('is-empty', !videoCards);
@@ -228,7 +228,7 @@ export function storageScreen(nav, state = {}) {
           : [msg('stock_essais', { ...nombre(oldTrials), quand: quand(connu.jours()) }), connu.motDePasse ? NOTE_MOT_DE_PASSE : ''];
         if (arm(trialsRow, 'trials', lignes.filter(Boolean))) return;
         const annonces = new Set(anciens.map((trial) => trial.id));
-        await clean(() => clearOldTrials(annonces), (count) => [`${count} ancien${count > 1 ? 's' : ''} essai${count > 1 ? 's' : ''} supprimé${count > 1 ? 's' : ''}.`, absents < oldTrials ? msg('stock_garder') : '']);
+        await clean(trialsRow, () => clearOldTrials(annonces), (count) => [`${count} ancien${count > 1 ? 's' : ''} essai${count > 1 ? 's' : ''} supprimé${count > 1 ? 's' : ''}.`, absents < oldTrials ? msg('stock_garder') : '']);
       },
     });
     trialsRow.classList.toggle('is-empty', !oldTrials);

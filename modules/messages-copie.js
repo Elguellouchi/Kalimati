@@ -5,7 +5,7 @@
 // API exportée : MESSAGES_COPIE.
 // État partagé : aucun. Journal erreurs : aucun.
 // Tests : tools/test-copie-claire.mjs, tools/test-lot-1-reparations.mjs (noms des boutons cités, quatre écritures).
-// Darija et arabe : phrases n° 650 à 687, à lire par Aziz. Les mots viennent des phrases qu'il a déjà acceptées (n° 293 à 404). Jamais montrées à l'enfant.
+// Darija et arabe : phrases n° 650 à 688, à lire par Aziz. Les mots viennent des phrases qu'il a déjà acceptées (n° 293 à 404). Jamais montrées à l'enfant.
 const t = (fr, dr, drAr, ar) => ({ fr, dr, 'dr-ar': drAr, ar });
 
 export const MESSAGES_COPIE = {
