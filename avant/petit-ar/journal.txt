@@ -1,0 +1,51 @@
+photo 01-accueil ; dépasse de 0 point(s)
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. من دون الصور والأصوات والفيديوهات وورقة « عني ». للاحتفاظ بها، ضعوا علامة على خانة الصور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف إغلاق » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 04-fabrique ; dépasse de 0 point(s)
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. من دون الصور والأصوات والفيديوهات وورقة « عني ». للاحتفاظ بها، ضعوا علامة على خانة الصور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف إغلاق » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = false ; panneau « ✅ تم إرسال النسخة الاحتياطية. احفظوا هذا الملف في مكان آمن (الملفات أو درايف أو البريد الإلكتروني). الصور والأصوات غير موجودة فيه. » ; date « ✅ آخر نسخة احتياطية: اليوم. الصور والأصوات: منذ يومين. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798859169510,"medias":false,"mediasAt":1798686355392}
+boutons de la boîte : 
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+sans photo à elle, fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. من دون الصور والأصوات والفيديوهات وورقة « عني ». للاحتفاظ بها، ضعوا علامة على خانة الصور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف إغلاق » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 41-sans-photo ; dépasse de 0 point(s)
+photo 31-chiffree-feuille-fermee ; dépasse de 0 point(s)
+revenue : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+chiffrée, feuille fermée : bouton à toucher sous les yeux = absent
+chiffrée, feuille fermée : boîte « 🔐 نسخة احتياطية مشفرة النسخة الاحتياطية مشفرة بمفتاح هذا الهاتف. احتفظوا بالمفتاح: به تُفتح النسخة الاحتياطية على جهاز آخر. 🔐 تصدير النسخة الاحتياطية المشفرة 🔓 استرجاع نسخة احتياطية مشفرة 🪄 مساعد الإعداد مفتاح هذا الهاتف: KALI-AES-XLDA-V8EZ-76FX 💡 إرسال رأيكم حول النسخة التجريبية أو الإبلاغ عن خلل » ; fenêtres ["🔐 مفتاح التشفير لحماية هذه النسخة الاحتياطية على الحاسوب / الإنترنت: (احتفظوا بهذا المفتاح لتتمكنوا من استرجاع الملف على جهاز آخر)"] ; date ✅ آخر نسخة احتياطية: منذ يومين.
+photo 42-detail-ouvert ; dépasse de 0 point(s)
+photo 71-sans-les-photos ; dépasse de 0 point(s)
+sans les photos, fini : bouton à toucher sous les yeux = true ; panneau « ✅ النسخة الاحتياطية جاهزة. احتفظوا أيضا بنسخة في مكان غير هذا الهاتف. الصور والأصوات غير موجودة فيه. » ; date « ✅ آخر نسخة احتياطية: اليوم. الصور والأصوات: منذ يومين. »
+photo 72-sans-les-photos-fini ; dépasse de 0 point(s)
+deux jours après : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة احتياطية: منذ 9 أيام. »
+photo 61-deux-jours-apres ; dépasse de 0 point(s)
+jamais gardée : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 63-jamais-gardee ; dépasse de 0 point(s)
+chiffrée, téléchargée : « Je l’ai trouvé » sous les yeux = false
+photo 81-chiffree-telechargee ; dépasse de 0 point(s)
+deux jours après, fini : bouton à toucher sous les yeux = false ; panneau «  » ; date « ✅ آخر نسخة احتياطية: منذ 9 أيام. »
+photo 62-deux-jours-apres-fini ; dépasse de 0 point(s)
+écritures pendant l’étape : []
+photo s1-stockage ; dépasse de 0 point(s)
+stockage, premier toucher : 3 vidéo(s) dans le téléphone ; 🎬 اضغطوا مرة أخرى للتأكيد الفيديوهات التي ستُحذف نهائيا: 3. احفظوها أولا في نسخة احتياطية. الصور والأصوات تبقى. [368 à 537 sur 568, bas caché] | 💾 حفظ نسخة احتياطية قبل التنظيف مع صور البطاقات وأصواتها وفيديوهاتها [549 à 674 sur 568, bas caché] | 🗑️ حذف المحاولات القديمة المحاولات الأقدم من ستة أشهر: 3 · لا يتغير أي شيء آخر [686 à 832 sur 568, bas caché] | لا يُحذف أي شيء بدون ضغطة ثانية للتأكيد. [842 à 861 sur 568, bas caché]
+chiffrée quittée : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo s2-premier-toucher ; dépasse de 0 point(s)
+photo 82-chiffree-dans-les-reglages ; dépasse de 0 point(s)
+stockage, second toucher : 0 vidéo(s) dans le téléphone ; 🎬 إزالة الفيديوهات من البطاقات لا يوجد أي فيديو على البطاقات [325 à 450 sur 568, bas visible] | 💾 حفظ نسخة احتياطية قبل التنظيف مع صور البطاقات وأصواتها وفيديوهاتها [462 à 587 sur 568, bas caché] | 🗑️ حذف المحاولات القديمة المحاولات الأقدم من ستة أشهر: 3 · لا يتغير أي شيء آخر [599 à 746 sur 568, bas caché] | الفيديوهات التي أُزيلت: 3. الصور والأصوات بقيت. [756 à 775 sur 568, bas caché]
+photo s3-apres ; dépasse de 0 point(s)
+stockage, les vidéos restantes : 0 vidéo(s) dans le téléphone ; 🎬 إزالة الفيديوهات من البطاقات لا يوجد أي فيديو على البطاقات [325 à 450 sur 568, bas visible] | 💾 حفظ نسخة احتياطية قبل التنظيف مع صور البطاقات وأصواتها وفيديوهاتها [462 à 587 sur 568, bas caché] | 🗑️ حذف المحاولات القديمة المحاولات الأقدم من ستة أشهر: 3 · لا يتغير أي شيء آخر [599 à 746 sur 568, bas caché] | الفيديوهات التي أُزيلت: 3. الصور والأصوات بقيت. [756 à 775 sur 568, bas caché]
+photo s4-restantes ; dépasse de 0 point(s)
+stockage, les essais : 0 vidéo(s) dans le téléphone ; 🎬 إزالة الفيديوهات من البطاقات لا يوجد أي فيديو على البطاقات [34 à 159 sur 568, bas caché] | 💾 حفظ نسخة احتياطية قبل التنظيف مع صور البطاقات وأصواتها وفيديوهاتها [171 à 296 sur 568, bas visible] | 🗑️ اضغطوا مرة أخرى للتأكيد المحاولات التي ستُحذف نهائيا: 3. لن تظهر في المنحنيات. احفظوا أولا نسخة احتياطية. [308 à 477 sur 568, bas visible] | الفيديوهات التي أُزيلت: 3. الصور والأصوات بقيت. [487 à 506 sur 568, bas caché]
+photo s5-essais ; dépasse de 0 point(s)
+retouché sans ajout, six secondes après : « Je l’ai trouvé » toujours là = absent
+photo 51-vingt-jours ; dépasse de 0 point(s)
+question par-dessus, première réponse : bouton à toucher sous les yeux = false ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. من دون الصور والأصوات والفيديوهات وورقة « عني ». للاحتفاظ بها، ضعوا علامة على خانة الصور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف إغلاق » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+question par-dessus, seconde réponse : bouton à toucher sous les yeux = false ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. من دون الصور والأصوات والفيديوهات وورقة « عني ». للاحتفاظ بها، ضعوا علامة على خانة الصور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف إغلاق » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 91-question-par-dessus ; dépasse de 0 point(s)
+ancienne, après un ajout : bouton à toucher sous les yeux = absent ; panneau « ✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها. من دون الصور والأصوات والفيديوهات وورقة « عني ». للاحتفاظ بها، ضعوا علامة على خانة الصور والأصوات. لا توجد أبدا في الملف: تسجيلات صوت الطفل، دفتر الحياة، حصص القياس، الفيديوهات النموذجية، فيديو كلمة الأسبوع والأصوات الأمازيغية. تبقى في هذا الهاتف. 📤 حفظ الملف إغلاق » ; date « ✅ آخر نسخة احتياطية: منذ يومين. »
+photo 92-ancienne-apres-un-ajout ; dépasse de 0 point(s)
+photo 93-ancienne-finie ; dépasse de 0 point(s)
