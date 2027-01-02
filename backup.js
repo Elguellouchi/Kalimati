@@ -12,7 +12,7 @@ import { estFichier, estSon, fichierDuSon, fusionnerReglage, phrasesPropres, ran
 import { GRID_SIZES } from './modules/grid-layout.js';
 import { dayKey } from './modules/util.js';
 import { dateHeure } from './modules/nom-fichier.js';
-import { GROS_FICHIER, estListe, lireParMorceaux, octetsDuTexte, ouvrirJson } from './modules/lecture-par-morceaux.js'; // 02/01/2027 : une sauvegarde plus longue que le plus long texte possible
+import { GROS_FICHIER, commeUnFichier, estListe, lireParMorceaux, octetsDuTexte, ouvrirJson } from './modules/lecture-par-morceaux.js'; // 02/01/2027 : une sauvegarde plus longue que le plus long texte possible
 
 // v10.21 (Lot 1) : les voix se gardent par langue dans card.audios[code] ; photo et vidéo gardent leur champ.
 const BLOB_FIELDS = ['photo', 'video'];
@@ -184,23 +184,32 @@ export async function buildBackupFile({
   if (followups.length) head.followups = followups;
   if (rewards) head.rewards = rewards;
   if (Array.isArray(utteranceLogs)) head.utteranceLogs = cleanUtteranceLogs(utteranceLogs);
-  const parts = [JSON.stringify(head).slice(0, -1), ',"cards":['];
+  // 02/01/2027 : tous les 50 Mo de texte, ce qui est prêt devient un morceau de fichier, que le téléphone peut poser sur son disque. Garder le texte de
+  // toutes les vidéos fermait la page. Un petit fichier est fabriqué comme avant ; le contenu, lui, ne change jamais.
+  const parts = [];
+  let poids = 0;
+  const ajouter = (texte) => {
+    parts.push(texte);
+    poids += texte.length;
+    if (poids > GROS_FICHIER) { parts.splice(0, parts.length, new Blob(parts)); poids = 0; }
+  };
+  ajouter(JSON.stringify(head).slice(0, -1) + ',"cards":[');
   for (let i = 0; i < cards.length; i += 1) {
-    parts.push((i ? ',' : '') + JSON.stringify(await cardForFile(cards[i], includeMedia)));
+    ajouter((i ? ',' : '') + JSON.stringify(await cardForFile(cards[i], includeMedia)));
     await step();
   }
-  parts.push('],"visuals":[');
+  ajouter('],"visuals":[');
   for (let i = 0; i < photos.length; i += 1) {
     const v = photos[i];
-    parts.push((i ? ',' : '') + JSON.stringify({ key: v.key, meta: v.meta || {}, ts: v.ts || 0, data: await mediaToText(v.blob, 'image') }));
+    ajouter((i ? ',' : '') + JSON.stringify({ key: v.key, meta: v.meta || {}, ts: v.ts || 0, data: await mediaToText(v.blob, 'image') }));
     await step();
   }
-  parts.push('],"sceneImages":[');
+  ajouter('],"sceneImages":[');
   for (let i = 0; i < scenes.length; i += 1) {
-    parts.push((i ? ',' : '') + JSON.stringify({ id: scenes[i].id, data: await mediaToText(scenes[i].blob, 'image') }));
+    ajouter((i ? ',' : '') + JSON.stringify({ id: scenes[i].id, data: await mediaToText(scenes[i].blob, 'image') }));
     await step();
   }
-  parts.push(']}');
+  ajouter(']}');
   onProgress(100);
   // Lot AL (A02-40) : le jour du téléphone, pas celui de l'heure universelle (la veille entre minuit et 1 h au Maroc).
   // 11.07 (réponse 71) : jamais le prénom. `repere` (« -enfant-2 ») n'est là qu'avec plusieurs enfants sur le téléphone (nom-fichier.js).
@@ -474,7 +483,7 @@ async function openEncrypted(parsed, passphrase) {
     const iv = b64ToBytes(parsed.iv);
     const key = await deriveBackupKey(passphrase, salt, iterations);
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, (await octetsDuTexte(parsed.ciphertext)) || b64ToBytes(parsed.ciphertext));
-    return plain.byteLength > GROS_FICHIER ? await lireParMorceaux(new Blob([plain])) : JSON.parse(new TextDecoder().decode(plain));
+    return plain.byteLength > GROS_FICHIER ? await lireParMorceaux(commeUnFichier(plain)) : JSON.parse(new TextDecoder().decode(plain));
   } catch {
     const error = new Error('Mot de passe incorrect ou sauvegarde chiffrée abîmée. Vérifiez le mot de passe et le fichier.');
     // Lot 11 (L11-05, LSec-14) : l'appelant sait qu'il faut redemander le mot de passe.

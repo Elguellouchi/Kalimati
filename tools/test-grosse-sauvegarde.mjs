@@ -149,6 +149,16 @@ await partie('geste', 'par le vrai chemin de l’écran : un gros fichier abîm�
   const la = (await db.getAllCards()).find((c) => c.id === 'c-gros-1'); vrai(la?.video?.size === 900 && la.photo.size === 301 && la.dr === 'الزعلولة 🛝', 'avec sa vidéo, sa photo et ses mots');
 });
 
+await partie('fabrique', 'un gros fichier est fabriqué sans garder le texte de toutes les vidéos, et son contenu est le même', async () => {
+  const video = new Blob([alea(15 * 1024 * 1024)], { type: 'video/mp4' }); const cards = Array.from({ length: 6 }, (_, i) => ({ id: `c-${i}`, cat: 'jouer', fr: 'é', dr: '😀', video, photo: image(i), audios: { fr: voix(i) } }));
+  const autour = { visuals: [{ key: 'obj:pomme', blob: image(7), ts: 5 }], sceneImages: [{ id: 's-1', blob: image(8) }], trials: [{ id: 't' }], includeMedia: true };
+  const VraiFile = globalThis.File; let plusLourd = 0; globalThis.File = new Proxy(VraiFile, { construct(C, a) { plusLourd = Math.max(plusLourd, a[0].reduce((t, x) => t + (typeof x === 'string' ? x.length : 0), 0)); return new C(...a); } });
+  let gros; try { gros = await B.buildBackupFile({ cards, ...autour }); } finally { globalThis.File = VraiFile; }
+  vrai(gros.size > 1.2e8 && plusLourd < 7.5e7, `texte encore en mémoire à la fin : ${plusLourd} lettres pour ${gros.size} octets`);
+  const lu = JSON.parse(await gros.text()); pareil(Object.keys(lu), ['format', 'exportedAt', 'includesMedia', 'trials', 'settings', 'abcLogs', 'orthoLogs', 'cards', 'visuals', 'sceneImages'], 'les mêmes noms, dans le même ordre');
+  for (const [i, c] of cards.entries()) { const seul = JSON.parse(await (await B.buildBackupFile({ cards: [c], ...autour })).text()); pareil([lu.cards[i], lu.visuals, lu.sceneImages, lu.trials], [seul.cards[0], seul.visuals, seul.sceneImages, seul.trials], `carte ${i} : pareille dans un petit fichier`); }
+});
+
 await partie('chiffree', 'avec un mot de passe : lue par morceaux aussi, même plus longue que la limite', async () => {
   const MOT = 'balancoire-verte-2026'; const sauvegarde = await famille(); const petit = await aPlat((await B.readBackup(new File([sauvegarde], 'a.json'))).cards);
   const films = Array.from({ length: 4 }, (_, i) => ({ id: `c-film-${i}`, cat: 'jouer', fr: 'Mot é', dr: '😀', video: new Blob([alea(15 * 1024 * 1024)], { type: 'video/mp4' }), audios: {} })); const attendu = await aPlat(films.map((c) => c.video));
@@ -176,7 +186,8 @@ await partie('application', 'dans l’application, un gros fichier est écrit en
   const lecteur = globalThis.FileReader; globalThis.FileReader = class extends lecteur { readAsDataURL(blob) { if (blob.size > 4.5e7) { this.result = ''; setTimeout(() => this.onload(), 1); } else super.readAsDataURL(blob); } };
   try {
     const petit = new File([alea(4e6)], 'petit.json'); pareil([await nativeSaveFile(petit), gestes.splice(0)], ['shared', ['writeFile', 'share']], 'un petit fichier : comme avant, en une fois'); pareil(await empreinte(new Blob(ecrits.get('petit.json'))), await empreinte(petit), 'le petit est entier');
-    const gros = new File([alea(6.1e7)], 'gros.json'); pareil(await nativeSaveFile(gros), 'shared', 'le gros est gardé'); pareil(await empreinte(new Blob(ecrits.get('gros.json'))), await empreinte(gros), 'le gros est entier, octet par octet');
+    const gros = new File([alea(6.1e7)], 'gros.json'); // au-delà de la limite imitée
+    gestes.length = 0; pareil(await nativeSaveFile(gros), 'shared', 'le gros est gardé'); pareil(await empreinte(new Blob(ecrits.get('gros.json'))), await empreinte(gros), 'le gros est entier, octet par octet');
     gestes.length = 0; perdre = 1; pareil(await nativeSaveFile(gros), 'failed', 'un octet manque : l’écran ne dira pas que c’est fait'); vrai(!gestes.includes('share'), 'et le fichier incomplet n’est pas donné');
   } finally { globalThis.FileReader = lecteur; delete globalThis.Capacitor; }
 });
