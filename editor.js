@@ -11,6 +11,7 @@ import { normWord } from './modules/word-key.js';
 import { LOG_TYPES, logDiagnostic } from './modules/error-log.js';
 import { isAmazighLang, langInfo } from './modules/languages.js';
 import { moveNeedsConfirmation } from './modules/grid-layout.js';
+import { conseilPhoto } from './modules/conseil-photo.js';
 import { parentAmazighVoice, packAmazighVoice, saveParentAmazighVoice, removeParentAmazighVoice } from './modules/voice-packs.js';
 
 // v10.7 : en amazigh, une ligne « Votre voix » enregistre le mot dans la variété choisie.
@@ -161,6 +162,16 @@ function renderPreview() {
   subEl.textContent = sub;
   subEl.hidden = !sub;
   root.style.setProperty('--gram', gram.color || '#8A8175');
+}
+
+// 01/01/2027 (n° 703) : bain, douche, toilettes, habillage : un conseil en gris, sous l'image et au-dessus de « Prendre une photo ». Il suit le mot,
+// dans toutes ses écritures, pendant qu'on l'écrit. L'émoji ne compte pas : dans le lexique, 🛁 est celui de « Faim » et de « Bisou ». Rien n'est bloqué.
+function poserConseil() {
+  const { ligne, suivre } = conseilPhoto();
+  const relire = () => suivre(...['#ed-fr', '#ed-sub', '#ed-dr', '#ed-ar'].map((id) => $(id).value));
+  $('#ed-preview').after(ligne);
+  relire();
+  return relire;
 }
 
 function renderVoice(draft, lang, state) {
@@ -446,6 +457,7 @@ export function openEditor(card, { defaultCat, onSave, onDelete, onRestore, onFo
   dialog.replaceChildren(htmlFragment(template(draft, cols)));
   renderPhoto(draft);
   renderPreview();
+  const relireConseil = poserConseil();
   dessinerVoix(draft, state);
   setupArasaac(draft, state);
   setupLexicon(card, state);
@@ -497,7 +509,7 @@ export function openEditor(card, { defaultCat, onSave, onDelete, onRestore, onFo
   };
   // Certains navigateurs ferment d'eux-mêmes au deuxième appui, sans repasser par « cancel ».
   dialog.onclose = () => { if (!state.ferme) void abandonner(); };
-  dialog.oninput = () => { state.modifie = true; };
+  dialog.oninput = () => { state.modifie = true; relireConseil(); };
   for (const [id, source] of [['#ed-camera', 'camera'], ['#ed-selfie', 'camera'], ['#ed-gallery', 'gallery']]) $(id).onchange = (e) => onPhotoChosen(e.target, draft, state, source);
   ['#ed-video-cam', '#ed-video-file'].forEach((id) => { $(id).onchange = (e) => onVideoChosen(e.target, draft, state); });
   const retirer = (champ) => { state.choix[champ] += 1; state.modifie = true; draft[champ] = null; renderPhoto(draft); };

@@ -4,11 +4,11 @@
 // 11.07 (réponse 51) : une page par jour. Avant, la photo du jour remplaçait celle d'hier, en gardant la voix et le texte d'hier.
 //   Une ligne = un moment d'un jour : « repas:2026-12-23 ». Les lignes d'avant (« repas ») n'ont pas de jour sûr : elles ne sont ni
 //   changées ni datées, et forment « Ancienne page ». Seule la page ouverte est lue : un an de photos ne remplit pas la mémoire.
-// Dépendances : util.js, capteurs.js, ../media.js, ../db.js, ../speech.js, clinic-mots.js, idb-crypto.js, intl-format.js, error-log.js.
+// Dépendances : util.js, capteurs.js, ../media.js, ../db.js, ../speech.js, clinic-mots.js, idb-crypto.js, intl-format.js, conseil-photo.js, error-log.js.
 // API exportée : lifeTool(ctx), estDessin(rec), pageDe(slot), ANCIENNE.
 // État partagé : aucun ; tout est dans la table life_book de l'enfant ouvert.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME, sans donnée personnelle.
-// Tests : tools/test-lot-al-a07.mjs, tools/test-reponses-c.mjs.
+// Tests : tools/test-lot-al-a07.mjs, tools/test-reponses-c.mjs, tools/test-partie-2-c.mjs (le conseil avant une photo).
 import { h, btn, dayKey, addDays } from './util.js';
 import { creerMicro, sonGarde } from './capteurs.js';
 import { resizePhoto } from '../media.js';
@@ -18,6 +18,7 @@ import { aSesMots } from './clinic-mots.js';
 import { ILLISIBLE } from './idb-crypto.js';
 import { formatDay } from './intl-format.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { conseilPhoto } from './conseil-photo.js';
 
 const noter = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/cahier-de-vie.js', sev: 'warn' });
 const DUREE_VOIX_MS = 8000;
@@ -250,7 +251,7 @@ export function lifeTool(ctx) {
     if (rec.audioBlob) actions.append(btn(T('lifePlay'), () => { playBlob(rec.audioBlob); }, 'ghost tiny'));
     else actions.append(h('span', { class: 'note' }, T('lifeNoVoice')));
 
-    let input = null;
+    let input = null; let conseil = null;
     if (ctx.parent) {
       const fileInput = h('input', { type: 'file', accept: 'image/*', class: 'hidden-file' });
       fileInput.onchange = () => {
@@ -265,6 +266,9 @@ export function lifeTool(ctx) {
       input = h('textarea', { class: 'clinic-life-text', rows: 2, placeholder: T(def.key) });
       input.value = ecrits.get(slot) ?? rec.text ?? '';
       input.onchange = () => { garderTexte(slot, input.value); };
+      // 01/01/2027 (n° 703) : seulement si le texte de l'adulte parle du bain, des toilettes ou de l'habillage. Il suit le texte pendant qu'on l'écrit.
+      conseil = conseilPhoto(input.value);
+      input.oninput = () => { conseil.suivre(input.value); };
       champs.set(slot, input);
     } else {
       actions.append(h('span', { class: 'note' }, T('lifeParentOnly')));
@@ -272,7 +276,7 @@ export function lifeTool(ctx) {
 
     return h('section', { class: 'clinic-life' },
       !ctx.parent && rec.text ? h('p', { translate: 'no' }, rec.text) : null,
-      h('h3', {}, `${def.emoji} ${T(def.key)}`), media, actions, input);
+      h('h3', {}, `${def.emoji} ${T(def.key)}`), media, conseil?.ligne, actions, input);
   };
 
   // A07-31 : les dessins gardés depuis l'ardoise se revoient ici, sur la page de leur jour, le plus récent en premier.
