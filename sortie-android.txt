@@ -1,0 +1,4 @@
+{"disque":"/dev/block/dm-46  23G 602M   23G   3% /data/user/0","telephone":"sdk_gphone64_x86_64","android":"15","webview":"124.0.6367.219","memoire":"MemTotal:        4014392 kB","memoireJava":"192m / 576m"}
+{"version":"avant","combien":27,"videos":27,"arret":"locator.waitFor: Timeout 240000ms exceeded. Call log: - waiting for locator('#backup-panel .backup-actions .btn').first() ","journal":[],"vivante":true}
+find: -exec without \;
+{"version":"apres","combien":27,"videos":27,"fabrique":"17 s","ecriture":"1 s","gestes":"Filesystem.writeFile + Filesystem.deleteFile","plusLongTexte":8388608,"ecran":"La sauvegarde n’est pas encore finie : il reste deux étapes. Après la première, revenez dans Kalimati.Aucun endroit n’a été choisi : le fichier n’est pas gardé.Touchez « Choisir où garder le fichier »","place":"","fichier":"absent","journal":[],"vivante":true}
