@@ -2,7 +2,7 @@
 // Rôle : l'écran disait « ✅ Sauvegarde prête » alors que rien n'était encore gardé. Un parent s'arrêtait là, et la vieille date restait, sans un mot.
 //   Chaque étape dit trois choses : est-ce fini, quel bouton reste à toucher, les photos sont-elles dedans. Le bouton vient juste après la phrase,
 //   avant le détail : il ne passe plus sous l'écran. Le ✅ vient seulement à la dernière étape.
-// `copie` : { nom, fichier, medias, illisibles, motDePasse, chiffree, application, jours, repere }, la sauvegarde ouverte ou la fiche « commencée »
+// `copie` : { nom, fichier, medias, manque, illisibles, motDePasse, chiffree, application, jours, repere }, la sauvegarde ouverte ou la fiche « commencée »
 //   (etat-sauvegarde.js). Ce qui met en garde (des photos manquent, un mot de passe à garder) se lit à CHAQUE étape, la dernière comprise.
 // Dépendances : util.js, fichier-donne.js, messages-adultes.js, child-profiles.js, backup.js (ce que fait ce téléphone), etat-sauvegarde.js (le jour).
 // API exportée : etapePhotos, etapeGarder, etapeTrouver, etapeReprise, etapeFinie, etapeDateRatee, etapeDite, noteIllisibles, NOTE_JAMAIS, NOTE_MOT_DE_PASSE.
@@ -26,8 +26,11 @@ const ligne = (...morceaux) => h('p', { class: 'note' }, ...morceaux);
 const bouton = (cle, faire, genre = 'ghost', id = null) => h('button', { type: 'button', class: `btn ${genre}`, ...(id ? { id } : {}), onclick: faire }, msg(cle));
 const gestes = (...boutons) => h('div', { class: 'backup-actions' }, boutons);
 
-// Les photos sont-elles dedans ? Avec elles, la prudence aussi : c'est le moment où l'adulte choisit où va le fichier. `sans` : la phrase si non.
-const contenu = (copie, sans = 'sauv_progres_sans') => [ligne(msg(copie.medias ? 'sauv_note_avec' : sans)),
+// Les photos sont-elles dedans ? Avec elles, la prudence aussi : c'est le moment où l'adulte choisit où va le fichier. Sans elles, la phrase dépend de
+// `manque`, ce que cette famille a et que ce fichier n'a pas : 'rien' ne dit rien (« Sans les photos » inquiétait une famille qui n'en a aucune).
+const EN_ROUTE = { medias: 'sauv_progres_sans', fiche: 'sauv_progres_sans_fiche', rien: null };
+const A_LA_FIN = { medias: 'sauv_sans', fiche: 'sauv_sans_fiche', rien: null };
+const contenu = (copie, sans = EN_ROUTE[copie.manque || 'medias']) => [copie.medias || sans ? ligne(msg(copie.medias ? 'sauv_note_avec' : sans)) : null,
   copie.medias && copie.illisibles ? ligne(noteIllisibles(copie.illisibles)) : null,
   copie.motDePasse || copie.chiffree ? ligne(NOTE_MOT_DE_PASSE) : null,
   plusieursEnfants() ? ligne(msg('copie_un_enfant')) : null];
@@ -72,7 +75,7 @@ export function etapeReprise({ fiche, onTrouve, onRecommencer, onAnnuler }) {
 }
 
 // Fini. `manque` : ce que cette famille a et que ce fichier n'a pas ('medias', 'fiche' pour la seule fiche « Sur moi », ou 'rien').
-export const etapeFinie = ({ copie, manque = 'rien' }) => [titre(msg('donne_fait')), ...contenu(copie, manque === 'fiche' ? 'sauv_sans_fiche' : 'sauv_sans'),
+export const etapeFinie = ({ copie, manque = 'rien' }) => [titre(msg('donne_fait')), ...contenu(copie, A_LA_FIN[manque]),
   depuis(copie), !copie.medias && manque === 'medias' ? ligne(msg('copie_garder_aussi')) : copie.depasse?.() ? null : ligne(msg('copie_refaire')), ligne(NOTE_JAMAIS)];
 // Le fichier est là, mais la date n'a pas pu s'écrire : sans ces mots, la vieille date restait sous un ✅.
 export const etapeDateRatee = ({ copie }) => [titre(msg('copie_date_ratee')), ...contenu(copie)];

@@ -31,7 +31,7 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { isStoreApp } from './store-app.js';
 import { jeuxEnPartie, noteDesJeux } from './langues-des-jeux.js';
 import { texteEcran } from './ecran-arabe.js';
-import { noterCommencee, noterSauvegarde, oublierCommencee } from './etat-sauvegarde.js'; // Lot 1 (1.h)
+import { contenuDuFichier, noterCommencee, noterSauvegarde, oublierCommencee } from './etat-sauvegarde.js'; // Lot 1 (1.h)
 import { etapeDateRatee, etapeDite, etapeFinie, etapeGarder, etapeTrouver } from './etapes-copie.js'; // 01/01/2027
 import { lignesDonne } from './fichier-donne.js'; // Lot 1 (1.f)
 import { montrerLignes } from './fichier-recu.js';
@@ -516,7 +516,7 @@ export async function exportEncryptedBackup({ zone = h('div', {}), montrer = nul
     const sealed = await encryptBackupFile(await buildBackupFile(content), pass);
     // 11.07 (réponse 71) : le contenu est chiffré, le nom du fichier ne l'est pas. Les anciens fichiers, avec le prénom, s'ouvrent toujours.
     const file = new File([sealed], `kalimati-dossier-${dateHeure()}${repereEnfant()}.kalimati.enc`, { type: 'application/json' });
-    const copie = { fichier: file, nom: file.name, at, ecritures, medias: true, illisibles: db.unreadableCount(), chiffree: true, repere: noteRepere(profile.name), depasse: () => ecritures !== db.nombreEcritures() };
+    const copie = { fichier: file, nom: file.name, at, ecritures, medias: true, dedans: await contenuDuFichier(content), illisibles: db.unreadableCount(), chiffree: true, repere: noteRepere(profile.name), depasse: () => ecritures !== db.nombreEcritures() };
     const notes = [copie.repere, ...backupNotes(content, copie.illisibles)];
     let annulee = false;
     const commencer = (etape) => { copie.etape = etape; return noterCommencee(copie).catch(() => note('backup_pending_save_failed')); };

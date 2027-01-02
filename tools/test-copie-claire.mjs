@@ -38,7 +38,7 @@ const clicDeBase = HTMLElement.prototype.click; HTMLElement.prototype.click = fu
 const texte = (n) => (n?.textContent || '').replace(/[\s\u2066-\u2069]+/g, ' ').trim();
 const jusque = async (test, ms = 4000) => { for (let i = 0; i < ms / 20; i += 1) { if (await test()) return true; await dodo(20); } return false; };
 const photo = () => new Blob(['photo'], { type: 'image/jpeg' });
-const CLES = ['aboutMe', 'visualScenes', 'lastBackupAt', 'lastBackupContent', 'backupMediaLaterAt', 'backupPending'];
+const CLES = ['aboutMe', 'visualScenes', 'lastBackupAt', 'lastBackupContent', 'lastBackupInside', 'backupMediaLaterAt', 'backupPending'];
 const panneau = () => $('backup-panel'); const boutons = (zone = panneau()) => zone.querySelectorAll('button'); const suivant = () => $('backup-save');
 const lisible = (n) => (n.nodeType === 3 ? n.nodeValue : n.tagName === 'DETAILS' && !n.open ? texteDe(n.querySelector('summary')) : (n.childNodes || []).map(lisible).join(' ')); const texteDe = (n) => n?.textContent || '';
 const clair = (zone = panneau()) => texte({ textContent: lisible(zone) }); // ce qui se lit sans rien déplier
@@ -71,7 +71,7 @@ await partie('avant la fin : pas de ✅, le bouton juste après la phrase, et la
   await famille(); const avant = dateEcrite(); const debut = Date.now();
   if (!vrai(await preparer() && suivant(), 'le fichier est fabriqué')) return;
   const t = texte(panneau()); vrai(!fini(t) && !/prête/.test(t), `rien n’est gardé : ni ✅, ni « prête » (${t.slice(0, 90)})`); vrai(/n’est pas encore finie/.test(t), 'l’écran dit que ce n’est pas fini'); vrai(/deux étapes/.test(t), 'et combien de gestes restent');
-  vrai(/Sans les photos ni les voix/.test(clair()), 'et que les photos ne sont pas dedans, sans rien déplier'); vrai(/Jamais dans le fichier/.test(t) && !/Jamais dans le fichier/.test(clair()), 'le détail attend, replié : il ne pousse plus le bouton');
+  vrai(!/ans les photos/.test(t), 'cette famille n’a ni photo ni voix à elle : rien ne l’inquiète'); vrai(/Jamais dans le fichier/.test(t) && !/Jamais dans le fichier/.test(clair()), 'le détail attend, replié : il ne pousse plus le bouton');
   const enfants = panneau().children; const rang = enfants.findIndex((n) => n.contains(suivant())); vrai(rang >= 0 && rang <= 2, `le bouton vient juste après la phrase (rang ${rang})`);
   egal(texte(suivant()), 'Télécharger le fichier', 'le bouton dit ce que ce téléphone va faire');
   await jusque(attente); egal([attente()?.etape, attente()?.medias], ['prete', false], 'la fiche « commencée » est écrite'); vrai(attente()?.at >= debut, 'avec l’heure du fichier');
@@ -250,6 +250,105 @@ await partie('avant de nettoyer : toujours un fichier neuf, et ✅ seulement pou
   await famille({ avecPhoto: true }); $('backup-encrypt').checked = true; st = await ouvrirStockage(); st.toucher(); await motDePasse('balancoire-verte-2026'); await jusque(() => suivant() && attente()); egal(attente()?.motDePasse, true, 'la case du mot de passe est respectée'); $('backup-encrypt').checked = false; st.ecran.remove();
 });
 
+// ---------- « Stockage » n'efface jamais sans dire ce qui n'est dans aucun fichier (2 janvier) ----------
+const VIDEO = (t = 'balançoire') => new Blob([`film ${t}`], { type: 'video/mp4' });
+const carteFilm = (id, film, plus = {}) => db.putCard({ id, fr: 'Toboggan', dr: 'zhliqa', cat: 'jouer', emoji: '🛝', ...(film ? { video: VIDEO(film) } : {}), ...plus });
+const films = async () => (await db.getAllCards()).filter((c) => c.video).map((c) => c.id).sort();
+// Une sauvegarde menée au bout avec les vrais boutons. `entreDeux` : ce que la famille fait entre le fichier et « Je l'ai trouvé ».
+const sauvegarder = async ({ avec = true, entreDeux = null } = {}) => { $('backup-media').checked = avec; $('export').click(); await jusque(() => suivant() || bouton('copie_sans')); if (!suivant()) bouton('copie_sans')?.click(); await jusque(suivant); suivant()?.click(); await jusque(() => bouton('donne_trouve')); $('backup-media').checked = false; if (entreDeux) await entreDeux(); bouton('donne_trouve')?.click(); vrai(await jusque(() => fini(texte(panneau()))), 'la sauvegarde va au bout'); await dodo(40); };
+const stockage = async () => {
+  const { storageScreen } = await import('../modules/storage-screen.js'); const ecran = storageScreen({ back() {} }, state); document.body.append(ecran); await jusque(() => ecran.querySelectorAll('.storage-row').length);
+  const ligne = (motif) => ecran.querySelectorAll('.storage-row').find((b) => motif.test(b.dataset.ligne || texte(b))); const noms = { films: /videos|Retirer les vidéos/, essais: /essais|Vider les anciens/, sauver: /sauver|Sauvegarder avant/ };
+  const rangs = ['films', 'sauver', 'essais']; const la = (quoi) => ligne(noms[quoi]) || ecran.querySelectorAll('.storage-row')[rangs.indexOf(quoi)];
+  return { ecran, dit: (quoi) => texte(ecran.querySelectorAll('.storage-row')[rangs.indexOf(quoi)]), toucher: async (quoi) => { la(quoi)?.click(); await dodo(60); }, confirmer: async (quoi) => { await dodo(650); ecran.querySelectorAll('.storage-row')[rangs.indexOf(quoi)]?.click(); await dodo(150); }, note: () => texte(ecran.querySelector('.storage-note')), fermer: () => ecran.remove() };
+};
+const ABSENTE = /Vidéos absentes de votre dernière sauvegarde : (\d+)/; const DEDANS = /Vidéos à retirer : (\d+)\. Déjà sauvegardées (aujourd’hui|hier|il y a \d+ jours)/; const IGNORE = /ne sait pas si ces vidéos sont dans un fichier/;
+
+await partie('« Retirer les vidéos » : une vidéo ajoutée après le fichier ne part pas avec les autres', async () => {
+  // Le défaut n° 1 : sauvegarde commencée, vidéo ajoutée, ancienne finie quand même, puis le ménage.
+  await famille(); await carteFilm('c-film-1', 'un'); await carteFilm('c-film-2', 'deux'); await sauvegarder({ entreDeux: () => carteFilm('c-film-tard', 'tard') }); let st = await stockage();
+  await st.toucher('films'); egal(st.dit('films').match(DEDANS)?.slice(1), ['2', 'aujourd’hui'], `deux sont dans le fichier, et c’est dit (${st.dit('films')})`); vrai(/car elles ne sont pas dans ce fichier : 1/.test(st.dit('films')), 'la troisième reste, et c’est dit'); egal(await films(), ['c-film-1', 'c-film-2', 'c-film-tard'], 'un seul toucher n’efface rien');
+  await st.confirmer('films'); egal(await films(), ['c-film-tard'], 'la vidéo absente du fichier est toujours là'); vrai(/2 vidéos retirées/.test(st.note()) && /car elles ne sont pas dans ce fichier : 1/.test(st.note()), `le résultat dit les deux (${st.note()})`);
+  await jusque(() => /^🎬\s*Retirer/.test(st.dit('films'))); await st.toucher('films'); egal(st.dit('films').match(ABSENTE)?.[1], '1', `pour celle-là, un avertissement à part (${st.dit('films')})`); vrai(/retirée pour toujours\. Sauvegardez-la d’abord/.test(st.dit('films')) && !DEDANS.test(st.dit('films')), 'et rien ne dit qu’elle est sauvegardée'); egal(await films(), ['c-film-tard'], 'rien n’est encore effacé');
+  await st.confirmer('films'); egal(await films(), [], 'l’adulte peut quand même l’effacer, en le sachant'); st.fermer();
+});
+
+await partie('« Retirer les vidéos » : remplacée, modifiée, restaurée, sans les photos, chiffrée', async () => {
+  const lu = async () => { const st = await stockage(); await st.toucher('films'); const t = st.dit('films'); st.fermer(); return t; };
+  await famille(); await carteFilm('c-film-1', 'un'); await sauvegarder(); await carteFilm('c-film-1', 'autre'); let t = await lu(); egal(t.match(ABSENTE)?.[1], '1', `remplacée depuis : absente (${t})`);
+  await famille(); await carteFilm('c-film-1', 'un'); await sauvegarder(); await carteFilm('c-film-1', 'un', { fr: 'Grand toboggan', updatedAt: Date.now() }); t = await lu(); vrai(DEDANS.test(t) && !/⚠/.test(t), `le mot a changé, pas la vidéo : toujours dans le fichier (${t})`);
+  await famille(); await carteFilm('c-film-1', 'un'); await carteFilm('c-film-2', null); await sauvegarder(); await carteFilm('c-film-2', 'un'); t = await lu(); vrai(DEDANS.test(t) && /dans ce fichier : 1/.test(t), `la même vidéo posée sur une autre carte : le fichier ne l’a pas pour cette carte (${t})`);
+  await famille(); await carteFilm('c-film-1', 'un'); await sauvegarder(); await sauvegarder({ avec: false }); t = await lu(); vrai(DEDANS.test(t), `puis une sauvegarde sans les photos : l’autre fichier les a toujours (${t})`);
+  await famille({ jours: null }); await carteFilm('c-film-1', 'un'); await sauvegarder({ avec: false }); t = await lu(); egal(t.match(ABSENTE)?.[1], '1', `seulement sauvegardé sans les photos : absente (${t})`);
+  await famille(); await carteFilm('c-film-1', 'un'); await sauvegarder(); const at = regle('lastBackupAt') - 3 * JOUR; await E.noterSauvegarde({ medias: true, dedans: { videos: {}, essais: new Uint32Array() } }, at); t = await lu(); vrai(DEDANS.test(t) && /aujourd’hui/.test(t), `une plus ancienne trouvée tard n’efface pas ce qu’on sait (${t})`);
+  await famille(); await carteFilm('c-film-1', 'un'); await sauvegarder(); const { buildBackupFile, readBackup: lecture } = await import('../backup.js'); const { collectBackup } = await import('../modules/backup-ui.js'); const fichier = await buildBackupFile(await collectBackup({ includeMedia: true }));
+  let st = await stockage(); await st.toucher('films'); await st.confirmer('films'); egal(await films(), [], 'retirée'); st.fermer(); if (vrai(lecture, 'le fichier se relit')) { const relue = (await lecture(fichier)).cards.find((c) => c.id === 'c-film-1'); await db.putCard(relue); egal(await films(), ['c-film-1'], 'le fichier la rend'); t = await lu(); vrai(DEDANS.test(t), `et elle est reconnue : rien n’a changé dedans (${t})`); }
+  poser('prompt', () => 'balancoire-verte-2026'); const zone = document.createElement('div'); document.body.append(zone); await famille(); await carteFilm('c-film-1', 'un'); await dodo(150); await AD.exportEncryptedBackup({ zone }); await jusque(() => bouton('donne_trouve', zone)); bouton('donne_trouve', zone)?.click(); await jusque(() => fini(texte(zone))); zone.remove(); t = await lu(); vrai(DEDANS.test(t) && /gardez le mot de passe/.test(t), `la chiffrée compte aussi, et rappelle le mot de passe (${t})`);
+  await famille(); await carteFilm('c-film-1', 'un'); $('backup-media').checked = true; $('backup-encrypt').checked = true; $('export').click(); await motDePasse('balancoire-verte-2026'); await jusque(suivant); suivant()?.click(); await jusque(() => bouton('donne_trouve')); bouton('donne_trouve')?.click(); await jusque(() => fini(texte(panneau()))); $('backup-encrypt').checked = false; $('backup-media').checked = false; t = await lu(); vrai(DEDANS.test(t) && /gardez le mot de passe/.test(t), `la simple avec mot de passe aussi (${t})`);
+});
+
+await partie('« Retirer les vidéos » : quand Kalimati ne sait pas, il le dit', async () => {
+  const lu = async () => { const st = await stockage(); await st.toucher('films'); const t = st.dit('films'); st.fermer(); return t; };
+  await famille(); await carteFilm('c-film-1', 'un'); let t = await lu(); vrai(IGNORE.test(t) && !DEDANS.test(t) && !ABSENTE.test(t) && /pour toujours/.test(t), `une date d’une ancienne version : on ne sait pas (${t})`);
+  await famille({ jours: null }); await carteFilm('c-film-1', 'un'); t = await lu(); vrai(/Jamais sauvegardé sur ce téléphone/.test(t) && /pour toujours/.test(t), `jamais sauvegardé : dit (${t})`);
+  await famille(); await carteFilm('c-film-1', 'un'); await sauvegarder(); await carteFilm('c-film-2', 'deux'); const plus = Date.now() + 5; garder('lastBackupAt', plus); garder('lastBackupContent', { at: plus, medias: true, mediasAt: plus }); t = await lu(); vrai(DEDANS.test(t), 'une plus récente faite par une ancienne version : celle qu’on connaît compte toujours'); await carteFilm('c-film-1', null); magasins.cards.delete('c-film-1'); t = await lu(); vrai(IGNORE.test(t) && !ABSENTE.test(t), `mais pour l’autre vidéo, on ne sait pas (${t})`);
+  await famille(); await carteFilm('c-film-1', 'un'); await sauvegarder(); const gs = magasins.settings.get; magasins.settings.get = function get(k) { if (k === 'lastBackupInside') throw new Error('illisible'); return gs.call(this, k); }; try { t = await lu(); } finally { magasins.settings.get = gs; } vrai(IGNORE.test(t), `la mémoire ne répond pas : on ne sait pas (${t})`);
+  // Au retour, après avoir quitté : la fiche « commencée » a gardé ce que le fichier contenait.
+  await famille(); await carteFilm('c-film-1', 'un'); $('backup-media').checked = true; await preparer(); await jusque(() => attente()); suivant()?.click(); await jusque(() => attente()?.etape === 'donnee'); const fiche = attente(); vrai(!/toboggan/i.test(JSON.stringify(fiche)), 'aucun mot de la famille dans la fiche'); await famille({ commencee: { ...fiche, at: fiche.at + 1 } }); await carteFilm('c-film-1', 'un'); await dodo(80); vrai(bouton('donne_trouve'), 'l’étape se retrouve'); bouton('donne_trouve')?.click(); await jusque(() => fini(texte(panneau()))); t = await lu(); vrai(DEDANS.test(t), `finie au retour : toujours reconnue (${t})`);
+});
+
+await partie('« Retirer les vidéos » : ce qui change entre les deux touchers n’est pas effacé', async () => {
+  await famille(); await carteFilm('c-film-1', 'un'); await carteFilm('c-film-2', 'deux'); let st = await stockage(); await st.toucher('films'); await carteFilm('c-film-2', 'remplacee'); await carteFilm('c-film-3', 'recue'); await st.confirmer('films'); egal(await films(), ['c-film-2', 'c-film-3'], 'remplacée ou reçue entre-temps : elle reste'); vrai(/1 vidéo retirée/.test(st.note()), `et le compte est juste (${st.note()})`); st.fermer();
+  await famille(); await carteFilm('c-film-1', 'un', { photo: photo() }); st = await stockage(); await st.toucher('films'); await st.toucher('films'); egal(await films(), ['c-film-1'], 'un double toucher n’efface rien'); await st.confirmer('films'); const reste = (await db.getAllCards()).find((c) => c.id === 'c-film-1'); vrai(!reste?.video && reste?.photo, 'la vidéo part, la photo reste'); st.fermer();
+  await famille(); await carteFilm('c-film-1', 'un'); st = await stockage(); await st.toucher('films'); magasins.cards.delete('c-film-1'); await st.confirmer('films'); vrai(/Rien n’a été supprimé/.test(st.note()), `plus rien à retirer : jamais « 0 vidéo retirée » (${st.note()})`); st.fermer();
+});
+
+await partie('« Vider les anciens essais » : ceux qui ne sont dans aucun fichier sont comptés', async () => {
+  const vieux = (id, mois = 8) => ({ id, goalId: 'C.1', ts: Date.now() - mois * 30 * JOUR, day: '2026-04-01', week: '2026-W14', result: 'plus', meta: {} }); const restants = async () => (await db.getAllTrials()).map((x) => x.id).sort(); const remettre = async (...ids) => { magasins.trials.clear(); await db.putTrials(ids.map((id) => vieux(id))); };
+  const lu = async () => { const st = await stockage(); await st.toucher('essais'); const t = st.dit('essais'); st.fermer(); return t; };
+  await famille(); await remettre('e1', 'e2', 'e3'); await sauvegarder({ avec: false }); let t = await lu(); vrai(/Essais à supprimer : 3\. Déjà sauvegardés aujourd’hui/.test(t) && /manqueront dans les courbes/.test(t) && !/⚠/.test(t), `tous dans le fichier : dit (${t})`);
+  await db.putTrials([vieux('e-recu')]); t = await lu(); vrai(/Essais absents de votre dernière sauvegarde : 1/.test(t) && /4 essais seront supprimés pour toujours/.test(t), `un essai reçu d’un autre téléphone après : compté (${t})`);
+  await famille(); await remettre('e1'); t = await lu(); vrai(/ne sait pas si ces essais sont dans un fichier/.test(t) && /1 essai sera supprimé pour toujours/.test(t), `une date d’une ancienne version : on ne sait pas (${t})`);
+  await famille({ jours: null }); await remettre('e1'); t = await lu(); vrai(/Jamais sauvegardé sur ce téléphone/.test(t), 'jamais sauvegardé : dit');
+  await famille(); await remettre('e1', 'e2'); await db.putTrials([{ ...vieux('e-neuf'), ts: Date.now() }]); const st = await stockage(); await st.toucher('essais'); await db.putTrials([vieux('e-entre')]); await st.confirmer('essais'); egal(await restants(), ['e-entre', 'e-neuf'], 'seuls les essais annoncés partent'); vrai(/2 anciens essais supprimés/.test(st.note()), `et le compte est juste (${st.note()})`); st.fermer(); magasins.trials.clear();
+});
+
+await partie('« Stockage » : la réponse finale se voit dans tous les ordres', async () => {
+  const vraie = globalThis.setTimeout; const vite = async (faire) => { globalThis.setTimeout = (f, ms, ...a) => vraie(f, ms >= 8000 ? 120 : ms, ...a); try { await faire(); } finally { globalThis.setTimeout = vraie; } };
+  await vite(async () => {
+    await famille({ avecPhoto: true }); await carteFilm('c-film-1', 'un'); const st = await stockage(); await st.toucher('films'); await st.toucher('sauver'); vrai(/Finissez la sauvegarde avant de nettoyer/.test(st.note()), 'la suite est dite'); vrai(!/Appuyer encore/.test(st.dit('films')), 'le nettoyage n’attend plus de second toucher'); await jusque(suivant); await dodo(250); vrai(/Finissez la sauvegarde avant de nettoyer/.test(st.note()), `quelques secondes après, c’est toujours dit (${st.note()})`);
+    suivant()?.click(); await jusque(() => bouton('donne_trouve')); bouton('donne_trouve')?.click(); vrai(await jusque(() => fini(st.note())), `« Retirer les vidéos » touché d’abord : la réponse finale vient (${st.note()})`); await dodo(150); vrai(fini(st.note()), 'et elle reste');
+    await jusque(() => /^🎬\s*Retirer/.test(st.dit('films'))); await st.toucher('films'); vrai(DEDANS.test(st.dit('films')), `et la ligne sait maintenant que la vidéo est gardée (${st.dit('films')})`); await dodo(200); vrai(!/Appuyer encore/.test(st.dit('films')) && /les images et les voix restent/.test(st.dit('films')), `sans second toucher, la ligne revient comme avant (${st.dit('films')})`); vrai(fini(st.note()), 'et le message du bas ne s’efface pas'); egal(await films(), ['c-film-1'], 'rien n’est effacé'); st.fermer();
+  });
+  await famille({ avecPhoto: true }); await carteFilm('c-film-1', 'un'); let st = await stockage(); await st.toucher('sauver'); await jusque(suivant); await st.toucher('films'); await st.confirmer('films'); suivant()?.click(); await jusque(() => bouton('donne_trouve')); bouton('donne_trouve')?.click(); vrai(await jusque(() => fini(st.note())), `nettoyé au milieu : la réponse finale vient aussi (${st.note()})`); st.fermer();
+  await famille({ avecPhoto: true }); st = await stockage(); await st.toucher('sauver'); await jusque(suivant); await st.toucher('sauver'); await dodo(80); suivant()?.click(); await jusque(() => bouton('donne_trouve')); bouton('donne_trouve')?.click(); vrai(await jusque(() => fini(st.note())), 'touché deux fois : elle vient aussi'); st.fermer();
+  await famille({ avecPhoto: true }); await carteFilm('c-film-1', 'un'); st = await stockage(); st.ecran.querySelectorAll('.storage-row')[1].click(); await dodo(8); st.ecran.querySelectorAll('.storage-row')[1].click(); await jusque(suivant); suivant()?.click(); await jusque(() => bouton('donne_trouve')); bouton('donne_trouve')?.click(); vrai(await jusque(() => fini(st.note())), 'touché deux fois pendant la préparation : un seul fichier, et elle vient'); st.fermer();
+  await famille({ avecPhoto: true }); await carteFilm('c-film-1', 'un'); st = await stockage(); await st.toucher('films'); const ligne = st.ecran.querySelectorAll('.storage-row')[0]; egal(ligne.dataset.armed, 'true', 'le nettoyage attend son second toucher'); await st.toucher('sauver'); vrai(!ligne.dataset.armed && !/Appuyer encore/.test(st.dit('films')), 'on sauvegarde d’abord : il ne l’attend plus'); await jusque(suivant); st.fermer();
+});
+
+await partie('« Stockage » en darija et en arabe : pas un mot de français dans ce qui prévient', async () => {
+  const vieux = { id: 'e1', goalId: 'C.1', ts: Date.now() - 240 * JOUR, day: '2026-04-01', week: '2026-W14', result: 'plus', meta: {} }; const lu = (n) => texte({ textContent: traduit(n) });
+  for (const [lang, script, nom] of [['dr', 'arabe', 'darija'], ['ar', 'arabe', 'arabe'], ['dr', 'latin', 'darija latine']]) {
+    for (const cas of ['gardées et pas gardées', 'absentes', 'on ne sait pas', 'jamais']) {
+      await famille({ jours: cas === 'jamais' ? null : 2 }); await ecriture(lang, script); await carteFilm('c-film-1', 'un'); await db.putTrials([vieux]); const ids = ['c-film-1']; if (cas === 'gardées et pas gardées' || cas === 'absentes') { const { contenuDuFichier } = E; const dedans = await contenuDuFichier?.({ cards: cas === 'absentes' ? [] : await db.getAllCards(), trials: cas === 'absentes' ? [] : [vieux], includeMedia: true }); await E.noterSauvegarde({ medias: true, motDePasse: true, dedans }, Date.now() - 3 * JOUR + 5 + 2 * JOUR); ids.push('c-film-2'); await carteFilm('c-film-2', 'deux'); }
+      const st = await stockage(); for (const quoi of ['films', 'essais']) { await st.toucher(quoi); const t = lu(st.ecran.querySelectorAll('.storage-row')[quoi === 'films' ? 0 : 2]).replace('🎬', ''); if (script === 'arabe') vrai(!/[a-zà-ÿ]{2,}/i.test(t) && /[\u0600-\u06ff]/.test(t), `${nom}, ${quoi}, ${cas} : ${t}`); else { const neuves = st.ecran.querySelectorAll('.storage-line').map(texte).filter((x) => x.includes('nouskha') || x.includes('milf') || x.includes('T7efd')); vrai(cas === 'jamais' || (neuves.length && !/[\u0600-\u06ff]/.test(neuves.join(' '))), `${nom}, ${quoi}, ${cas} : ${t}`); } }
+      st.fermer(); magasins.trials.clear();
+    }
+  }
+  await ecriture('fr');
+});
+
+await partie('une famille sans photo ni voix à elle ne lit pas « Sans les photos ni les voix »', async () => {
+  const SANS = /[Ss]ans les photos/; const tout = () => texte(panneau());
+  await famille(); await preparer(); await jusque(attente); vrai(suivant() && !SANS.test(tout()), `le fichier est fabriqué (${tout().slice(0, 200)})`); suivant()?.click(); await jusque(() => bouton('donne_trouve')); vrai(!SANS.test(tout()), 'téléchargé'); $('backup-pill')?.click(); await dodo(80); vrai(!SANS.test(tout()), 'redessiné par la pastille'); await cadenas(); vrai(!SANS.test(tout()), 'cadenas rouvert');
+  bouton('donne_trouve')?.click(); await jusque(() => fini(tout())); vrai(!SANS.test(tout()) && fini(tout()), `à la fin (${tout().slice(0, 200)})`); const p = await partout(); vrai(!SANS.test(Object.values(p).join(' ')), 'ni ailleurs');
+  for (const etape of ['prete', 'donnee']) { await famille({ commencee: { at: Date.now() - JOUR, nom: 'x.json', etape, medias: false, illisibles: 0 } }); await dodo(80); vrai(tout() && !SANS.test(tout()), `au retour, ${etape} (${tout().slice(0, 160)})`); } bouton('donne_trouve')?.click(); await jusque(() => fini(tout())); vrai(!SANS.test(tout()), 'et finie au retour');
+  // Une photo ajoutée en cours de route : là, il faut le dire.
+  await famille(); await preparer(); suivant()?.click(); await jusque(() => bouton('donne_trouve')); await ajouter(); bouton('donne_trouve')?.click(); await jusque(() => fini(tout())); vrai(/Sauvegardé, sans les photos ni les voix/.test(tout()), 'une photo ajoutée après le fichier : dit à la fin');
+  await famille({ avecPhoto: true }); await preparer(); bouton('copie_sans')?.click(); await jusque(suivant); vrai(SANS.test(clair()), 'une famille qui en a, et qui répond non : dit'); await famille({ avecPhoto: true, commencee: { at: Date.now() - JOUR, nom: 'x.json', etape: 'donnee', medias: false, illisibles: 0 } }); await dodo(80); vrai(SANS.test(clair()), 'au retour aussi');
+  await famille(); garder('aboutMe', { aime: 'les ballons' }); await preparer(); await jusque(suivant); vrai(/Sans la fiche « Sur moi »/.test(clair()) && !/Sans les photos ni les voix/.test(clair()), `seulement la fiche « Sur moi » : c’est elle qui est dite (${clair().slice(0, 200)})`); magasins.settings.delete('aboutMe');
+});
+
 await partie('« Finir » une ancienne après un ajout : l’écran dit que l’ajout n’y est pas', async () => {
   const PAS_DEDANS = /ajouté quelque chose après ce fichier, il n’y est pas/;
   await telechargee({ avecPhoto: true }); vrai(!PAS_DEDANS.test(clair()), 'rien d’ajouté : rien à dire'); await ajouter(); $('export').click(); await jusque(() => bouton('copie_avec')); vrai(!bouton('copie_finir'), 'après un ajout, la question ne propose plus de finir l’ancienne');
@@ -336,7 +435,7 @@ await partie('darija et arabe : le début et la fin ne se ressemblent plus, et p
 });
 
 await partie('rangement : la fiche ne part jamais ailleurs, les phrases sont complètes, tout marche sans internet', async () => {
-  const { EXPORTED_SETTINGS } = await import('../modules/donnees-famille.js'); vrai(!EXPORTED_SETTINGS.includes('backupPending') && E.noterCommencee, 'la fiche « commencée » ne part pas dans une sauvegarde'); const { MESSAGES_COPIE } = await M('messages-copie'); const cles = Object.keys(MESSAGES_COPIE || {}); egal(cles.length, 31, '31 phrases neuves');
+  const { EXPORTED_SETTINGS } = await import('../modules/donnees-famille.js'); vrai(!EXPORTED_SETTINGS.includes('backupPending') && E.noterCommencee, 'la fiche « commencée » ne part pas dans une sauvegarde'); const { MESSAGES_COPIE } = await M('messages-copie'); const cles = Object.keys(MESSAGES_COPIE || {}); egal(cles.length, 38, '38 phrases neuves');
   for (const k of cles) { egal(MESSAGES_ADULTES[k], MESSAGES_COPIE[k], `${k} se lit avec les autres`); vrai(!/✅/.test(Object.values(MESSAGES_COPIE[k]).join('')), `${k} : pas de ✅ ici`); } const sw = lire('sw.js'); for (const f of ['messages-copie', 'etapes-copie']) vrai(sw.includes(`./modules/${f}.js`), `${f}.js marche sans internet`);
   await famille(); await preparer(); await jusque(attente); vrai(!/balançoire/i.test(JSON.stringify(attente() ?? '')), 'rien de la famille dans la fiche');
 });

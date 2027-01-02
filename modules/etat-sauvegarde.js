@@ -6,13 +6,15 @@
 // 01/01/2027 (« copie claire ») : une sauvegarde commencée et pas finie se garde aussi (« backupPending »), avec le geste qui reste. Avant, fermer
 //   la feuille de partage ou partir avant « Je l'ai trouvé » laissait l'ancienne date, sans un mot. La date notée est celle où le fichier a été
 //   FABRIQUÉ : ce que la famille ajoute ensuite n'est pas dedans.
-// API exportée : lireEtat, noterSauvegarde, noterCommencee, oublierCommencee, mediasDeLaFamille, aRefaire, remettreAPlusTard, rappelDuMoment, quand, phraseManque, phraseAccueil, phraseBarre, phrasePastille, phraseProgres, phraseDuree, phraseRappel.
-// État partagé : les réglages « lastBackupAt », « lastBackupContent », « backupMediaLaterAt » et « backupPending » du téléphone (jamais dans une sauvegarde).
+// 02/01/2027 : « Stockage » effaçait une vidéo sans savoir si elle était dans un fichier. Chaque fichier gardé note maintenant ce qu'il contient :
+//   l'empreinte de chaque vidéo de carte, et le numéro de chaque essai (« lastBackupInside »). Aucun mot, aucune image, aucun son n'y est écrit.
+// API exportée : contenuDuFichier, empreinteVideo, ceQuiEstGarde, lireEtat, noterSauvegarde, noterCommencee, oublierCommencee, mediasDeLaFamille, aRefaire, remettreAPlusTard, rappelDuMoment, quand, phraseManque, phraseAccueil, phraseBarre, phrasePastille, phraseProgres, phraseDuree, phraseRappel.
+// État partagé : les réglages « lastBackupAt », « lastBackupContent », « lastBackupInside », « backupMediaLaterAt » et « backupPending » du téléphone (jamais dans une sauvegarde).
 //   Les événements « kalimati-sauvegarde-faite » et « kalimati-sauvegarde-commencee » préviennent les écrans déjà ouverts.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (backup_own_media_read_failed).
 // Tests : tools/test-lot-1-sauvegarde.mjs, tools/test-copie-claire.mjs.
 import * as db from '../db.js';
-import { encoreEnAttente, etatSauvegarde, rappelNecessaire } from './backup-reminder.js';
+import { encoreEnAttente, etatSauvegarde, joursDuCalendrier, rappelNecessaire } from './backup-reminder.js';
 import { EXPORTED_SETTINGS, contientFichier } from './donnees-famille.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { isBlobLike, isEnvelope, sensitiveValues } from './idb-crypto.js';
@@ -43,6 +45,36 @@ const ceQuiManque = () => {
   return enCours;
 };
 
+// ---------- Ce que le dernier fichier gardé contient ----------
+// Une vidéo est reconnue par son contenu ET par sa carte : remplacée, reçue d'un autre téléphone, ou posée sur une autre carte, elle n'y est pas.
+// Changer le mot, l'image ou la place de la carte ne change rien. null : le téléphone n'a pas pu la lire, donc on ne dira jamais qu'elle est gardée.
+export async function empreinteVideo(video) {
+  try { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', await video.arrayBuffer()))].map((octet) => octet.toString(16).padStart(2, '0')).join(''); } catch { return null; }
+}
+// Des milliers d'essais : un nombre chacun (FNV-1a), pas son identifiant entier.
+const numeroEssai = (id) => { let n = 2166136261; for (const lettre of String(id)) n = Math.imul(n ^ lettre.codePointAt(0), 16777619); return n >>> 0; };
+// `options` : ce que collectBackup vient de lire, donc exactement ce qui part dans le fichier.
+export async function contenuDuFichier({ cards = [], trials = [], includeMedia = false }) {
+  const videos = {};
+  for (const card of includeMedia ? cards : []) { const signe = isBlobLike(card.video) && card.video.size ? await empreinteVideo(card.video) : null; if (signe) videos[card.id] = signe; }
+  return { videos: includeMedia ? videos : null, essais: Uint32Array.from(trials, (trial) => numeroEssai(trial.id)) };
+}
+// Pour « Stockage », juste avant d'effacer. `sait` : ce qui n'est pas dans la liste n'est vraiment pas dans le dernier fichier. Faux si un fichier plus
+// récent vient d'une version qui ne notait rien : là, on ne sait pas. Une sauvegarde faite sans les photos ne fait pas oublier celle qui les a.
+export async function ceQuiEstGarde(now = Date.now()) {
+  const [at, contenu, dedans] = await db.getSettings(['lastBackupAt', 'lastBackupContent', 'lastBackupInside']);
+  const videos = dedans?.videos || null;
+  const essais = dedans?.essais || null;
+  const numeros = new Set(essais?.liste || []);
+  const jamaisAvecPhotos = !videos && contenu?.at === at && contenu?.medias === false && !contenu?.mediasAt;
+  return {
+    jamais: !at,
+    videos: { a: (id, signe) => Boolean(signe) && videos?.liste?.[id] === signe,
+      sait: jamaisAvecPhotos || Boolean(videos && videos.at >= (Number(contenu?.mediasAt) || 0)), jours: joursDuCalendrier(videos?.at, now), motDePasse: Boolean(videos?.motDePasse) },
+    essais: { a: (id) => numeros.has(numeroEssai(id)), sait: Boolean(essais && essais.at >= (Number(at) || 0)), jours: joursDuCalendrier(essais?.at, now), motDePasse: Boolean(essais?.motDePasse) },
+  };
+}
+
 // ---------- Lire et écrire ----------
 export async function lireEtat(now = Date.now()) {
   const [at, contenu, plusTardAt, commencee] = await db.getSettings(['lastBackupAt', 'lastBackupContent', 'backupMediaLaterAt', 'backupPending']);
@@ -60,22 +92,28 @@ export const aRefaire = (etat) => Boolean(!etat || etat.late || etat.etat === 's
 
 // Appelé quand le fichier est vraiment gardé (« Je l'ai trouvé », ou envoyé). La date et le contenu partent dans la même écriture : l'un sans
 // l'autre rassurerait à tort. Des photos illisibles, absentes du fichier : on ne dit rien du contenu. `fabriquee` : quand le fichier l'a été.
-export async function noterSauvegarde({ medias, illisibles = 0 }, fabriquee = Date.now()) {
+// `dedans` : ce que contenuDuFichier a noté en le fabriquant.
+export async function noterSauvegarde({ medias, illisibles = 0, dedans = null, motDePasse = false, chiffree = false }, fabriquee = Date.now()) {
   const at = Math.min(fabriquee, Date.now()); // l'heure du téléphone a reculé depuis : une date future aurait fait taire le rappel pendant des mois
-  const [dateAvant, avant, commencee] = await db.getSettings(['lastBackupAt', 'lastBackupContent', 'backupPending']).catch(() => []);
+  const [dateAvant, avant, commencee, dedansAvant] = await db.getSettings(['lastBackupAt', 'lastBackupContent', 'backupPending', 'lastBackupInside']).catch(() => []);
   const complet = Boolean(medias) && !illisibles;
   const ecrire = { backupPending: Number(commencee?.at) > fabriquee ? commencee : null }; // une autre, commencée depuis, reste à finir
   const ancienne = Number(dateAvant) > at && Number(dateAvant) <= Date.now(); // trouvée après une plus récente : la date ne recule pas
   const mediasAt = Math.max(complet ? at : 0, Number(avant?.mediasAt) || 0) || null;
   if (ancienne) { if (avant && typeof avant === 'object') ecrire.lastBackupContent = { ...avant, mediasAt }; }
   else Object.assign(ecrire, { lastBackupAt: at, lastBackupContent: { at, medias: medias && illisibles ? null : Boolean(medias), mediasAt: complet ? at : Number(avant?.mediasAt) || null } });
+  if (dedans) {
+    // Chaque liste garde le fichier le plus récent qui l'a. Une plus ancienne trouvée tard ne la remplace pas ; une date future (horloge reculée), si.
+    const garder = (quoi) => { const deja = dedansAvant?.[quoi] || null; return !dedans[quoi] || (Number(deja?.at) > at && Number(deja.at) <= Date.now()) ? deja : { at, liste: dedans[quoi], motDePasse: Boolean(motDePasse || chiffree) }; };
+    ecrire.lastBackupInside = { videos: garder('videos'), essais: garder('essais') };
+  }
   await db.setSettings(ecrire);
   document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-faite', { detail: { at: fabriquee, medias: complet, illisibles: medias ? Number(illisibles) || 0 : 0 } }));
 }
 // Le fichier est fabriqué (« prete »), ou donné au téléphone (« donnee »), mais l'adulte n'a pas fini. Jamais un prénom ni un mot de passe ici.
 const prevenir = (fiche) => document.dispatchEvent(new CustomEvent('kalimati-sauvegarde-commencee', { detail: { fiche } }));
-export async function noterCommencee({ at, nom, etape, medias = false, illisibles = 0, motDePasse = false, journal = false, chiffree = false, application = false }) {
-  const fiche = { at, nom, etape, medias: Boolean(medias), illisibles, motDePasse: Boolean(motDePasse), journal: Boolean(journal), chiffree: Boolean(chiffree), application: Boolean(application) };
+export async function noterCommencee({ at, nom, etape, medias = false, illisibles = 0, motDePasse = false, journal = false, chiffree = false, application = false, dedans = null }) {
+  const fiche = { at, nom, etape, medias: Boolean(medias), illisibles, motDePasse: Boolean(motDePasse), journal: Boolean(journal), chiffree: Boolean(chiffree), application: Boolean(application), dedans };
   // Une autre, commencée depuis (la chiffrée, dans Progrès), passe devant : il n'y a qu'une place, et c'est la plus récente qui a tout.
   const [deja] = await db.getSettings(['backupPending']).catch(() => []);
   const plusRecente = Number(deja?.at) > at && Number(deja.at) <= Date.now() ? deja : null;

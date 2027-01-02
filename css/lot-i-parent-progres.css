@@ -480,6 +480,8 @@ body #parent-bar .hub-privacy svg { width: 17px; height: 17px; flex: none; margi
 .storage-row[data-armed="true"] { outline: 2px solid var(--amber-ink); outline-offset: 2px; }
 .storage-row[data-armed="true"] strong { color: var(--amber-ink); }
 .storage-note { margin: 10px 2px 0; color: var(--muted); }
+.storage-line { display: block; }
+.storage-line + .storage-line { margin-top: 4px; }
 
 /* Lot I (X08) : écran Socle clinique — réseau coupé, quatre contrôles réels. */
 .socle-screen .socle-head { display: flex; align-items: center; gap: 12px; }

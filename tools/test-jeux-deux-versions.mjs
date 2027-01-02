@@ -85,7 +85,7 @@ await essai('A', '« En vrai » et « Nomme » : le même contenu avec et sans i
     await ouvrir('C.3', { enLigne }); await toucher(onglets()[1]); const liste = corps().querySelector('select'); assert.ok(contenu.TWO_STEP_REAL.includes('Range le crayon et assieds-toi')); liste.value = 'Range le crayon et assieds-toi'; (liste.onchange || ((e) => liste.dispatchEvent(e)))({ target: liste });
     journal.length = 0; await toucher(liste.closest('.row').querySelectorAll('button')[0]); await repos(); dites[enLigne] = journal.map((x) => ({ ...x, ts: undefined, heure: undefined }));
   }
-  assert.ok(dites.true.length, 'la consigne se dit'); assert.deepEqual(dites.true, dites.false); assert.ok(!/telephone|synth/i.test(JSON.stringify(dites.true)), JSON.stringify(dites.true));
+  assert.ok(dites.true.length, 'la consigne se dit'); assert.deepEqual(dites.true, dites.false); assert.ok(dites.true.every((x) => x.voix === 'dr' && x.id), `par la voix enregistrée : ${JSON.stringify(dites.true)}`);
 });
 
 await essai('A', '« Nomme » : une autre lettre vient après la note de l’adulte, et avec « Encore » quand le cadenas est fermé, avec et sans internet', async () => {
@@ -152,7 +152,8 @@ await essai('E', 'une montée de niveau pendant « En vrai » ou « Nomme » lai
     const avant = niveaux.levelOf(id).currentLevel; const dire = `${id} ${enLigne ? 'avec' : 'sans'} internet`;
     for (let i = 0; i < 12; i += 1) { await toucher(corps().querySelector('.rating-adult .rate-plus')); await repos(); assert.equal(ongletOuvert(), 1, `${dire} : chassé de l’onglet après ${i + 1} réussites`); await choisirAutocollant(); }
     assert.ok(niveaux.levelOf(id).currentLevel > avant, `${dire} : le niveau est monté`); if (liste) { assert.equal(corps().querySelector('select'), liste, 'la même liste'); assert.equal((await essais(id)).at(-1).item, contenu.TWO_STEP_REAL[2], 'la consigne choisie reste'); }
-    await toucher(onglets()[0]); assert.equal(ongletOuvert(), 0); const { meta } = await jouer(id); if ('level' in meta) assert.equal(meta.level, niveaux.levelOf(id).currentLevel, `${dire} : l’enfant joue au nouveau niveau`); else assert.equal(`${id} ${enLigne}`, 'C.3 false', 'seul C.3 sans internet n’écrit pas son niveau');
+    await toucher(onglets()[0]); assert.equal(ongletOuvert(), 0); const nouveau = niveaux.levelOf(id).currentLevel; const { meta } = await jouer(id); // lu avant : une bonne réponse fait encore monter
+    if ('level' in meta) assert.equal(meta.level, nouveau, `${dire} : l’enfant joue au nouveau niveau`); else assert.equal(`${id} ${enLigne}`, 'C.3 false', 'seul C.3 sans internet n’écrit pas son niveau');
   }
 });
 

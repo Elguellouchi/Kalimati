@@ -12,7 +12,7 @@ Les quatre sons sont acceptés par Aziz (19e passage, premier essai pour chacun)
 
 ## Ce que l'enfant voit
 - C.1 : 41 consignes. Les trois neuves sont à la fin de la liste. « Donne la main » laisse sa place ; les notes des familles sur cette consigne restent et comptent.
-- C.3, onglet « En vrai » : 5 consignes. Cet onglet n'existe que sans internet, avant comme après (défaut n° 52 de `securite-et-vieux-iphone.md`).
+- C.3, onglet « En vrai » : 5 consignes. Depuis le 1er janvier au soir, cet onglet existe aussi avec internet (défaut n° 52 de `securite-et-vieux-iphone.md`, réparé).
 - En darija et en lettres latines, le son accepté est joué, jamais la voix du téléphone (lu sur un iPhone simulé). En français, comme pour toutes les consignes, c'est la voix du téléphone.
 - « Donne la main » s'écrit « yedd f yedd » en lettres latines (avant « yedd fayd »), et « le livre » s'écrit « l-ktab » (avant « l-kteb »), comme sur la carte du mot.
 
