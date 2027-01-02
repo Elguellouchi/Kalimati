@@ -101,26 +101,26 @@ function blobToBase64(blob) {
 // « Recommencer » redonne le même fichier, s'il est toujours là en entier.
 const EN_UNE_FOIS = 2e7;
 const MORCEAU = 6291456;
-const ecrits = new WeakMap(); // gros fichier → { path, uri } écrit en entier
+const ecrits = new WeakMap(); // fichier → { path, uri } écrit en entier
 let envois = 0;
 const entier = async (path, taille) => Number((await call('Filesystem', 'stat', { path, directory: 'CACHE' })).size) === taille;
 // Un fichier pas fini n'a été donné à personne : il est effacé, sinon un téléphone plein le resterait à l'essai suivant.
 const effacer = (path) => { void call('Filesystem', 'deleteFile', { path, directory: 'CACHE' }).catch(() => {}); };
 async function ecrire(file, nom, onAvance, encore) {
-  const ajouter = async (methode, path, bout, plus = {}) => call('Filesystem', methode, { path, data: await blobToBase64(bout), directory: 'CACHE', ...plus });
-  if (file.size <= EN_UNE_FOIS) return ajouter('writeFile', nom, file, { recursive: true });
   const deja = ecrits.get(file);
   if (deja && await entier(deja.path, file.size).catch(() => false)) return deja;
   envois += 1;
   const path = `envoi-${Date.now()}-${envois}/${nom}`;
+  const gros = file.size > EN_UNE_FOIS;
+  const ajouter = async (methode, bout, plus = {}) => call('Filesystem', methode, { path, data: await blobToBase64(bout), directory: 'CACHE', ...plus });
   try {
-    const { uri } = await ajouter('writeFile', path, file.slice(0, MORCEAU), { recursive: true });
-    for (let de = MORCEAU; de < file.size && encore(); de += MORCEAU) {
+    const { uri } = await ajouter('writeFile', gros ? file.slice(0, MORCEAU) : file, { recursive: true });
+    for (let de = gros ? MORCEAU : file.size; de < file.size && encore(); de += MORCEAU) {
       onAvance();
-      await ajouter('appendFile', path, file.slice(de, de + MORCEAU));
+      await ajouter('appendFile', file.slice(de, de + MORCEAU));
     }
+    if (gros && encore() && !await entier(path, file.size)) throw new Error('size');
     if (encore()) {
-      if (!await entier(path, file.size)) throw new Error('size');
       ecrits.set(file, { path, uri });
       return { uri };
     }
@@ -141,7 +141,7 @@ export async function nativeSaveFile(file, { title = 'Kalimati', onAvance = () =
   if (!hasPlugin('Filesystem') || !hasPlugin('Share')) return 'failed';
   try {
     const written = await ecrire(file, safeName(file.name), onAvance, encore);
-    if (!written || !encore()) return 'cancelled';
+    if (!written) return 'cancelled';
     onAvance();
     await call('Share', 'share', { title, files: [written.uri], dialogTitle: title });
     return 'shared';
