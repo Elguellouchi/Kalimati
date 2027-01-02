@@ -26,7 +26,10 @@ export const faitMonter = (goalId) => !RIEN_A_GAGNER.includes(goalId);
 // (« reel » : « En vrai », « Dans la vraie vie »). C'est un autre travail que le jeu de l'écran : un enfant peut montrer toutes les lettres et n'en
 // nommer aucune. Avant, trois « pas encore » notés là faisaient retomber son jeu du niveau 11 au niveau 1.
 const HORS_ECRAN = ['expressif', 'reel'];
-export const horsEcran = (trial) => HORS_ECRAN.includes(trial?.meta?.mode);
+// Les versions d'avant n'écrivaient pas cette marque pour « Je dis le mot » (H.2, H.3) ni pour le vrai brossage (W.3) : ces notes se reconnaissent à ce
+// qui manque (ni image choisie, ni erreur d'écran). Sinon, leurs « pas encore » feraient encore retomber l'enfant les premiers jours.
+const sansMarque = (t) => (t?.goalId === 'W.3' ? t.item === 'brossage' : ['H.2', 'H.3'].includes(t?.goalId) && !t.meta?.auto && !t.meta?.choix && t.meta?.aide !== 'choix-visuel' && t.meta?.avant?.aide !== 'choix-visuel' && t.prompt !== 'visuel');
+export const horsEcran = (trial) => HORS_ECRAN.includes(trial?.meta?.mode) || (!trial?.meta?.mode && sansMarque(trial));
 // « Nomme » (Q.1) et « En vrai » (C.3), accord d'Aziz : ces notes ne touchent le jeu de l'écran dans aucun sens, ni niveau, ni mémoire des images.
 // L'étoile d'une réussite, l'autocollant et l'objectif restent.
 // 02/01/2027 (partie 2) : X.2 « En vrai » aussi. Aller aux toilettes est un besoin : la note avance l'objectif, et rien d'autre (voir faitGagner).

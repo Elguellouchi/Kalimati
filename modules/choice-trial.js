@@ -237,7 +237,8 @@ export function clearStageReviewSuggestion(goalId) {
 }
 
 // Lot AL (A10-12) : un essai a été corrigé, ou annulé (`removed`) : la mémoire de son image est refaite.
-// `previous` : la note avant la correction. `listes` : ce que la mémoire pouvait contenir, sans puis avec les notes de l'adulte d'avant le 01/01/2027.
+// `previous` : la note avant la correction. `listes` : ce que la mémoire de l'image pouvait contenir : sans les notes prises hors de l'écran, avec toutes,
+// ou avec celles d'avant la mise à jour seulement (sa date n'est écrite nulle part : chaque date possible est essayée).
 export async function rebuildTarget(goalId, trial, { removed = false, previous = null } = {}) {
   const id = String(goalId || 'default');
   try {
@@ -251,8 +252,11 @@ export async function rebuildTarget(goalId, trial, { removed = false, previous =
     changeState(id, (state) => {
       const entree = resteEnMemoire(note) || state.recentOutcomes.some((o) => o && o.ts === note.ts);
       if (!entree && (removed || !resteEnMemoire(trial))) return state;
+      const siens = tous.filter((t) => trialTargetId(t) === trialTargetId(trial));
+      const dates = [...new Set(siens.filter((t) => !resteEnMemoire(t)).map((t) => t.ts || 0))].sort((a, b) => b - a);
+      const listes = [0, ...dates].map((jusque) => siens.filter((t) => resteEnMemoire(t) || (t.ts || 0) <= jusque));
       const avantLeGeste = (liste) => [...liste.filter((t) => t.id !== trial.id), ...(entree ? [note] : [])];
-      return replayTarget(state, trial, trials, { removed, listes: [trials, tous].map((liste) => [avantLeGeste(liste), liste]) });
+      return replayTarget(state, trial, trials, { removed, listes: listes.map((liste) => [avantLeGeste(liste), liste]) });
     });
     persistState(id);
   } catch {

@@ -222,6 +222,15 @@ await essai('A', 'une famille avec d’anciennes notes de l’adulte dans la mé
     await aba.removeTrial(await derniere()); await attendre(10); assert.equal(images.getTrialState(id).targets.M.acquired, false, `${id} : annulée`); await aba.removeTrial(await derniere()); await attendre(10); assert.equal(images.getTrialState(id).targets.M.acquired, false, `${id} : une réussite de moins`);
   }
 });
+await essai('A', 'des notes de l’adulte avant ET après la mise à jour : annuler une fausse réussite de l’écran enlève bien « apprise »', async () => {
+  for (const [id, , mode] of DEUX) {
+    await vider(); const avec = (r, m, j) => db.addTrial(note(id, r, 'M', { ...m, engine: 'R1', target: 'M' }, j * JOUR)); await avec('minus', { mode }, -9); await avec('plus', ECRAN[id], -8); await avec('plus', ECRAN[id], -7);
+    const liste = (await essais(id)).filter((t) => t.item === 'M'); const ancienne = liste.reduce((e, t) => applyTrial(e, { targetId: 'M', result: t.result, day: t.day, kind: 'target', ts: t.ts }).state, defaultTrialState());
+    await db.setSetting(`trialState:${id}`, { ...ancienne, actives: [] }); await oublier(); await images.loadTrialState(id); // la mise à jour arrive ici
+    await aba.recordTrial(id, 'minus', { item: 'M', meta: { mode, target: 'M' } }); await rateFromOutcome(id, { erred: false, helped: false }, { item: 'M', meta: ECRAN[id] }); await attendre(2); assert.equal(images.getTrialState(id).targets.M.acquired, true);
+    await aba.removeTrial((await essais(id)).filter((t) => t.item === 'M').at(-1)); await attendre(10); const m = images.getTrialState(id).targets.M; assert.deepEqual([m.acquired, m.aloneStreak], [false, 2], id);
+  }
+});
 await essai('A', 'les vieux essais effacés depuis l’écran du stockage : une image apprise reste apprise quand une note est annulée ou corrigée', async () => {
   for (const [id] of DEUX) for (const geste of ['annuler', 'corriger']) {
     await vider(); const vieux = []; for (let i = 0; i < 4; i += 1) { vieux.push(note(id, 'plus', 'M', { ...ECRAN[id], engine: 'R1', target: 'M' }, -300 * JOUR)); await db.addTrial(vieux.at(-1)); } await oublier(); await images.loadTrialState(id); assert.equal(images.getTrialState(id).targets.M.acquired, true);
@@ -411,6 +420,13 @@ await essai('C', 'un autre téléphone : « pas encore » dit après quatre réu
   await vider(); await ecran('H.3', 10); assert.equal(niveau('H.3'), 11);
   for (let i = 0; i < 3; i += 1) { const t = await aba.recordTrial('H.3', 'prompt', { item: `c${i}`, meta: { aide: 'choix-visuel', first: true } }); assert.equal(niveau('H.3'), 11); await aba.corrigerEssai(t, 'minus'); await attendre(10); }
   assert.equal(niveau('H.3'), 1);
+});
+
+await essai('C', 'les notes écrites par la version d’avant, sans marque (« Je dis le mot », vrai brossage) : trois « pas encore » ne font pas retomber ; une image mal choisie compte toujours', async () => {
+  const { horsEcran, peutFaireRetomber } = await M('modules/essais-comptes.js'); const t = (goalId, result, item, meta, prompt = null) => ({ goalId, result, item, prompt, meta });
+  for (const x of [t('H.3', 'minus', 'lait', { target: 'lait' }), t('H.2', 'prompt', 'lait', { target: 'lait' }, 'verbal'), t('W.3', 'minus', 'brossage', {})]) assert.deepEqual([horsEcran(x), peutFaireRetomber(x)], [true, false], JSON.stringify(x));
+  for (const x of [t('H.3', 'minus', 'lait', { choix: 'visuel', erred: true }), t('W.3', 'minus', 'brosse', { game: 'next' }), t('B.1', 'minus', 'chat', {})]) assert.deepEqual([horsEcran(x), peutFaireRetomber(x)], [false, true], JSON.stringify(x));
+  assert.deepEqual([horsEcran(t('H.3', 'prompt', 'lait', { aide: 'choix-visuel' }, 'visuel')), peutFaireRetomber(t('H.3', 'prompt', 'lait', { aide: 'choix-visuel' }, 'visuel'))], [false, false]);
 });
 
 // ==================== D. Tous les jeux ====================
