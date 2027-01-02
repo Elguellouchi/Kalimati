@@ -353,7 +353,7 @@ await essai('C', 'les dix soins de « Toutes mes routines » : la note « En vra
   assert.equal(soins.HYGIENE_ROUTINES.length, 10);
   for (const routine of soins.HYGIENE_ROUTINES) {
     await vider(); const id = routine.goalId; await ecran(id, 10); const boite = soins.hygieneRoutineView(routine.id, { lang: 'fr', parent: true, onCleanup() {} }); vue.replaceChildren(boite); await attendre(2);
-    for (let i = 0; i < 14 && !boite.querySelector('.rating-adult'); i += 1) await toucher(boite.querySelectorAll('button.wide').find((b) => /fait/.test(b.textContent)));
+    for (let i = 0; i < 14 && !boite.querySelector('.rating.rating-adult'); i += 1) await toucher(boite.querySelectorAll('button.wide').find((b) => /fait/.test(b.textContent)));
     for (let i = 0; i < 3; i += 1) await noter('minus', boite); await attendre(3); assert.equal((await essais(id)).at(-1).meta.mode, 'reel', routine.id); assert.equal(niveau(id), 11, routine.id);
   }
 });

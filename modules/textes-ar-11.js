@@ -255,8 +255,8 @@ export const TEXTES = [
   ["Douleur ou maladie : Kalimati ne propose pas de raison. Choisissez vous-même, ou laissez vide :", 'ألم أو مرض: كلماتي لا يقترح سببا. اختاروا بأنفسكم، أو اتركوا الخانة فارغة:', 'شي حاجة كتضرو ولا هو مريض: كلماتي ما كيقترحش السبب. ختارو نتوما، ولا خليوها خاوية:'],
   ['Fonction supposée :', 'السبب المحتمل:'], // n° 640 : le début de la phrase d'avant, quand Kalimati ne propose rien
   // 01/01/2027, n° 700 à 709 (les notes de l'adulte sous le cadenas) : phrases montrées à Aziz, qui a dit oui au code. Il n'a pas encore rendu sa lecture.
-  ["{0} h {1}, l'enfant a touché « Fini ». À noter :", '{0}:{1}، لمس الطفل « انتهى ». ماذا نسجل؟', '{0}:{1}، الطفل ضغط على « صافي ». شنو نسجلو؟'],
-  ["{0} h {1}, l'enfant a touché « Non ». À noter :", '{0}:{1}، لمس الطفل « لا ». ماذا نسجل؟', '{0}:{1}، الطفل ضغط على « لا ». شنو نسجلو؟'],
+  ["{0} h {1}, l'enfant a touché « Fini ». À noter :", '{0}:{1}، لمس الطفل «\u00a0انتهى\u00a0». ماذا نسجل؟', '{0}:{1}، الطفل ضغط على «\u00a0صافي\u00a0». شنو نسجلو؟'],
+  ["{0} h {1}, l'enfant a touché « Non ». À noter :", '{0}:{1}، لمس الطفل «\u00a0لا\u00a0». ماذا نسجل؟', '{0}:{1}، الطفل ضغط على «\u00a0لا\u00a0». شنو نسجلو؟'],
   ['Ne rien noter', 'لا نسجل شيئا', 'ما نسجلو والو'],
   ["Cadenas fermé, l'enfant ne voit pas cet écran.", 'عندما يكون القفل مغلقا، لا يرى الطفل هذه الشاشة.', 'ملي كيكون القفل مسدود، الطفل ما كيشوفش هاد الشاشة.'],
   ["Conseil : faites la photo sans l'enfant, ou avec l'enfant habillé.", 'نصيحة: صوروا بدون الطفل، أو والطفل يرتدي ملابسه.', 'نصيحة: صورو بلا الطفل، ولا خليوه لابس حوايجو.'],

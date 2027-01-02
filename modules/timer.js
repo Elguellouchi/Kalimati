@@ -74,7 +74,7 @@ function ecranAllume() {
 // options : minutes, choices (liste de minutes proposées), pose de la loutre, onEnd(secondes), onStart().
 // Lot AL (A11-06, A11-49, A11-13) : le temps suit l'heure (écran éteint compris), s'arrête pendant la pause de l'adulte,
 // et le sablier d'un écran fermé ne finit jamais : il ne note rien et ne parle pas ailleurs.
-export function visualTimer({ minutes = 10, choices = [3, 5, 10, 12, 15], pose = 'stand', color = '#4FC3B8', showNumbers = timerShowNumbers, onEnd, onStart } = {}) {
+export function visualTimer({ minutes = 10, choices = [3, 5, 10, 12, 15], pose = 'stand', color = '#4FC3B8', showNumbers = timerShowNumbers, premierGeste = false, onEnd, onStart } = {}) {
   let total = minutes * 60;
   let remaining = total;
   let running = false;
@@ -93,7 +93,7 @@ export function visualTimer({ minutes = 10, choices = [3, 5, 10, 12, 15], pose =
   clock.hidden = !showNumbers;
   const select = h('select', { 'aria-label': texteJeu('Durée') }, choices.map((m) => h('option', { value: m, selected: m === minutes }, `${m} min`)));
   const timerText = (key) => tx(key, getActiveLang());
-  const startBtn = btn(timerText('startTimer'), () => (running ? pause() : start()), 'primary');
+  const startBtn = btn(timerText('startTimer'), () => (running ? pause() : start()), premierGeste ? 'primary premier-geste' : 'primary');
   const resetBtn = btn('↺', () => reset(), 'ghost');
 
   const draw = () => {

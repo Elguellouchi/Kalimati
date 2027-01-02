@@ -73,7 +73,7 @@ const a4 = (ctx) => {
     out.textContent = valid ? 'Séance valide enregistrée ✅' : (faite ? `Séance faite : ${minutes} min sans aide. Il faut ${A4_MINUTES} min pour l’objectif.` : 'Séance enregistrée.');
   };
   const nouvelle = () => { saved = false; out.textContent = ''; sansNote.nouvelle(); };
-  const timer = visualTimer({ minutes: A4_MINUTES, choices: [3, 4, 5], onStart: nouvelle, onEnd: () => (adulteLa() ? finish(true) : sansNote.finir({ minutes: duree() })) });
+  const timer = visualTimer({ minutes: A4_MINUTES, choices: [3, 4, 5], premierGeste: true, onStart: nouvelle, onEnd: () => (adulteLa() ? finish(true) : sansNote.finir({ minutes: duree() })) });
   ctx?.onCleanup?.(timer.stop);
   return h('div', { class: 'stack' }, h('p', { class: 'note rating-adult' }, 'L’adulte s’éloigne. L’enfant travaille sans aide jusqu’à la fin du sablier.'), timer.element,
     h('div', { class: 'row center rating-adult' }, btn('✅ A travaillé sans aide', () => finish(true), 'rate-plus'), btn('🌱 A eu besoin de l’adulte', () => finish(false), 'rate-minus')), out, sansNote.ligne);
@@ -537,9 +537,12 @@ const l6 = coachGame('L.6', (rand) => {
 });
 const m4 = (ctx) => {
   const out = h('div');
-  const timer = visualTimer({ minutes: 10, choices: [5, 8, 10], onEnd: () => out.replaceChildren(ratingPanel('M.4', { item: 'groupe-10min', labels: { plus: '10 minutes d’attention ✅' } })) });
+  const timer = visualTimer({ minutes: 10, choices: [5, 8, 10], premierGeste: true, onEnd: () => {
+    if (!adulteLa()) speak(tx('sessionDoneSpeak', getActiveLang())); // cadenas fermé : merci, comme les autres sabliers. L'enfant attendait devant un disque vide.
+    out.replaceChildren(ratingPanel('M.4', { item: 'groupe-10min', labels: { plus: '10 minutes d’attention ✅' } }));
+  } });
   ctx?.onCleanup?.(timer.stop); // Lot AL (A11-06)
-  // Partie 2 : l'enfant garde le sablier ; la note, avec ou sans lui, s'ouvre avec le cadenas. À la fin, il se taisait déjà : il se tait toujours.
+  // Partie 2 : l'enfant garde le sablier ; la note, avec ou sans lui, s'ouvre avec le cadenas.
   return h('div', { class: 'stack' }, timer.element, out, h('details', { class: 'rating-adult' }, h('summary', {}, 'Noter sans le sablier'), ratingPanel('M.4', { item: 'groupe-10min' })));
 };
 const n4 = coachGame('N.4', () => ({ item: 'ranger', body: suiteRejouable([['🖍️', 'Ranger les crayons'], ['👝', 'Fermer la trousse'], ['📓', 'Ranger le cahier'], ['🎒', 'Tout mettre dans le sac']]), labels: { plus: 'A tout rangé sans aide ✅' } }));

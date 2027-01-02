@@ -109,7 +109,7 @@ function d1(ctx) {
 function d2(ctx) {
   let current = FINE_GESTURES[0];
   const stage = h('div');
-  const draw = () => stage.replaceChildren(bigCard(current.emoji, current.fr), videoModel(`fine:${current.id}`, current.alt || current.emoji, { canEdit: ctx.parent }));
+  const draw = () => stage.replaceChildren(bigCard(current.emoji, current.fr), videoModel(`fine:${current.id}`, current.alt || current.emoji, { canEdit: true }));
   draw();
   return h('div', { class: 'stack' },
     itemSelect(FINE_GESTURES, 'Geste', (g) => { current = g; draw(); speak(g.fr); }),

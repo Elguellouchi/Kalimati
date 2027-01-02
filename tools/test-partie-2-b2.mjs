@@ -235,10 +235,10 @@ await essai('B', 'les dix soins, menés jusqu’au bout cadenas fermé : pas de 
 await essai('B', 'les sabliers du groupe finissent cadenas fermé : aucune question à l’écran ; l’adulte ouvre, et la trouve', async () => {
   for (const [l, ecriture] of LANGUES) for (const [id, minutes, question] of [['M.1', 5, /rest/], ['M.2', 3, /rest/], ['M.3', 5, /rest/], ['M.4', 10, /10 minutes d’attention/]]) {
     await vider(); await langue(l, ecriture); await ouvrir(id); const avant = lu(vue); await jusquAuBout(minutes); assert.equal(lu(vue), avant, `${id} en ${l} : aucun texte neuf`);
-    assert.deepEqual(dit(), id === 'M.4' ? [] : MERCI_LA[l], `${id} en ${l} : M.4 se taisait et se tait encore, les autres disent merci`); assert.deepEqual(await essais(), []);
+    assert.deepEqual(dit(), MERCI_LA[l], `${id} en ${l} : merci, comme les autres sabliers`); assert.deepEqual(await essais(), []);
     cadenas(true); assert.match(lu(corps()), question, id); const panneau = corps().querySelector('.rating .rate-plus'); await toucher(panneau); const [note] = await essais(); assert.equal(note.goalId, id === 'M.4' ? 'M.4' : 'M.2'); assert.equal(note.item, id === 'M.4' ? 'groupe-10min' : `regroupement-${minutes}min`);
   }
-  await vider(); await ouvrir('M.1', { parent: true }); await jusquAuBout(5); assert.deepEqual(dit(), [['téléphone fr-FR', 'Le regroupement est fini.']], 'cadenas ouvert : comme avant');
+  await vider(); await ouvrir('M.1', { parent: true }); await jusquAuBout(5); assert.deepEqual(dit(), [['téléphone fr-FR', 'Le regroupement est fini.']], 'cadenas ouvert : comme avant'); await vider(); await ouvrir('M.4', { parent: true }); await jusquAuBout(10); assert.deepEqual(dit(), [], 'M.4, cadenas ouvert : comme avant');
 });
 
 await essai('B', 'la voix de l’enfant, dans le jeu des sons : il la réécoute toujours, et l’effacer est à l’adulte', async () => {

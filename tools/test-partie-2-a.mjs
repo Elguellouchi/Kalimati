@@ -52,7 +52,7 @@ const ouvert = () => document.body.classList.contains('parent');
 const cache = (n) => n.hidden || (!ouvert() && n.classList?.contains('rating-adult'));
 const visible = (n) => { for (let x = n; x && x !== document.body; x = x.parentElement) if (cache(x)) return false; return true; };
 const textes = (n) => (n.nodeType === 3 ? [n.textContent.trim()].filter(Boolean) : cache(n) ? [] : n.childNodes.flatMap(textes));
-const lu = (n) => textes(n).join(' ');
+const lu = (n) => textes(n).join(' ').replace(/\u00a0/g, ' '); // un guillemet est collé à son mot : même phrase
 const boutons = (n) => n.querySelectorAll('button').filter(visible);
 const bouton = (re, n = bandeau()) => boutons(n).find((b) => re.test(b.textContent));
 const carte = (id) => boutons(bandeau()).find((b) => b.dataset.cardId === id);
@@ -61,7 +61,8 @@ const rappel = () => P.regle('toiletReminder');
 const comptes = () => Object.values(P.regle('toiletRappels')?.jours || {}).flat();
 const dits = () => P.entendu.map((x) => x.texte);
 // Un vrai toucher : le bouton existe et se voit, puis tout ce qu'il a lancé finit.
-const toucher = async (b, quoi = 'le bouton existe') => { assert.ok(b, quoi); assert.ok(visible(b), 'il se voit'); b.click(); await repos(); };
+// La carte touchée par l'enfant reste un instant (0,6 s), puis le bandeau s'en va : `tenir` regarde cet instant.
+const toucher = async (b, quoi = 'le bouton existe', { tenir = false } = {}) => { assert.ok(b, quoi); assert.ok(visible(b), 'il se voit'); b.click(); await repos(); if (!tenir && b.classList.contains('choisie')) { avancer(650); await battre(); } };
 const battre = async () => { document.dispatchEvent({ type: 'visibilitychange' }); await repos(); }; // le téléphone revient au premier plan : l'heure est relue
 const cadenas = (oui) => { app.state.parent = oui; app.renderAll(); };
 const sonner = async ({ interval = 90, il = 1000 } = {}) => { P.garder('toiletReminder', { interval, next: Date.now() - il }); await battre(); avancer(1500); };
@@ -85,11 +86,11 @@ async function essai(partie, nom, fn) {
 // ==================== Dans les autres langues : les mots du bandeau ====================
 const MOTS = {
   'dr-arabe': { titre: 'وقت الطواليط', cartes: ['صافي', 'تسنى', 'لا'], sec: 'بقى ناشف', accident: 'الحادثة', dix: 'ف 10 دقايق', fini: '14:10، الطفل ضغط على « صافي ». شنو نسجلو؟', non: '14:10، الطفل ضغط على « لا ». شنو نسجلو؟', rien: 'ما نسجلو والو', compte: 'هاد السيمانة: 2 مرات مسجلة من 3 تذكير. الملاحظات قليلة جدا للمقارنة.' },
-  'dr-latin': { titre: 'W9t twalit', cartes: ['Safi', 'Tsenna', 'La'], sec: 'B9a nachef', accident: 'L7adssa', dix: 'F 10 d9ayq' },
+  'dr-latin': { titre: 'W9t twalit', cartes: ['Safi', 'Tsenna', 'La'], sec: 'B9a nachef', accident: 'L-7adssa', dix: 'F 10 d9ayq' },
   ar: { titre: 'وقت المرحاض', cartes: ['انتهى', 'انتظر', 'لا'], sec: 'بقي جافا', accident: 'حادث', dix: 'بعد 10 دقائق', fini: '14:10، لمس الطفل « انتهى ». ماذا نسجل؟', non: '14:10، لمس الطفل « لا ». ماذا نسجل؟', rien: 'لا نسجل شيئا', compte: 'هذا الأسبوع: 2 مرات مسجلة من 3 تذكيرا. الملاحظات قليلة جدا للمقارنة.' },
 }[ecriture];
 if (MOTS) {
-  const ecran = (t) => E.texteEcran(t).replace(/\u2060/g, '');
+  const ecran = (t) => E.texteEcran(t).replace(/\u2060/g, '').replace(/\u00a0/g, ' ');
   await essai('3', `${ecriture} : le titre, les trois cartes et les boutons de l’adulte, sans un mot de français`, async () => {
     await sonner(); assert.ok(lu(bandeau()).startsWith(MOTS.titre), lu(bandeau())); assert.deepEqual(boutons(bandeau()).map((b) => b.querySelector('.label')?.textContent), MOTS.cartes);
     if (script === 'arabe') assert.doesNotMatch(lu(bandeau()), /[A-Za-zÀ-ÿ]/); P.entendu.length = 0; await toucher(carte('c-base-fini')); assert.equal(P.entendu.length, 1);
@@ -102,7 +103,7 @@ if (MOTS) {
     const { accidentStats, accidentSentence } = await M('modules/progress.js'); const t = Date.now(); P.garder('toiletRappels', { v: 1, jours: { [jourDe(t)]: [t, t + 1, t + 2] } });
     for (const i of [0, 1]) await db.addTrial({ id: `n${i}`, goalId: 'X.3', result: 'log', item: 'dry', ts: t + i, day: jourDe(t), week: '2027-W04', meta: { kind: 'dry', rappel: t + i } }); const corps = await X3(); const ligne = corps.querySelectorAll('.note').map((n) => textes(n).map(ecran).join(' ')).find((x) => /3/.test(x)) || '';
     const phrase = ecran(accidentSentence(accidentStats(essais('X.3')))); if (MOTS.compte) { assert.equal(ligne, MOTS.compte, 'X.3'); assert.equal(phrase, MOTS.compte, 'là où le professionnel lit la moyenne'); } else { assert.doesNotMatch(`${ligne} ${phrase}`, /passages|rappels|peu de notes/); assert.doesNotMatch(phrase, /[\u0600-\u06FF]/); }
-    const mots = boutons(corps).map((b) => ecran(b.textContent).replace(/-/g, '')); assert.ok(mots.includes(MOTS.accident), `« ${MOTS.accident} », le même mot que sur le rappel : ${mots.join(' / ')}`);
+    const mots = boutons(corps).map((b) => ecran(b.textContent)); assert.ok(mots.includes(MOTS.accident), `« ${MOTS.accident} », le même mot que sur le rappel : ${mots.join(' / ')}`);
   });
   fin();
 }
@@ -138,6 +139,24 @@ await essai('3', 'un toucher pendant la première seconde dit le mot mais ne ran
   }
 });
 
+await essai('3', 'un double toucher ne tombe pas sur ce qui est dessous : la carte reste 0,6 seconde, entourée, et ne répond qu’une fois ; puis le bandeau s’en va tout seul', async () => {
+  for (const [id, autre] of [['c-base-fini', 'c-base-non'], ['c-base-attends', 'c-base-fini'], ['c-base-non', 'c-base-attends']]) {
+    await vider(); await sonner(); const premiere = carte(id); const deuxieme = carte(autre); await toucher(premiere, id, { tenir: true }); const apres = JSON.stringify(rappel());
+    assert.equal(bandeau().hidden, false, `${id} : encore là`); assert.equal(carte(id), premiere, 'la même carte, sous le doigt'); assert.deepEqual(bandeau().querySelectorAll('.choisie').map((c) => c.dataset.cardId), [id], 'elle seule est entourée');
+    await toucher(premiere, id, { tenir: true }); await toucher(deuxieme, autre, { tenir: true }); app.renderAll(); await repos(); assert.equal(JSON.stringify(rappel()), apres, `${id} : la première réponse compte, une fois`); assert.equal(bandeau().hidden, false);
+    await jusque(() => bandeau().hidden, `${id} : le bandeau s’en va sans qu’on y touche`); assert.deepEqual(essais(), []);
+  }
+  // Le cadenas ouvert pendant cet instant : la note de l'adulte arrive tout de suite.
+  await vider(); await sonner(); await toucher(carte('c-base-fini'), '', { tenir: true }); cadenas(true); await repos(); assert.ok(lu(bandeau()).startsWith(PHRASE('Fini')), lu(bandeau()));
+  // La mémoire refuse la réponse : le bandeau reste, la carte n'est plus entourée, et l'enfant peut toucher de nouveau.
+  await vider(); await sonner(); refuser = true; try { await toucher(carte('c-base-non'), '', { tenir: true }); } finally { refuser = false; } await jusque(() => !bandeau().querySelector('.choisie'), 'plus entourée'); assert.equal(bandeau().hidden, false, 'rien n’est perdu'); await toucher(carte('c-base-non')); assert.equal(bandeau().hidden, true);
+});
+
+await essai('3', 'les phrases du rappel : aucun guillemet seul au bout d’une ligne, dans toutes les écritures', async () => {
+  await sonner(); await toucher(carte('c-base-fini')); cadenas(true); await repos(); const brut = bandeau().querySelector('strong').textContent; assert.doesNotMatch(brut, /« | »| :/, JSON.stringify(brut)); assert.match(brut, /^14\u00a0h\u00a0\d\d, l'enfant a touché «\u00a0Fini\u00a0»\. À noter\u00a0:$/);
+  const { TEXTES } = await M('modules/textes-ar-11.js'); const lignes = TEXTES.filter(([fr]) => /l'enfant a touché/.test(fr)); assert.equal(lignes.length, 2); for (const [, ...autres] of lignes) for (const t of autres) assert.doesNotMatch(t, /« | »/, t);
+});
+
 await essai('3', '« Attends » : le même rappel revient dans dix minutes, et compte une seule fois', async () => {
   await sonner(); const id = rappel().next; const quand = Date.now(); await toucher(carte('c-base-attends')); assert.ok(Math.abs(rappel().next - (quand + 10 * MIN)) < 5000); assert.deepEqual(comptes(), [id]);
   cadenas(true); await repos(); assert.equal(bandeau().hidden, true, 'rien à noter : il revient'); cadenas(false); avancer(9 * MIN); await battre(); assert.equal(bandeau().hidden, true, 'pas avant'); avancer(2 * MIN); P.entendu.length = 0; await battre(); assert.ok(carte('c-base-attends'), 'le voilà'); assert.equal(dits().length, 1, 'redit'); assert.deepEqual(comptes(), [id], 'le même rappel');
@@ -159,7 +178,7 @@ await essai('3', 'toutes les trente secondes, le bandeau n’est pas redessiné 
 await essai('3', 'un enfant au contacteur atteint les trois réponses, après les cartes de son écran ; un enfant au regard aussi', async () => {
   const touche = async (key) => { dispatchEvent({ type: 'keydown', key, code: '', target: document.body, preventDefault() {}, stopPropagation() {} }); await repos(); }; const entoure = () => document.body.querySelector('.scan-focus')?.dataset.cardId;
   app.openSpace('talk'); await sonner(); P.garder('switchScan', { enabled: true, switches: 2, delayMs: 2500 }); document.dispatchEvent({ type: 'kalimati-data-updated' }); await jusque(() => entoure(), 'l’anneau avance'); const vus = [entoure()];
-  try { for (let i = 0; i < 60 && vus.at(-1) !== 'c-base-non'; i += 1) { await touche('F1'); vus.push(document.body.querySelector('.scan-focus')?.classList.contains('reminder-carte') || entoure() !== 'c-base-non' ? entoure() : 'parler'); } assert.ok(vus.length > 5, 'les cartes de Parler d’abord'); assert.deepEqual(vus.slice(-3), ['c-base-fini', 'c-base-attends', 'c-base-non']); P.entendu.length = 0; await touche('F2'); assert.deepEqual(dits(), ['Non']); assert.equal(bandeau().hidden, true); }
+  try { for (let i = 0; i < 60 && vus.at(-1) !== 'c-base-non'; i += 1) { await touche('F1'); vus.push(document.body.querySelector('.scan-focus')?.classList.contains('reminder-carte') || entoure() !== 'c-base-non' ? entoure() : 'parler'); } assert.ok(vus.length > 5, 'les cartes de Parler d’abord'); assert.deepEqual(vus.slice(-3), ['c-base-fini', 'c-base-attends', 'c-base-non']); P.entendu.length = 0; await touche('F2'); assert.deepEqual(dits(), ['Non']); avancer(650); await battre(); assert.equal(bandeau().hidden, true); }
   finally { P.garder('switchScan', { enabled: false }); document.dispatchEvent({ type: 'kalimati-data-updated' }); await jusque(() => !entoure()); await repos(); }
   assert.match(P.lire('modules/eye-and-packs.js'), /const ZONES = '[^']*#reminder/, 'le regard');
 });
@@ -209,6 +228,14 @@ await essai('4', 'X.3 pendant que le rappel sonne : la note lui est rattachée e
   avancer(20 * MIN); await toucher(bouton(/^Passage sec/, corps)); assert.ok(!('rappel' in essais('X.3')[1].meta), 'un passage en plus : rattaché à rien'); assert.ok(Math.abs(rappel().next - (Date.now() + 90 * MIN)) < 5000, 'relance, comme avant');
   // Le rappel remis à dix minutes est toujours le même rappel : la note lui va, et il ne sonne pas juste après.
   await vider(); await sonner(); const remis = comptes()[0]; await toucher(carte('c-base-attends')); avancer(5 * MIN); corps = await X3(); await toucher(bouton(/^Passage sec/, corps)); assert.equal(essais('X.3')[0].meta.rappel, remis); assert.ok(rappel().next > Date.now() + 80 * MIN);
+});
+
+await essai('4', 'une demande spontanée pendant que le rappel sonne ne le range pas ; démarrer ou arrêter le rappel garde le passage qui attend sa note', async () => {
+  await sonner(); const avant = JSON.stringify(rappel()); const corps = await X3(); await toucher(bouton(/^Demande spontanée$/, corps)); assert.equal(JSON.stringify(rappel()), avant, 'il sonne toujours'); assert.ok(bouton(/^Passage sec$/), 'et l’adulte peut noter');
+  const { toiletReminder } = await M('modules/rappel-toilettes.js');
+  for (const [nom, geste] of [['démarrer', () => toiletReminder.start(60)], ['arrêter', () => toiletReminder.stop()]]) {
+    await vider(); await sonner(); const id = rappel().next; await toucher(carte('c-base-fini')); await geste(); await repos(); assert.equal(rappel().attente?.id, id, nom); cadenas(true); await repos(); assert.ok(lu(bandeau()).startsWith(PHRASE('Fini')), `${nom} : ${lu(bandeau())}`); await toucher(bouton(/^Accident$/)); assert.equal(essais('X.3')[0].meta.rappel, id);
+  }
 });
 
 await essai('4', 'le téléphone refuse d’écrire : l’adulte le lit, rien ne dit « Noté », et le rappel attend toujours', async () => {
@@ -309,6 +336,28 @@ await essai('6', 'la phrase n° 706 s’accorde : 0 et 1 au singulier, dans les 
 });
 await essai('6', 'le compte se fait tout seul : un rappel affiché compte une fois, « Fini » sans note reste sans note, et une demande spontanée n’y entre pas', async () => {
   await sonner(); await toucher(carte('c-base-non')); await sonner(); cadenas(true); await repos(); await toucher(bouton(/^Passage sec$/)); const corps = await X3(); await toucher(bouton(/^Demande spontanée$/, corps)); assert.equal(comptes().length, 2); assert.match(lu(corps), /Cette semaine : 1 passage noté sur 2 rappels\. Trop peu de notes pour comparer\./); assert.equal(essais().filter((t) => t.goalId !== 'X.1').length, 2, 'rien d’autre ne s’écrit dans les notes');
+});
+// Le calcul seul, sans écran : des notes inventées, leurs rappels, et le nombre attendu, compté à la main.
+await essai('6', 'le calcul, cas par cas : 27 sur 35 ne suffit pas ; deux téléphones, un accident ; après minuit ; un jour sans note ; une vieille semaine ; une date passée', async () => {
+  const { accidentStats, accidentSentence } = await M('modules/progress.js'); regler(20, 0);
+  // liste : [jour (0 = lundi 4 janvier), rang dans la journée, sorte ou rien] ; `plus` ajoute des notes telles quelles.
+  const monter = (nbJours, noter, { parJour = 5, debut = 0 } = {}) => { const jours = {}; const notes = []; for (let j = debut; j < debut + nbJours; j += 1) for (let i = 0; i < parJour; i += 1) { const ts = LUNDI + j * JOUR + i * 90 * MIN; (jours[jourDe(ts)] ||= []).push(ts); const kind = noter(j, i); if (kind) notes.push({ id: `c${j}-${i}`, ts: ts + MIN, day: jourDe(ts), meta: { kind, rappel: ts } }); } return { rappels: { v: 1, jours }, notes }; };
+  const au = (jour) => jourDe(LUNDI + jour * JOUR);
+  // Le seuil est huit sur dix, pas un de moins : 27 notes sur 35 font 77 %.
+  const presque = monter(7, (j, i) => (i === 4 || (j === 6 && i === 3) ? null : 'dry')); assert.equal(presque.notes.length, 27); assert.equal(accidentStats(presque.notes, { rappels: presque.rappels, day: au(6) }).comparable, false); const juste = monter(7, (j, i) => (i === 4 ? null : 'dry')); assert.equal(accidentStats(juste.notes, { rappels: juste.rappels, day: au(6) }).comparable, true);
+  // La maman et le papa notent le même accident, chacun sur son téléphone.
+  const deux = monter(7, (j, i) => (j < 2 && i === 0 ? 'accident' : 'dry')); const seule = accidentStats(deux.notes, { rappels: deux.rappels, day: au(6) }).current; deux.notes.push({ ...deux.notes[0], id: 'autre-telephone', ts: deux.notes[0].ts + 5000 }); assert.equal(seule, 2 / 7); assert.equal(accidentStats(deux.notes, { rappels: deux.rappels, day: au(6) }).current, 2 / 7, 'un accident, pas deux');
+  // Le rappel de dimanche 23 h 55, noté lundi à 0 h 05 : il reste dans la semaine de dimanche.
+  const nuit = monter(7, () => 'dry'); const minuit = LUNDI + 6 * JOUR + 14 * H + 55 * MIN; assert.equal(new VraieDate(minuit).getHours(), 23); nuit.rappels.jours[au(6)].push(minuit); nuit.notes.push({ id: 'nuit', ts: minuit + 10 * MIN, day: au(7), meta: { kind: 'accident', rappel: minuit } }); const n = accidentStats(nuit.notes, { rappels: nuit.rappels, day: au(7) }); assert.equal(n.weeks, 1, 'pas de semaine neuve'); assert.equal(n.current, 1 / 7, 'l’accident est compté le bon jour');
+  // Un jour où le rappel a sonné cinq fois et où rien n'est noté compte comme un jour : six accidents en sept jours, pas un par jour.
+  const trou = monter(7, (j, i) => (j === 3 ? null : i === 1 ? 'accident' : 'dry')); assert.equal(accidentStats(trou.notes, { rappels: trou.rappels, day: au(6) }).current, 6 / 7);
+  // Une vieille semaine n'est pas « cette semaine ».
+  const vieille = monter(7, (j, i) => (i === 1 ? 'accident' : 'dry')); const v = accidentStats(vieille.notes, { rappels: vieille.rappels }); assert.equal(v.thisWeek, false); assert.equal(v.passages, null); assert.doesNotMatch(accidentSentence(v), /semaine :|passages? not/i, accidentSentence(v));
+  // La date d'un objectif se cherche jour par jour : mercredi soir, les rappels de jeudi à dimanche n'ont pas encore sonné.
+  const avant = monter(7, (j) => (j < 3 ? 'dry' : null)); const mercredi = accidentStats(avant.notes, { rappels: avant.rappels, day: au(2) }); assert.equal(mercredi.comparable, true, '15 notes sur 15'); assert.equal(accidentStats(avant.notes, { rappels: avant.rappels, day: au(6) }).comparable, false, 'dimanche : 15 sur 35');
+});
+await essai('6', 'un passage noté dans X.3 juste avant que le bandeau ne s’affiche compte comme un rappel noté', async () => {
+  const corps = await X3(); P.garder('toiletReminder', { interval: 90, next: Date.now() - 1000 }); const id = rappel().next; assert.deepEqual(comptes(), [], 'le bandeau ne l’a pas encore montré'); await toucher(bouton(/^Passage sec$/, corps)); assert.deepEqual(comptes(), [id]); assert.equal(essais('X.3')[0].meta.rappel, id);
 });
 
 // ==================== 10. Le bouton « Toilettes » du haut ====================

@@ -30,6 +30,7 @@ import { inArabic, nounVerb, pickContent, verbForAdult, RHYMES_AR } from './cont
 import { leMot } from './articles-fr.js';
 import { tourDuGroupe } from './choice-trial.js';
 import { cardWord } from './languages.js';
+import { adulteLa } from './ecrans-adulte.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -131,7 +132,7 @@ function pecsSettings(ctx, onChange, delayOn) {
   const delay = h('input', { type: 'checkbox', checked: delayOn });
   select.onchange = () => onChange(cards.find((c) => c.id === select.value), delay.checked);
   delay.onchange = select.onchange;
-  return { element: h('div', { class: 'row center' }, select, h('label', { class: 'check' }, delay, ' Délai vocal 2,5 s (F.3)')), current: () => [cards.find((c) => c.id === select.value), delay.checked] };
+  return { element: h('div', { class: 'row center' }, select, h('label', { class: 'check rating-adult' }, delay, ' Délai vocal 2,5 s (F.3)')), current: () => [cards.find((c) => c.id === select.value), delay.checked] };
 }
 
 // Un échange à la fois : changer de carte ou quitter l'écran coupe le micro et arrête la suite.
@@ -196,7 +197,7 @@ function f2(ctx) {
     // Lot AL (A14-32) : un trajet = un essai. L'essai est écrit tout de suite, puis le téléphone parle.
     let done = false;
     const arrive = async (result, distance) => {
-      if (done) return;
+      if (done || !adulteLa()) return; // le cadenas vient de se fermer : plus rien ne s'écrit
       done = true;
       const lock = (on) => buttons.querySelectorAll('button').forEach((b) => { b.disabled = on; });
       lock(true);
@@ -220,7 +221,7 @@ function f2(ctx) {
       buttons, after, boutonEncore(ctx, book));
   };
   book();
-  return h('div', { class: 'stack' }, h('label', { class: 'check' }, delay, ' Délai vocal 2,5 s (F.3)'), stage);
+  return h('div', { class: 'stack' }, h('label', { class: 'check rating-adult' }, delay, ' Délai vocal 2,5 s (F.3)'), stage);
 }
 
 // F.3 vu seul : la mesure se fait pendant les échanges PECS.
@@ -319,7 +320,7 @@ function g1(ctx) {
 function g2(ctx) {
   let verb = VERBS[0];
   const stage = h('div');
-  const draw = () => stage.replaceChildren(videoModel(`verb:${verb.id}`, verb.emoji, { canEdit: ctx.parent }), h('p', { class: 'adult-text rating-adult' }, `Réponse attendue : « ${verbForAdult(verb)} »`));
+  const draw = () => stage.replaceChildren(videoModel(`verb:${verb.id}`, verb.emoji, { canEdit: true }), h('p', { class: 'adult-text rating-adult' }, `Réponse attendue : « ${verbForAdult(verb)} »`));
   draw();
   const select = h('select', { onchange: (e) => { verb = VERBS.find((v) => v.id === e.target.value); draw(); } }, VERBS.map((v, i) => h('option', { value: v.id }, `${i + 1}. ${verbForAdult(v)}`)));
   const next = () => { verb = VERBS[(VERBS.indexOf(verb) + 1) % VERBS.length]; select.value = verb.id; draw(); };
@@ -337,7 +338,7 @@ function g3(ctx) {
     const garde = deuxTouchers();
     const cell = h('button', { type: 'button', class: `pill-btn${done.length ? ' on' : ''}`, 'aria-pressed': String(Boolean(done.length)) }, label);
     cell.onclick = async () => {
-      if (busy) return;
+      if (busy || !adulteLa()) return;
       if (done.length && !garde.confirme({ montrer: () => { cell.textContent = 'Supprimer ?'; }, cacher: () => { cell.textContent = label; } })) return;
       busy = true;
       try {
@@ -360,7 +361,7 @@ function g3(ctx) {
   };
   draw().catch(() => { total.textContent = ''; list.replaceChildren(nonNote()); });
   return h('div', { class: 'stack' },
-    ctx.parent ? null : h('p', { class: 'ask' }, tx('adultLocked', ctx.lang)),
+    h('p', { class: 'ask enfant-seul' }, tx('adultLocked', ctx.lang)),
     h('div', { class: 'stack rating-adult' },
       h('p', { class: 'note' }, 'Touchez quand l’enfant nomme spontanément l’objet à la maison ou en classe.'), total, list));
 }
@@ -389,7 +390,7 @@ function h1(ctx) {
     h('option', { value: 'full' }, 'Indice complet'), h('option', { value: 'partial' }, 'Indice partiel'), h('option', { value: 'none' }, 'Sans indice'));
   draw();
   direBientot(askOf(PERSONAL_QUESTIONS[index]), {}, 500); // A14-09 : la première question aussi est dite
-  return h('div', { class: 'stack' }, h('div', { class: 'row center' }, h('span', {}, 'Estompage :'), levels), stage);
+  return h('div', { class: 'stack' }, h('div', { class: 'row center rating-adult' }, h('span', {}, 'Estompage :'), levels), stage);
 }
 
 // H.2 / H.3 : aucune lecture demandée. Une grande image, la voix dit le début, puis :

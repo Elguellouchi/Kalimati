@@ -68,7 +68,7 @@ function a1(ctx) {
   const sansNote = sablierSansNote('A.1');
   const duree = () => Math.round(timer.elapsed() / 6) / 10;
   const nouvelle = () => { saved = false; ruptures = 0; ruptureOut.textContent = '0'; result.textContent = ''; sansNote.nouvelle(); };
-  const timer = visualTimer({ minutes: VALID_MINUTES, choices: [3, 5, 8, 10, 12, 15], onStart: nouvelle, onEnd: () => (adulteLa() ? finish() : sansNote.finir({ minutes: duree(), ruptures })) });
+  const timer = visualTimer({ minutes: VALID_MINUTES, choices: [3, 5, 8, 10, 12, 15], premierGeste: true, onStart: nouvelle, onEnd: () => (adulteLa() ? finish() : sansNote.finir({ minutes: duree(), ruptures })) });
   ctx?.onCleanup?.(timer.stop); // Lot AL (A12-93, A13-28) : jeu quitté, le sablier s'arrête et aucune séance n'est notée ensuite
   const tokens = tokenBoard({ count: 5 });
 

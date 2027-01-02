@@ -531,7 +531,7 @@ export function hygieneHubScreen(ctx = {}, initialRoutineId = null) {
       holder.replaceChildren(
         h('div', { class: 'card-box' },
           h('h3', {}, '🫧 Hygiène & Soins du corps (10 routines détaillées)'),
-          h('p', { class: 'note' }, 'Chaque soin est découpé en petites étapes rassurantes (analyse de tâches ABA) avec Puzzle, Quiz de l’étape suivante et accompagnement en salle de bain.')),
+          h('p', { class: 'note rating-adult' }, 'Chaque soin est découpé en petites étapes rassurantes (analyse de tâches ABA) avec Puzzle, Quiz de l’étape suivante et accompagnement en salle de bain.')),
         h('div', { class: 'section-grid' }, HYGIENE_ROUTINES.map((r) => h('button', {
           type: 'button',
           class: 'section-tile',

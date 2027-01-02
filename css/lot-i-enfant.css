@@ -804,3 +804,8 @@ body.parent .enfant-seul { display: none !important; }
 .big-card.viens-jouer { width: 100%; gap: 16px; padding: 28px 16px; }
 .big-card.viens-jouer .visual { --vs: clamp(120px, 38vw, 200px); }
 .big-card.viens-jouer .label { font-size: 28px; font-weight: 800; }
+/* Petit téléphone : le dessin et le mot se voient ensemble, sans faire glisser l'écran. */
+@media (max-height: 650px) {
+  .big-card.viens-jouer { gap: 8px; padding: 14px 12px; }
+  .big-card.viens-jouer .visual { --vs: 92px; }
+}

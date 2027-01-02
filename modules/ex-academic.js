@@ -45,8 +45,10 @@ const consigne = (texte, options = {}, cls = 'ghost tiny') => {
 // Lot AL (A14-05) : après une montée de niveau, l'ancien jeu est déjà remplacé : il ne se redessine plus et ne parle plus.
 export const siAffiche = (el, suite) => () => { if (el.isConnected) suite(); };
 // Lot AL (A14-10) : le panneau de note est caché à l'enfant ; sans lui, le jeu s'arrêtait après un tour. Aucun essai n'est noté.
-export const boutonEncore = (ctx, suite) => (ctx && !ctx.parent
-  ? h('div', { class: 'row center' }, btn(tx('again', getActiveLang()), suite, 'primary')) : ''); // Lot AL (A12) : replaceChildren(null) écrivait « null » à l'écran du parent
+// Partie 2 : toujours dessiné, et montré à l'enfant seulement (enfant-seul). Avant, un jeu ouvert par l'adulte puis laissé à l'enfant, cadenas refermé sur place, n'avait
+// plus rien à toucher.
+export const boutonEncore = (ctx, suite) => (ctx
+  ? h('div', { class: 'row center enfant-seul' }, btn(tx('again', getActiveLang()), suite, 'primary')) : ''); // Lot AL (A12) : replaceChildren(null) écrivait « null » à l'écran du parent
 
 // Étape et paramètres du niveau, relus au début de chaque essai (L Q-04).
 const levelFor = (goalId) => {
