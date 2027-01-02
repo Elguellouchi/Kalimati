@@ -19,12 +19,23 @@ const MESURER = () => {
   for (let i = 0; i < b.length; i += 1) for (let j = i + 1; j < b.length; j += 1) { const [x, p] = b[i]; const [y, q] = b[j]; if (x.contains(y) || y.contains(x)) continue; const w = Math.min(p.right, q.right) - Math.max(p.left, q.left); const k = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top); if (w > 3 && k > 3) recouverts.push(`${court(x)} / ${court(y)}`); }
   return { large: document.documentElement.scrollWidth - innerWidth, dehors, coupes, petits: [...new Set(petits)], recouverts };
 };
+// Le premier bouton de l'enfant (ou la grande carte de L.2) : se voit-il en entier, au-dessus de la barre du bas, sans faire glisser ?
+const A_LA_VUE = () => {
+  const n = document.querySelector('.exercise-body .premier-geste') || document.querySelector('.exercise-body .viens-jouer .label'); if (!n || !n.getClientRects().length) return 'rien à chercher';
+  const r = n.getBoundingClientRect(); const v = document.getElementById('view').getBoundingClientRect(); const bas = Math.min(innerHeight, v.bottom); const x = r.left + r.width / 2; const dessus = document.elementFromPoint(x, r.bottom - 3);
+  return `« ${n.textContent.trim().slice(0, 20)} » de ${Math.round(r.top)} à ${Math.round(r.bottom)}, l’écran finit à ${Math.round(bas)} : ${r.top >= 0 && r.bottom <= bas + 1 && (dessus === n || n.contains(dessus) || dessus?.contains(n)) ? 'oui' : 'NON'}`;
+};
 for (const [l, reglages] of LANGUES) {
   const ici = (info) => { const d = `${D}/${info.project.name}-${l}`; mkdirSync(d, { recursive: true }); return d; };
   const noter = (info, mot) => appendFileSync(`${ici(info)}/journal.txt`, `${mot}\n`);
   const photo = async (page, info, nom, { entiere = true } = {}) => {
-    await page.waitForTimeout(450); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(100);
-    await page.screenshot({ path: `${ici(info)}/${nom}.png`, fullPage: entiere });
+    await page.waitForTimeout(450); const taille = page.viewportSize();
+    await page.screenshot({ path: `${ici(info)}/${nom}${entiere ? '-ecran' : ''}.png` }); noter(info, `${nom} | à la vue : ${await page.evaluate(A_LA_VUE)}`);
+    if (entiere) {
+      const plus = await page.evaluate(() => { const v = document.getElementById('view'); return v ? Math.max(0, v.scrollHeight - v.clientHeight) : 0; });
+      if (plus > 2) { await page.setViewportSize({ width: taille.width, height: Math.min(4000, taille.height + plus + 4) }); await page.waitForTimeout(250); }
+      await page.screenshot({ path: `${ici(info)}/${nom}.png` }); if (plus > 2) { await page.setViewportSize(taille); await page.waitForTimeout(150); }
+    }
     const m = await page.evaluate(MESURER); const defauts = Object.entries(m).filter(([, v]) => (Array.isArray(v) ? v.length : v > 0)).map(([k, v]) => `${k} : ${Array.isArray(v) ? v.join(' ; ') : v}`);
     noter(info, `${nom} | ${defauts.join(' || ') || 'rien'}`);
   };
@@ -42,7 +53,7 @@ for (const [l, reglages] of LANGUES) {
   const jeu = async (page, id) => {
     await page.evaluate(async (g) => (await import('/modules/widgets.js')).markGameDemoSeen(g, { persist: false }), id).catch(() => {});
     const titre = await page.evaluate(async ([g, lang]) => { const { goalById } = await import('/modules/goals.js'); return (await import('/modules/ecrans-adulte.js')).titreDuJeu(goalById(g), lang, document.body.classList.contains('parent')); }, [id, reglages.lang]);
-    await jeux(page); const sansMots = (t) => t.replace(/\u2060/g, '').trim();
+    await jeux(page); const sansMots = (t) => t.replace(/\u2060/g, '').replace(/\u00a0/g, ' ').trim().toLowerCase();
     const attendu = await page.evaluate(async (t) => (await import('/modules/ecran-arabe.js')).texteEcran?.(t) ?? t, titre).catch(() => titre);
     for (let t = 0; t < await page.locator('.kid-tile').count(); t += 1) {
       await page.locator('.kid-tile').nth(t).click(); await expect(page.locator('.goal-row').first()).toBeVisible(); const lignes = (await page.locator('.goal-row .goal-title').allTextContents()).map(sansMots);
@@ -57,7 +68,7 @@ for (const [l, reglages] of LANGUES) {
   un('1 rappel enfant', async (page, info) => {
     await groupe(page, '🍽️'); await regler(page, 'toiletReminder', { interval: 90, next: Date.now() - 2000 }); await expect(page.locator('#reminder')).toBeVisible(); await page.waitForTimeout(1300);
     await photo(page, info, '1-rappel-enfant'); await photo(page, info, '1-rappel-enfant-ecran', { entiere: false });
-    await page.locator('#reminder .reminder-carte').nth(2).click(); await expect(page.locator('#reminder')).toBeHidden(); await photo(page, info, '1-apres-non', { entiere: false });
+    await page.locator('#reminder .reminder-carte').nth(2).click(); await page.screenshot({ path: `${ici(info)}/1-carte-touchee.png` }); await expect(page.locator('#reminder')).toBeHidden(); await photo(page, info, '1-apres-non', { entiere: false });
     await unlockParent(page); await expect(page.locator('#reminder')).toBeVisible(); await photo(page, info, '2-apres-non-adulte', { entiere: false });
   });
   un('2 rappel adulte', async (page, info) => {
