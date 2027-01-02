@@ -1,0 +1,216 @@
+Unable to find image 'mcr.microsoft.com/playwright:v1.15.0-focal' locally
+v1.15.0-focal: Pulling from playwright
+35807b77a593: Pulling fs layer
+c4000ccefd54: Pulling fs layer
+7433fc64cc85: Pulling fs layer
+f79b58b7298d: Pulling fs layer
+4dd365352754: Pulling fs layer
+212417f95840: Pulling fs layer
+48e78854137d: Pulling fs layer
+4dd365352754: Waiting
+212417f95840: Waiting
+f79b58b7298d: Waiting
+48e78854137d: Waiting
+7433fc64cc85: Verifying Checksum
+7433fc64cc85: Download complete
+35807b77a593: Download complete
+f79b58b7298d: Verifying Checksum
+f79b58b7298d: Download complete
+212417f95840: Download complete
+35807b77a593: Pull complete
+c4000ccefd54: Verifying Checksum
+c4000ccefd54: Download complete
+c4000ccefd54: Pull complete
+4dd365352754: Verifying Checksum
+4dd365352754: Download complete
+7433fc64cc85: Pull complete
+f79b58b7298d: Pull complete
+4dd365352754: Pull complete
+212417f95840: Pull complete
+48e78854137d: Verifying Checksum
+48e78854137d: Download complete
+48e78854137d: Pull complete
+Digest: sha256:776f868d63ff001fd8d17a7cfd4ff4fd5dfd6f3d07aec457232d0ced53e64ef6
+Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.15.0-focal
+npm WARN deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm WARN deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm notice created a lockfile as package-lock.json. You should commit this file.
+npm WARN w@1.0.0 No description
+npm WARN w@1.0.0 No repository field.
+
+{
+ "nom": "avant-pw1.15.0",
+ "moteur": "15.0",
+ "langues": {
+  "fr": {
+   "etapes": [
+    [
+     "fabriqué",
+     "hors de l’écran (865 à 929 sur 568)",
+     "✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder.Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix.Jama",
+     "✅ Dernière sauvegarde : il y a 2 jours.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "Kalimati a donné ce fichier au téléphone : kalimati-sauvegarde-2027-01-02.jsonVérifiez qu’il est bien là : cherchez-le dans « Téléchargements » ou « Fichiers ».Les photos et les voix ne sont pas dedans.Je l’ai trouvéJe n",
+     "✅ Dernière sauvegarde : il y a 2 jours.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ Sauvegarde faite. Gardez aussi une copie ailleurs que sur ce téléphone.Les photos et les voix ne sont pas dedans.",
+     "✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-02.json",
+   "note": {
+    "contenu": {
+     "at": 1798858476435,
+     "medias": false,
+     "mediasAt": 1798685663346
+    }
+   },
+   "stockage": "🎬Appuyer encore pour confirmer1 vidéo sera retirée pour toujours. Sauvegardez-la d’abord. Les images et les voix restent.",
+   "stockageFin": "1 vidéo retirée. Les images et les voix sont restées."
+  },
+  "dr": {
+   "etapes": [
+    [
+     "fabriqué",
+     "hors de l’écran (777 à 841 sur 568)",
+     "✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها.بلا تصاور، بلا أصوات، بلا فيديوات وبلا الورقة « عليا ». باش تخليوهم، علّمو على الخانة ديال التصاور والأصوات.لا توجد أبدا في ا",
+     "✅ آخر نسخة: هادي يوماين.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "كلماتي عطات هاد الملف للتيليفون: kalimati-sauvegarde-2027-01-02.jsonتأكدو أنه كاين: قلبو عليه ف « التنزيلات » ولا « الملفات ».التصاور والأصوات ما كاينينش فيه.لقيتوما لقيتوش، نعاودو",
+     "✅ آخر نسخة: هادي يوماين.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ النسخة واجدة. خليو حتى نسخة فبلاصة أخرى، ماشي غير فهاد التيليفون.التصاور والأصوات ما كاينينش فيه.",
+     "✅ آخر نسخة: اليوم. التصاور والأصوات: هادي يوماين.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-02.json",
+   "note": {
+    "contenu": {
+     "at": 1798858495087,
+     "medias": false,
+     "mediasAt": 1798685681722
+    }
+   },
+   "stockage": "🎬اضغطوا مرة أخرى للتأكيدسيُحذف فيديو واحد نهائيا. احفظوه أولا في نسخة احتياطية. الصور والأصوات تبقى.",
+   "stockageFin": "الفيديوهات التي أُزيلت: 1. الصور والأصوات بقيت."
+  }
+ },
+ "erreurs": [
+  "dr : ttp://127.0.0.1:4173/086db93e-0e9e-453f-82c1-905e76900c98 due to access control checks.",
+  "dr : ttp://127.0.0.1:4173/3f49b7bd-ff8c-40c1-8ab4-001a23ff1632 due to access control checks.",
+  "dr : ttp://127.0.0.1:4173/32ea84a7-a83f-476f-9992-320662bdebff due to access control checks.",
+  "dr : ttp://127.0.0.1:4173/4a4c10e9-20db-4cc0-9526-eaac4063e101 due to access control checks.",
+  "dr : ttp://127.0.0.1:4173/89dfbe22-494a-4d93-883a-bfe99e9ca2c1 due to access control checks."
+ ]
+}
+{
+ "nom": "apres-pw1.15.0",
+ "moteur": "15.0",
+ "langues": {
+  "fr": {
+   "etapes": [
+    [
+     "question",
+     "sous les yeux",
+     "Il y a des photos ou des voix à vous dans Kalimati. Les ajouter à la sauvegarde ?Oui, avec les photos et les voixNon, sans les photos ni les voix",
+     "✅ Dernière sauvegarde : il y a 2 jours.",
+     "dépasse de 0"
+    ],
+    [
+     "fabriqué",
+     "sous les yeux",
+     "La sauvegarde n’est pas encore finie : il reste deux étapes. Après la première, revenez dans Kalimati.Touchez « Télécharger le fichier » : il ira dans ce téléphone.Télécharger le fichierAnnuler cette sauvegardeCe fichier",
+     "⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "La sauvegarde n’est pas encore finie : il reste une étape.Kalimati a donné ce fichier au téléphone : kalimati-sauvegarde-2027-01-02-02h55m13.jsonVérifiez qu’il est bien là : cherchez-le dans « Téléchargements » ou « Fich",
+     "⚠️ Dernière sauvegarde : il y a 2 jours. Une sauvegarde est commencée, pas finie.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ Sauvegarde faite. Gardez aussi une copie ailleurs que sur ce téléphone.Ce fichier contient vos photos et vos voix. Gardez-le en lieu sûr, et ne l’envoyez qu’à une personne de confiance.Après de nouvelles cartes, photos",
+     "✅ Sauvegardé aujourd’hui.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-02-02h55m13.json",
+   "note": {
+    "contenu": {
+     "at": 1798858512628,
+     "medias": true,
+     "mediasAt": 1798858512628
+    },
+    "attente": null
+   },
+   "stockage": "🎬Appuyer encore pour confirmer⚠️ Vidéos absentes de votre dernière sauvegarde : 1.1 vidéo sera retirée pour toujours. Sauvegardez-la d’abord. Les images et les voix restent.",
+   "stockageFin": "1 vidéo retirée. Les images et les voix sont restées."
+  },
+  "dr": {
+   "etapes": [
+    [
+     "question",
+     "sous les yeux",
+     "كاينين تصاور ولا أصوات ديالكم فكلماتي. بغيتو تزيدوهم فالنسخة؟إيه، بالتصاور والأصواتلا، بلا تصاور وبلا أصوات",
+     "✅ آخر نسخة: هادي يوماين.",
+     "dépasse de 0"
+    ],
+    [
+     "fabriqué",
+     "sous les yeux",
+     "النسخة مازال ما سالات: باقيين جوج خطوات. من بعد اللولة، رجعو لكلماتي.ضغطو على « نزّلو الملف »: غادي يمشي لهاد التيليفون.نزّلو الملفإلغاء هاد النسخةهاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير",
+     "⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "النسخة مازال ما سالات: باقية خطوة وحدة.كلماتي عطات هاد الملف للتيليفون: kalimati-sauvegarde-2027-01-02-02h55m34.jsonتأكدو أنه كاين: قلبو عليه ف « التنزيلات » ولا « الملفات ».لقيتوما لقيتوش، نعاودوشفتوه؟ ضغطو على « لقيتو ",
+     "⚠️ آخر نسخة: هادي يوماين. كاينة نسخة بديتوها ومازال ما سالات.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ النسخة واجدة. خليو حتى نسخة فبلاصة أخرى، ماشي غير فهاد التيليفون.هاد الملف فيه التصاور والأصوات ديالكم. خليوه فبلاصة آمنة، وما تصيفطوه غير لشي واحد كتيقو فيه.إلا زدتو بطاقات، تصاور ولا أصوات جداد، عاودو النسخة.لا توجد ",
+     "✅ تم إنشاء نسخة احتياطية اليوم.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-02-02h55m34.json",
+   "note": {
+    "contenu": {
+     "at": 1798858534007,
+     "medias": true,
+     "mediasAt": 1798858534007
+    },
+    "attente": null
+   },
+   "stockage": "🎬اضغطوا مرة أخرى للتأكيد⚠️ الفيديوات اللي ما كاينينش فآخر نسخة: 1.سيُحذف فيديو واحد نهائيا. احفظوه أولا في نسخة احتياطية. الصور والأصوات تبقى.",
+   "stockageFin": "الفيديوهات التي أُزيلت: 1. الصور والأصوات بقيت."
+  }
+ },
+ "erreurs": []
+}
