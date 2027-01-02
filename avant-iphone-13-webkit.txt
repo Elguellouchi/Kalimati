@@ -1,0 +1,6 @@
+Running 1 test using 1 worker
+ouverture : navigation 148 ms, accueil 1456 ms, toucher 205 ms, grille 35 ms
+ouverture : navigation 156 ms, accueil 1938 ms, toucher 139 ms, grille 61 ms
+iphone-13-webkit : 566267815 octets, retour en 14 s, 2 fenêtres
+  ✓  1 [iphone-13-webkit] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques (1.3m)
+  1 passed (1.4m)
