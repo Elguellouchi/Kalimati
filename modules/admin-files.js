@@ -495,6 +495,7 @@ async function nommerCarteMoi({ name, gender }) {
 // 01/01/2027 : les mêmes étapes que la sauvegarde simple (etapes-copie.js). Fermer la feuille de partage laissait la vieille date, sans un mot.
 // `montrer` : qui dessine, à la place de la zone. Les Réglages parent s'en servent pour recommencer celle-ci. Rend true si une étape est montrée.
 let chiffrement = false; // deux touchers faisaient deux fichiers
+let envoiChiffre = null; // le dernier essai d'envoi : un plus ancien, encore en écriture, n'ouvre plus sa feuille de partage
 export async function exportEncryptedBackup({ zone = h('div', {}), montrer = null } = {}) {
   if (chiffrement) return false;
   if (isFallbackMode()) { window.alert('Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.'); return false; }
@@ -509,6 +510,7 @@ export async function exportEncryptedBackup({ zone = h('div', {}), montrer = nul
       key,
     );
     if (!pass) return false;
+    envoiChiffre = celleCi; // une autre sauvegarde chiffrée, encore en écriture, lui laisse la place
     poser(() => etapeDite('⏳ Préparation…'));
     const at = Date.now(); // ce que la famille ajoute après cet instant n'est pas dans le fichier
     const ecritures = db.nombreEcritures();
@@ -535,15 +537,21 @@ export async function exportEncryptedBackup({ zone = h('div', {}), montrer = nul
     const aGarder = (avis = () => '') => poser(() => etapeGarder({ copie, notes, avis: avis(), onGarder: donner, onAnnuler: annuler }), { copie });
     const donner = async () => {
       if (copie.enRoute && Date.now() - copie.enRoute < 5000) return; // une feuille de partage muette : le bouton remarche après cinq secondes
-      copie.enRoute = Infinity; // tant que le fichier s'écrit, le bouton attend : les cinq secondes partent de la feuille de partage
+      // 02/01/2027 : comme la sauvegarde simple (backup-ui.js) : les cinq secondes partent du dernier signe de vie, et un essai remplacé n'ouvre plus sa feuille.
+      const essai = {};
+      envoiChiffre = essai;
+      copie.enRoute = Date.now();
+      const lePlusRecent = () => envoiChiffre === essai;
       let result;
-      try { result = await deliverBackup(file, { onFeuille: () => { copie.enRoute = Date.now(); } }); } catch (err) {
+      try {
+        result = await deliverBackup(file, { encore: () => !annulee && !copie.finie && lePlusRecent() && document.body.classList.contains('parent'), onAvance: () => { if (lePlusRecent()) copie.enRoute = Date.now(); } });
+      } catch (err) {
         note('encrypted_backup_failed', 'error');
-        if (!annulee && !copie.finie) aGarder(() => `⚠️ L’enregistrement n’a pas marché. Réessayez. (${err?.message || 'erreur inconnue'})`);
+        if (!annulee && !copie.finie && lePlusRecent()) aGarder(() => `⚠️ L’enregistrement n’a pas marché. Réessayez. (${err?.message || 'erreur inconnue'})`);
         return;
-      } finally { copie.enRoute = 0; }
+      } finally { if (lePlusRecent()) copie.enRoute = 0; }
       if (annulee || copie.finie) return; // annulée, ou déjà finie par une autre réponse, pendant que la feuille était ouverte
-      if (result === 'cancelled') { aGarder(() => msg('copie_annule_partage')); return; }
+      if (result === 'cancelled') { if (lePlusRecent()) aGarder(() => msg('copie_annule_partage')); return; }
       copie.application = result === 'shared'; // Android : une application s'est ouverte, rien ne dit que le fichier y est
       await commencer('donnee');
       if (copie.application && partageProuve()) { await finir(); return; }
