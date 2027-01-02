@@ -9,7 +9,7 @@
 // API exportée : DEFAULT_STORIES, histoiresRemises, storiesView.
 // État partagé : aucun (reçoit ctx.isParent(), ctx.lang() et ctx.onCleanup()).
 // Journal erreurs : histoires illisibles ou non enregistrées, micro refusé, autocollant non donné, photo non effacée.
-// Tests : tools/test-lot-al-a15.mjs.
+// Tests : tools/test-lot-al-a15.mjs, tools/test-partie-2-c.mjs (le conseil avant une photo).
 import * as db from '../db.js';
 import { h, btn, uid, skeletonTiles } from './util.js';
 import { speak, playBlob, stopSpeaking } from '../speech.js';
@@ -101,7 +101,11 @@ async function loadStories() {
   return [...saved.map(avecPid), ...DEFAULT_STORIES().map(avecPid).filter((d) => !ids.has(d.id))];
 }
 const clePhoto = (story, page) => `story:${story.id}:${page.pid}`;
-const pageVisual = (story, page, button = true) => renderVisual({ vkey: clePhoto(story, page), emoji: page.emoji, label: page.text }, { button });
+// actuelle : l'histoire telle qu'elle est écrite maintenant, pour le conseil avant la photo (n° 703) : la phrase, sa darija, et le titre (« Je prends mon bain »).
+const pageVisual = (story, page, actuelle = () => story) => renderVisual({ vkey: clePhoto(story, page), emoji: page.emoji, label: page.text }, { conseil: () => {
+  const maintenant = actuelle() || story; const p = maintenant.pages.find((x) => x.pid === page.pid) || page;
+  return [maintenant.title, p.text, p.dr];
+} });
 // Seulement un vrai son : une ancienne sauvegarde a pu laisser {} à sa place (A02-07), et un enregistrement vide rendait la page muette (A15-44).
 const voixDe = (page) => (page.audio instanceof Blob ? sonGarde(page.audio) : null);
 
@@ -317,7 +321,7 @@ export function storiesView(ctx) {
     };
     const etape = (page, i) => {
       const { pid } = page;
-      let image = pageVisual(story, page);
+      let image = pageVisual(story, page, () => histoire(id));
       const phrase = (patch) => {
         const avant = histoire(id).pages.find((p) => p.pid === pid);
         modifierPage(id, pid, patch);
@@ -331,7 +335,7 @@ export function storiesView(ctx) {
         h('div', { class: 'ed-grid' },
           h('label', { class: 'ed-field' }, h('span', {}, 'Image'), input(page.emoji, (v) => {
             modifierPage(id, pid, { emoji: v });
-            const neuve = pageVisual(story, { ...page, emoji: v });
+            const neuve = pageVisual(story, { ...page, emoji: v }, () => histoire(id));
             image.replaceWith(neuve);
             image = neuve;
           }, { maxlength: 8 })),

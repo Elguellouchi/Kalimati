@@ -1,7 +1,7 @@
 // followup-schema.js — Fiche de suivi pseudonymisée : schéma pur, sans DOM ni réseau.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : essais-comptes.js, brief-data.js (Lot X : résumé facultatif de la fiche), fiche-detail.js (Lot AM : détail facultatif pour le psychologue et l'orthophoniste).
-// API exportée : newFollowupCode, ageYearsOf, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, weatherBetween, comparables, recentAutonomy, latestCard, previousCard, cardDeLEspace, completerDetails, isFutureDay, goalStateText, sectionAverages…
+// API exportée : newFollowupCode, ageYearsOf, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, echangesSeuls, weatherOf, weatherBetween, comparables, recentAutonomy, latestCard, previousCard, cardDeLEspace, completerDetails, isFutureDay, goalStateText, sectionAverages…
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : couvert par les e2e généraux.
@@ -76,7 +76,7 @@ function normalizeGoals(list) {
     if (!g || typeof g !== 'object' || typeof g.id !== 'string' || !GOAL_ID_RE.test(g.id)) return [];
     const status = STATUSES.has(g.status) ? g.status : 'todo';
     const atteint = status === 'done' ? { ...(dayOrNull(g.day) ? { day: g.day } : {}), ...(g.consolider === true ? { consolider: true } : {}) } : {}; // facultatifs : une fiche d'avant n'en a pas
-    return [{ id: g.id, status, pct: pct(g.pct) ?? 0, count: int(g.count), ...atteint }];
+    return [{ id: g.id, status, pct: pct(g.pct) ?? 0, count: int(g.count), ...atteint, ...(g.avant === true ? { avant: true } : {}) }]; // avant : des notes d'avant le cadenas (anciennes-notes.js), facultatif
   }) : [];
 }
 
@@ -234,6 +234,9 @@ export function summaryOf(card, today = todayKey()) {
     daysSince: lastDay ? Math.max(0, dayGap(lastDay, today)) : null, // jamais « il y a -5 j » (A07-57)
   };
 }
+
+// 01/01/2027 (partie 2) : une famille qui ne joue qu'à F.3 n'a aucun essai noté. Là où l'écran écrirait « 0 essai », il écrit ce nombre : « 20 échanges ».
+export const echangesSeuls = (card) => (card.totals.scored ? 0 : card.goals.find((g) => !aUnTaux(g.id))?.count || 0);
 
 // Lot AL (A07-57) : un téléphone de famille mal réglé envoie une fiche datée du futur. Elle ne cache plus les vraies fiches.
 export const isFutureDay = (day) => String(day || '') > shiftDay(todayKey(), 1);

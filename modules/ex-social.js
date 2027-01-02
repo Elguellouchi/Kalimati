@@ -23,7 +23,6 @@ import { competencesParLieu, matrix } from './progress.js';
 import { GOALS } from './goals.js';
 import { goalTitle, getActiveLang, tx } from './section-i18n.js';
 import { SEQUENCES } from './content.js';
-import { adulteOuvert } from './cadenas-referme.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_${code}:${error?.name || 'error'}`, { module: 'modules/ex-social.js', sev: 'warn' });
@@ -184,7 +183,7 @@ function groupMode(ctx) {
   const m2 = h('div', { class: 'rating-adult' });
   const timer = visualTimer({ minutes: 5, choices: [3, 5, 8, 10], pose: 'sit', onEnd: (secondes) => {
     const min = Math.round(secondes / 60); // Lot AL (A13-50) : la durée vraiment réglée sur le sablier
-    speak(adulteOuvert() ? 'Le regroupement est fini.' : tx('sessionDoneSpeak', getActiveLang())); // cadenas fermé : merci, comme les autres sabliers
+    speak(adulteLa() ? 'Le regroupement est fini.' : tx('sessionDoneSpeak', getActiveLang())); // cadenas fermé : merci, comme les autres sabliers
     m2.replaceChildren(h('p', { class: 'ask' }, `L’enfant est-il resté assis et attentif ${min} minutes ?`), ratingPanel('M.2', { item: `regroupement-${min}min`, labels: { plus: 'Reste en place et écoute ✅', minus: 'Se lève 🌱' } }));
   } });
   ctx?.onCleanup?.(timer.stop); // Lot AL (A13-28)

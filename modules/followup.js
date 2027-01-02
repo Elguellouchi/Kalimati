@@ -1,6 +1,6 @@
 // followup.js — Fiche de suivi pour le thérapeute : construite uniquement sur ce téléphone, sur toucher explicite.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17). v11.09 (Lot AM) : la famille choisit pour qui est la fiche ; chacun reçoit le détail utile à son métier.
-// Dépendances : db.js, util.js, aba.js, progress.js, spaces.js, atec.js, backup.js, brief-data.js, followup-schema.js, essais-comptes.js, fiche-famille.js, mots-connus.js, error-log.js.
+// Dépendances : db.js, util.js, aba.js, progress.js, spaces.js, atec.js, backup.js, brief-data.js, followup-schema.js, essais-comptes.js, anciennes-notes.js, fiche-famille.js, mots-connus.js, error-log.js.
 // API exportée : getFollowupCode, getTherapistCode, setTherapistCode, cardCode, buildFollowupCard, followupFileName, followupFile, readFollowupFile, codeProblem, CODE_INTERDIT, followupShareBox.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (un code par panne, jamais un code de dossier).
@@ -14,6 +14,7 @@ import { h, btn, dayKey, addDays } from './util.js';
 import { profile } from './aba.js';
 import { evaluate } from './progress.js';
 import { dansUnTaux } from './essais-comptes.js';
+import { objectifsAnciens } from './anciennes-notes.js';
 import { evaluateAll } from './spaces.js';
 import { getAtecHistory } from './atec.js';
 import { deliverBackup } from '../backup.js';
@@ -21,7 +22,7 @@ import { activityDaysOf as sharedActivityDaysOf, buildBrief } from './brief-data
 import { CARNET_KEY } from './carnet.js';
 import { FOCUS_KEY, PINNED_KEY } from './focus-goals.js';
 import {
-  FOLLOWUP_KIND, FOLLOWUP_VERSION, CODE_RE, ageBandOf, normalizeFollowup, newFollowupCode, parseFollowupText, percentOf,
+  FOLLOWUP_KIND, FOLLOWUP_VERSION, CODE_RE, ageBandOf, normalizeFollowup, newFollowupCode, parseFollowupText, percentOf, echangesSeuls,
 } from './followup-schema.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { texteEcran } from './ecran-arabe.js';
@@ -114,11 +115,12 @@ function promptsOf(scored) {
 
 function goalsOf(evaluated) {
   const goals = [];
+  const anciens = objectifsAnciens(evaluated?.all); // n° 707 : le professionnel lit la même phrase que la famille. Facultatif : une version d'avant l'ignore.
   for (const goal of evaluated?.results ? [...evaluated.results.entries()] : []) {
     const [id, result] = goal;
     if (!result || (result.count === 0 && result.status === 'todo')) continue;
     // 11.07 (réponse 48) : la date d'atteinte et « à consolider » vont aussi chez le thérapeute.
-    goals.push({ id, status: result.status, pct: result.pct, count: result.count, ...(result.day ? { day: result.day } : {}), ...(result.aConsolider ? { consolider: true } : {}) });
+    goals.push({ id, status: result.status, pct: result.pct, count: result.count, ...(result.day ? { day: result.day } : {}), ...(result.aConsolider ? { consolider: true } : {}), ...(anciens.has(id) ? { avant: true } : {}) });
   }
   return goals;
 }
@@ -388,7 +390,9 @@ export function followupShareBox() {
       prepared = await followupFile({ ...destinataire.etat });
       const { card } = prepared;
       vus.replaceChildren(await motsEnvoyes(card) || '');
-      summary.textContent = `✅ Fiche prête : ${card.goals.length} objectif(s), ${card.totals.scored} essai(s) noté(s), tranche d’âge ${card.ageBand || 'non renseignée'}.`;
+      const echanges = echangesSeuls(card);
+      summary.textContent = echanges ? `✅ Fiche prête : ${card.goals.length} objectif(s), ${echanges} échange${echanges > 1 ? 's' : ''}, tranche d’âge ${card.ageBand || 'non renseignée'}.`
+        : `✅ Fiche prête : ${card.goals.length} objectif(s), ${card.totals.scored} essai(s) noté(s), tranche d’âge ${card.ageBand || 'non renseignée'}.`;
       showCode(card.code);
       sendBtn.hidden = false;
       saveBtn.hidden = false;

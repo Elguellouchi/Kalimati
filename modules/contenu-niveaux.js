@@ -1,6 +1,6 @@
 // contenu-niveaux.js — Lot AE (v10.99) : listes de cartes et de phrases des prochains niveaux (sorties de ex-next.js, trop long).
 // Dépendances : catalog.js.
-// API exportée : LONG_PHRASES, ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, WH_WHERE, WH_WHEN, OPPOSITES, PLAYS, SYLLABLES, SENTENCES, WEATHER, pronounVerb.
+// API exportée : LONG_PHRASES, ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, WH_WHERE, WH_WHEN, OPPOSITES, PLAYS, PLAYS_ASK, PHRASES_SANS_SON, SYLLABLES, SENTENCES, WEATHER, pronounVerb.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-ae.mjs.
@@ -15,6 +15,11 @@ export const WH_WHERE = [['Où on dort ?', '🛏️', 'lit'], ['Où on se lave ?
 export const WH_WHEN = [['Quand est-ce qu’on dort ?', '🌙', 'la nuit'], ['Quand prend-on le petit-déjeuner ?', '🌅', 'le matin'], ['Quand met-on un manteau ?', '❄️', 'quand il fait froid'], ['Pourquoi prend-on un parapluie ?', '🌧️', 'parce qu’il pleut'], ['Pourquoi on mange ?', '😋', 'parce qu’on a faim'], ['Pourquoi on boit ?', '🥵', 'parce qu’on a soif'], ['Pourquoi va-t-on au lit ?', '🥱', 'parce qu’on est fatigué'], ['Pourquoi se lave-t-on les mains ?', '🦠', 'parce qu’elles sont sales']];
 export const OPPOSITES = [['🔥', 'chaud', '🧊', 'froid'], ['🐘', 'grand', '🐭', 'petit'], ['🚪', 'ouvert', '🔒', 'fermé'], ['☀️', 'jour', '🌙', 'nuit'], ['😊', 'content', '😢', 'triste'], ['⬆️', 'haut', '⬇️', 'bas'], ['🐇', 'rapide', '🐢', 'lent'], ['💡', 'allumé', '🌑', 'éteint'], ['🧼', 'propre', '🟫', 'sale'], ['🍽️', 'plein', '🥣', 'vide']];
 export const PLAYS = { 'Le docteur': [['🩺', 'Écouter le cœur'], ['🌡️', 'Prendre la température'], ['🩹', 'Mettre un pansement'], ['💊', 'Donner le médicament']], 'La cuisine': [['🥕', 'Couper les légumes'], ['🍲', 'Mettre dans la casserole'], ['🥄', 'Tourner'], ['🍽️', 'Servir la poupée']], 'L’école': [['🎒', 'Poser le cartable'], ['✏️', 'Écrire'], ['📖', 'Lire une histoire'], ['👏', 'Dire bravo']] };
+// 01/01/2027 (partie 2, n° 704) : au « docteur », c'est une poupée qu'on soigne, pas l'enfant. La note garde le nom du jeu : les anciennes et les neuves vont ensemble.
+export const PLAYS_ASK = { 'Le docteur': 'On soigne la poupée' };
+// Écrite, mais pas encore dite en darija ni en arabe : l'enfant entend la phrase d'avant, qui a son son. Le jour où « نداويو المونيكة » est dans
+// tools/sons-valides.json, cette liste devient vide, et rien d'autre ne change (test-partie-2-c.mjs le demande).
+export const PHRASES_SANS_SON = new Set(['On soigne la poupée']);
 export const SYLLABLES = ['AR', 'AL', 'OR', 'IL', 'UR', 'AS', 'OS', 'MAR', 'SOL', 'PAR', 'LIR', 'MOR', 'SAL', 'POL', 'RAS', 'MUR', 'BOL', 'SAC', 'LAC', 'PIC'];
 export const SENTENCES = [['Le chat dort', '🐱', '😴'], ['Le chien mange', '🐶', '🍖'], ['Papa lit', '👨', '📖'], ['Maman boit', '👩', '🥛'], ['La fille court', '👧', '🏃'], ['Le bébé pleure', '👶', '😭'], ['Le poisson nage', '🐟', '🌊'], ['L’oiseau vole', '🐦', '☁️']];
 export const WEATHER = [['☀️', 'Il fait chaud', ['👕', '🩴', '🧢'], ['🧥', '🧤']], ['❄️', 'Il fait froid', ['🧥', '🧤', '🧣'], ['🩳', '🩴']], ['🌧️', 'Il pleut', ['☂️', '👢', '🧥'], ['🩴', '🕶️']]];

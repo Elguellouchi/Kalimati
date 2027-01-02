@@ -18,7 +18,7 @@ import { nour } from './nour.js';
 import { renderVisual } from './visuals.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { ECRITURE_REFUSEE } from './ex-social.js';
-import { adulteOuvert } from './cadenas-referme.js';
+import { adulteLa } from './ecrans-adulte.js';
 import { sablierFini } from './essais-comptes.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -68,12 +68,12 @@ function a1(ctx) {
   const sansNote = sablierSansNote('A.1');
   const duree = () => Math.round(timer.elapsed() / 6) / 10;
   const nouvelle = () => { saved = false; ruptures = 0; ruptureOut.textContent = '0'; result.textContent = ''; sansNote.nouvelle(); };
-  const timer = visualTimer({ minutes: VALID_MINUTES, choices: [3, 5, 8, 10, 12, 15], onStart: nouvelle, onEnd: () => (adulteOuvert() ? finish() : sansNote.finir({ minutes: duree(), ruptures })) });
+  const timer = visualTimer({ minutes: VALID_MINUTES, choices: [3, 5, 8, 10, 12, 15], onStart: nouvelle, onEnd: () => (adulteLa() ? finish() : sansNote.finir({ minutes: duree(), ruptures })) });
   ctx?.onCleanup?.(timer.stop); // Lot AL (A12-93, A13-28) : jeu quitté, le sablier s'arrête et aucune séance n'est notée ensuite
   const tokens = tokenBoard({ count: 5 });
 
   async function finish() {
-    if (saved || !adulteOuvert()) return;
+    if (saved || !adulteLa()) return;
     const dejaFini = sansNote.minutes(); // le sablier a fini cadenas fermé : la voix a déjà dit merci, et sa durée reste vraie même après ↺
     const minutes = dejaFini ?? duree();
     if (minutes < 1) { result.textContent = L('sessionStartFirst'); return; }
@@ -97,7 +97,7 @@ function a1(ctx) {
     timer.element,
     tokens.element,
     h('div', { class: 'row center rating-adult' },
-      btn(L('ruptureBtn'), () => { if (!adulteOuvert()) return; ruptures += 1; ruptureOut.textContent = String(ruptures); }, 'ghost'),
+      btn(L('ruptureBtn'), () => { if (!adulteLa()) return; ruptures += 1; ruptureOut.textContent = String(ruptures); }, 'ghost'),
       h('span', {}, L('rupturesLabel')), ruptureOut),
     btn(L('finishSession'), finish, 'primary wide rating-adult'),
     result, sansNote.ligne);
@@ -154,7 +154,7 @@ function a2() {
     nour({ pose: 'wave', size: 80, says: "Qu'est-ce qui te fait plaisir aujourd'hui ?" }),
     group('social', '🤗 Sociaux'), group('tangible', '🎁 Tangibles'),
     active, alert,
-    btn('Retirer le renforçateur actif', () => { if (!adulteOuvert()) return; clinic.reinforcer = null; saveClinic(); drawActive(); }, 'ghost rating-adult'),
+    btn('Retirer le renforçateur actif', () => { if (!adulteLa()) return; clinic.reinforcer = null; saveClinic(); drawActive(); }, 'ghost rating-adult'),
     table);
 }
 

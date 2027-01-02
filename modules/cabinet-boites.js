@@ -7,7 +7,7 @@
 // Tests : tools/test-lot-al-a07.mjs.
 import { h } from './util.js';
 import { SECTIONS } from './goals.js';
-import { sectionAverages, promptTotal, latestCard, seriesOf, shortDay, summaryOf, comparables } from './followup-schema.js';
+import { sectionAverages, promptTotal, latestCard, seriesOf, shortDay, summaryOf, echangesSeuls, comparables } from './followup-schema.js';
 import { kpi, sparkline } from './cabinet-charts.js';
 
 const ROLE_NAMES = {
@@ -110,7 +110,7 @@ export function evolutionBox(record) {
   if (record.snapshots.length < 2) return null;
   const current = latestCard(record);
   const reference = record.snapshots[0];
-  const nowSummary = summaryOf(current);
+  const nowSummary = summaryOf(current); const echanges = echangesSeuls(current);
   const thenSummary = summaryOf(reference);
   // Lot AL (A07-11) : une fiche ne porte que 28 jours. Les 120 jours viennent de toutes les fiches gardées ; la plus récente gagne.
   const days = new Map(record.snapshots.flatMap((snap) => snap.days).map((entry) => [entry.day, entry]));
@@ -128,5 +128,7 @@ export function evolutionBox(record) {
       kpi('🌟', thenSummary.autonomy === null ? '—' : `${thenSummary.autonomy}%`, 'autonomie de départ'),
       kpi(delta === null ? '📊' : delta >= 0 ? '📈' : '📉', deltaText, 'écart autonomie'),
       kpi('🎯', `${goalDelta >= 0 ? '+' : ''}${goalDelta}`, 'écart objectifs atteints')),
-    h('p', { class: 'note' }, `Entre le ${shortDay(reference.day)} et le ${shortDay(current.day)} : ${nowSummary.trials} essais notés sur la dernière fiche. Les jours sans essai restent vides, jamais inventés.`));
+    h('p', { class: 'note' }, echanges // F.3 seul
+      ? `Entre le ${shortDay(reference.day)} et le ${shortDay(current.day)} : ${echanges} échange${echanges > 1 ? 's' : ''} sur la dernière fiche. Les jours sans essai restent vides, jamais inventés.`
+      : `Entre le ${shortDay(reference.day)} et le ${shortDay(current.day)} : ${nowSummary.trials} essais notés sur la dernière fiche. Les jours sans essai restent vides, jamais inventés.`));
 }

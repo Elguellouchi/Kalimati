@@ -268,6 +268,9 @@ export const TEXTES = [
   ['On compte', 'نعد', 'نحسبو'],
   ['Sabliers finis, sans note : {0}', 'ساعات رملية انتهت بدون ملاحظة: {0}', 'الساعة الرملية سالات بلا ملاحظة: {0}'],
   // 31/12/2026 (F.3, sécurité de l'enfant) : phrase neuve pour l'adulte, à lire par Aziz
+  ['{0} échanges', 'عدد التبادلات: {0}'], ['{0} échange', 'عدد التبادلات: {0}'], ['la plus récente', 'الأحدث'], // 01/01/2027 : le nombre de F.3 (le mot de « 7 échanges sur 10 »), et les deux phrases du partage qui disaient « 0 essai »
+  ["Entre le {0} et le {1} : {2} échange{3} sur la dernière fiche. Les jours sans essai restent vides, jamais inventés.", 'بين {0} و{1}: عدد التبادلات في آخر ورقة: {2}. الأيام بدون محاولات تبقى فارغة، ولا نخترع أي رقم.'],
+  ["✅ Fiche prête : {0} objectif(s), {1} échange{3}, tranche d'âge {2}.", '✅ الورقة جاهزة: الأهداف: {0}، عدد التبادلات: {1}، الفئة العمرية: {2}.'],
   ['Meilleure suite : {0}/{1} échanges avec un son (but {2}/{3})', 'أفضل سلسلة: {0}/{1} فيها صوت (الهدف {2}/{3})', 'أحسن سلسلة: {0}/{1} فيها الصوت (الهدف {2}/{3})'],
   ['{0}/{1} lieux', '{0}/{1} أماكن'],
   ['{0}/{1} compétences réussies dans deux lieux', '{0}/{1} مهارات ناجحة في مكانين'],

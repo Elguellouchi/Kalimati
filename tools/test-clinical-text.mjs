@@ -210,16 +210,18 @@ function appFiles() {
 
 // La seule phrase admise : elle dit que Kalimati n'est PAS cela.
 const DEMENTI = /Ce n’est ni un diagnostic ni un traitement\./gu;
-const fautesDe = (texts) => texts.flatMap((text) => FORBIDDEN.filter(({ re }) => re.test(text.value.replace(DEMENTI, ' '))).map(({ name }) => ({ ...text, word: name })));
+// 01/01/2027 (n° 704) : et cette consigne exacte de K.2, montrée à Aziz, qui a dit oui au code : au jeu du docteur, on soigne une poupée. Toute autre phrase avec ce mot reste interdite.
+const POUPEE = 'On soigne la poupée';
+const fautesDe = (texts) => texts.filter((text) => text.value !== POUPEE).flatMap((text) => FORBIDDEN.filter(({ re }) => re.test(text.value.replace(DEMENTI, ' '))).map(({ name }) => ({ ...text, word: name })));
 
 // Témoins : la recherche trouve bien ce qu'elle promet de trouver, et ne crie pas à tort.
-const TEMOINS = ['Contenu validé par un médecin', 'Fiche validée.', 'Il est bien soigné', 'Un score de gravité élevé', 'Une thérapie', 'Un traitement', 'Le diagnostic', 'Un dépistage rapide', 'Prescrit par le pédiatre', 'Recommandé par un médecin'];
+const TEMOINS = ['Contenu validé par un médecin', 'Fiche validée.', 'Il est bien soigné', 'Un score de gravité élevé', 'Une thérapie', 'Un traitement', 'Le diagnostic', 'Un dépistage rapide', 'Prescrit par le pédiatre', 'Recommandé par un médecin', 'On soigne l’enfant', 'On soigne la poupée et l’enfant', 'Kalimati soigne'];
 for (const phrase of TEMOINS) {
   assert.ok(fautesDe(jsStrings(`const a = '${phrase}';`, 'témoin')).length, `« ${phrase} » doit être trouvé`);
   assert.ok(fautesDe(jsStrings(`const a = \`Ici \${ok ? '${phrase}' : \`\${b}\`} là\`;`, 'témoin')).length, `« ${phrase} » doit être trouvé dans un texte imbriqué`);
   assert.ok(fautesDe(htmlStrings(`<meta name="description" content="${phrase}">`, 'témoin')).length, `« ${phrase} » doit être trouvé dans la description d’une page`);
 }
-for (const phrase of ['Réponse invalide', 'Rangé soigneusement', 'kalimati-diagnostic']) {
+for (const phrase of ['Réponse invalide', 'Rangé soigneusement', 'kalimati-diagnostic', POUPEE]) {
   assert.equal(fautesDe(jsStrings(`const a = '${phrase}'; // validé, thérapie`, 'témoin')).length, 0, `« ${phrase} » ne doit pas être signalé`);
 }
 

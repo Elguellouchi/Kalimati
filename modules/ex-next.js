@@ -22,14 +22,14 @@ import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { workshop } from './ex-writing.js';
 import { boutonObservation, ligneStatut, ECRITURE_REFUSEE } from './ex-social.js';
 import { sablierSansNote } from './ex-coop.js';
-import { adulteOuvert } from './cadenas-referme.js';
+import { adulteLa } from './ecrans-adulte.js';
 import { nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
 import { CATALOG, GROUPS, syllabeDite, syllabesEntendues } from './catalog.js';
 import { conceptVisual, prefetch } from './online-bank.js';
 import { drawMark, gameSvg, gameTile } from './images-jeux.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
 import { VERBS, SITUATIONS, SEQUENCES, GESTURE_SEQUENCE } from './content.js';
-import { ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, WH_WHERE, WH_WHEN, OPPOSITES, PLAYS, WEATHER, pronounVerb, LONG_PHRASES } from './contenu-niveaux.js';
+import { ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, WH_WHERE, WH_WHEN, OPPOSITES, PLAYS, PLAYS_ASK, PHRASES_SANS_SON, WEATHER, pronounVerb, LONG_PHRASES } from './contenu-niveaux.js';
 import { exTx, exPraise } from './ex-i18n.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { arabicText, syllabeEcran } from './ecran-arabe.js';
@@ -56,7 +56,7 @@ const a4 = (ctx) => {
   const sansNote = sablierSansNote('A.4');
   const duree = () => Math.round(timer.elapsed() / 6) / 10;
   const finish = async (seul) => {
-    if (!adulteOuvert()) return;
+    if (!adulteLa()) return;
     if (saved) { out.textContent = 'Déjà enregistré.'; return; }
     const dejaFini = sansNote.minutes();
     const minutes = dejaFini ?? duree();
@@ -73,7 +73,7 @@ const a4 = (ctx) => {
     out.textContent = valid ? 'Séance valide enregistrée ✅' : (faite ? `Séance faite : ${minutes} min sans aide. Il faut ${A4_MINUTES} min pour l’objectif.` : 'Séance enregistrée.');
   };
   const nouvelle = () => { saved = false; out.textContent = ''; sansNote.nouvelle(); };
-  const timer = visualTimer({ minutes: A4_MINUTES, choices: [3, 4, 5], onStart: nouvelle, onEnd: () => (adulteOuvert() ? finish(true) : sansNote.finir({ minutes: duree() })) });
+  const timer = visualTimer({ minutes: A4_MINUTES, choices: [3, 4, 5], onStart: nouvelle, onEnd: () => (adulteLa() ? finish(true) : sansNote.finir({ minutes: duree() })) });
   ctx?.onCleanup?.(timer.stop);
   return h('div', { class: 'stack' }, h('p', { class: 'note rating-adult' }, 'L’adulte s’éloigne. L’enfant travaille sans aide jusqu’à la fin du sablier.'), timer.element,
     h('div', { class: 'row center rating-adult' }, btn('✅ A travaillé sans aide', () => finish(true), 'rate-plus'), btn('🌱 A eu besoin de l’adulte', () => finish(false), 'rate-minus')), out, sansNote.ligne);
@@ -480,7 +480,11 @@ const h7 = choiceGame('H.7', (rand, p, pick) => {
 });
 
 // ---------- K, L, M, N, P ----------
-const k2 = coachGame('K.2', (rand) => { const name = rPick(rand, Object.keys(PLAYS)); return { item: name, ask: `On joue : ${name}`, body: suiteRejouable(PLAYS[name]), labels: { plus: 'Toutes les étapes, sans aide ✅' } }; });
+const k2 = coachGame('K.2', (rand) => {
+  const name = rPick(rand, Object.keys(PLAYS)); const ask = PLAYS_ASK[name] || `On joue : ${name}`;
+  const attend = PHRASES_SANS_SON.has(ask) && AR.inArabic(); // contenu-niveaux.js : écrite, pas encore dite en darija ni en arabe
+  return { item: name, ask, dit: attend ? `On joue : ${name}` : ask, body: suiteRejouable(PLAYS[name]), labels: { plus: 'Toutes les étapes, sans aide ✅' } };
+});
 function memoryGame(rand, pairs) {
   const deck = rShuffle(rand, pairs.flatMap((c) => [c, c]));
   let open = [];

@@ -1,6 +1,6 @@
 // visuals.js — Système visuel unifié.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, deux-touchers.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js, sans-vraie-photo.js,
+// Dépendances : db.js, deux-touchers.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js, sans-vraie-photo.js, conseil-photo.js,
 //   catalog.js, contenu-arabe.js (les anciennes photos des verbes).
 // API exportée : loadVisuals, setVisualStyle, keyFor, renderVisual, setVisual, clearVisual, anciennesClesDuVerbe, VERBES_ET_AUTRE_IMAGE, openPhotoPickerModal, fillWithArasaac, VISUAL_STYLES, getVisualStyle…
 // État partagé : photos de la famille (adresses en mémoire), style d'images choisi, listes d'images libres.
@@ -18,6 +18,7 @@ import { emojiForItem, getEmojiSkinTone } from './emoji-skin-tone.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { fetchWithTimeout } from './net-fetch.js';
 import { sansVraiePhoto, PAS_DE_VRAIE_PHOTO } from './sans-vraie-photo.js';
+import { conseilPhoto } from './conseil-photo.js';
 import { CATALOG } from './catalog.js';
 import { verbesAvant } from './contenu-arabe.js';
 
@@ -364,8 +365,9 @@ function fill(box) {
   box.replaceChildren(content, ...keep);
 }
 
-// item : { visualKey | vkey, emoji, label | fr, gram, lexicon.role, textes : les autres écritures du mot }. Options : button (📷 visible en mode parent), cls.
-export function renderVisual(item, { button = true, cls = '' } = {}) {
+// item : { visualKey | vkey, emoji, label | fr, gram, lexicon.role, textes : les autres écritures du mot }. Options : button (📷 visible en mode parent), cls,
+// conseil : () => les textes de la famille à lire au moment du toucher ; s'ils parlent du bain ou des toilettes, la fenêtre donne un conseil (n° 703).
+export function renderVisual(item, { button = true, cls = '', conseil = null } = {}) {
   const key = keyFor(item);
   const box = h('span', { class: `visual ${cls}`.trim(), dataset: {
     vkey: key,
@@ -376,7 +378,7 @@ export function renderVisual(item, { button = true, cls = '' } = {}) {
   } });
   const label = item.label || item.fr || '';
   const sansPhoto = sansVraiePhoto(key, item.emoji, label, ...(item.textes || []));
-  const ouvrir = (e) => { e.stopPropagation(); e.preventDefault(); openPhotoPickerModal(key, label, { sansPhoto }); };
+  const ouvrir = (e) => { e.stopPropagation(); e.preventDefault(); openPhotoPickerModal(key, label, { sansPhoto, textes: conseil ? conseil() : [] }); };
   infos.set(box, { sansPhoto, bouton: button ? h('span', { class: 'photo-btn', role: 'button', tabindex: '0', title: sansPhoto ? ENLEVER_PHOTO : 'Mettre une photo', onclick: ouvrir,
     onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') ouvrir(e); } }, sansPhoto ? '↺' : '📷') : null }); // Lot AL (A11-34) : au clavier aussi
   fill(box);
@@ -474,8 +476,9 @@ function photoPickerSources({ error, results, query, save }) {
   return { fileInput, search };
 }
 
+// textes : ce que la famille a écrit (les histoires). Ils ne changent que le conseil en gris, jamais les boutons.
 // sansPhoto : la réponse du bouton touché. Sans bouton (une case de « Nos vraies photos »), la règle, puis l'image de même clé à l'écran.
-export function openPhotoPickerModal(visualKey, label, { onSaved = null, sansPhoto: reponse } = {}) {
+export function openPhotoPickerModal(visualKey, label, { onSaved = null, sansPhoto: reponse, textes = [] } = {}) {
   let dialog = document.getElementById('photo-picker');
   if (!dialog) { dialog = sansDoubleToucher(h('dialog', { id: 'photo-picker' })); document.body.append(dialog); } // Lot 1 (T2) : « Revenir à l'image par défaut » retire la photo tout de suite
   const error = h('p', { class: 'hint', role: 'alert' });
@@ -498,7 +501,7 @@ export function openPhotoPickerModal(visualKey, label, { onSaved = null, sansPho
   const sansPhoto = reponse ?? (sansVraiePhoto(visualKey, label) || Boolean(infos.get(source)?.sansPhoto));
   dialog.replaceChildren(h('div', { class: 'editor' },
     h('h2', {}, sansPhoto ? label || '🎨' : `📷 Photo${label ? ` : ${label}` : ''}`), preview,
-    sansPhoto ? h('p', { class: 'note' }, PAS_DE_VRAIE_PHOTO) : [
+    sansPhoto ? h('p', { class: 'note' }, PAS_DE_VRAIE_PHOTO) : [conseilPhoto(...textes).ligne,
       h('label', { class: 'btn primary' }, '📸 Prendre une photo maintenant', fileInput('environment')),
       h('label', { class: 'btn' }, '🤳 Photo du visage (caméra avant)', fileInput('user')),
       h('label', { class: 'btn' }, '🖼️ Choisir une photo dans la galerie', fileInput(false))],

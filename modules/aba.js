@@ -18,6 +18,7 @@ import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from 
 import { LOG_TYPES, logDiagnostic, setDiagnosticForbiddenNames } from './error-log.js';
 import { faitGagner } from './essais-comptes.js';
 import { adulteLa } from './ecrans-adulte.js';
+import { marqueDuCadenas } from './anciennes-notes.js';
 import { consumeBoardMeta, observeRecordedTrial, sessionMeta, cleanTargetId, refreshTrialSwitches, syncSessionLength, rebuildTarget } from './choice-trial.js';
 // Lot X (L X-05) : cotation détaillée par défaut pour les profils professionnels de l'appareil.
 import { readUsageProfile } from './profile-data.js';
@@ -178,6 +179,7 @@ export async function recordTrial(goalId, result, { item = null, prompt = null, 
     session: sm.session,
     rank: sm.rank,
     firstOfDay: sm.firstOfDay,
+    ...marqueDuCadenas(goalId), // 01/01/2027 (n° 707) : dix objectifs disent si le cadenas était ouvert ; aucun calcul ne le lit
   };
   if (hd) mergedMeta.hardDay = true;
   if (remplace) mergedMeta.corrigeLe = Date.now(); // gardé par la sauvegarde, qui ne garde pas updatedAt

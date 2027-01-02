@@ -19,7 +19,7 @@ import { levelOf } from './levels.js';
 import { adulteLa } from './ecrans-adulte.js';
 import { sequenceExercise, boutonObservation, ligneStatut, ECRITURE_REFUSEE } from './ex-social.js';
 import { accidentSentence, accidentStats, evaluate, passagesNotes, TROP_PEU } from './progress.js';
-import { adulteOuvert, lireRappels, noterPassage, RAPPEL_CHANGE, remettreAvant, toiletReminder } from './rappel-toilettes.js';
+import { lireRappels, noterPassage, RAPPEL_CHANGE, remettreAvant, toiletReminder } from './rappel-toilettes.js';
 import { goalById } from './goals.js';
 import { visualTimer } from './timer.js';
 import { renderVisual } from './visuals.js';
@@ -160,7 +160,7 @@ export { toiletReminder };
 
 // 01/01/2027, partie 2 : X.1 et X.3 sont des carnets d'adulte. Cadenas fermé, rien ne s'y voit (« rating-adult ») et rien ne s'y écrit, même par un
 // toucher parti juste avant la fermeture.
-const pourAdulte = (bouton) => { const faire = bouton.onclick; bouton.onclick = (e) => (adulteOuvert() ? faire(e) : undefined); return bouton; };
+const pourAdulte = (bouton) => { const faire = bouton.onclick; bouton.onclick = (e) => (adulteLa() ? faire(e) : undefined); return bouton; };
 const observation = (label, cls, statut, ecrire, apres) => pourAdulte(boutonObservation(label, cls, statut, ecrire, (etat) => {
   if (etat === 'note') pourAdulte(statut.querySelector('button')); // « Annuler »
   return apres(etat);
@@ -211,7 +211,7 @@ function toiletPlan(ctx) {
     });
   };
   const regler = (action) => async () => {
-    if (!adulteOuvert()) return;
+    if (!adulteLa()) return;
     try { await action(); } catch (error) { noter('rappel_toilettes_non_enregistre', error); statut.replaceChildren(ECRITURE_REFUSEE); }
     lire();
   };

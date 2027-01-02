@@ -1,10 +1,10 @@
 // essais-comptes.js — Quels essais comptent pour les étoiles, les niveaux, les objectifs, les courbes et les pourcentages : une seule règle pour tous (11.07).
 // Dépendances : aucune.
-// API exportée : GENRES_NON_COMPTES, compteAuBut, noteParAdulte, faitMonter, faitGagner, horsEcran, toucheLeJeu, peutFaireRetomber, aUnTaux, dansUnTaux, sablierFini.
+// API exportée : GENRES_NON_COMPTES, compteAuBut, noteParAdulte, faitMonter, faitGagner, horsEcran, toucheLeJeu, peutFaireRetomber, aUnTaux, dansUnTaux, sablierFini, nombreDit.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (repas, toilettes, F.3), tools/test-note-de-l-adulte.mjs (les notes prises hors de l'écran),
-//   tools/test-partie-2-b1.mjs (les toilettes ne se gagnent pas), tools/test-partie-2-b2.mjs (le sablier fini).
+//   tools/test-partie-2-b1.mjs (les toilettes ne se gagnent pas), tools/test-partie-2-b2.mjs (le sablier fini), tools/test-partie-2-c.mjs (« 20 échanges »).
 
 // Réponse 50 (Aziz) : « Compter seulement les nouvelles images ». L'échauffement, la révision, le contrôle et le nouvel essai d'une image
 // ratée montrent des images déjà vues : ils sont enregistrés, mais ne montent ni étoile, ni niveau, ni taux de réussite.
@@ -56,3 +56,9 @@ export const dansUnTaux = (trial) => ['plus', 'prompt', 'minus'].includes(trial?
 // cette marque. Il n'entre dans aucun taux, aucun objectif, aucune étoile, aucun niveau, aucun nombre d'essais, et ce n'est pas une « séance courte faite »
 // (meta.faite). L'adulte lit son nombre dans le jeu ; sa note, prise sur le même écran, remplace le sablier fini.
 export const sablierFini = (trial) => trial?.result === 'log' && trial.meta?.sablierFini === true;
+
+// 01/01/2027 (partie 2) : le nombre de F.3 se lit « 20 échanges ». « 20 essais » à côté de « Essais notés : 0 », c'était deux nombres sous le même mot.
+export function nombreDit(goalId, n, dit = n) {
+  if (aUnTaux(goalId)) return n > 1 ? `${dit} essais` : `${dit} essai`;
+  return n > 1 ? `${dit} échanges` : `${dit} échange`;
+}

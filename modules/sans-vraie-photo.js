@@ -1,6 +1,6 @@
 // sans-vraie-photo.js — les étapes qui gardent un dessin : Kalimati n'y propose pas de mettre une vraie photo. Une seule règle, ici.
 // Dépendances : aucune.
-// API exportée : sansVraiePhoto(cle, ...indices), PAS_DE_VRAIE_PHOTO (la phrase pour l'adulte).
+// API exportée : sansVraiePhoto(cle, ...indices), PAS_DE_VRAIE_PHOTO (la phrase pour l'adulte), parleDeToilette(...textes) (lu par conseil-photo.js).
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-securite-enfant.mjs, partie G : chaque étape de l'application y est rangée, une par une.
@@ -154,6 +154,10 @@ const dit = (texte) => {
   if (AUSSI_SUR.test(reste) && reste.split(' ').some((m) => est(m, CORPS, CORPS_ARABE))) return true;
   return toilette(enMots(String(texte).replace(/[,;:.!?،؛؟\n]+/g, ' virgule ')).replace(AU_LIT, ' ').replace(DOS_DES_MAINS, ' mains ').replace(SOUS_LES_BRAS, ' aisselles ').replace(SANS_COMPTER, ' '));
 };
+
+// 01/01/2027 (partie 2, n° 703) : la même lecture, ouverte aux textes de la famille ailleurs que dans « Ma journée » (une carte, une scène, une histoire, le
+// cahier de vie). Là, elle n'interdit rien : elle fait seulement paraître un conseil. Plusieurs écritures du même mot : une seule suffit.
+export const parleDeToilette = (...textes) => textes.some((x) => Boolean(x) && dit(x));
 
 // indices : tout ce qu'on sait de l'étape (texte français, darija, arabe, émoji). Ils servent seulement à « Ma journée ».
 export function sansVraiePhoto(cle, ...indices) {

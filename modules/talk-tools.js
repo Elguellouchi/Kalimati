@@ -1,7 +1,7 @@
 // Fichier : modules/talk-tools.js
 // Rôle : outils adulte de Parler — lieux, scènes, vidéos modèles, porte-clés, texte en images, modes.
 // Version : v10.62 (Lot 17) — catch journalisés, en-tête documentaire LCode-20.
-// Dépendances : modules cœur (place-boards, scenes, model-videos, text-to-picto, impression, garder-reglage, error-log…).
+// Dépendances : modules cœur (place-boards, scenes, model-videos, text-to-picto, impression, garder-reglage, conseil-photo, error-log…).
 // API exportée : createTalkTools.
 // État partagé : state.* (placeBoards, scenes, videos, talkMode, twin) via l'objet app.
 // Journal : LOG_TYPES.JS_RUNTIME. Tests : tools/test-lot-al-a09.mjs, tools/e2e/*.spec.mjs.
@@ -29,6 +29,7 @@ import { buildIndex, extraConcepts, matchPictos } from './text-to-picto.js';
 import { saveTwin, suggestPartner } from './twin-language.js';
 import { btn, h } from './util.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { conseilPhoto } from './conseil-photo.js';
 
 export function createTalkTools(app) {
   const cardElement = (...args) => app.cardElement(...args);
@@ -364,16 +365,18 @@ export function createTalkTools(app) {
   let scene = sceneVide();
   let sceneEditorMsg = '';
   function sceneEditorBox() {
-    const title = h('input', { type: 'text', maxlength: 40, placeholder: 'Ex. : Notre cuisine', 'aria-label': 'Nom de la scène', value: scene.title, oninput: () => { scene.title = title.value; } });
+    const title = h('input', { type: 'text', maxlength: 40, placeholder: 'Ex. : Notre cuisine', 'aria-label': 'Nom de la scène', value: scene.title, oninput: () => { scene.title = title.value; relireConseil(); } });
     const size = h('select', { 'aria-label': 'Nombre de cases', value: scene.size }, Object.keys(GRID_SIZES).map((n) => h('option', { value: n }, `${n} cases`)));
     const file = h('input', { type: 'file', accept: 'image/*', 'aria-label': 'Choisir ou prendre la photo' });
-    const word = h('input', { type: 'text', maxlength: 40, placeholder: 'Mot de la case', 'aria-label': 'Mot de la case choisie', disabled: scene.selected < 0, value: scene.mot, oninput: () => { scene.mot = word.value; } });
+    const word = h('input', { type: 'text', maxlength: 40, placeholder: 'Mot de la case', 'aria-label': 'Mot de la case choisie', disabled: scene.selected < 0, value: scene.mot, oninput: () => { scene.mot = word.value; relireConseil(); } });
+    const conseil = conseilPhoto(); const relireConseil = () => conseil.suivre(scene.title, scene.mot, ...Object.values(scene.cells)); relireConseil(); // n° 703
     const msg = h('p', { class: 'note', 'aria-live': 'polite' }, sceneEditorMsg || SCENE_AIDE);
     const ouverte = Boolean(sceneEditorMsg || scene.title || scene.photo);
     sceneEditorMsg = '';
     const stage = h('div', { class: 'scene-photo editor', hidden: !scene.photo });
     const choisir = (i) => { scene.selected = i; scene.mot = scene.cells[i] || ''; word.disabled = i < 0; word.value = scene.mot; draw(); };
     const draw = () => {
+      relireConseil(); // un mot posé, changé ou retiré
       stage.replaceChildren(...(scene.url ? [h('img', { src: scene.url, alt: '' })] : []));
       for (let i = 0; i < scene.size; i += 1) {
         const b = cellBox(scene.size, i);
@@ -442,7 +445,7 @@ export function createTalkTools(app) {
     if (scene.photo) draw();
     return h('details', { class: 'card-box scene-editor', open: ouverte ? true : null }, h('summary', {}, '🖼️ Scène sur une vraie photo'),
       h('p', { class: 'note' }, 'La photo reste dans ce téléphone : elle ne part ni dans la sauvegarde ni dans la synchro.'),
-      h('div', { class: 'row wrap' }, title, size), file, stage,
+      h('div', { class: 'row wrap' }, title, size), conseil.ligne, file, stage,
       h('div', { class: 'row wrap' }, word, btn('Mettre ce mot', putWord, 'ghost tiny')), msg,
       boutonUnSeulGeste('Enregistrer la scène', save, 'primary tiny'),
       list.length ? h('ul', { class: 'place-list' }, list) : null);

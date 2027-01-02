@@ -248,6 +248,7 @@ function exempleEnCours(suivant, surSortie) {
 // Activité réelle guidée : un support visuel varié selon le niveau, et l'adulte note.
 // make(rand, p, tour) : tour.viser(liste, idOf) = l'image choisie par le moteur, dans le groupe actif (réponse 37) ; tour.surSortie(fn) = ce qu'il faut arrêter à l'exemple suivant ou à la sortie (micro, attente) ;
 // tour.dejaNote(essai) = le téléphone vient d'écrire l'essai lui-même (A12-17).
+// dit : ce que la voix dit, quand ce n'est pas ce qui est écrit (K.2, une phrase qui attend son son).
 // uneFois : la même phrase à chaque exemple (A.7), dite à l'ouverture seulement ; debut : son morceau déjà enregistré en darija.
 export function coachGame(goalId, make) {
   return (ctx) => {
@@ -271,9 +272,10 @@ export function coachGame(goalId, make) {
       };
       const t = make(rand, p, tour);
       const ask = t.ask ? exInstruction(t.ask, getActiveLang(), { stage: p.stage, turn: turnFor(goalId) }) : '';
-      if (ask && !t.uneFois) direBientot(ask);
+      const dit = ask && t.dit ? exInstruction(t.dit, getActiveLang(), { stage: p.stage, turn: turnFor(goalId) }) : ask;
+      if (ask && !t.uneFois) direBientot(dit);
       const ligne = !ask ? '' : t.uneFois ? ecrire(ask, { debut: t.debut ? exTx(t.debut, getActiveLang()) : '' })
-        : askLine(ask, ask, { lu: t.lu, montre: t.montre ? exInstruction(t.montre, getActiveLang(), { stage: p.stage, turn: turnFor(goalId) }) : ask }); // 11.07 (réponse 2)
+        : askLine(ask, dit, { lu: t.lu, montre: t.montre ? exInstruction(t.montre, getActiveLang(), { stage: p.stage, turn: turnFor(goalId) }) : ask }); // 11.07 (réponse 2)
       tour.note.append(ratingPanel(goalId, { item: t.item, meta: { level: p.level, ...genre }, labels: t.labels || {}, onRated: () => { tour.finir(); setTimeout(suivant, 400); } }));
       // Lot AL (A12-17) : dès que l'adulte note, le micro s'arrête ; ce qu'il entendrait ensuite ferait un deuxième essai.
       tour.note.addEventListener('click', (e) => { if (e.target.closest?.('.rate-plus, .rate-prompt, .rate-minus')) { tour.adulteNote = true; arreter(); } }, true);

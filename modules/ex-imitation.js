@@ -25,7 +25,7 @@ import { arabicText, syllabeEcran } from './ecran-arabe.js';
 import { syllabeDite } from './catalog.js'; // 11.07 (réponse 38)
 import { inArabic, pickContent, ECHO_WORDS_AR, SONGS_AR, PHONEME_WORDS_AR } from './contenu-arabe.js'; // Lot AE
 import { chansonsDarija } from './darija-des-jeux.js';
-import { adulteOuvert } from './cadenas-referme.js';
+import { adulteLa } from './ecrans-adulte.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
@@ -289,7 +289,7 @@ function phonemeTab(phoneme, ctx) {
   };
   ctx?.onCleanup?.(() => garder(micro.fermer()));
   const noterEssai = async (result, options) => {
-    if (!adulteOuvert()) return false;
+    if (!adulteLa()) return false;
     try { await recordTrial('E.3', result, options); avisAdulte.textContent = ''; return true; } catch {
       noteErreur('caught_phoneme_essai_non_ecrit', 'error');
       avisAdulte.textContent = ESSAI_PERDU;
@@ -330,7 +330,7 @@ function phonemeTab(phoneme, ctx) {
   const garde = deuxTouchers();
   ctx?.onCleanup?.(garde.annuler);
   const validate = btn(VALIDER, async () => {
-    if (!adulteOuvert()) return;
+    if (!adulteLa()) return;
     if (!garde.confirme({ montrer: () => { validate.textContent = 'Confirmer la validation orthophoniste ?'; }, cacher: () => { validate.textContent = VALIDER; } })) return;
     validate.disabled = true; // une seule validation, même touchée deux fois
     if (await noterEssai('plus', { item: 'validation', meta: { validated: true, phoneme: phoneme.id } })) validate.textContent = 'Validation enregistrée ✅';

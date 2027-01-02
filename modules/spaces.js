@@ -18,6 +18,7 @@ import { avecDates } from './objectifs-atteints.js';
 import { lireRappels } from './rappel-toilettes.js';
 import { faitGagner, faitMonter } from './essais-comptes.js';
 import { ouvertA, titreDuJeu, PHRASE_RESERVE, suivreLeCadenas } from './ecrans-adulte.js'; // partie 2 : les écrans réservés à l'adulte
+import { ligneAnciennesNotes } from './anciennes-notes.js';
 import { formatDate } from './intl-format.js';
 import { starBar } from './rewards-kids.js';
 import { renderVisual } from './visuals.js';
@@ -472,7 +473,7 @@ export function createNavigator(app) {
     const niveau = faitMonter(goalId);
     const levelText = () => kidText('level', app.state.lang, { n: levelOf(goalId).currentLevel });
     const ami = niveau ? missionReward(friendOfGoal(goalId), (trial) => trial.goalId === goalId) : null;
-    const ecran = h('div', { class: 'screen' }, holder, ami);
+    const ecran = h('div', { class: 'screen' }, holder, ligneAnciennesNotes(goalId), ami);
     // Partie 2 : le haut de l'écran suit le cadenas tout de suite (titre, critère, barres de l'adulte). Avant, « Critère : … » et « X.2 · … » restaient devant
     // l'enfant. Le jeu, lui, n'est ni relancé ni même retiré de la page : sa question, sa vidéo et sa réponse ne bougent pas.
     let haut = [];

@@ -389,15 +389,16 @@ const MUETS = new Exceptions('mots sans son', ['ختي / خويا', ...TEXTES_AT
   ];
   // Deux emplois permis : le métier « Thérapeute » n'est pas ici (il ne contient pas ces mots) ; « Curé » et « cure-dent » n'existent pas dans les tables.
   const prenoms = lirePrenoms(texte('tools/prenoms-interdits.txt'));
+  const PERMIS = new Exceptions('mot médical', ['On soigne la poupée']); // 01/01/2027 (n° 704) : K.2, le jeu du docteur : on soigne une poupée. Cette phrase exacte, montrée à Aziz, et aucune autre.
   const fautes = []; let passees = 0;
   if (!prenoms.length) fautes.push('prenoms-interdits.txt est vide');
   for (const [f, r] of fichiers) for (const { ligne, chemin, valeur } of r.feuilles) {
     if (typeof valeur !== 'string' || !/\p{L}/u.test(valeur)) continue;
     passees += 1;
-    for (const re of INTERDITS) if (re.test(valeur)) fautes.push(`${f}:${ligne} ${chemin.at(-1)} : ${court(valeur)}`);
+    for (const re of INTERDITS) if (re.test(valeur) && !PERMIS.a(valeur)) fautes.push(`${f}:${ligne} ${chemin.at(-1)} : ${court(valeur)}`);
     for (const p of prenoms) if (new RegExp(`(?<!\\p{L})${p}(?!\\p{L})`, 'iu').test(valeur)) fautes.push(`${f}:${ligne} : prénom interdit`);
   }
-  regle('Aucun mot médical interdit, aucun nom inventé de la liste publique, dans toutes les langues', passees, fautes);
+  regle('Aucun mot médical interdit, aucun nom inventé de la liste publique, dans toutes les langues', passees, [...fautes, ...PERMIS.fin()]);
 }
 
 // ---------- 10 bis. Les vrais prénoms (11.07, réponse 73) : liste privée, tout le dépôt, aucun prénom dans le journal ----------

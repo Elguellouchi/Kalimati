@@ -18,7 +18,7 @@ import { tx, getActiveLang } from './section-i18n.js';
 import { texteJeu } from './jeux-langues.js';
 import { texteEcran } from './ecran-arabe.js';
 import { deuxTouchers } from './deux-touchers.js';
-import { adulteOuvert } from './cadenas-referme.js';
+import { adulteLa } from './ecrans-adulte.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const noter = (code, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/widgets-jeux.js', sev });
@@ -230,7 +230,7 @@ export function voixDeLEnfant(key, { parent = false, avis = null } = {}) {
   const effacer = (r) => {
     const garde = deuxTouchers();
     return btn('🗑️', async (e) => {
-      if (!adulteOuvert()) return;
+      if (!adulteLa()) return;
       const b = e.target;
       if (!garde.confirme({ montrer: () => { b.textContent = 'Confirmer 🗑 ?'; }, cacher: () => { b.textContent = '🗑️'; } })) return;
       try { await db.deleteRecording(r.id); } catch {

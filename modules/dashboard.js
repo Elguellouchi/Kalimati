@@ -21,7 +21,8 @@ import { SECTIONS, GOALS, goalsOf, sortedGoals } from './goals.js';
 import { formatNumber, formatTime, formatDate, localeFor } from './intl-format.js';
 import { calculateUtteranceStats } from './utterance-stats.js';
 import { reinforcerStats, accidentStats, accidentSentence } from './progress.js';
-import { aUnTaux, dansUnTaux, faitMonter } from './essais-comptes.js';
+import { aUnTaux, dansUnTaux, faitMonter, nombreDit } from './essais-comptes.js';
+import { ANCIENNES_NOTES, objectifsAnciens } from './anciennes-notes.js'; // n° 707
 import { evaluateAll, statusChip, statusText } from './spaces.js';
 import { matrixTable } from './ex-social.js';
 import { levelOf } from './levels.js';
@@ -298,7 +299,7 @@ function kpiBlock(title, goals, results, today = null, lang = 'fr', period = '')
 }
 
 // v10.6 (F18) : bilan PEI & ATEC imprimable pour l'orthophoniste. Tout reste sur le téléphone (impression locale).
-function printPeiReport(results, atecHistory, orthoLogs, abcLogs) {
+function printPeiReport(results, atecHistory, orthoLogs, abcLogs, anciens) {
   const peiGoals = GOALS.filter((g) => g.phase !== 'next');
   const worked = peiGoals.filter((g) => { const r = results.get(g.id); return r && (r.count > 0 || r.status !== 'todo'); });
   const doneCount = peiGoals.filter((g) => results.get(g.id)?.status === 'done').length;
@@ -317,7 +318,7 @@ function printPeiReport(results, atecHistory, orthoLogs, abcLogs) {
           const r = results.get(g.id);
           return h('tr', {}, h('td', {}, g.id), h('td', {}, g.title),
             h('td', {}, r.status === 'done' ? statusText(r).replace('✅ ', '') : r.status === 'progress' ? (r.sansTaux ? 'En cours' : `${r.pct} %`) : 'À commencer'),
-            h('td', {}, faitMonter(g.id) ? `${r.detail} (${r.count} essais, niv. ${levelOf(g.id).currentLevel})` : `${r.detail} (${r.count} essais)`));
+            h('td', {}, faitMonter(g.id) ? `${r.detail} (${r.count} essais, niv. ${levelOf(g.id).currentLevel})` : `${r.detail} (${r.sansTaux ? nombreDit(g.id, r.count) : `${r.count} essais`})`, anciens.has(g.id) ? ` · ${ANCIENNES_NOTES}` : null));
         }))) : h('p', {}, 'Aucun essai noté pour le moment.'),
       h('p', { class: 'print-note' }, 'Rapport créé sur le téléphone avec Kalimati. Rien n’a été envoyé sur internet.')));
   return imprimerFeuille(area, { titre: `kalimati-bilan-${dayKey()}` }); // Lot AL (A08-61) : partagée en fichier dans l'application des stores
@@ -460,7 +461,7 @@ export function dashboardScreen(nav) {
   (async () => {
     const evaluated = await safeAsync(evaluateAll(), null);
     const all = evaluated?.all || [];
-    const results = evaluated?.results || new Map();
+    const results = evaluated?.results || new Map(); const anciens = objectifsAnciens(all);
     const peiGoals = GOALS.filter((g) => g.phase !== 'next');
     // Lot AL (A16-37) : dans le bloc PEI, « essais aujourd'hui » ne compte que les objectifs du PEI.
     const peiIds = new Set(peiGoals.map((g) => g.id));
@@ -513,7 +514,7 @@ export function dashboardScreen(nav) {
       evaluated && safePart('Objectifs PEI', () => h('div', { id: 'pg-objectifs', class: 'pg-anchor' }, kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', peiGoals, results, today, lang, 'Depuis le début du suivi · essais du jour'))),
       evaluated && safePart('Parcours ABLLS-R', () => kpiBlock('🚀 Parcours ABLLS-R complet (PEI + prochains niveaux)', GOALS, results, null, lang, 'Depuis le début du suivi · niveau actuel')),
       // v10.6 (F18) : impression locale du bilan pour l'orthophoniste.
-      evaluated && h('div', { class: 'row' }, btn(iconLabel('printer', 'Imprimer le bilan PEI & ATEC (orthophoniste)'), () => printPeiReport(results, atecHistory, orthoLogs, abcLogs), 'ghost')),
+      evaluated && h('div', { class: 'row' }, btn(iconLabel('printer', 'Imprimer le bilan PEI & ATEC (orthophoniste)'), () => printPeiReport(results, atecHistory, orthoLogs, abcLogs, anciens), 'ghost')),
       // v10.75 (lot design E) : une légende toujours visible, avec une icône et un mot (jamais la couleur seule).
       evaluated ? h('p', { class: 'status-legend' },
         h('span', {}, '✅ Atteint'), h('span', {}, '🔄 En cours'), h('span', {}, '○ À commencer')) : null,
@@ -538,7 +539,7 @@ export function dashboardScreen(nav) {
             return [divider, h('button', { type: 'button', class: 'dash-row', 'data-status': r.status, 'data-phase': g.phase || 'pei', onclick: () => nav.openGoal(g.id, self) },
               h('strong', {}, g.id), h('span', { class: 'goal-title' }, g.title,
                 h('small', {}, faitMonter(g.id) ? `${r.detail} · ${formatNumber(r.count, lang)} essai(s) · 🌟 niveau ${formatNumber(levelOf(g.id).currentLevel, lang)}`
-                  : `${r.detail} · ${formatNumber(r.count, lang)} essai${r.count > 1 ? 's' : ''}`),
+                  : `${r.detail} · ${nombreDit(g.id, r.count, formatNumber(r.count, lang))}`), anciens.has(g.id) ? h('small', {}, ANCIENNES_NOTES) : null,
                 autoByGoal.get(g.id)
                   ? h('small', { class: 'auto-mark', title: 'Essais remplis par un atelier, sans cotation de l’adulte' }, `auto ${formatNumber(autoByGoal.get(g.id), lang)}`)
                   : null),

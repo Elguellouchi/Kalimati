@@ -1,7 +1,7 @@
 // rappel-toilettes.js — Le rappel des toilettes (X.3) : quand il sonne, ce que l'enfant a répondu, et la note de l'adulte (01/01/2027, partie 2).
 // Dépendances : db.js, util.js, donnees-famille.js, aba.js, error-log.js.
 // API exportée : DIX_MINUTES_MS, PREMIERE_SECONDE_MS, NOTE_VISIBLE_MS, identite, sonne, enAttente, vueDuBandeau, RAPPEL_CHANGE, toiletReminder, montrerRappel,
-//   remettreADixMinutes, repondreAuRappel, neRienNoter, noterPassage, annulerPassage, remettreAvant, lireRappels, rappelsConnus, adulteOuvert.
+//   remettreADixMinutes, repondreAuRappel, neRienNoter, noterPassage, annulerPassage, remettreAvant, lireRappels, rappelsConnus.
 // État partagé : le dernier compte des rappels lu (rappelsConnus), pour que progress.js calcule sans attendre la mémoire du téléphone.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : tools/test-partie-2-a.mjs.
@@ -25,9 +25,6 @@ export const DIX_MINUTES_MS = 10 * 60000;
 export const PREMIERE_SECONDE_MS = 1000; // le rappel apparaît tout seul sous le doigt : ce toucher-là dit le mot, mais ne range rien
 export const NOTE_VISIBLE_MS = 60000;
 const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_${code}:${error?.name || 'error'}`, { module: 'modules/rappel-toilettes.js', sev: 'warn' });
-
-// Une note d'adulte ne s'écrit que cadenas ouvert, même si le doigt était déjà parti quand il s'est refermé.
-export const adulteOuvert = () => document.body.classList.contains('parent');
 
 // ---------- Calculs, sans page ni mémoire ----------
 const ARRETE = { interval: 0, next: 0 };
