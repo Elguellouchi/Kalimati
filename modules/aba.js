@@ -269,9 +269,11 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   let latestTrial = null; // dernier essai du jour, noté par l'adulte OU par le jeu
   let panneau = null;
   let occupe = false;
+  // Partie 2 : style.css cache ce panneau quand le cadenas est fermé. Un toucher parti juste avant la fermeture n'écrit, n'annule et ne corrige rien.
+  const cache = () => typeof getComputedStyle === 'function' && getComputedStyle(panneau).display === 'none';
   const unSeulGeste = (geste, action) => async (...args) => {
     const heure = performance.now();
-    if (occupe || heure - dernierToucher[geste] < DOUBLE_TOUCHER_MS) return;
+    if (cache() || occupe || heure - dernierToucher[geste] < DOUBLE_TOUCHER_MS) return;
     dernierToucher[geste] = heure;
     occupe = true;
     try { await action(...args); } finally { occupe = false; }
@@ -346,6 +348,7 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   // Lot AL (A16-02) : toujours le dernier essai du jour. Avant, un essai corrigé restait la cible : l'essai suivant,
   // noté par le jeu, gardait son erreur et l'ancien changeait encore.
   const corriger = async (choisir) => {
+    if (cache()) return;
     try {
       const jour = await essaisDuJour();
       const target = jour[jour.length - 1];
