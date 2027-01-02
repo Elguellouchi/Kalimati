@@ -74,7 +74,7 @@ await essai('A', 'le premier onglet reste celui de chaque version : plus riche a
 });
 
 // L'onglet de l'adulte, vu par lui : ses boutons, sa liste de consignes, ses notes. La lettre de « Nomme » est tirée au sort : elle est mise à part.
-const adulte = () => { const c = corps(); const lettre = c.querySelector('.letter-card'); return { boutons: c.querySelectorAll('button').map((b) => b.textContent.trim()), listes: c.querySelectorAll('select').map((s) => s.querySelectorAll('option').map((o) => o.textContent)), notes: c.querySelectorAll('.rating-adult').length, textes: c.querySelectorAll('p').map((p) => p.textContent), lettre: Boolean(lettre?.textContent.trim()) }; };
+const adulte = () => { const c = corps(); const lettre = c.querySelector('.letter-card'); return { boutons: c.querySelectorAll('button').map((b) => b.textContent.trim()), listes: c.querySelectorAll('select').map((s) => s.querySelectorAll('option').map((o) => o.textContent)), notes: c.querySelectorAll('.rating.rating-adult').length, textes: c.querySelectorAll('p').map((p) => p.textContent), lettre: Boolean(lettre?.textContent.trim()) }; };
 await essai('A', '« En vrai » et « Nomme » : le même contenu avec et sans internet, dans toutes les langues ; toutes les consignes y sont, et la consigne choisie se dit', async () => {
   for (const [l, ecriture] of LANGUES) { await langue(l, ecriture); for (const parent of [true, false]) for (const id of Object.keys(DEUX)) {
     const vus = []; for (const enLigne of [false, true]) { await ouvrir(id, { parent, enLigne }); await toucher(onglets()[1]); assert.equal(ongletOuvert(), 1); vus.push(adulte()); }
@@ -105,7 +105,7 @@ const PERDUS = {
 };
 await essai('B', 'les listes, les cases, les boutons et les notes de l’adulte : pareils avec et sans internet, sauf les cinq écarts connus, décrits un par un', async () => {
   // Les images et les jetons changent à chaque tirage : seuls comptent les boutons écrits avec des mots, ni une réponse ni un jeton à déplacer.
-  const choix = () => { const c = corps(); return { listes: c.querySelectorAll('select').length, cases: c.querySelectorAll('input').map((i) => i.type || i.getAttribute('type')), notes: c.querySelectorAll('.rating-adult').length, boutons: c.querySelectorAll('button').filter((b) => /\p{L}{3}/u.test(b.textContent) && !b.closest('.choices') && !b.closest('.rating-adult')).map((b) => b.textContent.trim()) }; };
+  const choix = () => { const c = corps(); return { listes: c.querySelectorAll('select').length, cases: c.querySelectorAll('input').map((i) => i.type || i.getAttribute('type')), notes: c.querySelectorAll('.rating.rating-adult').length, boutons: c.querySelectorAll('button').filter((b) => /\p{L}{3}/u.test(b.textContent) && !b.closest('.choices') && !b.closest('.rating-adult')).map((b) => b.textContent.trim()) }; };
   for (const id of QUINZE) { const vus = []; for (const enLigne of [false, true]) { await ouvrir(id, { parent: true, enLigne }); vus.push(choix()); }
     // B.2 : le même bouton a deux noms (« Nouveau puzzle », « Autre puzzle »). Ce n'est pas un choix perdu.
     for (const v of vus) v.boutons = v.boutons.map((x) => x.replace('🔀 Nouveau puzzle', '🔀 Autre puzzle'));

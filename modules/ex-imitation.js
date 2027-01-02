@@ -68,8 +68,10 @@ function d1(ctx) {
   };
   const changer = () => { lecture.arreter(); draw(); };
   const video = h('video', { class: 'mirror', autoplay: true, playsinline: true, muted: true });
-  const ferme = () => h('p', { class: 'note' }, L('exMirrorNote'));
-  const camBox = h('div', { class: 'mirror-box' }, ferme());
+  // 02/01/2027 (partie 2) : cette phrase est pour l'adulte. Cadenas fermé, le cadre ne se voit qu'une fois le miroir allumé (style.css, .ferme).
+  const ferme = () => h('p', { class: 'note rating-adult' }, L('exMirrorNote'));
+  const camBox = h('div', { class: 'mirror-box ferme' }, ferme());
+  const montrer = (contenu, estFerme = false) => { camBox.replaceChildren(contenu); camBox.classList.toggle('ferme', estFerme); };
   // Lot AL (A15-08) : une seule caméra, refermée même si l'enfant sort pendant que le téléphone la demande.
   const camera = creerCamera();
   const startCam = async () => {
@@ -77,10 +79,10 @@ function d1(ctx) {
       const flux = await camera.ouvrir({ video: { facingMode: 'user' }, audio: false });
       if (!flux) return;
       video.srcObject = flux;
-      camBox.replaceChildren(video);
+      montrer(video);
     } catch {
       noteErreur('caught_miroir_gestes_camera_refusee');
-      camBox.replaceChildren(h('p', { class: 'note' }, L('cameraDenied')));
+      montrer(h('p', { class: 'note' }, L('cameraDenied')));
     }
   };
   // === [DEBUT MODIF v10.5 : 4.77 · C13 — Arrêt propre de la caméra à la fermeture ou mise en arrière-plan] ===
@@ -89,7 +91,7 @@ function d1(ctx) {
     camera.fermer();
     if (!video.srcObject) return;
     video.srcObject = null;
-    camBox.replaceChildren(ferme());
+    montrer(ferme(), true);
   };
   const onVis = () => { if (document.visibilityState === 'hidden') stopCam(); };
   document.addEventListener('visibilitychange', onVis);
@@ -107,7 +109,7 @@ function d1(ctx) {
 function d2(ctx) {
   let current = FINE_GESTURES[0];
   const stage = h('div');
-  const draw = () => stage.replaceChildren(bigCard(current.emoji, current.fr), videoModel(`fine:${current.id}`, current.alt || current.emoji, { canEdit: ctx.parent }));
+  const draw = () => stage.replaceChildren(bigCard(current.emoji, current.fr), videoModel(`fine:${current.id}`, current.alt || current.emoji, { canEdit: true }));
   draw();
   return h('div', { class: 'stack' },
     itemSelect(FINE_GESTURES, 'Geste', (g) => { current = g; draw(); speak(g.fr); }),

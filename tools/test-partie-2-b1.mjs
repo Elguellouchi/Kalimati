@@ -63,19 +63,13 @@ const POUR_L_ADULTE = "Cadenas fermé, l'enfant ne voit pas cet écran.";
 const LANGUES = [['fr', 'arabe'], ['dr', 'arabe'], ['dr', 'latin'], ['ar', 'arabe'], ['en', 'arabe']];
 
 // ==================== 1. Les 134 jeux, touchés par un enfant seul ====================
-// Trouvés par cet essai, et absents du tableau du lot : personne ne les répare dans la partie 2, parce que les images montrées à Aziz n'en parlent pas. Ce ne sont que
-// des phrases (aucune note). Chacune est écrite ici en entier : une phrase de plus, ou un autre jeu, fait échouer l'essai ; une phrase réparée aussi, pour l'enlever.
-const ATTENDUE = /^Réponse attendue (?:\(pour l’adulte\)|: « .+ »)$/; const CONSEIL = /^💡 Conseil sensoriel \(pour l’adulte\)$/; const TEXTE = /^(?:👁 )?Texte pour l’adulte$/;
-const PHRASES_A_DECIDER = { 'C.1': [TEXTE], 'D.1': [/^Le miroir montre l’enfant à lui-même\. Rien n’est enregistré\.$/], 'F.3': [/^Cochez « Délai vocal 2,5 s » pendant un échange PECS\./],
-  'G.1': [/^Ne posez pas de question : attendez que l’enfant nomme l’image\.$/, /^Mot attendu \(pour l’adulte\)$/], 'G.2': [ATTENDUE], 'H.2': [TEXTE], 'H.3': [TEXTE], 'K.1': [/^Estomper les images \(tester l’enchaînement spontané\)$/, /^Jeu réel avec la poupée, avec .+ : suivez les étapes\.$/],
-  'Q.1': [/^Demandez : « .+ »$/], 'R.3': [/^Touchez le nuage suivant à chaque nombre dit par l’enfant\.$/], 'T.3': [/^L’enfant pointe chaque lettre en la disant\.$/], 'W.1': [CONSEIL], 'W.2': [CONSEIL, /^Adaptation sensorielle : .+ si l’enfant craint les éclaboussures\.$/], 'W.3': [CONSEIL], 'W.4': [CONSEIL],
-  'A.7': [ATTENDUE, /^Après une erreur, l’enfant continue la tâche sans cri ni refus\.$/], 'F.4': [ATTENDUE], 'F.7': [ATTENDUE, /^L’enfant demande « C’est quoi \? » avant qu’on ouvre le cadeau\.$/], 'G.4': [ATTENDUE], 'G.5': [ATTENDUE], 'G.6': [ATTENDUE], 'G.7': [ATTENDUE], 'H.6': [ATTENDUE, /^Touchez une case à chaque mot dit\.$/], 'R.4': [ATTENDUE] };
+// 02/01/2027 : vingt-trois jeux montraient encore à l'enfant une consigne pour l'adulte (« Réponse attendue », « Demandez : … », « Conseil sensoriel »…). Aucune exception.
 // Les mots que seul un adulte doit lire : ceux du tableau du lot, et ceux qui parlent de l'enfant à un adulte.
-const MOTS_D_ADULTE = /mode parent|pour l.adulte|cochez|demandez|touchez (?:le|une)|suivez les|note de l.adulte|\bl.enfant\b|\bnot(?:er|ez|é|ée|ées)\b|critère|rupture|opposition|initiation|spontané|relu par|approximatif|substitué|satiété|renforçateur|tangibles|sociaux|accident|passage sec|compétence|intervenant|graphisme|cotation|essais (?:faits|notés)|séance|réponse attendue/i;
+const MOTS_D_ADULTE = /\bABA\b|estompage|indice (?:complet|partiel)|sans indice|délai vocal|\([A-Z]\.\d+\)|mode parent|pour l.adulte|cochez|demandez|touchez (?:le|une)|suivez les|note de l.adulte|\bl.enfant\b|\bnot(?:er|ez|é|ée|ées)\b|critère|rupture|opposition|initiation|spontané|relu par|approximatif|substitué|satiété|renforçateur|tangibles|sociaux|accident|passage sec|compétence|intervenant|graphisme|cotation|essais (?:faits|notés)|séance|réponse attendue/i;
 // Une note du jeu : mesurée (« auto »), ou l'image choisie pour finir la phrase (H.2, H.3). Dans A.2, toucher ce qui fait plaisir est un choix de l'enfant, pas une note.
 const duJeu = (t) => t.meta.auto === true || 'first' in t.meta || (t.goalId === 'A.2' && t.result === 'log');
 await essai('1', 'les 134 jeux, cadenas fermé, avec et sans internet, tous les onglets : aucun toucher n’écrit une note d’adulte, aucun texte d’adulte, toujours quelque chose à toucher', async () => {
-  assert.equal(GOALS.length, 134); const fautes = new Map(); const aDecider = new Set(); const faute = (id, quoi) => { if (!fautes.has(id)) fautes.set(id, new Set()); fautes.get(id).add(quoi); }; let touches = 0; let notes = []; aba.onTrial((t) => notes.push(t));
+  assert.equal(GOALS.length, 134); const fautes = new Map(); const faute = (id, quoi) => { if (!fautes.has(id)) fautes.set(id, new Set()); fautes.get(id).add(quoi); }; let touches = 0; let notes = []; aba.onTrial((t) => notes.push(t));
   for (const { id } of GOALS) {
     if (RESERVES.includes(id)) { nav.leave(); cadenas(false); vue.replaceChildren(); nav.openGoal(id); await attendre(20); if (vue.querySelector('.exercise-body')) faute(id, 's’ouvre'); continue; }
     for (const enLigne of [false, true]) {
@@ -84,7 +78,7 @@ await essai('1', 'les 134 jeux, cadenas fermé, avec et sans internet, tous les 
         if (onglets().length && o) await toucher(onglets()[o]); if (!aToucher().filter((x) => !x.closest('.seg')).length) faute(id, 'rien à toucher');
         const dejaTouches = new Set();
         for (let i = 0; i < 45; i += 1) {
-          for (const t of phrasesVues(corps())) if (MOTS_D_ADULTE.test(t)) { const re = (PHRASES_A_DECIDER[id] || []).find((x) => x.test(t)); if (re) aDecider.add(`${id} ${re}`); else faute(id, `texte : ${t}`); }
+          for (const t of phrasesVues(corps())) if (MOTS_D_ADULTE.test(t)) faute(id, `texte : ${t}`);
           const l = aToucher().filter((x) => x.onclick && !x.closest('.seg') && !dejaTouches.has(x)); if (!l.length) break; dejaTouches.add(l[0]); touches += 1; await toucher(l[0]); await choisirAutocollant(); document.body.querySelectorAll('dialog').forEach((d) => d.remove());
         }
       }
@@ -93,7 +87,6 @@ await essai('1', 'les 134 jeux, cadenas fermé, avec et sans internet, tous les 
   }
   assert.ok(touches > 1500, `des touchers pour de vrai (${touches})`);
   assert.deepEqual([...fautes].map(([id, quoi]) => `${id} → ${[...quoi].join(' ; ')}`), [], 'un enfant seul');
-  assert.deepEqual(Object.entries(PHRASES_A_DECIDER).flatMap(([id, l]) => l.map((re) => `${id} ${re}`)).filter((x) => !aDecider.has(x)), [], 'réparées : à retirer de PHRASES_A_DECIDER');
 });
 
 // ==================== 2. Les listes de l'enfant ====================
@@ -200,6 +193,36 @@ await essai('5', 'le panneau de note de tous les jeux : un toucher parti juste a
   cadenas(true); await toucher(p.querySelector('.n1-fix-minus')); await voir(async () => (await essais('X.2'))[0].result === 'minus', 'corrigée'); await voir(() => !annuler().disabled, 'prête'); await toucher(annuler()); await voir(async () => !(await essais('X.2')).length, 'annulée');
 });
 
+// Ouvert par l'adulte, puis laissé à l'enfant, cadenas refermé sur place : il trouve les mêmes choses à toucher que s'il l'avait ouvert lui-même.
+const ENCORE = /^(?:➜ )?Encore/u; const encore = () => corps().querySelectorAll('button').filter((b) => b.closest('.enfant-seul') && ENCORE.test(b.textContent));
+await essai('5', '« Encore » suit le cadenas sur place : dix jeux, avec et sans internet ; il relance le jeu, et l’adulte ne le voit pas', async () => {
+  const prendreUneCarte = async () => toucher(corps().querySelectorAll('.choice')[0]); const ecran = () => corps().textContent + corps().querySelectorAll('img').map((x) => x.getAttribute('src')).join();
+  for (const enLigne of [false, true]) for (const [id, onglet] of [['C.1', null], ['F.2', null], ['G.1', null], ['G.2', null], ['H.1', null], ['H.2', null], ['H.3', null], ['Q.1', 1]]) for (const depart of [true, false]) {
+    await ouvrir(id, { parent: depart, enLigne, onglet }); if (id === 'F.2') await prendreUneCarte(); const dire = `${id}${enLigne ? ', avec internet' : ''}, ouvert ${depart ? 'par l’adulte' : 'par l’enfant'}`;
+    cadenas(false); assert.equal(encore().length, 1, `${dire} : « Encore » (${corps().querySelectorAll('button').filter(visible).map((b) => b.textContent).join(' / ')})`); assert.ok(visible(encore()[0]), dire);
+    const avant = ecran(); let change = false; for (let i = 0; i < 6 && !change; i += 1) { await toucher(encore()[0]); change = ecran() !== avant; if (id === 'F.2' && !change) await prendreUneCarte(); } assert.ok(change, `${dire} : il relance`);
+  }
+  // T.3 : « Encore » vient quand le mot est épelé.
+  await ouvrir('T.3', { parent: true }); cadenas(false); const restantes = () => corps().querySelectorAll('.letter-card').filter((x) => !x.classList.contains('lit')); for (let i = 0; i < 60 && !encore().length; i += 1) await toucher(restantes()[i % restantes().length]);
+  assert.ok(encore().length === 1 && visible(encore()[0]), 'T.3, mot fini, ouvert par l’adulte : l’enfant peut recommencer'); await toucher(encore()[0]); assert.equal(corps().querySelectorAll('.lit').length, 0);
+  // Aucun jeu ne lit plus le cadenas à son ouverture pour décider de ce que l'enfant peut toucher.
+  for (const f of fs.readdirSync(path.join(ROOT, 'modules')).filter((x) => /^ex-/.test(x))) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'modules', f), 'utf8'), /!ctx\.parent|ctx\.parent \? null|canEdit: ctx\.parent/, `${f} : le cadenas se lit maintenant, pas à l’ouverture`);
+});
+await essai('5', 'F.2 et le tableau des images nommées (G.3) : un toucher parti juste avant la fermeture n’écrit rien', async () => {
+  for (const id of ['F.2', 'G.3']) {
+    const ouvrirEtChoisir = async () => { await vider(); await ouvrir(id, { parent: true }); if (id === 'F.2') await toucher(corps().querySelectorAll('.choice')[0]); await attendre(5); return corps().querySelectorAll('button').filter((b) => b.closest('.rating-adult') && /Arrivée|Avec aide|abandon|Maison|Classe/.test(b.textContent)); };
+    const notes = await ouvrirEtChoisir(); assert.ok(notes.length >= 3, `${id} : ${notes.length} notes`); cadenas(false); for (const b of notes.slice(0, 4)) { avancerHeure(2000); b.click(); await attendre(6); } assert.deepEqual(await essais(), [], `${id}, cadenas fermé`);
+    await toucher((await ouvrirEtChoisir())[0]); await voir(async () => (await essais(id)).length === 1, `${id}, cadenas ouvert : la note s’écrit`);
+  }
+});
+await essai('5', 'petit écran : le bouton par lequel l’enfant commence est amené à la vue, et seulement pour lui ; ailleurs, l’écran ne bouge pas', async () => {
+  const vus = []; const avant = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function voirLe(o) { vus.push([this.textContent, o?.block]); };
+  try {
+    for (const id of ['Y.2', 'A.1', 'A.4', 'M.1', 'M.2', 'M.3', 'M.4']) for (const parent of [false, true]) { vus.length = 0; await ouvrir(id, { parent }); await attendre(40); assert.deepEqual(vus, parent ? [] : [[id === 'Y.2' ? 'On compte' : corps().querySelector('.timer .btn.primary').textContent, 'nearest']], `${id}, ${parent ? 'adulte' : 'enfant'}`); }
+    for (const id of ['B.1', 'V.1', 'L.2', 'X.2']) { vus.length = 0; await ouvrir(id); await attendre(40); assert.deepEqual(vus, [], `${id} : l’écran ne bouge pas`); }
+  } finally { Element.prototype.scrollIntoView = avant; }
+});
+
 // ==================== 8. Y.2, « On compte » ====================
 const NOMBRES = { dr: ['واحد', 'جوج', 'تلاتة', 'ربعة', 'خمسة', 'ستة', 'سبعة', 'تمنية', 'تسعود', 'عشرة'] };
 const onCompte = () => vue.querySelector('.on-compte'); const allumes = () => vue.querySelector('.enfant-seul').querySelectorAll('.dot.on').map((d) => d.textContent);
@@ -244,6 +267,15 @@ await essai('9', 'la fin : ni bravo, ni applaudissement, ni phrase ; la dernièr
     const encore = corps().querySelectorAll('.btn.primary').find((b) => visible(b) || parent); assert.match(E.texteEcran(encore.textContent), { fr: /Recommencer$/, dr: ecriture === 'latin' ? /I3ada/ : /إعادة/, ar: /إعادة/, en: /Start again/ }[l], dire); await toucher(encore); assert.equal(corps().querySelectorAll('.order-slot.on').length, 0); await voir(() => journal.length, `${dire} : la première étape est dite`);
   }
 });
+await essai('9', 'la fin arrive sous le doigt : un double toucher sur « C’est fait ! » ne renvoie pas l’enfant au début ; un vrai toucher, un instant plus tard, si', async () => {
+  // Un vrai doigt : la page le voit d'abord, puis chaque boîte, du dehors vers le bouton ; « Recommencer » est à la place de « C'est fait ! ».
+  const doigt = (b, apres) => { avancerHeure(apres); let arrete = false; const e = Object.assign(new Event('click'), { clientX: 180, clientY: 500, preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() { arrete = true; } }); for (const [k, v] of Object.entries({ isTrusted: true, detail: 1, target: b, timeStamp: performance.now() })) Object.defineProperty(e, k, { value: v, configurable: true }); const chemin = []; for (let n = b.parentElement; n && n !== document; n = n.parentElement) chemin.unshift(n); document.dispatchEvent(e); for (const n of chemin) if (!arrete) n.dispatchEvent(e); if (!arrete) b.onclick(e); return !arrete; };
+  const ronds = () => corps().querySelectorAll('.order-slot.on').length; const fait = () => corps().querySelector('button.wide'); const recommencer = () => corps().querySelectorAll('.btn.primary').find((b) => visible(b));
+  for (const l of ['fr', 'dr']) {
+    await vider(); await langue(l); await ouvrir('X.2', { onglet: 2 }); for (let i = 0; i < TOILET_STEPS.length; i += 1) { assert.ok(doigt(fait(), 2000), `étape ${i + 1}`); await attendre(2); }
+    assert.equal(ronds(), TOILET_STEPS.length); assert.equal(doigt(recommencer(), 180), false, 'le deuxième toucher ne compte pas'); assert.equal(doigt(recommencer(), 200), false, 'ni le troisième'); await attendre(2); assert.equal(ronds(), TOILET_STEPS.length, 'la fin reste'); assert.ok(doigt(recommencer(), 900)); await attendre(2); assert.equal(ronds(), 0, 'voulu : il recommence');
+  }
+});
 await essai('9', 'dix vrais passages réussis : l’objectif avance jusqu’à « atteint » ; ni étoile, ni niveau, ni autocollant, ni ami, ni bravo ; et rien ne redescend avec « pas encore »', async () => {
   await ouvrir('X.2', { parent: true, onglet: 2 }); await jusquAuBout(); const avant = JSON.stringify([recompenses.rewardState(), niveaux.levelOf('X.2').currentLevel, niveaux.levelOf('X.2').starsInLevel]); const sons = media.getSoundPlayedCount(); journal.length = 0;
   for (let i = 1; i <= 10; i += 1) { await noter('plus'); assert.equal(JSON.stringify([recompenses.rewardState(), niveaux.levelOf('X.2').currentLevel, niveaux.levelOf('X.2').starsInLevel]), avant, `passage ${i}`); assert.ok(!vue.querySelector('.friend-reward-slot').children.length, 'pas d’ami'); assert.ok(!document.body.querySelector('.level-toast, .kid-overlay')); }
@@ -270,6 +302,15 @@ await essai('T', 'L.2 : une seule chose à toucher, la grande carte ; le même d
     const attendu = renderVisual({ visualKey: visualKeyOf(carte), emoji: carte.emoji, label: carte.fr, gram: carte.gram, lexicon: carte.lexicon }, { button: false }); assert.equal(dessin(b.querySelector('.visual')), dessin(attendu), `${l} : le dessin de Parler`);
     journal.length = 0; await toucher(b); await voir(() => journal.length, `${l} : la carte parle`); await attendre(30); assert.equal(journal.length, 1); if (dit) assert.equal(journal[0].texte, dit, l); if (['fr', 'dr'].includes(l)) { assert.equal(journal[0].voix, l); assert.equal(journal[0].id, 'c-base-viens-jouer'); } if (l === 'dr') assert.ok(sonsValides[journal[0].id]); assert.deepEqual(await essais(), [], 'la toucher n’écrit rien');
   }
+});
+await essai('T', 'L.2 : la voix que la famille a enregistrée sur la carte passe d’abord, dans sa langue seulement ; une carte changée par la famille garde le mot du jeu', async () => {
+  const avant = state.cards; const voixPapa = new Blob(['voix de papa'], { type: 'audio/webm' });
+  try {
+    for (const [l, plus, famille] of [['fr', { audios: { fr: voixPapa } }, true], ['fr', { audioFr: voixPapa }, true], ['dr', { audios: { dr: voixPapa } }, true], ['dr', { audioDr: voixPapa }, true], ['en', { audios: { en: voixPapa } }, true], ['dr', { audios: { fr: voixPapa } }, false], ['fr', { fr: 'On joue' }, false]]) {
+      state.cards = avant.map((c) => (c.id === 'c-base-viens-jouer' ? { ...c, ...plus } : c)); await langue(l); await ouvrir('L.2'); journal.length = 0; await toucher(aToucher()[0]); await voir(() => journal.length, `${l} : la carte parle`); await attendre(30); assert.equal(journal.length, 1, 'une seule voix');
+      assert.equal(journal[0].voix === 'famille', famille, `${l}, ${Object.keys(plus)} : ${JSON.stringify(journal[0])}`); if (!famille) assert.equal(journal[0].id, 'c-base-viens-jouer');
+    }
+  } finally { state.cards = avant; }
 });
 await essai('T', 'la phrase n° 702, sous le titre des neuf écrans réservés et d’aucun autre, en gris, sans boîte ni emoji, dans les quatre écritures', async () => {
   for (const { id } of GOALS) { await ouvrir(id, { parent: true }); const p = vue.querySelectorAll('.head-text .note').filter((x) => x.textContent === POUR_L_ADULTE); assert.equal(p.length, RESERVES.includes(id) ? 1 : 0, id); if (p.length) { assert.equal(p[0].className, 'note', 'le gris des notes, rien de plus'); assert.equal(p[0].parentElement.children.at(-1), p[0], 'sous le titre et le critère'); } }

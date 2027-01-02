@@ -104,7 +104,7 @@ const situations = (ctx) => trialLoop((next) => {
   return h('div', { class: 'stack' },
     bigCard(situation.scene, '', 'scene-card', `situation:${situation.id}`),
     h('p', { class: 'ask', dataset: { dit: ask } }, btn('🔊', () => speak(ask), 'ghost'), tx('howFeels', lang)),
-    h('details', {}, h('summary', {}, tx('adultText', lang)), h('p', { class: 'adult-text' }, text)),
+    h('details', { class: 'rating-adult' }, h('summary', {}, tx('adultText', lang)), h('p', { class: 'adult-text' }, text)),
     h('div', { class: 'emotion-choices' }, choiceBoard({ choices: emotionChoices(target, lang), cols: 3, praise: word, onAnswer: () => { playClap(); after.replaceChildren(nextBtn(next)); } })),
     after);
 });

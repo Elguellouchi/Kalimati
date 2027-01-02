@@ -280,7 +280,7 @@ export function coachGame(goalId, make) {
       // Lot AL (A12-17) : dès que l'adulte note, le micro s'arrête ; ce qu'il entendrait ensuite ferait un deuxième essai.
       tour.note.addEventListener('click', (e) => { if (e.target.closest?.('.rate-plus, .rate-prompt, .rate-minus')) { tour.adulteNote = true; arreter(); } }, true);
       stage.replaceChildren(ligne, ...[].concat(t.body || []).filter(Boolean),
-        t.expected ? h('details', {}, h('summary', {}, exTx('Réponse attendue (pour l’adulte)', getActiveLang())), h('p', { class: 'adult-text' }, t.expected)) : '',
+        t.expected ? h('details', { class: 'rating-adult' }, h('summary', {}, exTx('Réponse attendue (pour l’adulte)', getActiveLang())), h('p', { class: 'adult-text' }, t.expected)) : '',
         tour.note, btn(exTx('🔀 Autre exemple', getActiveLang()), draw, 'ghost tiny'));
     };
     draw();

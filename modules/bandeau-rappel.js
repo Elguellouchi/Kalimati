@@ -12,6 +12,7 @@ import { sayCard, speak, stopSpeaking } from '../speech.js';
 import { h } from './util.js';
 import { getDarijaScript, spokenUi, ui } from './languages.js';
 import { bindTap, tapFeedback } from './tap-engine.js';
+import { TROP_VITE_MS } from './deux-touchers.js';
 import { pareil } from './donnees-famille.js';
 import { isFallbackMode } from './db-fallback.js';
 import { ECRITURE_REFUSEE } from './ex-social.js';
@@ -40,10 +41,13 @@ export function createBandeauRappel(app) {
   let montreA = 0; // heure où les cartes de l'enfant sont apparues
   let annonce = ''; // la dernière sonnerie dite à voix haute
   let occupe = false; // un toucher à la fois
+  let choisie = ''; // la carte que l'enfant vient de toucher : elle reste un court instant, entourée
+  let tenirJusqua = 0;
   let lecture = 0;
 
   const carteDe = (id) => carteOuOrigine(state.cards, id);
-  const entete = (texte, suite = null) => h('div', { class: 'reminder-tete' }, h('span', { class: 'reminder-dessin', 'aria-hidden': 'true' }, app.cardVisual(carteDe(TOILET_CARD_ID))), h('strong', {}, texte), suite);
+  const unir = (texte) => texte.replace(/« /g, '«\u00a0').replace(/ (?=[»:?!]|h\b)/g, '\u00a0').replace(/(\d\u00a0h) /, '$1\u00a0'); // un guillemet ne passe pas seul à la ligne
+  const entete = (texte, suite = null) => h('div', { class: 'reminder-tete' }, h('span', { class: 'reminder-dessin', 'aria-hidden': 'true' }, app.cardVisual(carteDe(TOILET_CARD_ID))), h('strong', {}, unir(texte)), suite);
   const titre = () => ui('toiletTime', state.lang);
 
   // ---------- Ce que fait chaque bouton ----------
@@ -64,13 +68,19 @@ export function createBandeauRappel(app) {
     note = { ...fait, fin: Date.now() + NOTE_VISIBLE_MS };
     setTimeout(peindre, NOTE_VISIBLE_MS + 50);
   }));
+  const tenue = () => { const reste = tenirJusqua - Date.now(); if (!choisie || reste <= 0 || reste > TROP_VITE_MS || state.parent) choisie = ''; return Boolean(choisie); };
   const carteReponse = (id) => {
     const carte = carteDe(id);
     const el = app.cardElement(carte, { small: true, className: 'reminder-carte' });
     return bindTap(el, () => {
       tapFeedback(el); stopSpeaking(); sayCard(carte, state.lang);
       const depuis = Date.now() - montreA;
-      if (state.parent || (depuis >= 0 && depuis < PREMIERE_SECONDE_MS)) return;
+      if (state.parent || tenue() || (depuis >= 0 && depuis < PREMIERE_SECONDE_MS)) return;
+      // Le bandeau partait au premier toucher : le deuxième, d'un doigt nerveux, tombait sur ce qui était dessous (une carte de Parler, un jeu). La carte touchée reste
+      // donc un instant, entourée ; l'enfant voit aussi que sa réponse est prise.
+      choisie = id; tenirJusqua = Date.now() + TROP_VITE_MS;
+      for (const c of document.querySelectorAll('#reminder .reminder-carte')) c.classList.toggle('choisie', c === el);
+      setTimeout(() => { el.classList.remove('choisie'); peindre(); }, TROP_VITE_MS + 20);
       void agir(() => (id === 'c-base-attends' ? remettreADixMinutes(lu) : repondreAuRappel(lu, id === 'c-base-fini' ? 'fini' : 'non')));
     }, { key: `rappel-${id}` });
   };
@@ -92,7 +102,7 @@ export function createBandeauRappel(app) {
 
   function peindre() {
     const bandeau = document.getElementById('reminder');
-    if (!bandeau) return;
+    if (!bandeau || (tenue() && !bandeau.hidden)) return;
     if (!state.parent) refus = false;
     const maintenant = Date.now();
     const vue = lu ? vueDuBandeau(lu, { parent: state.parent === true, maintenant, note }) : '';

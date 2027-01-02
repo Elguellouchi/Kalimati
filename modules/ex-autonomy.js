@@ -13,7 +13,7 @@ import { playBeep, playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, ofName, sisterName, midName, midSister } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { bigCard, praise, videoModel, choiceBoard, modeTabs, autoNext } from './widgets.js';
-import { TROP_VITE_MS, vraiDoigt } from './deux-touchers.js';
+import { sansDoubleToucher, TROP_VITE_MS, vraiDoigt } from './deux-touchers.js';
 import { draggable, hitTest } from './drag.js';
 import { levelOf } from './levels.js';
 import { adulteLa } from './ecrans-adulte.js';
@@ -256,7 +256,7 @@ function compterLesPasses() {
     dots.replaceChildren(...dixRonds(n));
     if (aSaVoix(String(n))) speak(String(n), { garder: true, cle: String(touchers) }); // en darija, un nombre sans son enregistré se tait : jamais la voix du téléphone
   };
-  return h('div', { class: 'stack enfant-seul' }, dots, btn('On compte', compter, 'primary wide on-compte'));
+  return h('div', { class: 'stack enfant-seul' }, dots, btn('On compte', compter, 'primary wide on-compte premier-geste'));
 }
 
 // Y.2 : 10 passes de ballon comptées à voix haute. Deux comptes séparés, celui de l'enfant et celui de l'adulte : un seul se voit, selon le cadenas.
@@ -482,7 +482,7 @@ function toiletNextStep(ctx) {
 // Partie 2 : les toilettes ne se gagnent pas. À la fin, ni bravo ni applaudissement : la dernière image reste, avec « Recommencer ». La note de l'adulte avance
 // l'objectif, et rien d'autre (essais-comptes.js, faitGagner et toucheLeJeu).
 function toiletReal(ctx) {
-  const root = h('div', { class: 'stack' });
+  const root = sansDoubleToucher(h('div', { class: 'stack' })); // « Recommencer » arrive sous le doigt qui vient de toucher « C'est fait ! »
   let index = 0;
   let timer = 0;
   if (ctx.onCleanup) ctx.onCleanup(() => clearInterval(timer));

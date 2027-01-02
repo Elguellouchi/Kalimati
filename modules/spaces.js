@@ -281,6 +281,9 @@ export function createNavigator(app) {
     logDiagnostic(LOG_TYPES.JS_RUNTIME, `screen_load_failed:${error?.name || 'error'}`, { module: 'modules/spaces.js', sev: 'error' });
     return h('div', { class: 'screen' }, header(''), h('p', { class: 'ask' }, texteAbsent()));
   };
+  // Partie 2 : sur un petit téléphone, « On compte » et « Commencer » étaient sous le bord de l'écran. Un enfant seul ne savait pas quoi toucher : l'écran descend
+  // juste assez, et pas du tout si le bouton se voit déjà.
+  const montrerPremierGeste = () => { if (!app.state.parent) requestAnimationFrame(() => affiche?.querySelector?.('.premier-geste')?.scrollIntoView?.({ block: 'nearest' })); };
   const show = (screen) => {
     runCleanups();
     document.addEventListener('kalimati-session-fini', finir);
@@ -290,11 +293,12 @@ export function createNavigator(app) {
     if (result && typeof result.then === 'function') {
       const pending = h('div', { class: 'screen' }, skeleton(6, tx('loading', app.state.lang)));
       poser(pending);
-      result.catch(ecranAbsent).then((node) => { if (pending.isConnected) poser(node); });
+      result.catch(ecranAbsent).then((node) => { if (pending.isConnected) { poser(node); montrerPremierGeste(); } });
     } else {
       poser(result);
     }
     app.container.scrollTop = 0;
+    montrerPremierGeste();
   };
   const go = (screen) => { history.push(screen); show(screen); };
   // Lot AL (A09-28) : sans écran précédent (écran ouvert depuis le carnet, l'accueil ou Progrès), « Retour » ramène à la page

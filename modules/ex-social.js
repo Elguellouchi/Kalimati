@@ -10,7 +10,7 @@ import * as db from '../db.js';
 import { h, btn, weekKey } from './util.js';
 import { visualKeyOf } from '../data.js';
 import { isAmazighLang } from './languages.js';
-import { speak, sayCard, COUPE } from '../speech.js';
+import { speak, sayCard, recordingFor, COUPE } from '../speech.js';
 import { adulteLa, CARTE_VIENS_JOUER, motViensJouer } from './ecrans-adulte.js';
 import { recordTrial, removeTrial, ratingPanel, midName, ofName, people, ENVIRONMENTS, midSister } from './aba.js';
 import { inArabic } from './contenu-arabe.js';
@@ -68,8 +68,8 @@ export function sequenceExercise(goalId, { fadeOption = false, intro = '' } = {}
     const seq = sequenceBoard(SEQUENCES[goalId], { onComplete: () => { speak('Bravo, tout est fait !'); encore.replaceChildren(btn('🔄 Rejouer', recommencer, 'primary')); } });
     const fade = h('input', { type: 'checkbox', onchange: (e) => seq.setFade(e.target.checked) });
     return h('div', { class: 'stack' },
-      intro ? h('p', { class: 'note' }, typeof intro === 'function' ? intro() : intro) : null, // Lot AL (A13-51) : prénom lu à l'ouverture
-      fadeOption ? h('label', { class: 'check' }, fade, ' Estomper les images (tester l’enchaînement spontané)') : null,
+      intro ? h('p', { class: 'note rating-adult' }, typeof intro === 'function' ? intro() : intro) : null, // Lot AL (A13-51) : prénom lu à l'ouverture
+      fadeOption ? h('label', { class: 'check rating-adult' }, fade, ' Estomper les images (tester l’enchaînement spontané)') : null,
       seq.element, encore,
       ratingPanel(goalId, { item: () => (fade.checked ? 'sans-image' : 'avec-image'), onRated: recommencer }));
   };
@@ -127,8 +127,10 @@ function l1(ctx) {
 function l2(ctx) {
   const lang = ctx?.lang || getActiveLang();
   const carte = ctx?.cards?.find((c) => c.id === CARTE_VIENS_JOUER.id) || CARTE_VIENS_JOUER;
-  // La phrase a son son en français et en darija. Ailleurs, le mot est dit comme dans Parler ; avant, un enfant en anglais entendait le français.
-  const inviter = () => (['fr', 'dr', 'ar'].includes(lang) ? speak('Viens jouer !') : sayCard({ ...CARTE_VIENS_JOUER, audios: carte.audios || {} }, lang));
+  // La voix que la famille a enregistrée sur cette carte passe d'abord, comme dans Parler. Sinon la phrase, qui a son son en français et en darija. Ailleurs, le mot est
+  // dit comme dans Parler ; avant, un enfant en anglais entendait le français.
+  const inviter = () => (['fr', 'dr', 'ar'].includes(lang) && !recordingFor(carte, lang) ? speak('Viens jouer !')
+    : sayCard({ ...CARTE_VIENS_JOUER, audios: carte.audios || {}, audioFr: carte.audioFr, audioDr: carte.audioDr }, lang));
   const week = h('p', { class: 'note' });
   const statut = ligneStatut();
   const draw = async () => {
@@ -181,7 +183,7 @@ function l3() {
 // Partie 2 : l'enfant garde le sablier. Les titres, les notes et la question de la fin sont à l'adulte : il les trouve en ouvrant le cadenas.
 function groupMode(ctx) {
   const m2 = h('div', { class: 'rating-adult' });
-  const timer = visualTimer({ minutes: 5, choices: [3, 5, 8, 10], pose: 'sit', onEnd: (secondes) => {
+  const timer = visualTimer({ minutes: 5, choices: [3, 5, 8, 10], pose: 'sit', premierGeste: true, onEnd: (secondes) => {
     const min = Math.round(secondes / 60); // Lot AL (A13-50) : la durée vraiment réglée sur le sablier
     speak(adulteLa() ? 'Le regroupement est fini.' : tx('sessionDoneSpeak', getActiveLang())); // cadenas fermé : merci, comme les autres sabliers
     m2.replaceChildren(h('p', { class: 'ask' }, `L’enfant est-il resté assis et attentif ${min} minutes ?`), ratingPanel('M.2', { item: `regroupement-${min}min`, labels: { plus: 'Reste en place et écoute ✅', minus: 'Se lève 🌱' } }));

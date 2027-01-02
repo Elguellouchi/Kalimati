@@ -200,7 +200,8 @@ body.parent .lock .lock-on { display: inline; }
 .reminder-dessin { flex: none; }
 .reminder-dessin .visual { --vs: 44px; }
 .reminder-adulte { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
-.reminder-boutons { display: flex; flex: 1 1 260px; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.reminder-boutons { display: flex; flex: 1 1 260px; flex-wrap: wrap; gap: 8px 6px; min-width: 0; }
+.reminder .reminder-boutons .btn { padding-inline: 9px; } /* trois boutons sur une rangée dès 360 points */
 .reminder-cartes { display: grid; flex: 1 1 260px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-width: 0; max-width: 460px; }
 .reminder .reminder-cartes .card.small { width: auto; min-width: 0; height: auto; min-height: 92px; padding: 8px 4px 6px; gap: 4px; border: 1.5px solid var(--line); color: var(--text); box-shadow: none; } /* le bord et le bandeau des cartes de Parler */
 .reminder .reminder-cartes .card.small::before { height: 4px; background: var(--cat-soft, var(--cat)); }
@@ -209,6 +210,7 @@ body.parent .lock .lock-on { display: inline; }
 .reminder .reminder-cartes .card.small .label { max-height: none; overflow: visible; white-space: normal; overflow-wrap: anywhere; font-size: clamp(14px, 4.2vw, 18px); line-height: 1.15; }
 .reminder .reminder-cartes .card.small .label.long { font-size: clamp(12px, 3.6vw, 16px); }
 .reminder .reminder-cartes .card.small .label.tres-long { font-size: clamp(11px, 3vw, 14px); }
+.reminder .reminder-cartes .card.small.choisie { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand); } /* la réponse est prise : la carte reste un instant */
 html.large-text .reminder .reminder-cartes .card.small .label:not(.long, .tres-long) { font-size: clamp(16px, 4.8vw, 21px); }
 /* Téléphone ou tablette couchés : l'écran est bas, les cartes restent hautes d'un doigt. */
 @media (max-height: 480px) {
@@ -356,6 +358,7 @@ body.parent .grid .card:not(.add) { outline: 3px dashed var(--brand); outline-of
 /* v10.74 (lot design D) : la cotation reste à l'adulte. En mode enfant elle est masquée ;
    le déverrouillage parent la fait apparaître immédiatement, sans relancer l'exercice. */
 body:not(.parent) .rating-adult { display: none !important; }
+body:not(.parent) .mirror-box.ferme { display: none; } /* D.1, partie 2 : éteint, le cadre n'avait que la phrase de l'adulte */
 .rate-plus { background: #E2F4EB; color: var(--plus); font-weight: 700; }
 .rate-prompt { background: #FFF1D6; color: #8A5A00; font-weight: 700; }
 .rate-minus { background: #FFF1DC; color: var(--minus); font-weight: 700; }
