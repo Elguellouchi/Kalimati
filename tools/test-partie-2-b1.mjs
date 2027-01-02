@@ -197,6 +197,13 @@ await essai('5', 'L.2, Y.2 et les trois activités de X.2 : fermé, aucun bouton
   }
 });
 
+await essai('5', 'le panneau de note de tous les jeux : un toucher parti juste avant la fermeture n’écrit rien, n’annule rien, ne corrige rien ; cadenas ouvert, tout marche comme avant', async () => {
+  await ouvrir('X.2', { parent: true, onglet: 2 }); for (let i = 0; i < TOILET_STEPS.length; i += 1) await toucher(corps().querySelector('button.wide')); const p = corps().querySelector('.rating'); const annuler = () => bouton(/Annuler la dernière note/, p);
+  await toucher(p.querySelector('.rate-plus')); await voir(async () => (await essais('X.2')).length === 1, 'une note'); await voir(() => !annuler().disabled, 'elle peut être annulée'); const lire = async () => JSON.stringify((await essais('X.2')).map((t) => [t.id, t.result, t.meta.corrige])); const avant = await lire();
+  cadenas(false); for (const b of [p.querySelector('.rate-plus'), p.querySelector('.rate-minus'), p.querySelector('.n1-fix-minus'), annuler()]) { avancerHeure(2000); b.click(); await attendre(8); } assert.equal(await lire(), avant, 'cadenas fermé');
+  cadenas(true); await toucher(p.querySelector('.n1-fix-minus')); await voir(async () => (await essais('X.2'))[0].result === 'minus', 'corrigée'); await voir(() => !annuler().disabled, 'prête'); await toucher(annuler()); await voir(async () => !(await essais('X.2')).length, 'annulée');
+});
+
 // ==================== 8. Y.2, « On compte » ====================
 const NOMBRES = { dr: ['واحد', 'جوج', 'تلاتة', 'ربعة', 'خمسة', 'ستة', 'سبعة', 'تمنية', 'تسعود', 'عشرة'] };
 const onCompte = () => vue.querySelector('.on-compte'); const allumes = () => vue.querySelector('.enfant-seul').querySelectorAll('.dot.on').map((d) => d.textContent);

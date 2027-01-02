@@ -17,6 +17,7 @@ import { pickContent } from './contenu-arabe.js'; // Lot AE
 import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from './widgets.js';
 import { LOG_TYPES, logDiagnostic, setDiagnosticForbiddenNames } from './error-log.js';
 import { faitGagner } from './essais-comptes.js';
+import { adulteLa } from './ecrans-adulte.js';
 import { consumeBoardMeta, observeRecordedTrial, sessionMeta, cleanTargetId, refreshTrialSwitches, syncSessionLength, rebuildTarget } from './choice-trial.js';
 // Lot X (L X-05) : cotation détaillée par défaut pour les profils professionnels de l'appareil.
 import { readUsageProfile } from './profile-data.js';
@@ -266,6 +267,7 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   let panneau = null;
   let occupe = false;
   const unSeulGeste = (geste, action) => async (...args) => {
+    if (!adulteLa()) return; // partie 2 : le cadenas vient de se fermer. style.css cache déjà le panneau ; rien ne s'écrit non plus
     const heure = performance.now();
     if (occupe || heure - dernierToucher[geste] < DOUBLE_TOUCHER_MS) return;
     dernierToucher[geste] = heure;
@@ -342,6 +344,7 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   // Lot AL (A16-02) : toujours le dernier essai du jour. Avant, un essai corrigé restait la cible : l'essai suivant,
   // noté par le jeu, gardait son erreur et l'ancien changeait encore.
   const corriger = async (choisir) => {
+    if (!adulteLa()) return;
     try {
       const jour = await essaisDuJour();
       const target = jour[jour.length - 1];

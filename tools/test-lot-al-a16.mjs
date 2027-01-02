@@ -224,7 +224,8 @@ await check('A16-41 : les objectifs les plus travaillés viennent des 14 dernier
 // ---------- Panneau de notes (aba.js) ----------
 const essaisDe = async (id) => (await db.getAllTrials()).filter((t) => t.goalId === id).sort((a, b) => a.ts - b.ts);
 const boutonDe = (el, texte) => tous(el).find((x) => x.tagName === 'BUTTON' && x.textContent.includes(texte));
-const panneau = async (id, options) => { const p = aba.ratingPanel(id, options); document.body.replaceChildren(p); await dodo(30); return p; };
+// 02/01/2027 (partie 2) : c'est l'adulte qui note, cadenas ouvert. Fermé, le panneau est caché et n'écrit rien (voir tools/test-partie-2-b1.mjs).
+const panneau = async (id, options) => { document.body.classList.add('parent'); const p = aba.ratingPanel(id, options); document.body.replaceChildren(p); await dodo(30); return p; };
 const toucher = async (el, texte) => { await boutonDe(el, texte).click(); await dodo(30); };
 const parClasse = (el, c) => tous(el).find((x) => x.classList.contains(c));
 await check('A16-22 : un double toucher = un seul essai ; deux touchers séparés = deux ; chaque annulation en retire un', async () => {

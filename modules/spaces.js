@@ -328,12 +328,12 @@ export function createNavigator(app) {
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('kalimati-parent', () => {
       const ferme = parentAvant && !app.state.parent;
-      const change = parentAvant !== Boolean(app.state.parent);
+      const ouvre = !parentAvant && Boolean(app.state.parent);
       parentAvant = Boolean(app.state.parent);
-      if (!change || !affiche?.isConnected) return;
+      if (!affiche?.isConnected) return;
       const screen = history[history.length - 1];
       if (screen?.goalId && !ouvertA(screen.goalId, app.state.parent)) { quitterReserve(); return; }
-      if (screen?.surOuverture && !ferme) { show(screen); return; }
+      if (ouvre && screen?.surOuverture) { show(screen); return; }
       surCadenas.forEach((fn) => fn());
       if (!ferme) return;
       if (screen?.pourAdulte?.(affiche)) show(screen);
@@ -475,11 +475,14 @@ export function createNavigator(app) {
     // Partie 2 : le haut de l'écran suit le cadenas tout de suite (titre, critère, barres de l'adulte). Avant, « Critère : … » et « X.2 · … » restaient devant
     // l'enfant. Le jeu, lui, n'est ni relancé ni même retiré de la page : sa question, sa vidéo et sa réponse ne bougent pas.
     let haut = [];
+    let hautAdulte = null; // pour qui il est dessiné : l'annonce du cadenas arrive aussi quand rien n'a changé (renderAll)
     let bar = null;
     let levelLine = null;
     let levelChip = null;
     const dessinerHaut = () => {
-      const adulte = app.state.parent;
+      const adulte = Boolean(app.state.parent);
+      if (adulte === hautAdulte) return;
+      hautAdulte = adulte;
       if (bar) bar.cleanup();
       bar = adulte && niveau ? levelHeader(goalId, remount, { fixedChoices: getFixedChoiceCount() }) : null;
       levelLine = !adulte && niveau ? h('div', { class: 'kid-level' }, paintLevel()) : null;
@@ -633,11 +636,17 @@ export function createNavigator(app) {
     });
     // « Autres activités » suit le cadenas ; le planning au-dessus se gère lui-même. Une famille de jeux vide ne laisse pas son titre.
     const autres = h('details', { class: 'more-day' });
-    const dessinerAutres = () => autres.replaceChildren(...[h('summary', {}, tx('otherActivities', L)), adultClinicBar(),
-      ...routines(L).map((group) => ({ ...group, items: group.items.filter(([id]) => ouvertA(id, app.state.parent)) })).filter((group) => group.items.length)
-        .map((group) => h('section', {}, h('h3', {}, group.title),
+    let autresAdulte = null;
+    const dessinerAutres = () => {
+      const adulte = Boolean(app.state.parent);
+      if (adulte === autresAdulte) return;
+      autresAdulte = adulte;
+      const groupes = routines(L).map((group) => ({ ...group, items: group.items.filter(([id]) => ouvertA(id, adulte)) })).filter((group) => group.items.length);
+      autres.replaceChildren(...[h('summary', {}, tx('otherActivities', L)), adultClinicBar(),
+        ...groupes.map((group) => h('section', {}, h('h3', {}, group.title),
           h('div', { class: 'section-grid' }, group.items.map(([id, emoji, label]) => h('button', { type: 'button', class: 'section-tile', onclick: () => go(jeu(id)) },
             h('span', { class: 'ico', 'aria-hidden': 'true' }, emoji), h('span', { class: 'tile-text' }, h('b', {}, label)))))))].filter(Boolean));
+    };
     dessinerAutres();
     surCadenas.push(dessinerAutres);
     return h('div', { class: 'screen kid-screen screen-day' },
