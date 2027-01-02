@@ -285,12 +285,14 @@ await check('A16-22 : A.2, un double toucher sur un renforçateur ne compte qu�
 
 // ---------- Séances et sabliers ----------
 await check('A12-15, A12-93, A11-06 : A.4 et A.1, rien sans le sablier, rien après la sortie', async () => {
+  document.body.className = 'parent'; // partie 2 : ces notes sont à l'adulte, cadenas ouvert (fermé : tools/test-partie-2-b2.mjs)
   let el = ouvrir('A.4'); bouton(el, /sans aide/).click(); await dodo(10);
   assert.equal((await essais('A.4')).length, 0, 'réussite à 0 minute');
   for (const id of ['A.4', 'A.1', 'M.4']) { el = ouvrir(id); el.querySelector('.timer').querySelector('.btn').click(); await dodo(4); await quitter(); dits.length = 0; await dodo(250); assert.equal((await essais(id)).length, 0, `${id} noté après la sortie`); assert.deepEqual(dits, []); }
   el = ouvrir('A.4'); el.querySelector('.timer').querySelector('.btn').click();
   assert.ok(await jusque(async () => (await essais('A.4')).length === 1, 5000), 'séance entière non notée');
   const [seance] = await essais('A.4'); assert.deepEqual([seance.result, seance.meta.valid, seance.meta.minutes], ['plus', true, 3]);
+  document.body.className = '';
 });
 await check('A12-14, A11-22, A15-01 : B.5 et B.6, rien n’est noté avant la fin du tri ; jeu quitté, ce qui est rangé est gardé', async () => {
   const { repondAussi } = await M('lot-q');

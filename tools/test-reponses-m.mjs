@@ -238,7 +238,7 @@ await check('Réponse 39 : le ✓ vert est sur la bonne image seulement ; la mau
 
 // ---------- 40 : séances courtes ----------
 await check('Réponse 40 : séance courte sans rupture = « faite » ; la deuxième séance du même écran est enregistrée aussi', async () => {
-  vider();
+  vider(); document.body.className = 'parent'; // partie 2 : ces notes sont à l'adulte, cadenas ouvert (fermé : tools/test-partie-2-b2.mjs)
   const duree = (e, min) => { e.querySelector('.timer').querySelector('select').value = String(min); }; // la fausse page ne lit pas l'option choisie
   const el = ouvrir('A.1'); duree(el, 10); const minuteur = el.querySelector('.timer').querySelector('.btn');
   const seance = async (n, { ruptures = 0, minutes = 5 } = {}) => {
@@ -257,6 +257,7 @@ await check('Réponse 40 : séance courte sans rupture = « faite » ; la deuxi�
   await quitter(); const a4 = ouvrir('A.4'); duree(a4, 3); const m4 = a4.querySelector('.timer').querySelector('.btn');
   for (const n of [1, 2]) { m4.click(); await dodo(2); avance += 100000; bouton(a4, /sans aide/).click(); assert.ok(await jusque(async () => (await essais('A.4')).length === n, 1500), `A.4 séance ${n}`); await dodo(20); }
   assert.ok((await essais('A.4')).every((t) => t.result === 'log' || t.result === 'plus'));
+  document.body.className = '';
 });
 
 // ---------- 42 : « Je choisis l'image » ----------

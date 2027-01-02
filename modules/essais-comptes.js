@@ -1,9 +1,10 @@
 // essais-comptes.js — Quels essais comptent pour les étoiles, les niveaux, les objectifs, les courbes et les pourcentages : une seule règle pour tous (11.07).
 // Dépendances : aucune.
-// API exportée : GENRES_NON_COMPTES, compteAuBut, noteParAdulte, faitMonter, horsEcran, toucheLeJeu, peutFaireRetomber, aUnTaux, dansUnTaux.
+// API exportée : GENRES_NON_COMPTES, compteAuBut, noteParAdulte, faitMonter, horsEcran, toucheLeJeu, peutFaireRetomber, aUnTaux, dansUnTaux, sablierFini.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (repas, toilettes, F.3), tools/test-note-de-l-adulte.mjs (les notes prises hors de l'écran).
+// Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (repas, toilettes, F.3), tools/test-note-de-l-adulte.mjs (les notes prises hors de l'écran),
+//   tools/test-partie-2-b2.mjs (le sablier fini).
 
 // Réponse 50 (Aziz) : « Compter seulement les nouvelles images ». L'échauffement, la révision, le contrôle et le nouvel essai d'une image
 // ratée montrent des images déjà vues : ils sont enregistrés, mais ne montent ni étoile, ni niveau, ni taux de réussite.
@@ -45,3 +46,8 @@ const SANS_TAUX = ['F.3'];
 export const aUnTaux = (goalId) => !SANS_TAUX.includes(goalId);
 // Un essai noté (seul, avec aide, non réussi) qui entre dans un pourcentage ou un total. Un simple passage (« log ») n'en est pas un.
 export const dansUnTaux = (trial) => ['plus', 'prompt', 'minus'].includes(trial?.result) && aUnTaux(trial.goalId);
+
+// 02/01/2027, partie 2 : A.1 et A.4, le sablier est allé au bout, cadenas fermé. Personne n'a dit si c'était réussi : c'est un simple passage (« log »), avec
+// cette marque. Il n'entre dans aucun taux, aucun objectif, aucune étoile, aucun niveau, aucun nombre d'essais, et ce n'est pas une « séance courte faite »
+// (meta.faite). L'adulte lit son nombre dans le jeu ; sa note, prise sur le même écran, remplace le sablier fini.
+export const sablierFini = (trial) => trial?.result === 'log' && trial.meta?.sablierFini === true;

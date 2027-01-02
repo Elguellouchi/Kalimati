@@ -1,10 +1,10 @@
 // ex-next.js — Prochains niveaux ABLLS-R : un jeu par objectif, même moteur et même notation que le PEI.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : jeux-outils.js (moules communs), ex-next-ecole.js, ex-hygiene.js, ex-social.js, util.js, speech.js, aba.js, widgets.js…
+// Dépendances : jeux-outils.js (moules communs), ex-next-ecole.js, ex-hygiene.js, ex-social.js, ex-coop.js, cadenas-referme.js, util.js, speech.js, aba.js, widgets.js…
 // API exportée : NEXT_EXERCISES.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (séance non enregistrée).
-// Tests : tools/test-lot-al-a12.mjs et e2e généraux.
+// Tests : tools/test-lot-al-a12.mjs, tools/test-partie-2-b2.mjs et e2e généraux.
 import { hygieneHubScreen } from './ex-hygiene.js';
 // Prochains niveaux ABLLS-R (63 objectifs, A.4 → Z.4) : un jeu par objectif, même moteur et même notation que le PEI.
 // Trois types de jeu : choisir (choiceGame), mettre dans l'ordre (orderGame), activité guidée notée par l'adulte (coachGame).
@@ -21,6 +21,8 @@ import { visualTimer, hourglass } from './timer.js';
 import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { workshop } from './ex-writing.js';
 import { boutonObservation, ligneStatut, ECRITURE_REFUSEE } from './ex-social.js';
+import { sablierSansNote } from './ex-coop.js';
+import { adulteOuvert } from './cadenas-referme.js';
 import { nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
 import { CATALOG, GROUPS, syllabeDite, syllabesEntendues } from './catalog.js';
 import { conceptVisual, prefetch } from './online-bank.js';
@@ -46,29 +48,35 @@ import { avecSon, consigneDuJeu } from './consigne-dite.js'; // 11.07 (réponses
 // Lot AL (A12-15) : réussie seulement après 3 minutes de sablier. Avant, un toucher à 0 minute donnait « séance valide ».
 // A11-06, A13-28 : jeu quitté, le sablier s'arrête ; avant, il notait la réussite plus tard, sur un autre écran.
 // 11.07 (réponse 40) : comme A.1, moins de 3 minutes sans aide = séance « faite », ni réussie ni ratée ; relancer le sablier ouvre une nouvelle séance.
+// Partie 2 : l'enfant garde le sablier. La phrase de l'adulte et les deux résultats s'ouvrent avec le cadenas ; fermé, le sablier fini attend sa note (ex-coop.js).
 const A4_MINUTES = 3;
 const a4 = (ctx) => {
   let saved = false;
-  const out = h('p', { class: 'note' });
+  const out = h('p', { class: 'note rating-adult' });
+  const sansNote = sablierSansNote('A.4');
+  const duree = () => Math.round(timer.elapsed() / 6) / 10;
   const finish = async (seul) => {
+    if (!adulteOuvert()) return;
     if (saved) { out.textContent = 'Déjà enregistré.'; return; }
-    const minutes = Math.round(timer.elapsed() / 6) / 10;
-    if (seul ? minutes < 1 : timer.elapsed() <= 0) { out.textContent = tx('sessionStartFirst', getActiveLang()); return; }
+    const dejaFini = sansNote.minutes();
+    const minutes = dejaFini ?? duree();
+    if (seul ? minutes < 1 : dejaFini === null && timer.elapsed() <= 0) { out.textContent = tx('sessionStartFirst', getActiveLang()); return; }
     saved = true;
     timer.finish();
     const valid = seul && minutes >= A4_MINUTES;
     const faite = seul && !valid;
-    try { await recordTrial('A.4', valid ? 'plus' : (faite ? 'log' : 'minus'), { meta: { minutes, valid, ...(faite ? { faite } : {}) } }); } catch {
+    try { await recordTrial('A.4', valid ? 'plus' : (faite ? 'log' : 'minus'), { meta: { minutes, valid, ...(faite ? { faite } : {}) }, remplace: await sansNote.aRemplacer() }); } catch {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_seance_non_enregistree', { module: 'modules/ex-next.js', sev: 'error' });
       saved = false; out.textContent = ECRITURE_REFUSEE; return;
     }
+    sansNote.compter();
     out.textContent = valid ? 'Séance valide enregistrée ✅' : (faite ? `Séance faite : ${minutes} min sans aide. Il faut ${A4_MINUTES} min pour l’objectif.` : 'Séance enregistrée.');
   };
-  const nouvelle = () => { saved = false; out.textContent = ''; };
-  const timer = visualTimer({ minutes: A4_MINUTES, choices: [3, 4, 5], onStart: nouvelle, onEnd: () => finish(true) });
+  const nouvelle = () => { saved = false; out.textContent = ''; sansNote.nouvelle(); };
+  const timer = visualTimer({ minutes: A4_MINUTES, choices: [3, 4, 5], onStart: nouvelle, onEnd: () => (adulteOuvert() ? finish(true) : sansNote.finir({ minutes: duree() })) });
   ctx?.onCleanup?.(timer.stop);
-  return h('div', { class: 'stack' }, h('p', { class: 'note' }, 'L’adulte s’éloigne. L’enfant travaille sans aide jusqu’à la fin du sablier.'), timer.element,
-    h('div', { class: 'row center' }, btn('✅ A travaillé sans aide', () => finish(true), 'rate-plus'), btn('🌱 A eu besoin de l’adulte', () => finish(false), 'rate-minus')), out);
+  return h('div', { class: 'stack' }, h('p', { class: 'note rating-adult' }, 'L’adulte s’éloigne. L’enfant travaille sans aide jusqu’à la fin du sablier.'), timer.element,
+    h('div', { class: 'row center rating-adult' }, btn('✅ A travaillé sans aide', () => finish(true), 'rate-plus'), btn('🌱 A eu besoin de l’adulte', () => finish(false), 'rate-minus')), out, sansNote.ligne);
 };
 
 const a5 = coachGame('A.5', (rand, p) => {
@@ -527,7 +535,8 @@ const m4 = (ctx) => {
   const out = h('div');
   const timer = visualTimer({ minutes: 10, choices: [5, 8, 10], onEnd: () => out.replaceChildren(ratingPanel('M.4', { item: 'groupe-10min', labels: { plus: '10 minutes d’attention ✅' } })) });
   ctx?.onCleanup?.(timer.stop); // Lot AL (A11-06)
-  return h('div', { class: 'stack' }, timer.element, out, h('details', {}, h('summary', {}, 'Noter sans le sablier'), ratingPanel('M.4', { item: 'groupe-10min' })));
+  // Partie 2 : l'enfant garde le sablier ; la note, avec ou sans lui, s'ouvre avec le cadenas. À la fin, il se taisait déjà : il se tait toujours.
+  return h('div', { class: 'stack' }, timer.element, out, h('details', { class: 'rating-adult' }, h('summary', {}, 'Noter sans le sablier'), ratingPanel('M.4', { item: 'groupe-10min' })));
 };
 const n4 = coachGame('N.4', () => ({ item: 'ranger', body: suiteRejouable([['🖍️', 'Ranger les crayons'], ['👝', 'Fermer la trousse'], ['📓', 'Ranger le cahier'], ['🎒', 'Tout mettre dans le sac']]), labels: { plus: 'A tout rangé sans aide ✅' } }));
 const p4 = choiceGame('P.4', (rand, p, pick) => {
