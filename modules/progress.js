@@ -295,13 +295,15 @@ export function accidentStats(trials, { rappels = rappelsConnus(), day = null } 
   const enCours = mondayIndex(day && day < dayKey() ? addDays(day, 1) : dayKey()); // un jour passé est fini, aujourd'hui non
   const finies = comparees.filter((s) => s.index < enCours);
   // La mesure se choisit une fois par semaine, sur les semaines finies : pendant la semaine, « Semaine 1 : 0.4 » ne change pas d'un soir à l'autre.
-  const mesure = prudente(finies);
+  // Sauf si elle dit « baisse » avec une semaine en cours : la plus prudente gagne là aussi (l'enfant parti le mercredi, dimanche soir : « baisse 67 % »).
+  const mesureFinie = prudente(finies);
+  const mesure = baisse(comparees, mesureFinie) > 1e-6 ? prudente(comparees) : mesureFinie;
   const contraires = derniere.genre === 'rappel' && finies.length === comparees.length && baisse(finies, mesure) < -1e-6 && Math.max(baisse(finies, 'taux'), baisse(finies, 'parJour')) > -1e-6;
   const baseline = comparees[0]?.[mesure] || 0;
   const current = comparees[comparees.length - 1]?.[mesure] || 0;
   const thisWeek = derniere.index === mondayIndex(dayKey());
   return {
-    baseline, current, reduction: baisse(comparees, mesure), finies: { comparees: finies.length, reduction: baisse(finies, mesure) }, weeks: semaines.length, comparees: comparees.length,
+    baseline, current, reduction: baisse(comparees, mesure), finies: { comparees: finies.length, reduction: baisse(finies, mesureFinie) }, weeks: semaines.length, comparees: comparees.length,
     comparable: derniere.assez && !contraires, genre: derniere.genre, passages: (thisWeek && derniere.passages) || null, thisWeek, semaines, enCours,
   };
 }
