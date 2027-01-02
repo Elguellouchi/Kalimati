@@ -1,7 +1,7 @@
 // progress.js — Calcule l'état de chaque objectif du PEI à partir des essais notés (critères de réussite du PEI).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : content.js, aba.js, util.js, essais-comptes.js, rappel-toilettes.js.
-// API exportée : accidentStats, accidentSentence, passagesNotes, TROP_PEU, reinforcerStats, matrix, competencesParLieu, evaluate.
+// API exportée : accidentStats, aRecule, accidentSentence, passagesNotes, TROP_PEU, reinforcerStats, matrix, competencesParLieu, evaluate.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a16.mjs (un essai chiffré par règle), tools/test-reponses-m.mjs (réponses d'Aziz 44, 46, 47 et 50),
@@ -212,15 +212,14 @@ const RULES = {
     return { done: run >= rule.days, pct: clamp((100 * run) / rule.days), detail: `Aujourd'hui : ${today}/${rule.perDay} · ${run}/${rule.days} jours de suite` };
   },
   reduction(rule, trials, notes, day) {
-    const stats = accidentStats(trials, { day, baisse: rule.pct });
+    const stats = accidentStats(trials, { day });
     if (!stats.weeks) return { done: false, pct: 0, detail: 'Notez chaque passage pour établir la semaine 1.' };
     const pct = least(Math.max(0, stats.reduction) / rule.pct, stats.finies.comparees / 4);
-    const sansVerdict = stats.jugeable && !stats.tient ? {} : { sansVerdict: true }; // objectifs-atteints.js : « à consolider » se dit seulement quand on sait qu'il a reculé
     // 01/01/2027 : trop peu de passages notés cette semaine. Ni baisse, ni hausse, ni « % » à l'écran.
     const done = stats.finies.comparees >= 4 && stats.finies.reduction >= rule.pct;
-    if (!stats.comparable) return { done, pct, ...(done ? {} : sansVerdict), sansTaux: !done, detail: accidentSentence(stats) };
+    if (!stats.comparable) return { done, pct, sansTaux: !done, detail: accidentSentence(stats) };
     const weeks = stats.finies.comparees < 4 ? ` · ${stats.finies.comparees}/4 semaines` : '';
-    return { done, pct, ...sansVerdict, detail: `${accidentSentence(stats)}${weeks}` };
+    return { done, pct, detail: `${accidentSentence(stats)}${weeks}` };
   },
   manual(rule, trials) {
     // Lot AL (A15-22) : chaque son se valide à part ; relire /t/ ne valide pas /d/ et /k/. Une validation sans son noté vaut pour tous.
@@ -247,28 +246,30 @@ const RULES = {
 //   weeks      : semaines qui ont des notes ou des rappels. comparees : celles qui comptent dans les « 4 semaines ». genre : 'rappel' ou 'notes'.
 //   comparable : faux s'il y a trop peu de notes dans la dernière. passages : ceux de cette semaine, { notes, rappels }.
 //   finies     : les mêmes nombres sans la semaine en cours. « Atteint » se dit sur une semaine finie ; avant, un lundi matin sans accident suffisait, et la date restait.
-//   Pour un objectif déjà atteint (« à consolider » se dit si jugeable, et si rien ne tient) :
-//   jugeable   : quatre semaines finies, et la dernière assez notée. La semaine en cours ne change pas ce qu'on sait déjà.
-//   tient      : à la dernière semaine finie, les accidents restent sous la moitié de la semaine 1.
+//   semaines, enCours : pour aRecule, plus bas.
 const ASSEZ = { notes: 8, rappels: 10 };
-export function accidentStats(trials, { rappels = rappelsConnus(), day = null, baisse: voulue = 50 } = {}) {
+export function accidentStats(trials, { rappels = rappelsConnus(), day = null } = {}) {
   const logs = trials.filter((t) => t.meta && t.meta.kind);
-  const vide = { baseline: 0, current: 0, reduction: 0, weeks: 0, comparees: 0, comparable: true, jugeable: true, tient: false, genre: 'notes', passages: null, thisWeek: false, finies: { comparees: 0, reduction: 0 } };
+  const vide = { baseline: 0, current: 0, reduction: 0, weeks: 0, comparees: 0, comparable: true, genre: 'notes', passages: null, thisWeek: false, semaines: [], enCours: 0, finies: { comparees: 0, reduction: 0 } };
   if (!logs.length) return vide;
   const jourDuRappel = new Map(Object.entries(rappels.jours).filter(([jour]) => !day || jour <= day).flatMap(([jour, ids]) => ids.map((id) => [id, jour])));
   const jourDe = (t) => jourDuRappel.get(t.meta.rappel) || t.day; // une note autour de minuit reste avec son rappel
   const parSemaine = groupBy(logs, (t) => mondayIndex(jourDe(t)));
   const rappelsDe = groupBy([...jourDuRappel], ([, jour]) => mondayIndex(jour));
+  // parJour : les mêmes accidents, sur tous les jours de la semaine. Une famille qui ne note que ses accidents les divise sinon par deux ou trois jours.
+  const debut = [...logs.map(jourDe), ...jourDuRappel.values()].sort()[0];
+  const premiere = mondayIndex(debut);
+  const joursDebut = [1, 2, 3, 4, 5, 6, 7].filter((n) => mondayIndex(addDays(debut, n - 1)) === premiere).length; // commencée un jeudi : quatre jours
   const semaines = [...new Set([...parSemaine.keys(), ...rappelsDe.keys()])].sort((a, b) => a - b).map((index) => {
     const liste = parSemaine.get(index) || [];
     const sonnes = new Map(rappelsDe.get(index) || []);
     const accidents = liste.filter((t) => t.meta.kind === 'accident');
-    if (!sonnes.size) return { index, genre: 'notes', assez: true, taux: accidents.length / new Set(liste.map((t) => t.day)).size, surSept: accidents.length / 7 };
+    if (!sonnes.size) return { index, genre: 'notes', assez: true, taux: accidents.length / new Set(liste.map((t) => t.day)).size, parJour: accidents.length / (index === premiere ? joursDebut : 7) };
     const jours = new Set(sonnes.values());
     const notes = new Set(liste.map((t) => t.meta.rappel).filter((id) => sonnes.has(id))).size;
     const horsRappel = accidents.some((t) => !jours.has(jourDe(t)));
     const taux = new Set(accidents.map((t) => t.meta.rappel || t.id)).size / jours.size;
-    return { index, genre: 'rappel', assez: !horsRappel && notes * ASSEZ.rappels >= sonnes.size * ASSEZ.notes, taux, surSept: taux, passages: { notes, rappels: sonnes.size } };
+    return { index, genre: 'rappel', assez: !horsRappel && notes * ASSEZ.rappels >= sonnes.size * ASSEZ.notes, taux, parJour: taux, passages: { notes, rappels: sonnes.size } };
   });
   const derniere = semaines[semaines.length - 1];
   const comparees = semaines.filter((s) => s.genre === derniere.genre && s.assez);
@@ -277,20 +278,26 @@ export function accidentStats(trials, { rappels = rappelsConnus(), day = null, b
   const current = comparees[comparees.length - 1]?.taux || 0;
   const enCours = mondayIndex(day && day < dayKey() ? addDays(day, 1) : dayKey()); // un jour passé est fini, aujourd'hui non
   const finies = comparees.filter((s) => s.index < enCours);
-  // « tient » : voir plus haut. Si la baisse n'a jamais été atteinte avec cette sorte de semaines, elle l'a été avec l'autre : on la compare aussi à sa semaine 1,
-  // les deux sur sept jours (une famille qui ne note que ses accidents divise par 3, pas par 7 : elle paraîtrait toujours aller mieux).
-  const assezBas = (taux, depart) => taux <= depart * (1 - voulue / 100);
-  const [une, fin] = [finies[0], finies[finies.length - 1]];
-  const autre = semaines.find((s) => s.genre !== derniere.genre && s.assez);
-  const baisseIci = une?.taux > 0 && finies.slice(3).some((s) => assezBas(s.taux, une.taux));
-  const tient = Boolean(fin) && (assezBas(fin.taux, une.taux) || (!baisseIci && autre?.index < une.index && assezBas(fin.surSept, autre.surSept)));
-  const passees = semaines.filter((s) => s.index < enCours);
-  const sait = finies.length >= 4 && passees[passees.length - 1].assez;
   const thisWeek = derniere.index === mondayIndex(dayKey());
   return {
     baseline, current, reduction: baisse(comparees), finies: { comparees: finies.length, reduction: baisse(finies) }, weeks: semaines.length, comparees: comparees.length,
-    comparable: derniere.assez, jugeable: sait, tient, genre: derniere.genre, passages: (thisWeek && derniere.passages) || null, thisWeek,
+    comparable: derniere.assez, genre: derniere.genre, passages: (thisWeek && derniere.passages) || null, thisWeek, semaines, enCours,
   };
+}
+
+// Un objectif atteint le « jour » a-t-il reculé ? « À consolider » se dit seulement quand on le sait : la dernière semaine finie est assez notée, et elle a
+// trois semaines de la même sorte avant elle. Il tient encore si les accidents restent sous la moitié de la semaine 1 de cette sorte, ou de la semaine 1 avec
+// laquelle il a été atteint (à la main avant le rappel, par exemple) ; entre deux sortes, on compare par jour de la semaine.
+export function aRecule(rule, trials, jour) {
+  const { semaines, enCours } = accidentStats(trials);
+  const passees = semaines.filter((s) => s.index < enCours);
+  const fin = passees[passees.length - 1];
+  if (!fin?.assez || passees.filter((s) => s.assez && s.genre === fin.genre).length < 4) return false;
+  const semaine1 = (genre) => semaines.find((s) => s.assez && s.genre === genre);
+  const assezBas = (taux, depart) => taux <= depart * (1 - rule.pct / 100);
+  if (assezBas(fin.taux, semaine1(fin.genre).taux)) return false;
+  const alors = semaines.filter((s) => s.assez && s.index <= mondayIndex(jour)).pop();
+  return !alors || alors.genre === fin.genre || !assezBas(fin.parJour, semaine1(alors.genre).parJour);
 }
 
 // n° 706 et la phrase du cabinet : les mêmes dans X.3, dans Progrès et dans le bilan.
