@@ -1,0 +1,36 @@
+47752f912df1: Pull complete
+80e9d9e1b5bb: Pull complete
+Digest: sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.65.1-noble
+{"nom":"avant-dix-chromium-2048m-1","moteur":"chromium","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 10 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés."],"erreurs":["LA PAGE EST TOMBÉE"],"version":"159.0.8154.6","taille":209717166,"debut":1798862962935}
+fin 4173:avant:dix
+{"nom":"apres-dix-chromium-2048m-1","moteur":"chromium","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 10 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés.","✅ Sauvegarde ajoutée. Cartes ajoutées ou complétées : 10. Les photos et les voix du fichier sont revenues. Kalimati se rouvre."],"erreurs":[],"version":"159.0.8154.6","taille":209717166,"secondes":6.4,"etape":"rouverte","identiques":"10 sur 10"}
+fin 4174:apres:dix
+{"nom":"avant-vingt-sept-chromium-2048m-1","moteur":"chromium","dits":[],"erreurs":["LA PAGE EST TOMBÉE"],"version":"159.0.8154.6","taille":566236083,"debut":1798862989857}
+fin 4173:avant:vingt-sept
+{"nom":"apres-vingt-sept-chromium-2048m-1","moteur":"chromium","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 27 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés."],"erreurs":["trop long"],"version":"159.0.8154.6","taille":566236083,"debut":1798862996036}
+fin 4174:apres:vingt-sept
+{"nom":"avant-dix-chromium-2048m-2","moteur":"chromium","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 10 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés.","✅ Sauvegarde ajoutée. Cartes ajoutées ou complétées : 10. Les photos et les voix du fichier sont revenues. Kalimati se rouvre."],"erreurs":[],"version":"159.0.8154.6","taille":209717166,"secondes":6,"etape":"rouverte","identiques":"10 sur 10"}
+fin 4173:avant:dix
+{"nom":"apres-dix-chromium-2048m-2","moteur":"chromium","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 10 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés.","✅ Sauvegarde ajoutée. Cartes ajoutées ou complétées : 10. Les photos et les voix du fichier sont revenues. Kalimati se rouvre."],"erreurs":[],"version":"159.0.8154.6","taille":209717166,"secondes":6.6,"etape":"rouverte","identiques":"10 sur 10"}
+fin 4174:apres:dix
+{"nom":"avant-vingt-sept-chromium-2048m-2","moteur":"chromium","dits":[],"erreurs":["LA PAGE EST TOMBÉE"],"version":"159.0.8154.6","taille":566236083,"debut":1798863311279}
+fin 4173:avant:vingt-sept
+{"nom":"apres-vingt-sept-chromium-2048m-2","moteur":"chromium","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 27 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés."],"erreurs":["trop long"],"version":"159.0.8154.6","taille":566236083,"debut":1798863317541}
+fin 4174:apres:vingt-sept
+{"nom":"avant-dix-chromium-2048m-3","moteur":"chromium","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 10 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés."],"erreurs":["LA PAGE EST TOMBÉE"],"version":"159.0.8154.6","taille":209717166,"debut":1798863598508}
+fin 4173:avant:dix
+{"nom":"apres-dix-chromium-2048m-3","moteur":"chromium","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 10 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés.","✅ Sauvegarde ajoutée. Cartes ajoutées ou complétées : 10. Les photos et les voix du fichier sont revenues. Kalimati se rouvre."],"erreurs":[],"version":"159.0.8154.6","taille":209717166,"secondes":6.6,"etape":"rouverte","identiques":"10 sur 10"}
+fin 4174:apres:dix
+{"nom":"avant-vingt-sept-chromium-2048m-3","moteur":"chromium","dits":[],"erreurs":["LA PAGE EST TOMBÉE"],"version":"159.0.8154.6","taille":566236083,"debut":1798863625691}
+fin 4173:avant:vingt-sept
+{"nom":"apres-vingt-sept-chromium-2048m-3","moteur":"chromium","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 27 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés."],"erreurs":["LA PAGE EST TOMBÉE"],"version":"159.0.8154.6","taille":566236083,"debut":1798863631939}
+fin 4174:apres:vingt-sept
+{"nom":"avant-dix-chromium-2048m-4","moteur":"chromium","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 10 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés."],"erreurs":["LA PAGE EST TOMBÉE"],"version":"159.0.8154.6","taille":209717166,"debut":1798863654511}
+fin 4173:avant:dix
+{"nom":"apres-dix-chromium-2048m-4","moteur":"chromium","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 10 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés.","✅ Sauvegarde ajoutée. Cartes ajoutées ou complétées : 10. Les photos et les voix du fichier sont revenues. Kalimati se rouvre."],"erreurs":[],"version":"159.0.8154.6","taille":209717166,"secondes":6.4,"etape":"rouverte","identiques":"10 sur 10"}
+fin 4174:apres:dix
+{"nom":"avant-vingt-sept-chromium-2048m-4","moteur":"chromium","dits":[],"erreurs":["LA PAGE EST TOMBÉE"],"version":"159.0.8154.6","taille":566236083,"debut":1798863681962}
+fin 4173:avant:vingt-sept
+{"nom":"apres-vingt-sept-chromium-2048m-4","moteur":"chromium","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 27 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés."],"erreurs":["trop long"],"version":"159.0.8154.6","taille":566236083,"debut":1798863688182}
+fin 4174:apres:vingt-sept

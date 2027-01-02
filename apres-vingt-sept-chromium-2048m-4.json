@@ -1,0 +1,13 @@
+{
+ "nom": "apres-vingt-sept-chromium-2048m-4",
+ "moteur": "chromium",
+ "dits": [
+  "Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 27 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés."
+ ],
+ "erreurs": [
+  "trop long"
+ ],
+ "version": "159.0.8154.6",
+ "taille": 566236083,
+ "debut": 1798863688182
+}
