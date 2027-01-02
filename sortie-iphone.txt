@@ -1,0 +1,39 @@
+iPhone 17
+
+iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5
+ma.kalimati.app: 17471
+avant 15-debut à 224 s : {"n":15}
+avant 15-ecrit à 227 s : {"n":15,"gestes":{"Filesystem.writeFile":1,"Share.share":1},"plusLongTexte":419433024,"taille":314574766,"nom":"kalimati-sauvegarde-2027-01-02-05h48m04.json","donne":"file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/0C68AC11-B56A-4F4D-A249-35A75F46C194/Library/Caches/kalimati-sauvegarde-2027-01-02-05h48m04.json","rendu":"shared","secondes":24}
+avant 15-fin à 227 s : {"n":15,"gestes":{"Filesystem.writeFile":2,"Share.share":2},"plusLongTexte":419433024,"taille":314574766,"nom":"kalimati-sauvegarde-2027-01-02-05h48m04.json","donne":"Library/Caches/kalimati-sauvegarde-2027-01-02-05h48m04.json","rendu":"shared","secondes":24,"encore":"shared","surLeTelephone":314574766,"relues":"15 sur 15"}
+avant fichier gardé : 41943462 octets
+avant fichier gardé : 125830014 octets
+avant fichier gardé : 314574766 octets
+avant fichier gardé : 503319526 octets
+avant 2-debut à 230 s : {"n":2}
+avant 2-ecrit à 230 s : {"n":2,"gestes":{"Filesystem.writeFile":1,"Share.share":1},"plusLongTexte":55924616,"taille":41943462,"nom":"kalimati-sauvegarde-2027-01-02-05h47m32.json","donne":"file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/0C68AC11-B56A-4F4D-A249-35A75F46C194/Library/Caches/kalimati-sauvegarde-2027-01-02-05h47m32.json","rendu":"shared","secondes":1}
+avant 2-fin à 231 s : {"n":2,"gestes":{"Filesystem.writeFile":2,"Share.share":2},"plusLongTexte":55924616,"taille":41943462,"nom":"kalimati-sauvegarde-2027-01-02-05h47m32.json","donne":"Library/Caches/kalimati-sauvegarde-2027-01-02-05h47m32.json","rendu":"shared","secondes":1,"encore":"shared","surLeTelephone":41943462,"relues":"2 sur 2"}
+avant 24-debut à 231 s : {"n":24}
+avant 24-ecrit à 236 s : {"n":24,"gestes":{"Filesystem.writeFile":1,"Share.share":1},"plusLongTexte":671092704,"taille":503319526,"nom":"kalimati-sauvegarde-2027-01-02-05h49m03.json","donne":"file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/0C68AC11-B56A-4F4D-A249-35A75F46C194/Library/Caches/kalimati-sauvegarde-2027-01-02-05h49m03.json","rendu":"shared","secondes":54}
+avant 6-debut à 237 s : {"n":6}
+avant 6-ecrit à 237 s : {"n":6,"gestes":{"Filesystem.writeFile":1,"Share.share":1},"plusLongTexte":167773352,"taille":125830014,"nom":"kalimati-sauvegarde-2027-01-02-05h47m40.json","donne":"file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/0C68AC11-B56A-4F4D-A249-35A75F46C194/Library/Caches/kalimati-sauvegarde-2027-01-02-05h47m40.json","rendu":"shared","secondes":10}
+avant 6-fin à 238 s : {"n":6,"gestes":{"Filesystem.writeFile":2,"Share.share":2},"plusLongTexte":167773352,"taille":125830014,"nom":"kalimati-sauvegarde-2027-01-02-05h47m40.json","donne":"Library/Caches/kalimati-sauvegarde-2027-01-02-05h47m40.json","rendu":"shared","secondes":10,"encore":"shared","surLeTelephone":125830014,"relues":"6 sur 6"}
+avant 24-fin à 249 s : {"n":24,"gestes":{"Filesystem.writeFile":2,"Share.share":2},"plusLongTexte":671092704,"taille":503319526,"nom":"kalimati-sauvegarde-2027-01-02-05h49m03.json","donne":"Library/Caches/kalimati-sauvegarde-2027-01-02-05h49m03.json","rendu":"shared","secondes":54,"encore":"shared","surLeTelephone":503319526,"relues":"24 sur 24"}
+avant FIN à 249 s : {}
+ma.kalimati.app: 19544
+apres 2-debut à 7 s : {"n":2}
+apres 2-ecrit à 7 s : {"n":2,"gestes":{"Filesystem.writeFile":1,"Filesystem.appendFile":6,"Filesystem.stat":1,"Share.share":1},"plusLongTexte":8388608,"taille":41943462,"nom":"kalimati-sauvegarde-2027-01-02-05h51m48.json","donne":"file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/E974C6FC-EEF7-4F89-8AF2-9D5079193824/Library/Caches/envoi-1798869108774-1/kalimati-sauvegarde-2027-01-02-05h51m48.json","rendu":"shared","secondes":1}
+apres 2-fin à 12 s : {"n":2,"gestes":{"Filesystem.writeFile":1,"Filesystem.appendFile":6,"Filesystem.stat":2,"Share.share":2},"plusLongTexte":8388608,"taille":41943462,"nom":"kalimati-sauvegarde-2027-01-02-05h51m48.json","donne":"Caches/envoi-1798869108774-1/kalimati-sauvegarde-2027-01-02-05h51m48.json","rendu":"shared","secondes":1,"encore":"shared","surLeTelephone":41943462,"relues":"2 sur 2"}
+apres fichier gardé : 41943462 octets
+apres 6-debut à 15 s : {"n":6}
+apres 6-ecrit à 15 s : {"n":6,"gestes":{"Filesystem.writeFile":1,"Filesystem.appendFile":20,"Filesystem.stat":1,"Share.share":1},"plusLongTexte":8388608,"taille":125830014,"nom":"kalimati-sauvegarde-2027-01-02-05h51m55.json","donne":"file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/E974C6FC-EEF7-4F89-8AF2-9D5079193824/Library/Caches/envoi-1798869115457-1/kalimati-sauvegarde-2027-01-02-05h51m55.json","rendu":"shared","secondes":1}
+apres 6-fin à 20 s : {"n":6,"gestes":{"Filesystem.writeFile":1,"Filesystem.appendFile":20,"Filesystem.stat":2,"Share.share":2},"plusLongTexte":8388608,"taille":125830014,"nom":"kalimati-sauvegarde-2027-01-02-05h51m55.json","donne":"Caches/envoi-1798869115457-1/kalimati-sauvegarde-2027-01-02-05h51m55.json","rendu":"shared","secondes":1,"encore":"shared","surLeTelephone":125830014,"relues":"6 sur 6"}
+apres fichier gardé : 125830014 octets
+apres 15-debut à 30 s : {"n":15}
+apres 15-ecrit à 30 s : {"n":15,"gestes":{"Filesystem.writeFile":1,"Filesystem.appendFile":50,"Filesystem.stat":1,"Share.share":1},"plusLongTexte":8388608,"taille":314574766,"nom":"kalimati-sauvegarde-2027-01-02-05h52m05.json","donne":"file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/E974C6FC-EEF7-4F89-8AF2-9D5079193824/Library/Caches/envoi-1798869125520-1/kalimati-sauvegarde-2027-01-02-05h52m05.json","rendu":"shared","secondes":3}
+apres 15-fin à 30 s : {"n":15,"gestes":{"Filesystem.writeFile":1,"Filesystem.appendFile":50,"Filesystem.stat":2,"Share.share":2},"plusLongTexte":8388608,"taille":314574766,"nom":"kalimati-sauvegarde-2027-01-02-05h52m05.json","donne":"Caches/envoi-1798869125520-1/kalimati-sauvegarde-2027-01-02-05h52m05.json","rendu":"shared","secondes":3,"encore":"shared","surLeTelephone":314574766,"relues":"15 sur 15"}
+apres fichier gardé : 314574766 octets
+apres 24-debut à 41 s : {"n":24}
+apres 24-ecrit à 42 s : {"n":24,"gestes":{"Filesystem.writeFile":1,"Filesystem.appendFile":80,"Filesystem.stat":1,"Share.share":1},"plusLongTexte":8388608,"taille":503319526,"nom":"kalimati-sauvegarde-2027-01-02-05h52m19.json","donne":"file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/E974C6FC-EEF7-4F89-8AF2-9D5079193824/Library/Caches/envoi-1798869139538-1/kalimati-sauvegarde-2027-01-02-05h52m19.json","rendu":"shared","secondes":4}
+apres 24-fin à 69 s : {"n":24,"gestes":{"Filesystem.writeFile":1,"Filesystem.appendFile":80,"Filesystem.stat":2,"Share.share":2},"plusLongTexte":8388608,"taille":503319526,"nom":"kalimati-sauvegarde-2027-01-02-05h52m19.json","donne":"Caches/envoi-1798869139538-1/kalimati-sauvegarde-2027-01-02-05h52m19.json","rendu":"shared","secondes":4,"encore":"shared","surLeTelephone":503319526,"relues":"24 sur 24"}
+apres fichier gardé : 503319526 octets
+apres FIN à 70 s : {}
