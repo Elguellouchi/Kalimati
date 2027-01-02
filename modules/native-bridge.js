@@ -141,7 +141,7 @@ export async function nativeSaveFile(file, { title = 'Kalimati', onAvance = () =
   if (!hasPlugin('Filesystem') || !hasPlugin('Share')) return 'failed';
   try {
     const written = await ecrire(file, safeName(file.name), onAvance, encore);
-    if (!written) return 'cancelled';
+    if (!written || !encore()) return 'cancelled'; // aussi quand le fichier d'avant est redonné sans être réécrit
     onAvance();
     await call('Share', 'share', { title, files: [written.uri], dialogTitle: title });
     return 'shared';
