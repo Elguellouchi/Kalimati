@@ -256,20 +256,21 @@ export function accidentStats(trials, { rappels = rappelsConnus(), day = null } 
   const jourDe = (t) => jourDuRappel.get(t.meta.rappel) || t.day; // une note autour de minuit reste avec son rappel
   const parSemaine = groupBy(logs, (t) => mondayIndex(jourDe(t)));
   const rappelsDe = groupBy([...jourDuRappel], ([, jour]) => mondayIndex(jour));
-  // parJour : les mêmes accidents, sur tous les jours de la semaine. Une famille qui ne note que ses accidents les divise sinon par deux ou trois jours.
+  // parJour : les mêmes accidents, sur tous les jours de la semaine, notés ou non, avec ou sans rappel : la seule mesure qui se compare d'une sorte à l'autre.
   const debut = [...logs.map(jourDe), ...jourDuRappel.values()].sort()[0];
   const premiere = mondayIndex(debut);
   const joursDebut = [1, 2, 3, 4, 5, 6, 7].filter((n) => mondayIndex(addDays(debut, n - 1)) === premiere).length; // commencée un jeudi : quatre jours
+  const joursDeLa = (index) => (index === premiere ? joursDebut : 7);
   const semaines = [...new Set([...parSemaine.keys(), ...rappelsDe.keys()])].sort((a, b) => a - b).map((index) => {
     const liste = parSemaine.get(index) || [];
     const sonnes = new Map(rappelsDe.get(index) || []);
     const accidents = liste.filter((t) => t.meta.kind === 'accident');
-    if (!sonnes.size) return { index, genre: 'notes', assez: true, taux: accidents.length / new Set(liste.map((t) => t.day)).size, parJour: accidents.length / (index === premiere ? joursDebut : 7) };
+    if (!sonnes.size) return { index, genre: 'notes', assez: true, taux: accidents.length / new Set(liste.map((t) => t.day)).size, parJour: accidents.length / joursDeLa(index) };
     const jours = new Set(sonnes.values());
     const notes = new Set(liste.map((t) => t.meta.rappel).filter((id) => sonnes.has(id))).size;
     const horsRappel = accidents.some((t) => !jours.has(jourDe(t)));
-    const taux = new Set(accidents.map((t) => t.meta.rappel || t.id)).size / jours.size;
-    return { index, genre: 'rappel', assez: !horsRappel && notes * ASSEZ.rappels >= sonnes.size * ASSEZ.notes, taux, parJour: taux, passages: { notes, rappels: sonnes.size } };
+    const nombre = new Set(accidents.map((t) => t.meta.rappel || t.id)).size;
+    return { index, genre: 'rappel', assez: !horsRappel && notes * ASSEZ.rappels >= sonnes.size * ASSEZ.notes, taux: nombre / jours.size, parJour: nombre / joursDeLa(index), passages: { notes, rappels: sonnes.size } };
   });
   const derniere = semaines[semaines.length - 1];
   const comparees = semaines.filter((s) => s.genre === derniere.genre && s.assez);
@@ -296,8 +297,9 @@ export function aRecule(rule, trials, jour) {
   const semaine1 = (genre) => semaines.find((s) => s.assez && s.genre === genre);
   const assezBas = (taux, depart) => taux <= depart * (1 - rule.pct / 100);
   if (assezBas(fin.taux, semaine1(fin.genre).taux)) return false;
-  const alors = semaines.filter((s) => s.assez && s.index <= mondayIndex(jour)).pop();
-  return !alors || alors.genre === fin.genre || !assezBas(fin.parJour, semaine1(alors.genre).parJour);
+  const alors = semaines.filter((s) => s.assez && s.index < mondayIndex(addDays(jour, 1))).pop(); // la dernière semaine finie ce jour-là
+  if (!alors) return false; // ses notes ont été effacées du téléphone : on ne sait plus
+  return alors.genre === fin.genre || !assezBas(fin.parJour, semaine1(alors.genre).parJour);
 }
 
 // n° 706 et la phrase du cabinet : les mêmes dans X.3, dans Progrès et dans le bilan.

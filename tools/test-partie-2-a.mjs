@@ -346,14 +346,22 @@ await essai('6', 'atteint avec l’ancienne version, puis le rappel commence : z
   await vider(); await semaines((s, j, i) => (s === 3 && j > 1 ? null : !s && TROIS(j, i) ? 'accident' : 'dry'), { rappels: () => 0 }); garder('2027-01-25'); assert.deepEqual([(await lire()).r.status, Boolean((await lire()).r.aConsolider)], ['done', false]);
 });
 await essai('6', 'atteint, puis « à consolider » seulement s’il a vraiment reculé : à la main, avec le rappel, et d’une façon à l’autre', async () => {
-  // Une semaine : M = à la main, tout noté ; A = à la main, seulement les accidents ; R = avec le rappel ; puis son nombre d'accidents. J = commencée le jeudi. La date « Atteint » est celle que Kalimati trouve.
+  // Une semaine : M = à la main, tout noté ; A = à la main, seulement les accidents ; R = avec le rappel ; puis son nombre d'accidents. J = commencée le jeudi ; 6 ou 5 = rien n'est noté après le samedi ou le vendredi. La date « Atteint » est celle que Kalimati trouve.
   const jouer = async (plan, attendu, { soir = false } = {}) => {
-    await vider(); const l = plan.split(' ').map((x) => ({ sorte: x[0], n: Number(x[1]), jeudi: x[2] === 'J' })); await semaines((s, j, i) => { const { sorte, n, jeudi } = l[s]; const de = jeudi ? 3 : 0; if (j < de || (sorte === 'P' && i)) return null; return i === 2 && j - de < n ? 'accident' : sorte === 'A' ? null : 'dry'; }, { nombre: l.length, rappels: (s) => ('RP'.includes(l[s].sorte) ? 5 : 0) });
+    await vider(); const l = plan.split(' ').map((x) => ({ sorte: x[0], n: Number(x[1]), jeudi: x[2] === 'J', jours: Number(x[2]) || 7 })); await semaines((s, j, i) => { const { sorte, n, jeudi, jours } = l[s]; const de = jeudi ? 3 : 0; if (j < de || j >= jours || (sorte === 'P' && i)) return null; return i === 2 && j - de < n ? 'accident' : sorte === 'A' ? null : 'dry'; }, { nombre: l.length, rappels: (s, j) => ('RP'.includes(l[s].sorte) && j < l[s].jours ? 5 : 0) });
     if (!soir) lendemain(); const { r } = await lire(); assert.equal(r.status, 'done', plan); assert.equal(Boolean(r.aConsolider), attendu, `${plan} : ${r.detail}`);
   };
-  for (const plan of ['M3 M1 M0 M0 R1 R1 R1 R0 R1', 'M3J M1 M0 M0 R2 R2 R2 R2', 'A3 R3 R0 R0 R0 A1 A1 A1 A1', 'R3 R0 R0 R0 A1 A1 A1 A1', 'M6 M0 M0 M0 R3 R3 R3 R3', 'R3 R0 R0 R0 R3 P0', 'M3 M0 M0 M0 R3 R3 R3']) await jouer(plan, false);
-  for (const plan of ['M3 M0 M0 M0 M3', 'R3 R0 R0 R0 R3', 'A3 R3 R0 R0 R0 R3', 'M6 M0 M0 M0 R6 R6 R6 R6', 'R3 R0 R0 R0 A3 A3 A3 A3', 'M3 M0 M0 M0 R3 R0 R0 R0 R3']) await jouer(plan, true);
+  for (const plan of ['M3 M1 M0 M0 R1 R1 R1 R0 R1', 'M3J M1 M0 M0 R2 R2 R2 R2', 'A3 R3 R0 R0 R0 A1 A1 A1 A1', 'R3 R0 R0 R0 A1 A1 A1 A1', 'M6 M0 M0 M0 R3 R3 R3 R3', 'R3 R0 R0 R0 R3 P0', 'M3 M0 M0 M0 R3 R3 R3', 'M36 M16 M06 M06 R1 R1 R1 R1', 'R36 R16 R06 R06 M1 M1', 'M55 M15 M05 M05 R25 R25 R25 R25']) await jouer(plan, false);
+  for (const plan of ['M3 M0 M0 M0 M3', 'R3 R0 R0 R0 R3', 'A3 R3 R0 R0 R0 R3', 'M6 M0 M0 M0 R6 R6 R6 R6', 'R3 R0 R0 R0 A3 A3 A3 A3', 'M3 M0 M0 M0 R3 R0 R0 R0 R3', 'R55 R15 R05 R05 M35 M35 M35 M35']) await jouer(plan, true);
   await jouer('R3 R0 R0 R0 R3 P0', true, { soir: true }); // la semaine en cours, mal notée, n'efface pas ce qu'on sait ; finie, si
+  // Atteint par l'ancienne version le mardi de la quatrième semaine, à la main ; le rappel commence le mercredi. Puis un accident par semaine, contre trois au départ.
+  await vider(); await semaines((s, j, i) => ((!s && TROIS(j, i)) || (s > 3 && i === 2 && j === 3) ? 'accident' : 'dry'), { nombre: 8, rappels: (s, j) => (s > 3 || (s === 3 && j > 1) ? 5 : 0) }); P.garder('goalsReached', { v: 1, depuis: 1, vus: 0, jour: jourDe(Date.now()), lus: 9999, atteints: { 'X.3': { jour: '2026-12-29' } } }); lendemain(); assert.ok(!(await lire()).r.aConsolider, 'la semaine de la date est à moitié avec le rappel');
+  // Ses anciennes notes ont été vidées du téléphone : on ne sait plus avec quoi comparer.
+  await vider(); await semaines((s, j, i) => (i === 2 && j === 3 ? 'accident' : 'dry')); P.garder('goalsReached', { v: 1, depuis: 1, vus: 0, jour: jourDe(Date.now()), lus: 9999, atteints: { 'X.3': { jour: '2026-11-15' } } }); lendemain(); assert.ok(!(await lire()).r.aConsolider);
+});
+await essai('6', 'une famille qui ne note rien le dimanche : « Atteint » a sa date, et la garde quand le rappel commence ou s’arrête le lundi', async () => {
+  for (const avant of [0, 5]) { await vider(); await semaines((s, j, i) => (j === 6 ? null : !s && TROIS(j, i) ? 'accident' : 'dry'), { rappels: (s, j) => (j === 6 ? 0 : avant) }); lendemain(); assert.equal((await lire()).r.day, '2027-01-31'); const { toiletReminder } = await M('modules/rappel-toilettes.js');
+    if (avant) await toiletReminder.stop(); else await sonner(); await toucher(bouton(/^Passage sec/, await X3())); const { r } = await lire(); assert.deepEqual([r.status, r.day], ['done', '2027-01-31'], avant ? 'rappel arrêté' : 'rappel commencé'); }
 });
 await essai('6', 'trop peu de notes : la fiche envoyée au professionnel le dit ; avec assez de notes, elle ne change pas', async () => {
   const { buildFollowupCard } = await M('modules/followup.js'); const { normalizeFollowup } = await M('modules/followup-schema.js'); const but = async () => normalizeFollowup(JSON.parse(JSON.stringify(await buildFollowupCard()))).goals.find((g) => g.id === 'X.3');
