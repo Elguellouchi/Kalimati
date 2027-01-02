@@ -24,8 +24,9 @@ const pw = require('playwright'); const fs = require('fs'); const os = require('
       ({ sommes } = r); R.taille = r.taille; R.enUnSeulTexte = r.unTexte; debut(); page.evaluate(() => { document.querySelector('#import').onchange({ target: { files: [window.leFichier], value: '' } }); }).catch(() => {});
     }
     while (!fini()) await new Promise((r) => { setTimeout(r, 200); });
-    R.secondes = Math.round((Date.now() - R.debut) / 100) / 10; delete R.debut; await page.waitForTimeout(3000); await page.waitForSelector('.home-grid .tile-talk', { state: 'visible', timeout: 40000 });
-    const lues = await page.evaluate(async () => { const db = await import('/db.js'); const l = {}; for (const c of await db.getAllCards()) if (/^c-film-/.test(c.id) && c.video) l[c.id] = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await c.video.arrayBuffer()))).map((o) => o.toString(16).padStart(2, '0')).join(''); return l; });
+    R.secondes = Math.round((Date.now() - R.debut) / 100) / 10; delete R.debut; R.etape = 'revenue'; await page.waitForTimeout(3000); await page.waitForSelector('.home-grid .tile-talk', { state: 'visible', timeout: 40000 }); R.etape = 'rouverte';
+    // Une vidéo à la fois : tout lire ensemble demanderait plus de mémoire que l'application elle-même.
+    const lues = {}; for (const id of Object.keys(sommes)) Object.assign(lues, await page.evaluate(async (x) => { const db = await import('/db.js'); const l = {}; const c = await db.getCard(x); if (c && c.video) l[c.id] = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await c.video.arrayBuffer()))).map((o) => o.toString(16).padStart(2, '0')).join(''); return l; }, id));
     R.identiques = `${Object.keys(sommes).filter((k) => lues[k] === sommes[k]).length} sur ${Object.keys(sommes).length}`;
   } catch (e) { R.erreurs.push(`arrêt : ${e.message.slice(0, 300)}`); }
   rendre(0);

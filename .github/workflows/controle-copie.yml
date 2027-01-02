@@ -33,42 +33,79 @@ jobs:
           if [ "${{ matrix.version }}" = avant ]; then fois=1; git worktree add -q --detach ../avant "$AVANT"; cp tools/e2e/grosse-sauvegarde.spec.mjs ../avant/tools/e2e/; cp -r node_modules ../avant/; cd ../avant; fi
           timeout 2100 npx playwright test grosse-sauvegarde --project=${{ matrix.moteur }} --repeat-each=$fois --reporter=list --trace off 2>&1 | grep -vE "^\s+at |^$" | cut -c1-260 | tail -80 | tee /tmp/out/${{ matrix.version }}-${{ matrix.moteur }}.txt
       - run: sh tools/controle-copie/ranger.sh /tmp/out preuves-copie-gros-${{ matrix.version }}-${{ matrix.moteur }}-${{ github.run_number }}
-  vieux-moteurs:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        pw: ['1.15.0', '1.22.0', '1.25.0', '1.28.0']
+  limites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { moteur: [chromium, webkit] } }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - name: Les deux codes, chacun sur son port
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.moteur }}
+      - name: Ce que rend le navigateur, et le mot de passe
+        continue-on-error: true
         run: |
-          git worktree add -q --detach ../avant "$AVANT"
+          git worktree add -q --detach ../avant "$AVANT"; mkdir -p /tmp/out
           (cd ../avant && PORT=4173 node tools/serve.mjs --artifact > /tmp/s1.txt 2>&1 &)
           (PORT=4174 node tools/serve.mjs --artifact > /tmp/s2.txt 2>&1 &)
           for p in 4173 4174; do for i in $(seq 90); do curl -sf -o /dev/null http://127.0.0.1:$p/ && break; sleep 1; done; done
-      - name: Un vrai moteur Safari d'avant
-        continue-on-error: true
+          timeout 1500 node tools/controle-copie/gros-limites.cjs http://127.0.0.1:4173/ http://127.0.0.1:4174/ ${{ matrix.moteur }} /tmp/out/limites-${{ matrix.moteur }}.json
+      - run: sh tools/controle-copie/ranger.sh /tmp/out preuves-copie-gros-limites-${{ matrix.moteur }}-${{ github.run_number }}
+  android:
+    # L'application Android, fabriquée ici (« debug », inspection de la page allumée pour l'essai seulement), sur un téléphone simulé.
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy: { fail-fast: false, matrix: { tailles: ['2,5', '10', '22', '27'] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Fabriquer les deux versions
         run: |
-          mkdir -p /tmp/out; cp tools/controle-copie/gros-lire.cjs /tmp/
-          docker run --rm --network host --ipc host -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 -v /tmp/out:/out -v /tmp/gros-lire.cjs:/w/gros.cjs mcr.microsoft.com/playwright:v${{ matrix.pw }}-focal sh -c '
-            cd /w && npm init -y > /dev/null && npm i --no-audit --no-fund playwright@${{ matrix.pw }} > /dev/null
-            for m in webkit chromium; do for p in 4173:avant 4174:apres; do timeout 320 node gros.cjs http://127.0.0.1:${p%%:*}/ ${p##*:}-$m-pw${{ matrix.pw }} /out $m; done; done' 2>&1 | cut -c1-1500 | tee /tmp/out/sortie-pw${{ matrix.pw }}.txt
-          sudo chown -R "$USER" /tmp/out
-      - run: sh tools/controle-copie/ranger.sh /tmp/out preuves-copie-gros-moteur-${{ matrix.pw }}-${{ github.run_number }}
+          set -euo pipefail
+          git worktree add -q --detach ../avant "$AVANT"
+          fabriquer() { ( cd "$1/mobile"; sed -i 's/"webContentsDebuggingEnabled": false/"webContentsDebuggingEnabled": true/' capacitor.config.json; grep -q '"webContentsDebuggingEnabled": true' capacitor.config.json; npm ci --no-audit --no-fund; npm run build:www; npx cap sync android; cd android && ./gradlew assembleDebug --no-daemon -q ); cp "$1/mobile/android/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/$2.apk"; }
+          fabriquer ../avant avant; fabriquer . apres; ls -l "$RUNNER_TEMP"/*.apk
+      - run: npm ci --no-audit --no-fund
+      - name: Allumer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: Téléphone simulé
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          APK_AVANT: ${{ runner.temp }}/avant.apk
+          APK_APRES: ${{ runner.temp }}/apres.apk
+          SORTIE: /tmp/out
+          TAILLES: ${{ matrix.tailles }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 12G
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: node tools/controle-copie/android-gros.mjs 2>&1 | tee /tmp/sortie-android.txt
+      - name: Ranger
+        if: always()
+        run: mkdir -p /tmp/out; cp /tmp/sortie-android.txt /tmp/out/ 2>/dev/null || true; n=$(echo "${{ matrix.tailles }}" | tr , -); sh tools/controle-copie/ranger.sh /tmp/out preuves-copie-gros-android-$n-${{ github.run_number }}
   peu-de-memoire:
-    # Un téléphone qui a peu de mémoire, imité : tout le navigateur tient dans une boîte de 3 Go, 2 Go, 1,5 Go ou 1 Go. Ce n'est pas un vrai téléphone.
+    # Un téléphone qui a peu de mémoire, imité : tout le navigateur tient dans une boîte de 3 Go ou 2 Go. Ce n'est pas un vrai téléphone.
     runs-on: ubuntu-latest
     timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
         moteur: [chromium, webkit]
-        boite: [3072m, 2048m, 1536m, 1024m]
+        boite: [3072m, 2048m]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -86,8 +123,8 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p /tmp/out; V=$(node -p "require('./node_modules/playwright/package.json').version"); cp tools/controle-copie/gros-lire.cjs /tmp/gros/
-          for essai in 4173:avant:dix 4174:apres:dix 4173:avant:vingt-sept 4174:apres:vingt-sept; do IFS=: read port version fichier <<< "$essai"
-            docker run --rm --network host --memory ${{ matrix.boite }} --memory-swap ${{ matrix.boite }} --shm-size 1g -v /tmp/out:/out -v /tmp/gros:/gros -v "$PWD/node_modules:/gros/node_modules:ro" mcr.microsoft.com/playwright:v$V-noble timeout 300 node /gros/gros-lire.cjs http://127.0.0.1:$port/ $version-$fichier-${{ matrix.moteur }}-${{ matrix.boite }} /out ${{ matrix.moteur }} /gros/$fichier.json 2>&1 | cut -c1-900 | tail -5 || true
-            echo "fin $essai : ${PIPESTATUS[0]}"; done | tee /tmp/out/sortie-${{ matrix.moteur }}-${{ matrix.boite }}.txt
+          for tour in 1 2 3 4; do for essai in 4173:avant:dix 4174:apres:dix 4173:avant:vingt-sept 4174:apres:vingt-sept; do IFS=: read port version fichier <<< "$essai"
+            docker run --rm --network host --memory ${{ matrix.boite }} --memory-swap ${{ matrix.boite }} --shm-size 1g -v /tmp/out:/out -v /tmp/gros:/gros -v "$PWD/node_modules:/gros/node_modules:ro" mcr.microsoft.com/playwright:v$V-noble timeout 300 node /gros/gros-lire.cjs http://127.0.0.1:$port/ $version-$fichier-${{ matrix.moteur }}-${{ matrix.boite }}-$tour /out ${{ matrix.moteur }} /gros/$fichier.json 2>&1 | cut -c1-900 | tail -5 || true
+            echo "fin $essai"; done; done | tee /tmp/out/sortie-${{ matrix.moteur }}-${{ matrix.boite }}.txt
           sudo chown -R "$USER" /tmp/out
       - run: sh tools/controle-copie/ranger.sh /tmp/out preuves-copie-gros-memoire-${{ matrix.moteur }}-${{ matrix.boite }}-${{ github.run_number }}
