@@ -230,7 +230,7 @@ let ecritures = 0;
 export const nombreEcritures = () => ecritures;
 // Ce que l'application note pour elle-même ne compte pas non plus : elle en écrit toute seule quatre secondes après l'ouverture, et « Sauvegarder »
 // retouché refaisait alors un fichier pour rien. Une clé inconnue compte : mieux vaut un fichier de trop qu'un ajout oublié.
-const SANS_AJOUT = new Set(['backupPending', 'lastBackupAt', 'lastBackupContent', 'backupMediaLaterAt',
+const SANS_AJOUT = new Set(['backupPending', 'lastBackupAt', 'lastBackupContent', 'lastBackupInside', 'backupMediaLaterAt',
   'diagnosticLog', 'layoutFingerprint', 'idbEncryptionMigrated', 'lexiqueV1Initialized', 'seeded', 'v2migrated', 'v3migrated', 'v7migrated', 'v92migrated', 'v10.20migrated']);
 const RANGEMENTS_A_PART = new Set(['utterance_log', 'online_cache']); // le journal des mots se coche à part ; les images en ligne se retrouvent
 export const compterEcriture = () => { ecritures += 1; }; // rangé ailleurs que dans cette base, mais dans la sauvegarde : étoiles, dossiers du cabinet

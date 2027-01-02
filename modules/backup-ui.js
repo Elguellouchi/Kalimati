@@ -14,7 +14,7 @@ import { speak, unlockAudio } from '../speech.js';
 import { assignPositions, relayout } from './grid-layout.js';
 import { LANGS, getLocalNumbers, htmlDirFor, htmlLangFor, isAmazighLang, langInfo, setLocalNumbers, spokenUi } from './languages.js';
 import { backupReminderElement, joursDuCalendrier } from './backup-reminder.js';
-import { lireEtat, mediasDeLaFamille, noterCommencee, noterSauvegarde, oublierCommencee, phraseManque, phraseRappel, rappelDuMoment, remettreAPlusTard } from './etat-sauvegarde.js'; // Lot 1 (1.h)
+import { contenuDuFichier, lireEtat, mediasDeLaFamille, noterCommencee, noterSauvegarde, oublierCommencee, phraseManque, phraseRappel, rappelDuMoment, remettreAPlusTard } from './etat-sauvegarde.js'; // Lot 1 (1.h)
 import { NOTE_JAMAIS, etapeDateRatee, etapeDite, etapeFinie, etapeGarder, etapePhotos, etapeReprise, etapeTrouver, noteIllisibles } from './etapes-copie.js'; // 01/01/2027
 import { activeChildId } from './child-profiles.js';
 import { noteRepere, repereEnfant } from './nom-fichier.js'; // 11.07 (réponse 71)
@@ -64,11 +64,12 @@ export async function collectBackup({ includeMedia = false, journal = false } = 
 }
 
 // Ce que le fichier contient en plus des cartes, et ce qu'il ne contient pas : dit en clair, avant que le parent compte dessus (A02-08).
-export function backupNotes({ includeMedia, followups = [], motsEnRetard = false }, unreadable = 0) {
+// `manque` : 'rien' pour une famille sans photo ni voix à elle. Lui dire qu'elles n'y sont pas l'inquiétait.
+export function backupNotes({ includeMedia, followups = [], motsEnRetard = false }, unreadable = 0, manque = 'medias') {
   const n = followups.length;
   return [
     n ? `Dossiers du cabinet dans ce fichier : ${n}. Gardez-le en lieu sûr.` : '',
-    msg(includeMedia ? 'sauv_note_avec' : 'sauv_note_sans'),
+    includeMedia ? msg('sauv_note_avec') : manque === 'rien' ? '' : msg('sauv_note_sans'),
     NOTE_JAMAIS,
     motsEnRetard ? 'Les derniers mots dits ne sont pas encore écrits dans le téléphone.' : '',
     includeMedia && unreadable ? noteIllisibles(unreadable) : '',
@@ -127,6 +128,7 @@ export function createBackupUi(app) {
     const quoi = rappelDuMoment(etat, state.parent);
     document.getElementById('backup-reminder')?.remove(); // deux lectures à la fois : un seul bandeau
     if (!state.parent) return; // le cadenas s'est refermé pendant la lecture
+    if (etat.enAttente && !etat.enAttente.medias) etat.enAttente.manque = await mediasDeLaFamille(); // relu : une photo a pu être ajoutée depuis
     reprendre?.(etat.enAttente, etat.enAttente ? (await db.getSetting('profile').catch(() => null))?.name : '');
     if (!quoi) return;
     const reminder = quoi === 'attente' ? rappelAttente() : quoi === 'medias' ? rappelMedias(phraseManque(etat)) : backupReminderElement({
@@ -427,14 +429,16 @@ export function createBackupUi(app) {
         const at = Date.now(); // la date de la sauvegarde : ce que la famille ajoute après cet instant n'est pas dedans
         const ecritures = db.nombreEcritures();
         const options = await collectBackup({ includeMedia: medias, journal });
+        const manque = medias ? 'rien' : await mediasDeLaFamille();
         let fichier = await buildBackupFile(options, (pct) => { exportBtn.textContent = `⏳ Préparation… ${pct} %`; });
         if (passphrase) {
           exportBtn.textContent = '🔒 Chiffrement…';
           fichier = await encryptBackupFile(fichier, passphrase);
         }
+        const dedans = await contenuDuFichier(options);
         const illisibles = db.unreadableCount();
         const repere = noteRepere(options.settings?.profile?.name);
-        const copie = { fichier, nom: fichier.name, at, ecritures, medias, illisibles, motDePasse: Boolean(passphrase), journal, repere, notes: () => [repere, ...backupNotes(options, illisibles)] };
+        const copie = { fichier, nom: fichier.name, at, ecritures, medias, manque, dedans, illisibles, motDePasse: Boolean(passphrase), journal, repere, notes: () => [repere, ...backupNotes(options, illisibles, manque)] };
         copie.depasse = depassee(copie);
         ecrireFiche(copie, 'prete');
         aGarder(copie);
@@ -479,6 +483,7 @@ export function createBackupUi(app) {
       copie.finie = true;
       await copie.ecriture;
       const manque = await mediasDeLaFamille();
+      copie.manque = manque; // une photo ajoutée depuis : il faut le dire, même si la date ne s'écrit pas
       let datee = true;
       // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde. Mais il est dit.
       try { await noterSauvegarde(copie, copie.at); } catch { datee = false; failed('backup_date_failed'); }

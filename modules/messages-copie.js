@@ -5,7 +5,7 @@
 // API exportée : MESSAGES_COPIE.
 // État partagé : aucun. Journal erreurs : aucun.
 // Tests : tools/test-copie-claire.mjs, tools/test-lot-1-reparations.mjs (noms des boutons cités, quatre écritures).
-// Darija et arabe : phrases n° 650 à 679, à lire par Aziz. Les mots viennent des phrases qu'il a déjà acceptées (n° 293 à 404). Jamais montrées à l'enfant.
+// Darija et arabe : phrases n° 650 à 687, à lire par Aziz. Les mots viennent des phrases qu'il a déjà acceptées (n° 293 à 404). Jamais montrées à l'enfant.
 const t = (fr, dr, drAr, ar) => ({ fr, dr, 'dr-ar': drAr, ar });
 
 export const MESSAGES_COPIE = {
@@ -91,4 +91,22 @@ export const MESSAGES_COPIE = {
     'Ila zedtou chi 7aja mn be3d had l-milf, raha ma kaynach fih: 3awdou n-nouskha.',
     'إلا زدتو شي حاجة من بعد هاد الملف، راها ما كايناش فيه: عاودو النسخة.',
     'إذا أضفتم شيئا بعد هذا الملف، فهو غير موجود فيه: أنشئوا نسخة جديدة.'),
+
+  // ---------- « Stockage » (02/01/2027) : ce qui est dans un fichier, et ce qui serait perdu ----------
+  stock_videos: t('Vidéos à retirer : {n}. Déjà sauvegardées {quand}. Gardez bien votre fichier.',
+    'L-videowat li ghadi yt7eydou: {n}. T7efdou {quand}. Khelliw l-milf 3endkoum.',
+    'الفيديوات اللي غادي يتحيدو: {n}. تحفظو {quand}. خليو الملف عندكم.',
+    'الفيديوهات التي ستُزال: {n}. حُفظت {quand}. احتفظوا بالملف.'),
+  stock_restent: t('Vidéos laissées dans ce téléphone, car elles ne sont pas dans ce fichier : {n}.',
+    'L-videowat li ghadi yb9aw f had t-tilifoun, 7it ma kayninch f l-milf: {n}.',
+    'الفيديوات اللي غادي يبقاو فهاد التيليفون، حيت ما كاينينش فالملف: {n}.',
+    'الفيديوهات الباقية في هذا الهاتف، لأنها ليست في الملف: {n}.'),
+  stock_absent_videos: t('⚠️ Vidéos absentes de votre dernière sauvegarde : {n}.', '⚠️ L-videowat li ma kayninch f akher nouskha: {n}.', '⚠️ الفيديوات اللي ما كاينينش فآخر نسخة: {n}.', '⚠️ الفيديوهات غير الموجودة في آخر نسخة احتياطية: {n}.'),
+  stock_inconnu_videos: t('⚠️ Kalimati ne sait pas si ces vidéos sont dans un fichier gardé.', '⚠️ Kalimati ma 3erfetch wach had l-videowat me7foudin f chi milf.', '⚠️ كلماتي ما عرفاتش واش هاد الفيديوات محفوظين فشي ملف.', '⚠️ كلماتي لا يعرف هل هذه الفيديوهات محفوظة في ملف.'),
+  stock_essais: t('Essais à supprimer : {n}. Déjà sauvegardés {quand}. Gardez bien votre fichier. Ils manqueront dans les courbes.',
+    'L-mo7awalat li ghadi ytms7ou: {n}. T7efdou {quand}. Khelliw l-milf 3endkoum. Ma ghadich ybanou f l-mibyanat.',
+    'المحاولات اللي غادي يتمسحو: {n}. تحفظو {quand}. خليو الملف عندكم. ما غاديش يبانو فالمبيانات.',
+    'المحاولات التي ستُحذف: {n}. حُفظت {quand}. احتفظوا بالملف. لن تظهر في المنحنيات.'),
+  stock_absent_essais: t('⚠️ Essais absents de votre dernière sauvegarde : {n}.', '⚠️ L-mo7awalat li ma kayninch f akher nouskha: {n}.', '⚠️ المحاولات اللي ما كاينينش فآخر نسخة: {n}.', '⚠️ المحاولات غير الموجودة في آخر نسخة احتياطية: {n}.'),
+  stock_inconnu_essais: t('⚠️ Kalimati ne sait pas si ces essais sont dans un fichier gardé.', '⚠️ Kalimati ma 3erfetch wach had l-mo7awalat me7foudin f chi milf.', '⚠️ كلماتي ما عرفاتش واش هاد المحاولات محفوظين فشي ملف.', '⚠️ كلماتي لا يعرف هل هذه المحاولات محفوظة في ملف.'),
 };
