@@ -85,7 +85,8 @@ export function suivreEcran(holder, { parent = false, indice = null } = {}) {
   function aider(avecBouton) {
     const quoi = !adulte ? '' : voixFermee() ? 'exclu' : avecBouton ? 'ligne' : phrasesDites().length ? 'jeu' : '';
     // Le cadenas refermé retire la ligne d'aide de l'écran (spaces.js). Rouvert pendant le même jeu, il en faut une nouvelle.
-    if (ligneAide && !ligneAide.isConnected && holder.isConnected) { ligneAide = null; dernierIndice = ''; }
+    // Partie 2 : celle du jeu revient avec le haut de l'écran (spaces.js) ; fermé, elle n'est pas dans la page, et ce n'est pas une raison d'en créer une autre.
+    if (adulte && ligneAide && !ligneAide.isConnected && holder.isConnected) { ligneAide = null; dernierIndice = ''; }
     if (quoi === dernierIndice) return;
     dernierIndice = quoi;
     if (quoi && !ligneAide) { ligneAide = h('p', { class: 'photo-hint' }); holder.before(ligneAide); }

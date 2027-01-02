@@ -4,11 +4,14 @@
 // API exportée : sequenceExercise, boutonObservation, matrixTable, ECRITURE_REFUSEE, EXERCISES.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-al-a13.mjs et e2e généraux.
+// Tests : tools/test-lot-al-a13.mjs, tools/test-partie-2-b1.mjs (L.2) et e2e généraux.
 // Sections K, L, M, N, P : jeu, interaction sociale, groupe, routines de classe et généralisation.
 import * as db from '../db.js';
 import { h, btn, weekKey } from './util.js';
-import { speak, COUPE } from '../speech.js';
+import { visualKeyOf } from '../data.js';
+import { isAmazighLang } from './languages.js';
+import { speak, sayCard, COUPE } from '../speech.js';
+import { adulteLa, CARTE_VIENS_JOUER, motViensJouer } from './ecrans-adulte.js';
 import { recordTrial, removeTrial, ratingPanel, midName, ofName, people, ENVIRONMENTS, midSister } from './aba.js';
 import { inArabic } from './contenu-arabe.js';
 import { personne, dePersonne } from './articles-fr.js';
@@ -29,7 +32,7 @@ export const ECRITURE_REFUSEE = "Enregistrement impossible : le stockage du tél
 // `ecrire` rend l'essai créé (ou la liste des essais) ; `apres` reçoit « note », « annule » ou « refus » et rafraîchit l'écran.
 export function boutonObservation(label, cls, statut, ecrire, apres) {
   const button = btn(label, async () => {
-    if (button.disabled) return;
+    if (button.disabled || !adulteLa()) return; // partie 2 : le cadenas vient de se fermer, plus rien ne s'écrit
     button.disabled = true;
     let etat = 'note';
     try {
@@ -119,8 +122,13 @@ function l1(ctx) {
     ratingPanel('L.1', { item: () => who.id, meta: { mode: 'reel' }, labels: { plus: 'A répondu ✅' } }));
 }
 
-// L.2 : carte « Viens jouer » + pointage des initiations spontanées (but : 3 par semaine).
-function l2() {
+// L.2 : une grande carte qui dit « Viens jouer ! », la même que dans Parler (même dessin, même mot, même son). L'enfant la touche pour inviter quelqu'un.
+// Les initiations spontanées (but : 3 par semaine) sont notées par l'adulte : ses boutons et ses phrases sont sous le cadenas (partie 2).
+function l2(ctx) {
+  const lang = ctx?.lang || getActiveLang();
+  const carte = ctx?.cards?.find((c) => c.id === CARTE_VIENS_JOUER.id) || CARTE_VIENS_JOUER;
+  // La phrase a son son en français et en darija. Ailleurs, le mot est dit comme dans Parler ; avant, un enfant en anglais entendait le français.
+  const inviter = () => (['fr', 'dr', 'ar'].includes(lang) ? speak('Viens jouer !') : sayCard({ ...CARTE_VIENS_JOUER, audios: carte.audios || {} }, lang));
   const week = h('p', { class: 'note' });
   const statut = ligneStatut();
   const draw = async () => {
@@ -131,10 +139,13 @@ function l2() {
   };
   draw();
   return h('div', { class: 'stack' },
-    h('button', { type: 'button', class: 'big-card social-card', onclick: () => speak('Viens jouer !') }, h('span', { class: 'emoji' }, '🧑‍🤝‍🧑'), h('span', { class: 'label' }, 'Viens jouer / Aji nl3bou')),
-    h('p', { class: 'note' }, `Par exemple : inviter ${midSister(false)} ou un camarade à jouer.`),
-    boutonObservation('🌟 Initiation spontanée observée', 'primary wide', statut, () => recordTrial('L.2', 'plus', { item: weekKey() }), draw),
-    statut, week);
+    h('button', { type: 'button', class: 'big-card social-card viens-jouer', onclick: inviter },
+      renderVisual({ visualKey: visualKeyOf(carte), emoji: carte.emoji, label: carte.fr, gram: carte.gram, lexicon: carte.lexicon }, { button: false }),
+      h('span', { class: 'label' }, lang === 'fr' ? 'Viens jouer !' : isAmazighLang(lang) ? motViensJouer(lang) : `${motViensJouer(lang)}!`)),
+    h('div', { class: 'stack rating-adult' },
+      h('p', { class: 'note' }, `Par exemple : inviter ${midSister(false)} ou un camarade à jouer.`),
+      boutonObservation('🌟 Initiation spontanée observée', 'primary wide', statut, () => recordTrial('L.2', 'plus', { item: weekKey() }), draw),
+      statut, week));
 }
 
 // L.3 : « À qui le tour ? »

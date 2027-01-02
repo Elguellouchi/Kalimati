@@ -1,9 +1,10 @@
 // essais-comptes.js — Quels essais comptent pour les étoiles, les niveaux, les objectifs, les courbes et les pourcentages : une seule règle pour tous (11.07).
 // Dépendances : aucune.
-// API exportée : GENRES_NON_COMPTES, compteAuBut, noteParAdulte, faitMonter, horsEcran, toucheLeJeu, peutFaireRetomber, aUnTaux, dansUnTaux.
+// API exportée : GENRES_NON_COMPTES, compteAuBut, noteParAdulte, faitMonter, faitGagner, horsEcran, toucheLeJeu, peutFaireRetomber, aUnTaux, dansUnTaux.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (repas, toilettes, F.3), tools/test-note-de-l-adulte.mjs (les notes prises hors de l'écran).
+// Tests : tools/test-reponses-m.mjs, tools/test-securite-enfant.mjs (repas, toilettes, F.3), tools/test-note-de-l-adulte.mjs (les notes prises hors de l'écran),
+//   tools/test-partie-2-b1.mjs (les toilettes ne se gagnent pas).
 
 // Réponse 50 (Aziz) : « Compter seulement les nouvelles images ». L'échauffement, la révision, le contrôle et le nouvel essai d'une image
 // ratée montrent des images déjà vues : ils sont enregistrés, mais ne montent ni étoile, ni niveau, ni taux de réussite.
@@ -28,9 +29,14 @@ const HORS_ECRAN = ['expressif', 'reel'];
 export const horsEcran = (trial) => HORS_ECRAN.includes(trial?.meta?.mode);
 // « Nomme » (Q.1) et « En vrai » (C.3), accord d'Aziz : ces notes ne touchent le jeu de l'écran dans aucun sens, ni niveau, ni mémoire des images.
 // L'étoile d'une réussite, l'autocollant et l'objectif restent.
-const A_PART = ['Q.1', 'C.3'];
+// 02/01/2027 (partie 2) : X.2 « En vrai » aussi. Aller aux toilettes est un besoin : la note avance l'objectif, et rien d'autre (voir faitGagner).
+const A_PART = ['Q.1', 'C.3', 'X.2'];
 export const toucheLeJeu = (trial) => !(horsEcran(trial) && A_PART.includes(trial.goalId));
-// Partout ailleurs (soins, toilettes, « Bonjour », comptines, associations), une réussite hors de l'écran fait avancer comme avant ; le reste ne fait
+// 02/01/2027 (partie 2) : les toilettes ne se gagnent pas. Un vrai passage noté dans X.2 ne donne ni étoile, ni autocollant, ni ami. Les deux jeux d'images de
+// X.2 gardent leurs étoiles et leur niveau. « Nomme » et « En vrai » (C.3) gardent l'étoile.
+const VECU_SANS_RECOMPENSE = ['X.2'];
+export const faitGagner = (trial) => faitMonter(trial?.goalId) && !(horsEcran(trial) && VECU_SANS_RECOMPENSE.includes(trial.goalId));
+// Partout ailleurs (soins, « Bonjour », comptines, associations), une réussite hors de l'écran fait avancer comme avant ; le reste ne fait
 // plus retomber. Pareil pour la bonne image choisie dans H.2 et H.3 : elle s'écrit « avec aide », parce que l'image aide, et trois de suite faisaient
 // retomber (`avant` : l'adulte a ensuite précisé l'aide).
 // Exprès, deux jeux restent comme avant : les syllabes (Q.3) et les gestes (D.1). Là, la note de l'adulte est celle du jeu lui-même ; c'est un atelier à

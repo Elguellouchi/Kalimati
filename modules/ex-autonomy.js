@@ -4,11 +4,11 @@
 // API exportée : logToilet, mealTitle, toiletReminder, EXERCISES.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-al-a13.mjs, tools/test-securite-enfant.mjs (repas) et e2e généraux.
+// Tests : tools/test-lot-al-a13.mjs, tools/test-securite-enfant.mjs (repas), tools/test-partie-2-b1.mjs (Y.2, X.2) et e2e généraux.
 // Sections U à Z : habillage, repas en famille, hygiène, toilettes, motricité globale et fine.
 import * as db from '../db.js';
 import { h, btn, sleep, formatTime, shuffle } from './util.js';
-import { speak, arabicVoiceLikely } from '../speech.js';
+import { speak, arabicVoiceLikely, aSaVoix } from '../speech.js';
 import { playBeep, playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, ofName, sisterName, midName, midSister } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
@@ -16,6 +16,7 @@ import { bigCard, praise, videoModel, choiceBoard, modeTabs, autoNext } from './
 import { TROP_VITE_MS, vraiDoigt } from './deux-touchers.js';
 import { draggable, hitTest } from './drag.js';
 import { levelOf } from './levels.js';
+import { adulteLa } from './ecrans-adulte.js';
 import { sequenceExercise, boutonObservation, ligneStatut, ECRITURE_REFUSEE } from './ex-social.js';
 import { accidentStats, evaluate } from './progress.js';
 import { goalById } from './goals.js';
@@ -236,13 +237,32 @@ function x1() {
 }
 
 // ---------- Y : motricité globale ----------
-// Y.2 : 10 passes de ballon comptées à voix haute.
+// Dix ronds numérotés ; `n` premiers allumés.
+const dixRonds = (n) => Array.from({ length: 10 }, (_, i) => h('span', { class: `dot${i < n ? ' on' : ''}` }, String(i + 1)));
+
+// Y.2, cadenas fermé : un seul grand bouton compte les passes de un à dix, à voix haute. Il n'écrit rien et ne dit pas bravo ; après dix, il repart à un.
+// Partie 2 : avant, l'enfant touchait les notes de l'adulte et écrivait « objectif atteint » en dix touchers, ou lisait « Raté ».
+function compterLesPasses() {
+  let n = 0;
+  let touchers = 0; // chaque toucher parle, même si le même nombre attend encore son tour
+  const dots = h('div', { class: 'exchanges passes' }, dixRonds(0));
+  const compter = () => {
+    n = n >= 10 ? 1 : n + 1;
+    touchers += 1;
+    dots.replaceChildren(...dixRonds(n));
+    if (aSaVoix(String(n))) speak(String(n), { garder: true, cle: String(touchers) }); // en darija, un nombre sans son enregistré se tait : jamais la voix du téléphone
+  };
+  return h('div', { class: 'stack enfant-seul' }, dots, btn('On compte', compter, 'primary wide on-compte'));
+}
+
+// Y.2 : 10 passes de ballon comptées à voix haute. Deux comptes séparés, celui de l'enfant et celui de l'adulte : un seul se voit, selon le cadenas.
 function passes() {
   let n = 0;
-  const dots = h('div', { class: 'exchanges' });
-  const draw = () => dots.replaceChildren(...Array.from({ length: 10 }, (_, i) => h('span', { class: `dot${i < n ? ' on' : ''}` }, String(i + 1))));
+  const dots = h('div', { class: 'exchanges passes' });
+  const draw = () => dots.replaceChildren(...dixRonds(n));
   const statut = ligneStatut();
   const pass = async (ok) => {
+    if (!adulteLa()) return; // le cadenas vient de se fermer : plus rien ne s'écrit
     if (n >= 10) { n = 0; }
     n += 1; draw();
     const numero = n;
@@ -254,8 +274,9 @@ function passes() {
     } catch (error) { noter('passe_non_enregistree', error); statut.replaceChildren(ECRITURE_REFUSEE); }
   };
   draw();
-  return h('div', { class: 'stack' }, bigCard('⚽', `Lancer et attraper à 2 mètres (avec Papa ou ${midSister()})`), dots,
-    h('div', { class: 'row center' }, btn('Attrapé à deux mains ✅', () => pass(true), 'rate-plus'), btn('Raté 🌱', () => pass(false), 'rate-minus'), btn('↺', () => { n = 0; draw(); }, 'ghost')), statut);
+  return h('div', { class: 'stack' }, bigCard('⚽', `Lancer et attraper à 2 mètres (avec Papa ou ${midSister()})`), compterLesPasses(),
+    h('div', { class: 'stack rating-adult' }, dots,
+      h('div', { class: 'row center' }, btn('Attrapé à deux mains ✅', () => pass(true), 'rate-plus'), btn('Raté 🌱', () => pass(false), 'rate-minus'), btn('↺', () => { n = 0; draw(); }, 'ghost')), statut));
 }
 
 // Y.3 : « Flamant rose 1 - 2 - 3 ! »
@@ -454,6 +475,8 @@ function toiletNextStep(ctx) {
 }
 
 // ✅ En vrai : accompagnement à la salle de bain, une grande carte à la fois, 20 s de bulles de savon.
+// Partie 2 : les toilettes ne se gagnent pas. À la fin, ni bravo ni applaudissement : la dernière image reste, avec « Recommencer ». La note de l'adulte avance
+// l'objectif, et rien d'autre (essais-comptes.js, faitGagner et toucheLeJeu).
 function toiletReal(ctx) {
   const root = h('div', { class: 'stack' });
   let index = 0;
@@ -462,7 +485,7 @@ function toiletReal(ctx) {
   const go = (i) => {
     index = i;
     show();
-    if (TOILET_STEPS[index]) sayToilet(TOILET_STEPS[index], ctx.lang); else direPhrase('bravoFait', ctx.lang, 'Bravo, tout est fait !');
+    if (TOILET_STEPS[index]) sayToilet(TOILET_STEPS[index], ctx.lang);
   };
   const bubbles = (done) => {
     const fin = Date.now() + BUBBLE_SECONDS * 1000; // Lot AL (A13-20) : les secondes suivent l'heure, pas les tics
@@ -481,22 +504,21 @@ function toiletReal(ctx) {
   };
   function show() {
     clearInterval(timer);
+    const step = TOILET_STEPS[Math.min(index, TOILET_STEPS.length - 1)];
+    const image = [
+      h('div', { class: 'order-slots' }, TOILET_STEPS.map((_, j) => h('span', { class: `order-slot${j < index ? ' on' : ''}` }, String(j + 1)))),
+      h('button', { type: 'button', class: 'big-card toilet-now', onclick: () => sayToilet(step, ctx.lang) }, toiletVisual(step, true),
+        h('span', { class: 'label' }, toiletLabel(step, ctx.lang)))];
     if (index >= TOILET_STEPS.length) {
-      playClap();
       // Lot AL (A13-45) : le panneau reste après la note (annuler, corriger) ; un bouton relance la routine.
-      root.replaceChildren(praise(phraseSoin('bravoFait', ctx.lang) || 'Bravo, tout est fait !'),
-        btn(phraseSoin('recommencer', ctx.lang) || '🔄 Recommencer la routine', () => go(0), 'primary'),
+      root.replaceChildren(...image, btn(phraseSoin('recommencer', ctx.lang) || '↺ Recommencer', () => go(0), 'primary'),
         ratingPanel('X.2', { item: 'en-vrai', meta: { mode: 'reel' }, labels: { plus: '✅ Sans aide', prompt: '👉 Avec rappel', minus: '🌱 Pas encore' } }));
       return;
     }
-    const step = TOILET_STEPS[index];
-    root.replaceChildren(
-      h('div', { class: 'order-slots' }, TOILET_STEPS.map((_, j) => h('span', { class: `order-slot${j < index ? ' on' : ''}` }, String(j + 1)))),
-      h('button', { type: 'button', class: 'big-card toilet-now', onclick: () => sayToilet(step, ctx.lang) }, toiletVisual(step, true),
-        h('span', { class: 'label' }, toiletLabel(step, ctx.lang))),
+    root.replaceChildren(...[...image,
       step.id === 'frotter' ? bubbles(() => go(index + 1)) : null,
       btn(phraseSoin('fait', ctx.lang) || '✅ C’est fait !', () => go(index + 1), 'primary wide'),
-      index > 0 ? btn(phraseSoin('avant', ctx.lang) || '↩︎ Étape précédente', () => go(index - 1), 'ghost tiny') : null);
+      index > 0 ? btn(phraseSoin('avant', ctx.lang) || '↩︎ Étape précédente', () => go(index - 1), 'ghost tiny') : null].filter(Boolean));
   }
   go(0); // Lot AL (A13-26) : la première étape est dite aussi
   return root;
@@ -505,8 +527,8 @@ function toiletReal(ctx) {
 function toiletGames(ctx = {}) {
   const c = { lang: 'fr', ...ctx };
   return h('div', { class: 'stack' },
-    h('p', { class: 'note' }, '📷 Mode parent : dans « En vrai », touchez le 📷 d’une étape pour mettre la photo de votre salle de bain.'),
-    c.parent ? h('p', { class: 'note' }, PAS_DE_VRAIE_PHOTO) : null,
+    h('p', { class: 'note rating-adult' }, '📷 Mode parent : dans « En vrai », touchez le 📷 d’une étape pour mettre la photo de votre salle de bain.'),
+    h('p', { class: 'note rating-adult' }, PAS_DE_VRAIE_PHOTO),
     modeTabs([[phraseSoin('puzzle', c.lang) || '🧩 Puzzle', (t) => toiletPuzzle(t)], [phraseSoin('suivante', c.lang) || '🤔 Étape suivante ?', (t) => toiletNextStep(t)],
       [phraseSoin('enVrai', c.lang) || '✅ En vrai', (t) => toiletReal(t)]], 0, c));
 }

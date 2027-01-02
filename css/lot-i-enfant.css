@@ -792,3 +792,15 @@ select { max-width: 100%; text-overflow: ellipsis; }
 
 /* Lot AE — barre de choix qui passe à la ligne (W.1) : chaque bouton remplit sa ligne. */
 .seg > button { flex: 1 1 auto; }
+
+/* Partie 2 (02/01/2027) : ce que seul l'enfant voit, cadenas fermé. Ouvert, l'adulte a ses propres boutons à la place (.rating-adult, style.css). */
+body.parent .enfant-seul { display: none !important; }
+
+/* Y.2, « On compte » : des ronds lisibles (chiffre blanc sur vert pin, contraste 6) et un bouton qu'une petite main ne rate pas. */
+.exchanges.passes .dot.on { background: var(--brand); border-color: var(--brand); color: var(--text-on-brand); }
+.btn.on-compte { min-height: 96px; font-size: 26px; font-weight: 800; }
+
+/* L.2 : la carte « Viens jouer ! » de Parler, en grand. */
+.big-card.viens-jouer { width: 100%; gap: 16px; padding: 28px 16px; }
+.big-card.viens-jouer .visual { --vs: clamp(120px, 38vw, 200px); }
+.big-card.viens-jouer .label { font-size: 28px; font-weight: 800; }
