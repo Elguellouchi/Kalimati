@@ -191,7 +191,7 @@ function toiletPlan(ctx) {
     if (!essais) return;
     const s = accidentStats(essais);
     if (!s.weeks) { stats.textContent = 'Notez chaque passage : la semaine 1 sert de point de départ.'; return; }
-    const comparaison = `Semaine 1 : ${s.baseline.toFixed(1)} accident/jour · cette semaine : ${s.current.toFixed(1)} · baisse : ${Math.round(s.reduction)} % (but : 50 %)`;
+    const comparaison = `Semaine 1 : ${s.baseline.toFixed(1)} accident/jour · cette semaine : ${s.current.toFixed(1)} · ${s.reduction < 0 ? 'hausse' : 'baisse'} : ${Math.abs(Math.round(s.reduction))} % (but : 50 %)`;
     // Avec des rappels : combien de passages sont notés, puis la comparaison seulement si elle est vraie. Chaque phrase a son morceau : l'écran les traduit à part.
     stats.replaceChildren(...(s.genre === 'rappel' ? [s.passages ? h('span', {}, passagesNotes(s)) : null, ' ', h('span', {}, !s.comparable ? TROP_PEU : s.comparees < 2 ? accidentSentence({ ...s, passages: null }) : comparaison)] : [comparaison]));
   };

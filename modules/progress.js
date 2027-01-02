@@ -214,12 +214,12 @@ const RULES = {
   reduction(rule, trials, notes, day) {
     const stats = accidentStats(trials, { day });
     if (!stats.weeks) return { done: false, pct: 0, detail: 'Notez chaque passage pour établir la semaine 1.' };
-    const pct = least(Math.max(0, stats.reduction) / rule.pct, stats.comparees / 4);
+    const pct = least(Math.max(0, stats.reduction) / rule.pct, stats.finies.comparees / 4);
     const sansVerdict = stats.jugeable ? {} : { sansVerdict: true }; // objectifs-atteints.js : ne pas dire « à consolider » quand on ne sait pas
     // 01/01/2027 : trop peu de passages notés cette semaine. Ni baisse, ni hausse, ni « % » à l'écran.
-    if (!stats.comparable) return { done: false, pct, ...sansVerdict, sansTaux: true, detail: accidentSentence(stats) };
-    const done = stats.baseline > 0 && stats.comparees >= 4 && stats.reduction >= rule.pct;
-    const weeks = stats.comparees < 4 ? ` · ${stats.comparees}/4 semaines` : '';
+    const done = stats.finies.comparees >= 4 && stats.finies.reduction >= rule.pct;
+    if (!stats.comparable) return { done, pct, ...(done ? {} : sansVerdict), sansTaux: !done, detail: accidentSentence(stats) };
+    const weeks = stats.finies.comparees < 4 ? ` · ${stats.finies.comparees}/4 semaines` : '';
     return { done, pct, ...sansVerdict, detail: `${accidentSentence(stats)}${weeks}` };
   },
   manual(rule, trials) {
@@ -244,11 +244,12 @@ const RULES = {
 // day : les rappels des jours d'après ne sont pas encore arrivés (chercher la date d'un objectif atteint).
 // Rend, en plus : weeks (semaines qui ont des notes ou des rappels), comparees (celles qui comptent dans les « 4 semaines »), comparable (faux : trop peu
 // de notes dans la dernière), jugeable (faux aussi pour une famille qui vient de commencer le rappel : ses quatre semaines recommencent), genre ('rappel' ou
-// 'notes'), passages (de cette semaine : { notes, rappels }).
+// 'notes'), passages (de cette semaine : { notes, rappels }), finies (les mêmes nombres sans la semaine en cours : « atteint » se dit sur une semaine
+// finie ; avant, un lundi matin sans accident suffisait, et la date restait).
 const ASSEZ = { notes: 8, rappels: 10 };
 export function accidentStats(trials, { rappels = rappelsConnus(), day = null } = {}) {
   const logs = trials.filter((t) => t.meta && t.meta.kind);
-  const vide = { baseline: 0, current: 0, reduction: 0, weeks: 0, comparees: 0, comparable: true, jugeable: true, genre: 'notes', passages: null, thisWeek: false };
+  const vide = { baseline: 0, current: 0, reduction: 0, weeks: 0, comparees: 0, comparable: true, jugeable: true, genre: 'notes', passages: null, thisWeek: false, finies: { comparees: 0, reduction: 0 } };
   if (!logs.length) return vide;
   const jourDuRappel = new Map(Object.entries(rappels.jours).filter(([jour]) => !day || jour <= day).flatMap(([jour, ids]) => ids.map((id) => [id, jour])));
   const jourDe = (t) => jourDuRappel.get(t.meta.rappel) || t.day; // une note autour de minuit reste avec son rappel
@@ -265,11 +266,14 @@ export function accidentStats(trials, { rappels = rappelsConnus(), day = null } 
   });
   const derniere = semaines[semaines.length - 1];
   const comparees = semaines.filter((s) => s.genre === derniere.genre && s.assez);
+  const baisse = (liste) => (liste[0]?.taux > 0 ? (100 * (liste[0].taux - liste[liste.length - 1].taux)) / liste[0].taux : 0);
   const baseline = comparees[0]?.taux || 0;
   const current = comparees[comparees.length - 1]?.taux || 0;
+  const enCours = mondayIndex(day && day < dayKey() ? addDays(day, 1) : dayKey()); // un jour passé est fini, aujourd'hui non
+  const finies = comparees.filter((s) => s.index < enCours);
   const thisWeek = derniere.index === mondayIndex(dayKey());
   return {
-    baseline, current, reduction: baseline > 0 ? (100 * (baseline - current)) / baseline : 0, weeks: semaines.length, comparees: comparees.length,
+    baseline, current, reduction: baisse(comparees), finies: { comparees: finies.length, reduction: baisse(finies) }, weeks: semaines.length, comparees: comparees.length,
     comparable: derniere.assez, jugeable: derniere.assez && (comparees.length >= 4 || !jourDuRappel.size), genre: derniere.genre, passages: (thisWeek && derniere.passages) || null, thisWeek,
   };
 }

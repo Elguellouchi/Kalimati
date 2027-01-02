@@ -330,6 +330,7 @@ export const TEXTES = [
   ["Adaptation sensorielle : {0}","نصيحة لراحة الطفل: {0}"],
   ["Prise tripode : pouce, index, majeur","مسك القلم بثلاثة أصابع: الإبهام والسبابة والوسطى"],
   ["Semaine 1 : {0} accident/jour · cette semaine : {1} · baisse : {2} % (but : 50 %)","الأسبوع 1: {0} في اليوم · هذا الأسبوع: {1} · انخفاض: {2}% (الهدف: 50%)"],
+  ["Semaine 1 : {0} accident/jour · cette semaine : {1} · hausse : {2} % (but : 50 %)","الأسبوع 1: {0} في اليوم · هذا الأسبوع: {1} · ارتفاع: {2}% (الهدف: 50%)"],
   ["Aujourd'hui : {0}/{1} · {2}/{3} jours de suite","اليوم: {0}/{1} · {2}/{3} أيام متتالية"],
   ["secondes","ثوان"],
   ["PECS","بيكس"],

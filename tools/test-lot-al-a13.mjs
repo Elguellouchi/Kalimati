@@ -451,11 +451,11 @@ await langue('fr');
   for (const [id, m, re] of [['L.2', social, /🌟/], ['X.1', autonomie, /Demande spontanée/]]) { await vider('trials'); o = ouvrir(m.EXERCISES[id], 'fr'); o.bouton(re).click(); await attendre(15); verifier((await essais()).length === 0 && !o.bouton(/^Annuler$/), `${id} : cadenas fermé, rien ne s’écrit`); o.quitter(); }
   document.body.classList.add('parent');
   for (const [id, m, re, n] of [['L.2', social, /🌟/, 1], ['P.1', social, /Confirmer/, 1], ['X.1', autonomie, /Demande spontanée/, 1], ['X.3', autonomie, /Demande spontanée/, 2]]) {
-    await vider('trials'); document.body.className = /^X/.test(id) ? 'parent' : ''; o = ouvrir(m.EXERCISES[id], 'fr'); // X.1 et X.3 : cadenas ouvert (partie 2, 01/01/2027)
+    await vider('trials'); o = ouvrir(m.EXERCISES[id], 'fr');
     const b = o.bouton(re); b.click(); b.click(); await jusque(() => o.bouton(/^Annuler$/)); b.click(); await attendre(10);
     verifier((await essais()).length === n, `${id} : deux touchers, ${n} note(s) attendue(s), ${(await essais()).length} écrite(s)`);
     o.bouton(/^Annuler$/).click(); await attendre(15);
-    verifier((await essais()).length === 0, `${id} : « Annuler » enlève la note`); o.quitter(); document.body.className = '';
+    verifier((await essais()).length === 0, `${id} : « Annuler » enlève la note`); o.quitter();
   }
   await vider('trials'); refuser = true; o = ouvrir(social.EXERCISES['L.2'], 'fr'); o.bouton(/🌟/).click(); await jusque(() => /refuse/.test(o.vue.textContent)); refuser = false;
   verifier(/refuse l'écriture/.test(o.vue.textContent), 'observation non enregistrée : l’écran le dit'); o.quitter();
