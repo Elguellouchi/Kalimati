@@ -62,7 +62,7 @@ assert.equal(calls.length, 2, 'écrire puis partager, rien d’autre');
 assert.equal(calls[0].plugin, 'Filesystem');
 assert.equal(calls[0].method, 'writeFile');
 assert.equal(calls[0].options.directory, 'CACHE', 'le fichier reste dans le cache privé de l’appli');
-assert.doesNotMatch(calls[0].options.path, /\/|\.\.\//, 'nom de fichier nettoyé');
+assert.match(calls[0].options.path, /^envoi-\d+-\d+\/kalimati-sauvegarde-\.\.-x\.json$/, 'nom de fichier nettoyé, dans un dossier à lui (02/01/2027 : un fichier déjà donné n’est plus jamais réécrit)');
 assert.equal(Buffer.from(calls[0].options.data, 'base64').toString(), '{"ok":true}');
 assert.equal(calls[1].plugin, 'Share');
 assert.equal(calls[1].method, 'share');
