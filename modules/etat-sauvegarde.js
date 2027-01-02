@@ -54,7 +54,11 @@ export async function empreinteVideo(video) {
 // Des milliers d'essais : un nombre chacun (FNV-1a), pas son identifiant entier.
 const numeroEssai = (id) => { let n = 2166136261; for (const lettre of String(id)) n = Math.imul(n ^ lettre.codePointAt(0), 16777619); return n >>> 0; };
 // `options` : ce que collectBackup vient de lire, donc exactement ce qui part dans le fichier.
-export async function contenuDuFichier({ cards = [], trials = [], includeMedia = false }) {
+// `taille` : celle du fichier. Trop gros, le téléphone ne saurait pas le rouvrir (un texte a une longueur maximale : environ 536 millions de lettres, la
+// moitié sur un vieil Android). Rien n'est noté : « Stockage » dira qu'il ne sait pas, jamais « déjà sauvegardées ».
+const RELISIBLE = 2.5e8;
+export async function contenuDuFichier({ cards = [], trials = [], includeMedia = false }, taille) {
+  if (!(taille < RELISIBLE)) return null;
   const videos = {};
   for (const card of includeMedia ? cards : []) if (isBlobLike(card.video) && card.video.size) videos[card.id] = await empreinteVideo(card.video);
   return { videos: includeMedia ? videos : null, essais: Uint32Array.from(trials, (trial) => numeroEssai(trial.id)) };
