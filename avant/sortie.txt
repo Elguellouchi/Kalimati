@@ -1,0 +1,150 @@
+  8) [android] › tools/controle-copie/copie.spec.mjs:90:3 › stockage ar ────────────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('#backup-save')
+    Expected: visible
+    Received: hidden
+    Timeout:  12000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('#backup-save') with timeout 12000ms
+      - waiting for locator('#backup-save')
+        23 × locator resolved to <button type="button" id="backup-save" class="btn primary">📤 حفظ الملف</button>
+           - unexpected value "hidden"
+
+
+      93 |     await r(0).click(); await page.waitForTimeout(600); await dit('les vidéos restantes'); await photo(page, info, 's4-restantes');
+      94 |     await r(2).click(); await page.waitForTimeout(600); await dit('les essais'); await photo(page, info, 's5-essais'); await page.waitForTimeout(700); await r(0).click(); await page.waitForTimeout(600);
+    > 95 |     await r(1).click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(900); await suivant(page).click(); await expect(trouve(page)).toBeVisible(); await page.waitForTimeout(9000); await trouve(page).click(); await page.waitForTimeout(1500); await page.locator('#pb-toggle').click(); await page.waitForTimeout(600); await note.scrollIntoViewIfNeeded(); await dit('la réponse finale'); await photo(page, info, 's6-reponse-finale');
+         |                                                     ^
+      96 |   });
+      97 |   un('ancienne de 20 jours', { jours: 20 }, async (page, info) => { await page.locator('#pb-toggle').click(); await page.waitForTimeout(900); await photo(page, info, '51-vingt-jours'); }, ['petit']);
+      98 | }
+        at /home/runner/work/Kalimati/Kalimati/tools/controle-copie/copie.spec.mjs:95:53
+
+    Error Context: ../../../../../tmp/sortie-tests/copie-stockage-ar-android/error-context.md
+
+  9) [petit] › tools/controle-copie/copie.spec.mjs:90:3 › stockage fr ──────────────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('#backup-save')
+    Expected: visible
+    Received: hidden
+    Timeout:  12000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('#backup-save') with timeout 12000ms
+      - waiting for locator('#backup-save')
+        23 × locator resolved to <button type="button" id="backup-save" class="btn primary">📤 Enregistrer le fichier</button>
+           - unexpected value "hidden"
+
+
+      93 |     await r(0).click(); await page.waitForTimeout(600); await dit('les vidéos restantes'); await photo(page, info, 's4-restantes');
+      94 |     await r(2).click(); await page.waitForTimeout(600); await dit('les essais'); await photo(page, info, 's5-essais'); await page.waitForTimeout(700); await r(0).click(); await page.waitForTimeout(600);
+    > 95 |     await r(1).click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(900); await suivant(page).click(); await expect(trouve(page)).toBeVisible(); await page.waitForTimeout(9000); await trouve(page).click(); await page.waitForTimeout(1500); await page.locator('#pb-toggle').click(); await page.waitForTimeout(600); await note.scrollIntoViewIfNeeded(); await dit('la réponse finale'); await photo(page, info, 's6-reponse-finale');
+         |                                                     ^
+      96 |   });
+      97 |   un('ancienne de 20 jours', { jours: 20 }, async (page, info) => { await page.locator('#pb-toggle').click(); await page.waitForTimeout(900); await photo(page, info, '51-vingt-jours'); }, ['petit']);
+      98 | }
+        at /home/runner/work/Kalimati/Kalimati/tools/controle-copie/copie.spec.mjs:95:53
+
+    Error Context: ../../../../../tmp/sortie-tests/copie-stockage-fr-petit/error-context.md
+
+  10) [petit] › tools/controle-copie/copie.spec.mjs:90:3 › stockage dr ─────────────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('#backup-save')
+    Expected: visible
+    Received: hidden
+    Timeout:  12000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('#backup-save') with timeout 12000ms
+      - waiting for locator('#backup-save')
+        23 × locator resolved to <button type="button" id="backup-save" class="btn primary">📤 حفظ الملف</button>
+           - unexpected value "hidden"
+
+
+      93 |     await r(0).click(); await page.waitForTimeout(600); await dit('les vidéos restantes'); await photo(page, info, 's4-restantes');
+      94 |     await r(2).click(); await page.waitForTimeout(600); await dit('les essais'); await photo(page, info, 's5-essais'); await page.waitForTimeout(700); await r(0).click(); await page.waitForTimeout(600);
+    > 95 |     await r(1).click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(900); await suivant(page).click(); await expect(trouve(page)).toBeVisible(); await page.waitForTimeout(9000); await trouve(page).click(); await page.waitForTimeout(1500); await page.locator('#pb-toggle').click(); await page.waitForTimeout(600); await note.scrollIntoViewIfNeeded(); await dit('la réponse finale'); await photo(page, info, 's6-reponse-finale');
+         |                                                     ^
+      96 |   });
+      97 |   un('ancienne de 20 jours', { jours: 20 }, async (page, info) => { await page.locator('#pb-toggle').click(); await page.waitForTimeout(900); await photo(page, info, '51-vingt-jours'); }, ['petit']);
+      98 | }
+        at /home/runner/work/Kalimati/Kalimati/tools/controle-copie/copie.spec.mjs:95:53
+
+    Error Context: ../../../../../tmp/sortie-tests/copie-stockage-dr-petit/error-context.md
+
+  11) [petit] › tools/controle-copie/copie.spec.mjs:90:3 › stockage dl ─────────────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('#backup-save')
+    Expected: visible
+    Received: hidden
+    Timeout:  12000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('#backup-save') with timeout 12000ms
+      - waiting for locator('#backup-save')
+        23 × locator resolved to <button type="button" id="backup-save" class="btn primary">📤 7ifd l-⁠milf</button>
+           - unexpected value "hidden"
+
+
+      93 |     await r(0).click(); await page.waitForTimeout(600); await dit('les vidéos restantes'); await photo(page, info, 's4-restantes');
+      94 |     await r(2).click(); await page.waitForTimeout(600); await dit('les essais'); await photo(page, info, 's5-essais'); await page.waitForTimeout(700); await r(0).click(); await page.waitForTimeout(600);
+    > 95 |     await r(1).click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(900); await suivant(page).click(); await expect(trouve(page)).toBeVisible(); await page.waitForTimeout(9000); await trouve(page).click(); await page.waitForTimeout(1500); await page.locator('#pb-toggle').click(); await page.waitForTimeout(600); await note.scrollIntoViewIfNeeded(); await dit('la réponse finale'); await photo(page, info, 's6-reponse-finale');
+         |                                                     ^
+      96 |   });
+      97 |   un('ancienne de 20 jours', { jours: 20 }, async (page, info) => { await page.locator('#pb-toggle').click(); await page.waitForTimeout(900); await photo(page, info, '51-vingt-jours'); }, ['petit']);
+      98 | }
+        at /home/runner/work/Kalimati/Kalimati/tools/controle-copie/copie.spec.mjs:95:53
+
+    Error Context: ../../../../../tmp/sortie-tests/copie-stockage-dl-petit/error-context.md
+
+  12) [petit] › tools/controle-copie/copie.spec.mjs:90:3 › stockage ar ─────────────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('#backup-save')
+    Expected: visible
+    Received: hidden
+    Timeout:  12000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('#backup-save') with timeout 12000ms
+      - waiting for locator('#backup-save')
+        23 × locator resolved to <button type="button" id="backup-save" class="btn primary">📤 حفظ الملف</button>
+           - unexpected value "hidden"
+
+
+      93 |     await r(0).click(); await page.waitForTimeout(600); await dit('les vidéos restantes'); await photo(page, info, 's4-restantes');
+      94 |     await r(2).click(); await page.waitForTimeout(600); await dit('les essais'); await photo(page, info, 's5-essais'); await page.waitForTimeout(700); await r(0).click(); await page.waitForTimeout(600);
+    > 95 |     await r(1).click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(900); await suivant(page).click(); await expect(trouve(page)).toBeVisible(); await page.waitForTimeout(9000); await trouve(page).click(); await page.waitForTimeout(1500); await page.locator('#pb-toggle').click(); await page.waitForTimeout(600); await note.scrollIntoViewIfNeeded(); await dit('la réponse finale'); await photo(page, info, 's6-reponse-finale');
+         |                                                     ^
+      96 |   });
+      97 |   un('ancienne de 20 jours', { jours: 20 }, async (page, info) => { await page.locator('#pb-toggle').click(); await page.waitForTimeout(900); await photo(page, info, '51-vingt-jours'); }, ['petit']);
+      98 | }
+        at /home/runner/work/Kalimati/Kalimati/tools/controle-copie/copie.spec.mjs:95:53
+
+    Error Context: ../../../../../tmp/sortie-tests/copie-stockage-ar-petit/error-context.md
+
+  12 failed
+    [iphone] › tools/controle-copie/copie.spec.mjs:90:3 › stockage fr ──────────────────────────────
+    [iphone] › tools/controle-copie/copie.spec.mjs:90:3 › stockage dr ──────────────────────────────
+    [iphone] › tools/controle-copie/copie.spec.mjs:90:3 › stockage dl ──────────────────────────────
+    [iphone] › tools/controle-copie/copie.spec.mjs:90:3 › stockage ar ──────────────────────────────
+    [android] › tools/controle-copie/copie.spec.mjs:90:3 › stockage fr ─────────────────────────────
+    [android] › tools/controle-copie/copie.spec.mjs:90:3 › stockage dr ─────────────────────────────
+    [android] › tools/controle-copie/copie.spec.mjs:90:3 › stockage dl ─────────────────────────────
+    [android] › tools/controle-copie/copie.spec.mjs:90:3 › stockage ar ─────────────────────────────
+    [petit] › tools/controle-copie/copie.spec.mjs:90:3 › stockage fr ───────────────────────────────
+    [petit] › tools/controle-copie/copie.spec.mjs:90:3 › stockage dr ───────────────────────────────
+    [petit] › tools/controle-copie/copie.spec.mjs:90:3 › stockage dl ───────────────────────────────
+    [petit] › tools/controle-copie/copie.spec.mjs:90:3 › stockage ar ───────────────────────────────
+  44 skipped
+  88 passed (13.7m)

@@ -1,0 +1,26 @@
+photo 01-accueil ; dépasse de 0 point(s)
+boutons de la boîte : 🔐 Exporter la sauvegarde chiffrée | 🪄 Assistant de configuration | 📨 Envoyer mon retour Bêta
+photo 02-apres-la-pastille ; dépasse de 0 point(s)
+« Sauvegarder » sous les yeux = true
+fabriqué : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 04-fabrique ; dépasse de 0 point(s)
+photo 31-chiffree-feuille-fermee ; dépasse de 0 point(s)
+feuille fermée : bouton à toucher sous les yeux = true ; panneau « ✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder. Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix. Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone. 📤 Enregistrer le fichier Fermer » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+photo 05-feuille-fermee ; dépasse de 0 point(s)
+photo 11-revenue-accueil ; dépasse de 0 point(s)
+fini : bouton à toucher sous les yeux = false ; panneau « ✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail). Les photos et les voix ne sont pas dedans. » ; date « ✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours. »
+photo 06-fini ; dépasse de 0 point(s)
+contenu noté : {"at":1798857044087,"medias":false,"mediasAt":1798684229235}
+chiffrée, feuille fermée : bouton à toucher sous les yeux = absent
+chiffrée, feuille fermée : boîte « 🔐 Sauvegarde chiffrée La sauvegarde est chiffrée avec la clé de ce téléphone. Gardez la clé : elle sert à ouvrir la sauvegarde sur un autre appareil. 🔐 Exporter la sauvegarde chiffrée 🔓 Restaurer une sauvegarde chiffrée 🪄 Assistant de configuration Clé de ce téléphone : KALI-AES-5JHL-US6M-TUHV 💡 Envoyer un retour Bêta ou signaler un bug » ; fenêtres ["🔐 Clé de chiffrement AES-256 pour protéger cette sauvegarde PC / Cloud :\n(Conservez cette clé pour pouvoir restaurer le fichier sur un autre appareil)"] ; date ✅ Dernière sauvegarde : il y a 2 jours.
+photo s1-stockage ; dépasse de 0 point(s)
+revenue : bouton à toucher sous les yeux = absent ; panneau «  » ; date « ✅ Dernière sauvegarde : il y a 2 jours. »
+stockage, premier toucher : 3 vidéo(s) dans le téléphone ; 🎬 Appuyer encore pour confirmer 3 vidéos seront retirées pour toujours. Sauvegardez-les d’abord. Les images et les voix restent. [436 à 583 sur 664, bas visible] | 💾 Sauvegarder avant de nettoyer Avec les photos, les voix et les vidéos des cartes [595 à 697 sur 664, bas caché] | 🗑️ Vider les anciens essais 3 essais de plus de six mois · rien d’autre n’est touché [709 à 811 sur 664, bas caché] | Rien ne se supprime sans un second appui de confirmation. [821 à 859 sur 664, bas caché]
+photo 12-revenue-reglages ; dépasse de 0 point(s)
+photo s2-premier-toucher ; dépasse de 0 point(s)
+stockage, second toucher : 0 vidéo(s) dans le téléphone ; 🎬 Retirer les vidéos des cartes Aucune vidéo sur les cartes [436 à 517 sur 664, bas visible] | 💾 Sauvegarder avant de nettoyer Avec les photos, les voix et les vidéos des cartes [529 à 631 sur 664, bas caché] | 🗑️ Vider les anciens essais 3 essais de plus de six mois · rien d’autre n’est touché [643 à 745 sur 664, bas caché] | 3 vidéos retirées. Les images et les voix sont restées. [755 à 774 sur 664, bas caché]
+photo s3-apres ; dépasse de 0 point(s)
+stockage, les vidéos restantes : 0 vidéo(s) dans le téléphone ; 🎬 Retirer les vidéos des cartes Aucune vidéo sur les cartes [436 à 517 sur 664, bas visible] | 💾 Sauvegarder avant de nettoyer Avec les photos, les voix et les vidéos des cartes [529 à 631 sur 664, bas caché] | 🗑️ Vider les anciens essais 3 essais de plus de six mois · rien d’autre n’est touché [643 à 745 sur 664, bas caché] | 3 vidéos retirées. Les images et les voix sont restées. [755 à 774 sur 664, bas caché]
+photo s4-restantes ; dépasse de 0 point(s)
+stockage, les essais : 0 vidéo(s) dans le téléphone ; 🎬 Retirer les vidéos des cartes Aucune vidéo sur les cartes [242 à 323 sur 664, bas visible] | 💾 Sauvegarder avant de nettoyer Avec les photos, les voix et les vidéos des cartes [335 à 437 sur 664, bas visible] | 🗑️ Appuyer encore pour confirmer 3 essais seront supprimés pour toujours. Ils manqueront dans les courbes. Sauvegardez d’abord. [449 à 596 sur 664, bas caché] | 3 vidéos retirées. Les images et les voix sont restées. [606 à 625 sur 664, bas caché]
+photo s5-essais ; dépasse de 0 point(s)
