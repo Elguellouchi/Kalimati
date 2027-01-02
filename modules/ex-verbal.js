@@ -226,7 +226,7 @@ function f2(ctx) {
 // F.3 vu seul : la mesure se fait pendant les échanges PECS.
 function f3(ctx) {
   return h('div', { class: 'stack' },
-    h('p', { class: 'note' }, 'Cochez « Délai vocal 2,5 s » pendant un échange PECS. Le téléphone dit « Je veux… », écoute 2,5 s, puis dit le mot.'),
+    h('p', { class: 'note rating-adult' }, 'Cochez « Délai vocal 2,5 s » pendant un échange PECS. Le téléphone dit « Je veux… », écoute 2,5 s, puis dit le mot.'),
     f1(ctx, { only: true }));
 }
 
@@ -271,7 +271,7 @@ function g1Note(step) {
 function g1(ctx) {
   const stageEl = h('div', { class: 'stack' });
   const progress = h('p', { class: 'note' });
-  const note = h('p', { class: 'note' });
+  const note = h('p', { class: 'note rating-adult' });
   const seen = new Map(); // étape -> le tour en cours : ses images et celles déjà montrées
   // 11.07 (réponse 37) : comme en mode connecté, les 15 mêmes images jusqu'à ce qu'elles soient apprises, et deux révisions dues en plus.
   // Étape 6 : l'essai porte le nom de la phrase entière, donc aucune image n'y est « apprise » ; elle garde son tour complet.
@@ -307,7 +307,7 @@ function g1(ctx) {
       verb ? h('div', { class: 'row center' }, bigCard(item.emoji, ''), bigCard(verb.emoji, '', '', `verb:${verb.id}`))
         : bigCard(item.emoji, '', '', item.action ? `verb:${item.id}` : null),
       glass.element,
-      h('details', {}, h('summary', {}, g1Summary(step)), h('p', { class: 'adult-text' }, expected)),
+      h('details', { class: 'rating-adult' }, h('summary', {}, g1Summary(step)), h('p', { class: 'adult-text' }, expected)),
       ratingPanel('G.1', { item: itemId, meta, labels: { plus: '✅ Dénommé spontanément', prompt: '👉 Après aide', minus: '🌱 Pas de mot' }, onRated: siAffiche(stageEl, draw) }),
       boutonEncore(ctx, draw));
     glass.run();
@@ -319,7 +319,7 @@ function g1(ctx) {
 function g2(ctx) {
   let verb = VERBS[0];
   const stage = h('div');
-  const draw = () => stage.replaceChildren(videoModel(`verb:${verb.id}`, verb.emoji, { canEdit: ctx.parent }), h('p', { class: 'adult-text' }, `Réponse attendue : « ${verbForAdult(verb)} »`));
+  const draw = () => stage.replaceChildren(videoModel(`verb:${verb.id}`, verb.emoji, { canEdit: ctx.parent }), h('p', { class: 'adult-text rating-adult' }, `Réponse attendue : « ${verbForAdult(verb)} »`));
   draw();
   const select = h('select', { onchange: (e) => { verb = VERBS.find((v) => v.id === e.target.value); draw(); } }, VERBS.map((v, i) => h('option', { value: v.id }, `${i + 1}. ${verbForAdult(v)}`)));
   const next = () => { verb = VERBS[(VERBS.indexOf(verb) + 1) % VERBS.length]; select.value = verb.id; draw(); };
@@ -501,7 +501,7 @@ function completion(goalId, toutes, aTravailler = null) {
         h('div', { class: 'scene' }, bigCard(current.scene, current.sceneLabel || '', 'scene-card', `scene:${current.id}`), h('span', { class: 'scene-plus fleche-sens' }, '➜'), answer),
         h('div', { class: 'row center' }, btn('🔊 Écouter', say, 'primary')),
         body,
-        h('details', {}, h('summary', {}, 'Texte pour l’adulte'), h('p', { class: 'adult-text' }, `${arabicText(current.start)} ${arabicText(current.end)}`)));
+        h('details', { class: 'rating-adult' }, h('summary', {}, 'Texte pour l’adulte'), h('p', { class: 'adult-text' }, `${arabicText(current.start)} ${arabicText(current.end)}`)));
       annulerDebut = direBientot(current.start, {}, 400);
     }
     const tabs = h('div', { class: 'seg' });

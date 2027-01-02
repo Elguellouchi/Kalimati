@@ -43,7 +43,7 @@ function c1(ctx) {
   let groupe = COMMANDS.slice(0, C1_GROUPE);
   let current = pick(groupe);
   let choisie = false; // l'adulte a déjà écouté ou choisi : on ne change pas la consigne sous ses doigts
-  const text = h('p', { class: 'adult-text', hidden: true });
+  const text = h('p', { class: 'adult-text rating-adult', hidden: true });
   // Le numéro et la phrase sont deux textes : la phrase entière est alors reconnue et traduite (A12-28).
   // Le numéro est celui de la consigne, pas sa place dans la liste : le fichier des essais (dashboard.js) écrit « cmd16 », et cette liste est la seule
   // clé pour le lire. Il manque donc les numéros des consignes retirées.
@@ -58,7 +58,7 @@ function c1(ctx) {
   relire().then(() => { if (!choisie && !groupe.includes(current)) tirer(); });
   return h('div', { class: 'stack' },
     h('button', { type: 'button', class: 'audio-only', onclick: say, 'aria-label': 'Écouter la consigne' }, '🔊'),
-    h('div', { class: 'row center' }, select, btn(L('exAdultText'), () => { text.hidden = !text.hidden; }, 'ghost tiny')),
+    h('div', { class: 'row center' }, select, btn(L('exAdultText'), () => { text.hidden = !text.hidden; }, 'ghost tiny rating-adult')),
     text,
     ratingPanel('C.1', {
       item: () => current.id, withPrompts: false,

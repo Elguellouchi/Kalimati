@@ -505,12 +505,11 @@ export function hygieneRoutineView(routineId, ctx = {}, extraGame = null) {
       h('h3', {}, `${routine.emoji} ${routineTitle(routine, c.lang)}`),
       h('p', { class: 'note' }, routine.sub),
       // === [DEBUT MODIF v10.5 : 4.19 · F05 — Conseil sensoriel adulte replié en mode enfant] ===
-      c.parent
-        ? h('div', {},
+      // 02/01/2027 (partie 2) : sous le cadenas, et il suit le cadenas sur place.
+      h('div', { class: 'rating-adult' },
           h('p', { class: 'note' }, `💡 ${routine.sensoryTip}`),
           routine.steps.some(avecPhoto) ? h('p', { class: 'note' }, '📷 Mode parent : touchez le petit 📷 d’une étape dans « En vrai » pour mettre votre vraie photo.') : null,
-          routine.steps.every(avecPhoto) ? null : h('p', { class: 'note' }, PAS_DE_VRAIE_PHOTO))
-        : h('details', {}, h('summary', { class: 'note' }, '💡 Conseil sensoriel (pour l’adulte)'), h('p', { class: 'note' }, routine.sensoryTip))),
+          routine.steps.every(avecPhoto) ? null : h('p', { class: 'note' }, PAS_DE_VRAIE_PHOTO))),
       // === [FIN MODIF v10.5 : 4.19 · F05] ===
     modeTabs(tabs, 0, c)); // Lot AL (A21-06, A13-30) : chaque onglet arrête ses minuteries et sa voix quand on en change
 }

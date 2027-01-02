@@ -356,6 +356,7 @@ body.parent .grid .card:not(.add) { outline: 3px dashed var(--brand); outline-of
 /* v10.74 (lot design D) : la cotation reste à l'adulte. En mode enfant elle est masquée ;
    le déverrouillage parent la fait apparaître immédiatement, sans relancer l'exercice. */
 body:not(.parent) .rating-adult { display: none !important; }
+body:not(.parent) .mirror-box.ferme { display: none; } /* D.1, partie 2 : éteint, le cadre n'avait que la phrase de l'adulte */
 .rate-plus { background: #E2F4EB; color: var(--plus); font-weight: 700; }
 .rate-prompt { background: #FFF1D6; color: #8A5A00; font-weight: 700; }
 .rate-minus { background: #FFF1DC; color: var(--minus); font-weight: 700; }

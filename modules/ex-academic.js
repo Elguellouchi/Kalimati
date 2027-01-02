@@ -110,7 +110,7 @@ function q1expressive(ctx) {
   };
   show();
   const suivante = () => { letter = rPick(nextTrialRandom('Q.1'), LETTERS); show(); };
-  return h('div', { class: 'stack' }, card, h('p', { class: 'note' }, L('exAskLetter')),
+  return h('div', { class: 'stack' }, card, h('p', { class: 'note rating-adult' }, L('exAskLetter')),
     // target : la note va sur la lettre nommée, pas sur la dernière lettre de l'onglet « Montre-moi » (A16-04).
     ratingPanel('Q.1', {
       item: () => letter, meta: () => ({ mode: 'expressif', target: letter }), labels: { plus: 'Lettre nommée ✅' },
@@ -377,7 +377,7 @@ function r3(ctx) {
     const depart = stage >= 6 ? 'Compte à rebours depuis 10' : `Commence à ${sequence[0]}`;
     lead.replaceChildren(
       stage >= 5 ? h('p', { class: 'ask' }, depart, consigne(depart)) : null,
-      h('p', { class: 'note' }, L('exCloudCount')),
+      h('p', { class: 'note rating-adult' }, L('exCloudCount')),
     );
     after.replaceChildren();
     paint();
@@ -572,7 +572,7 @@ function t3(ctx) {
     } else if (s <= 3) {
       modelPart = h('div', { class: 'model-word', translate: 'no' }, word);
     }
-    extra.replaceChildren(wordImage(current), modelPart, h('p', { class: 'note' }, L('exPointLetters')), row, fini,
+    extra.replaceChildren(wordImage(current), modelPart, h('p', { class: 'note rating-adult' }, L('exPointLetters')), row, fini,
       ratingPanel('T.3', {
         item: () => current.id, labels: { plus: 'Épelé correctement ✅' },
         autoHelp: () => replayed, onRated: siAffiche(extra, draw),

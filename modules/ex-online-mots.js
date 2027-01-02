@@ -70,13 +70,13 @@ function g1(ctx) {
     const image = item.verb ? imageDuVerbe(item.verb) : h('div', { class: 'big-card' }, conceptVisual(item, { style: 'best' }));
     // Lot AL (A10-22) : l'image est là tout de suite, à chaque fois (avant, elle restait cachée 2, 4 ou 5 s). Aucun chrono bloquant.
     stage.replaceChildren(verb ? h('div', { class: 'row center' }, image, imageDuVerbe(verb)) : image, glass.element,
-      h('details', {}, h('summary', {}, expected.label), h('p', { class: 'adult-text' }, expected.text)),
+      h('details', { class: 'rating-adult' }, h('summary', {}, expected.label), h('p', { class: 'adult-text' }, expected.text)),
       ratingPanel('G.1', { item: item.id, meta: genre === 'review' ? { kind: 'review' } : {}, labels: { plus: '✅ Dénommé spontanément', prompt: '👉 Après aide', minus: '🌱 Pas de mot' }, onRated: siAffiche(stage, suivante) }),
       boutonEncore(ctx, suivante));
     glass.run();
   };
   newRound();
-  return h('div', { class: 'stack' }, h('p', { class: 'note' }, 'Ne posez pas de question : attendez que l’enfant nomme l’image.'), progress, stage);
+  return h('div', { class: 'stack' }, h('p', { class: 'note rating-adult' }, 'Ne posez pas de question : attendez que l’enfant nomme l’image.'), progress, stage);
 }
 
 // ---------- T.2 / T.3 : mots illustrés de plus en plus longs (PAPA, MAMA et le prénom d'abord) (L Q-02, Q-20) ----------
@@ -189,7 +189,7 @@ const t3 = motIllustre('T.3', 'Épelé correctement ✅', ({ stageN, rand, word,
     const nom = direLettre(letter);
     if (index === letters.length) reussi(nom);
   } }, letter)));
-  return [h('p', { class: 'note' }, 'L’enfant pointe chaque lettre en la disant.'), row];
+  return [h('p', { class: 'note rating-adult' }, 'L’enfant pointe chaque lettre en la disant.'), row];
 });
 
 export const MOTS_EXERCISES = { 'G.1': g1, 'T.2': t2, 'T.3': t3 };

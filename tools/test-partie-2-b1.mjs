@@ -63,19 +63,13 @@ const POUR_L_ADULTE = "Cadenas fermé, l'enfant ne voit pas cet écran.";
 const LANGUES = [['fr', 'arabe'], ['dr', 'arabe'], ['dr', 'latin'], ['ar', 'arabe'], ['en', 'arabe']];
 
 // ==================== 1. Les 134 jeux, touchés par un enfant seul ====================
-// Trouvés par cet essai, et absents du tableau du lot : personne ne les répare dans la partie 2, parce que les images montrées à Aziz n'en parlent pas. Ce ne sont que
-// des phrases (aucune note). Chacune est écrite ici en entier : une phrase de plus, ou un autre jeu, fait échouer l'essai ; une phrase réparée aussi, pour l'enlever.
-const ATTENDUE = /^Réponse attendue (?:\(pour l’adulte\)|: « .+ »)$/; const CONSEIL = /^💡 Conseil sensoriel \(pour l’adulte\)$/; const TEXTE = /^(?:👁 )?Texte pour l’adulte$/;
-const PHRASES_A_DECIDER = { 'C.1': [TEXTE], 'D.1': [/^Le miroir montre l’enfant à lui-même\. Rien n’est enregistré\.$/], 'F.3': [/^Cochez « Délai vocal 2,5 s » pendant un échange PECS\./],
-  'G.1': [/^Ne posez pas de question : attendez que l’enfant nomme l’image\.$/, /^Mot attendu \(pour l’adulte\)$/], 'G.2': [ATTENDUE], 'H.2': [TEXTE], 'H.3': [TEXTE], 'K.1': [/^Estomper les images \(tester l’enchaînement spontané\)$/, /^Jeu réel avec la poupée, avec .+ : suivez les étapes\.$/],
-  'Q.1': [/^Demandez : « .+ »$/], 'R.3': [/^Touchez le nuage suivant à chaque nombre dit par l’enfant\.$/], 'T.3': [/^L’enfant pointe chaque lettre en la disant\.$/], 'W.1': [CONSEIL], 'W.2': [CONSEIL, /^Adaptation sensorielle : .+ si l’enfant craint les éclaboussures\.$/], 'W.3': [CONSEIL], 'W.4': [CONSEIL],
-  'A.7': [ATTENDUE, /^Après une erreur, l’enfant continue la tâche sans cri ni refus\.$/], 'F.4': [ATTENDUE], 'F.7': [ATTENDUE, /^L’enfant demande « C’est quoi \? » avant qu’on ouvre le cadeau\.$/], 'G.4': [ATTENDUE], 'G.5': [ATTENDUE], 'G.6': [ATTENDUE], 'G.7': [ATTENDUE], 'H.6': [ATTENDUE, /^Touchez une case à chaque mot dit\.$/], 'R.4': [ATTENDUE] };
+// 02/01/2027 : vingt-trois jeux montraient encore à l'enfant une consigne pour l'adulte (« Réponse attendue », « Demandez : … », « Conseil sensoriel »…). Aucune exception.
 // Les mots que seul un adulte doit lire : ceux du tableau du lot, et ceux qui parlent de l'enfant à un adulte.
 const MOTS_D_ADULTE = /mode parent|pour l.adulte|cochez|demandez|touchez (?:le|une)|suivez les|note de l.adulte|\bl.enfant\b|\bnot(?:er|ez|é|ée|ées)\b|critère|rupture|opposition|initiation|spontané|relu par|approximatif|substitué|satiété|renforçateur|tangibles|sociaux|accident|passage sec|compétence|intervenant|graphisme|cotation|essais (?:faits|notés)|séance|réponse attendue/i;
 // Une note du jeu : mesurée (« auto »), ou l'image choisie pour finir la phrase (H.2, H.3). Dans A.2, toucher ce qui fait plaisir est un choix de l'enfant, pas une note.
 const duJeu = (t) => t.meta.auto === true || 'first' in t.meta || (t.goalId === 'A.2' && t.result === 'log');
 await essai('1', 'les 134 jeux, cadenas fermé, avec et sans internet, tous les onglets : aucun toucher n’écrit une note d’adulte, aucun texte d’adulte, toujours quelque chose à toucher', async () => {
-  assert.equal(GOALS.length, 134); const fautes = new Map(); const aDecider = new Set(); const faute = (id, quoi) => { if (!fautes.has(id)) fautes.set(id, new Set()); fautes.get(id).add(quoi); }; let touches = 0; let notes = []; aba.onTrial((t) => notes.push(t));
+  assert.equal(GOALS.length, 134); const fautes = new Map(); const faute = (id, quoi) => { if (!fautes.has(id)) fautes.set(id, new Set()); fautes.get(id).add(quoi); }; let touches = 0; let notes = []; aba.onTrial((t) => notes.push(t));
   for (const { id } of GOALS) {
     if (RESERVES.includes(id)) { nav.leave(); cadenas(false); vue.replaceChildren(); nav.openGoal(id); await attendre(20); if (vue.querySelector('.exercise-body')) faute(id, 's’ouvre'); continue; }
     for (const enLigne of [false, true]) {
@@ -84,7 +78,7 @@ await essai('1', 'les 134 jeux, cadenas fermé, avec et sans internet, tous les 
         if (onglets().length && o) await toucher(onglets()[o]); if (!aToucher().filter((x) => !x.closest('.seg')).length) faute(id, 'rien à toucher');
         const dejaTouches = new Set();
         for (let i = 0; i < 45; i += 1) {
-          for (const t of phrasesVues(corps())) if (MOTS_D_ADULTE.test(t)) { const re = (PHRASES_A_DECIDER[id] || []).find((x) => x.test(t)); if (re) aDecider.add(`${id} ${re}`); else faute(id, `texte : ${t}`); }
+          for (const t of phrasesVues(corps())) if (MOTS_D_ADULTE.test(t)) faute(id, `texte : ${t}`);
           const l = aToucher().filter((x) => x.onclick && !x.closest('.seg') && !dejaTouches.has(x)); if (!l.length) break; dejaTouches.add(l[0]); touches += 1; await toucher(l[0]); await choisirAutocollant(); document.body.querySelectorAll('dialog').forEach((d) => d.remove());
         }
       }
@@ -93,7 +87,6 @@ await essai('1', 'les 134 jeux, cadenas fermé, avec et sans internet, tous les 
   }
   assert.ok(touches > 1500, `des touchers pour de vrai (${touches})`);
   assert.deepEqual([...fautes].map(([id, quoi]) => `${id} → ${[...quoi].join(' ; ')}`), [], 'un enfant seul');
-  assert.deepEqual(Object.entries(PHRASES_A_DECIDER).flatMap(([id, l]) => l.map((re) => `${id} ${re}`)).filter((x) => !aDecider.has(x)), [], 'réparées : à retirer de PHRASES_A_DECIDER');
 });
 
 // ==================== 2. Les listes de l'enfant ====================

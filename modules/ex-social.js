@@ -68,8 +68,8 @@ export function sequenceExercise(goalId, { fadeOption = false, intro = '' } = {}
     const seq = sequenceBoard(SEQUENCES[goalId], { onComplete: () => { speak('Bravo, tout est fait !'); encore.replaceChildren(btn('🔄 Rejouer', recommencer, 'primary')); } });
     const fade = h('input', { type: 'checkbox', onchange: (e) => seq.setFade(e.target.checked) });
     return h('div', { class: 'stack' },
-      intro ? h('p', { class: 'note' }, typeof intro === 'function' ? intro() : intro) : null, // Lot AL (A13-51) : prénom lu à l'ouverture
-      fadeOption ? h('label', { class: 'check' }, fade, ' Estomper les images (tester l’enchaînement spontané)') : null,
+      intro ? h('p', { class: 'note rating-adult' }, typeof intro === 'function' ? intro() : intro) : null, // Lot AL (A13-51) : prénom lu à l'ouverture
+      fadeOption ? h('label', { class: 'check rating-adult' }, fade, ' Estomper les images (tester l’enchaînement spontané)') : null,
       seq.element, encore,
       ratingPanel(goalId, { item: () => (fade.checked ? 'sans-image' : 'avec-image'), onRated: recommencer }));
   };
