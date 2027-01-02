@@ -12,7 +12,7 @@ import { estFichier, estSon, fichierDuSon, fusionnerReglage, phrasesPropres, ran
 import { GRID_SIZES } from './modules/grid-layout.js';
 import { dayKey } from './modules/util.js';
 import { dateHeure } from './modules/nom-fichier.js';
-import { GROS_FICHIER, estListe, lireParMorceaux, octetsDuTexte, ouvrirJson } from './modules/lecture-par-morceaux.js'; // 02/01/2027 : une sauvegarde de n'importe quelle taille
+import { GROS_FICHIER, estListe, lireParMorceaux, octetsDuTexte, ouvrirJson } from './modules/lecture-par-morceaux.js'; // 02/01/2027 : une sauvegarde plus longue que le plus long texte possible
 
 // v10.21 (Lot 1) : les voix se gardent par langue dans card.audios[code] ; photo et vidéo gardent leur champ.
 const BLOB_FIELDS = ['photo', 'video'];
@@ -66,8 +66,7 @@ export async function encryptBackupFile(file, passphrase) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveBackupKey(clean, salt, BACKUP_ITERATIONS);
-  const plain = new Uint8Array(await file.arrayBuffer());
-  const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
+  const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, await file.arrayBuffer());
   const container = {
     format: ENCRYPTED_FORMAT,
     cipher: 'AES-256-GCM',
@@ -77,10 +76,13 @@ export async function encryptBackupFile(file, passphrase) {
     originalName: file.name,
     salt: bytesToB64(salt),
     iv: bytesToB64(iv),
-    ciphertext: bytesToB64(cipher),
+    ciphertext: '', // le dernier : il est ajouté dessous
   };
+  // 02/01/2027 : le contenu est écrit en plusieurs textes, un multiple de 3 octets chacun. En un seul, il dépassait ce qu'un navigateur sait garder.
+  const contenu = [];
+  for (let de = 0; de < cipher.byteLength; de += 3145728) contenu.push(bytesToB64(cipher.slice(de, de + 3145728)));
   const name = file.name.replace(/\.json$/i, '') + '-chiffree.json';
-  return new File([JSON.stringify(container)], name, { type: 'application/json' });
+  return new File([JSON.stringify(container).slice(0, -2), ...contenu, '"}'], name, { type: 'application/json' });
 }
 
 // v9.10 : la sauvegarde se fait en 2 temps, sans bloquer l'écran.

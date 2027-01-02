@@ -1,8 +1,9 @@
 // 02/01/2027 : une vraie sauvegarde de 27 vidéos (566 Mo), faite et rouverte avec les vrais boutons, dans de vrais navigateurs.
 // Ce que Node ne sait pas dire : le vrai moteur de Chrome et celui de Safari, la vraie mémoire du téléphone, et le fichier qui passe par le disque.
-// Sur le code d'avant (a982202), le fichier est bon, mais le retour dit « Ce fichier n'est pas une sauvegarde Kalimati ». Tout est inventé.
+// Sur le code d'avant (a982202), dans Chrome, le fichier est bon, mais le retour dit « elle est coupée ou abîmée ». Safari, lui, savait déjà lire cette
+// taille en un seul texte : ici, il prouve que le nouveau chemin marche aussi chez lui. Tout est inventé.
 // Un seul passage par moteur : deux fois le même gros fichier n'apprend rien de plus.
-import { statSync } from 'node:fs';
+import { rmSync, statSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { HOME_TILE_TALK, openTalkGrid, unlockParent } from './support.mjs';
 
@@ -20,6 +21,9 @@ const cartes = (page) => page.evaluate(async () => {
   }
   return lues;
 });
+
+// Le gros fichier et l'autre téléphone ne restent pas dans les résultats.
+test.afterEach(({}, testInfo) => { for (const nom of ['grosse-sauvegarde.json', 'telephone-neuf']) rmSync(testInfo.outputPath(nom), { recursive: true, force: true }); }); // eslint-disable-line no-empty-pattern
 
 test('Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques', async ({ page, browser }, testInfo) => {
   test.skip(!MOTEURS.includes(testInfo.project.name), 'un passage par moteur'); test.setTimeout(420_000);
@@ -41,8 +45,8 @@ test('Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent tout
   await expect(panneau.locator('.fichier-trouve')).toBeVisible(); await page.waitForTimeout(DOUBLE); await panneau.locator('.fichier-trouve').click(); await expect(panneau).toContainText('✅');
   expect(statSync(fichier).size, 'plus gros que le plus long texte de Chrome').toBeGreaterThan(LIMITE); await page.close();
 
-  // Un autre téléphone, tout neuf.
-  const { browserName: _, ...telephone } = testInfo.project.use; const autre = await browser.newContext(telephone); const neuf = await autre.newPage();
+  // Un autre téléphone, tout neuf. Sa mémoire est sur le disque, comme pour une famille : en navigation privée, Chrome refuse d'écrire 400 Mo d'un coup.
+  const { browserName: _, ...telephone } = testInfo.project.use; const autre = await browser.browserType().launchPersistentContext(testInfo.outputPath('telephone-neuf'), telephone); const neuf = await autre.newPage();
   const dits = []; neuf.on('dialog', (d) => { dits.push(d.message()); d.accept().catch(() => {}); });
   await openTalkGrid(neuf); await reglages(neuf); expect(Object.keys(await cartes(neuf))).toHaveLength(0);
   const depart = Date.now(); await neuf.locator('#import').setInputFiles(fichier);
