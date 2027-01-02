@@ -238,15 +238,13 @@ const RULES = {
 // X.3 : accidents par jour, première semaine comparée à la dernière.
 // Sans rappel, la famille note quand elle veut : on divise par les jours notés, comme toujours. Avec des rappels (01/01/2027), ce calcul mentait : une famille
 // qui ne note plus que les accidents voyait la moyenne monter toute seule, et un seul passage noté par jour la faisait baisser jusqu'à « atteint ».
-// Une semaine avec rappel se juge donc seulement si au moins 8 rappels sur 10 ont leur note (meta.rappel). Puis on se demande quels jours sont connus :
-//   - un jour avec un rappel, ou avec un passage sec noté à la main, est connu ;
-//   - une famille qui note un accident seul, un jour sans rappel, ne note que les accidents ce jour-là. Ses autres jours sans note sont donc des jours sans accident :
-//     toutes ses semaines se divisent par sept jours ;
-//   - la première semaine commence à sa première note. Si cette note est un accident seul, on ne sait pas quand la famille a commencé.
-//     La semaine 1 est alors la suivante.
-// Le nombre de jours connus peut changer d'une semaine à l'autre, et la moyenne avec lui (week-end noté sec à partir de la semaine 2 : « baisse 52 % » pour 3
-// accidents puis 2). On mesure donc aussi les accidents sur toute la semaine (parJour), et on garde la mesure la plus prudente : celle qui baisse le moins. Si l'une
-// dit « hausse » et l'autre « baisse », on ne sait pas : « trop peu de notes ».
+// Une semaine avec rappel se juge donc seulement si au moins 8 rappels sur 10 ont leur note (meta.rappel). Puis, deux mesures :
+//   taux    : les accidents, divisés par les jours où il y a eu un rappel ou une note ;
+//   parJour : les mêmes accidents, divisés par tous les jours de la semaine.
+// Chacune ment dans un cas. Le taux baisse si la famille se met à noter le week-end, sec. parJour baisse si l'enfant est parti le mercredi : un jour sans note n'est
+// pas un jour sans accident. On garde donc la plus prudente, celle qui baisse le moins. Si l'une dit « hausse » et pas l'autre, on ne sait pas : « trop peu de notes ».
+// La première semaine commence à sa première note. Si cette note est un accident seul, un jour sans rappel, la famille notait peut-être déjà, et rien ne le dit : la
+// semaine 1 est alors la suivante.
 // Les deux sortes de semaines ne se comparent jamais entre elles : la semaine 1 est la première semaine assez notée de la même sorte que la dernière.
 // day : les rappels des jours d'après ne sont pas encore arrivés (chercher la date d'un objectif atteint).
 // Rend, en plus :
@@ -268,14 +266,17 @@ export function accidentStats(trials, { rappels = rappelsConnus(), day = null } 
   const premiere = mondayIndex(parDate[0]);
   const premiereRappel = rappelsDe.size ? Math.min(...rappelsDe.keys()) : null;
   const connus = new Set([...jourDuRappel.values(), ...logs.filter((t) => t.meta.kind !== 'accident').map(jourDe)]);
-  const accidentsSeuls = logs.some((t) => rappelsDe.has(mondayIndex(jourDe(t))) && !connus.has(jourDe(t)));
   const debutSur = connus.has(parDate[0]);
-  // Une semaine commencée un jeudi a quatre jours. La semaine où le rappel démarre commence aussi à sa première note, sauf si la famille notait déjà ses accidents.
+  // Une semaine commencée un jeudi a quatre jours ; la semaine en cours, ceux qui sont passés. La semaine où le rappel démarre commence aussi à sa première note,
+  // sauf si la famille notait déjà ses accidents.
+  const ceJour = day || dayKey();
+  const debutDe = (index) => {
+    const jour = index === premiere || index === premiereRappel ? parDate.find((d) => mondayIndex(d) === index) : null;
+    return jour && (index === premiere || (connus.has(jour) && logs.some((t) => mondayIndex(jourDe(t)) < index && t.meta.kind !== 'accident'))) ? jour : null;
+  };
   const joursDeLa = (index) => {
-    if (index !== premiere && index !== premiereRappel) return 7;
-    const jour = parDate.find((d) => mondayIndex(d) === index);
-    if (index !== premiere && (!connus.has(jour) || logs.every((t) => mondayIndex(jourDe(t)) >= index || t.meta.kind === 'accident'))) return 7;
-    return [1, 2, 3, 4, 5, 6, 7].filter((n) => mondayIndex(addDays(jour, n - 1)) === index).length;
+    const jour = debutDe(index); const passes = index === mondayIndex(ceJour) ? [1, 2, 3, 4, 5, 6, 7].filter((n) => mondayIndex(addDays(ceJour, 1 - n)) === index).length : 7;
+    return jour ? passes - 7 + [1, 2, 3, 4, 5, 6, 7].filter((n) => mondayIndex(addDays(jour, n - 1)) === index).length : passes;
   };
   const semaines = [...new Set([...parSemaine.keys(), ...rappelsDe.keys()])].sort((a, b) => a - b).map((index) => {
     const liste = parSemaine.get(index) || [];
@@ -284,22 +285,23 @@ export function accidentStats(trials, { rappels = rappelsConnus(), day = null } 
     if (!sonnes.size) return { index, genre: 'notes', assez: true, taux: accidents.length / new Set(liste.map((t) => t.day)).size, parJour: accidents.length / joursDeLa(index) };
     const notes = new Set(liste.map((t) => t.meta.rappel).filter((id) => sonnes.has(id))).size;
     const nombre = new Set(accidents.map((t) => t.meta.rappel || t.id)).size;
-    const jours = accidentsSeuls ? joursDeLa(index) : new Set([...sonnes.values(), ...liste.map(jourDe)]).size;
+    const jours = new Set([...sonnes.values(), ...liste.map(jourDe)]).size;
     return { index, genre: 'rappel', assez: (debutSur || index !== premiere) && notes * ASSEZ.rappels >= sonnes.size * ASSEZ.notes, taux: nombre / jours, parJour: nombre / joursDeLa(index), passages: { notes, rappels: sonnes.size } };
   });
   const derniere = semaines[semaines.length - 1];
   const comparees = semaines.filter((s) => s.genre === derniere.genre && s.assez);
   const baisse = (liste, mesure) => (liste[0]?.[mesure] > 0 ? (100 * (liste[0][mesure] - liste[liste.length - 1][mesure])) / liste[0][mesure] : 0);
   const prudente = (liste) => (derniere.genre === 'rappel' && baisse(liste, 'parJour') < baisse(liste, 'taux') - 1e-6 ? 'parJour' : 'taux');
-  const mesure = prudente(comparees);
-  const contraires = derniere.genre === 'rappel' && Math.min(baisse(comparees, 'taux'), baisse(comparees, 'parJour')) < -1e-6 && Math.max(baisse(comparees, 'taux'), baisse(comparees, 'parJour')) > 1e-6;
-  const baseline = comparees[0]?.[mesure] || 0;
-  const current = comparees[comparees.length - 1]?.[mesure] || 0;
   const enCours = mondayIndex(day && day < dayKey() ? addDays(day, 1) : dayKey()); // un jour passé est fini, aujourd'hui non
   const finies = comparees.filter((s) => s.index < enCours);
+  // La mesure se choisit une fois par semaine, sur les semaines finies : pendant la semaine, « Semaine 1 : 0.4 » ne change pas d'un soir à l'autre.
+  const mesure = prudente(finies);
+  const contraires = derniere.genre === 'rappel' && finies.length === comparees.length && baisse(finies, mesure) < -1e-6 && Math.max(baisse(finies, 'taux'), baisse(finies, 'parJour')) > -1e-6;
+  const baseline = comparees[0]?.[mesure] || 0;
+  const current = comparees[comparees.length - 1]?.[mesure] || 0;
   const thisWeek = derniere.index === mondayIndex(dayKey());
   return {
-    baseline, current, reduction: baisse(comparees, mesure), finies: { comparees: finies.length, reduction: baisse(finies, prudente(finies)) }, weeks: semaines.length, comparees: comparees.length,
+    baseline, current, reduction: baisse(comparees, mesure), finies: { comparees: finies.length, reduction: baisse(finies, mesure) }, weeks: semaines.length, comparees: comparees.length,
     comparable: derniere.assez && !contraires, genre: derniere.genre, passages: (thisWeek && derniere.passages) || null, thisWeek, semaines, enCours,
   };
 }

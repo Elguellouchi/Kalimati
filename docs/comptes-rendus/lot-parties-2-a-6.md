@@ -18,9 +18,8 @@ Cadenas fermé, l'enfant peut demander, jouer et refuser. Il n'écrit jamais une
 
 ## La moyenne des accidents (X.3)
 - Avec le rappel, une semaine se compare seulement si 8 rappels sur 10 au moins ont leur note.
-- Elle se divise par les jours connus : un jour avec un rappel, ou avec une note. Une famille qui note seulement ses accidents hors du rappel est divisée par sept jours.
-- Kalimati mesure aussi sur toute la semaine, et garde la mesure la plus prudente. Si les deux se contredisent : « trop peu de notes ».
-- Si la toute première note est un accident seul, la semaine 1 est la suivante.
+- Deux mesures : par jour avec un rappel ou une note, et par jour de la semaine. Kalimati garde la plus prudente, celle qui baisse le moins. Si une seule des deux dit « hausse » : « trop peu de notes ».
+- Si la toute première note est un accident seul, noté sans rappel, la semaine 1 est la suivante.
 - Une semaine avec rappel et une semaine notée à la main ne se comparent jamais entre elles.
 - « Atteint » se dit sur une semaine finie, plus sur un lundi matin.
 - « À consolider » se dit seulement si les accidents sont vraiment remontés.
