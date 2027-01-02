@@ -1,0 +1,71 @@
+Running 3 tests using 1 worker
+ouverture : navigation 139 ms, accueil 949 ms, toucher 211 ms, grille 45 ms
+  ✘  1 [iphone-13-webkit] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques (24.3s)
+ouverture : navigation 160 ms, accueil 971 ms, toucher 163 ms, grille 35 ms
+  ✘  2 [iphone-13-webkit] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques (20.8s)
+ouverture : navigation 149 ms, accueil 1023 ms, toucher 147 ms, grille 71 ms
+  ✘  3 [iphone-13-webkit] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques (21.0s)
+  1) [iphone-13-webkit] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques 
+    Error: expect(locator).toBeVisible() failed
+    Locator: locator('.home-grid .tile-talk')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" locator('.home-grid .tile-talk') with timeout 5000ms
+      - waiting for locator('.home-grid .tile-talk')
+      38 |   }, FILMS);
+      39 |   const avant = await cartes(page); expect(Object.keys(avant)).toHaveLength(FILMS);
+    > 40 |   await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await reglages(page);
+         |                                                                   ^
+      41 |   const panneau = page.locator('#backup-panel');
+      42 |   await page.locator('#export').click(); const oui = panneau.locator('.backup-actions .btn').first(); await expect(oui).toBeVisible(); await page.waitForTimeout(DOUBLE); await oui.click();
+      43 |   await expect(page.locator('#backup-save')).toBeVisible(long); await page.waitForTimeout(DOUBLE);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/grosse-sauvegarde-Grosse-s-7ac58-tes-sur-un-autre-identiques-iphone-13-webkit/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/grosse-sauvegarde-Grosse-s-7ac58-tes-sur-un-autre-identiques-iphone-13-webkit/error-context.md
+  2) [iphone-13-webkit] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques 
+    Error: expect(locator).toBeVisible() failed
+    Locator: locator('.home-grid .tile-talk')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" locator('.home-grid .tile-talk') with timeout 5000ms
+      - waiting for locator('.home-grid .tile-talk')
+      38 |   }, FILMS);
+      39 |   const avant = await cartes(page); expect(Object.keys(avant)).toHaveLength(FILMS);
+    > 40 |   await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await reglages(page);
+         |                                                                   ^
+      41 |   const panneau = page.locator('#backup-panel');
+      42 |   await page.locator('#export').click(); const oui = panneau.locator('.backup-actions .btn').first(); await expect(oui).toBeVisible(); await page.waitForTimeout(DOUBLE); await oui.click();
+      43 |   await expect(page.locator('#backup-save')).toBeVisible(long); await page.waitForTimeout(DOUBLE);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/grosse-sauvegarde-Grosse-s-7ac58-tes-sur-un-autre-identiques-iphone-13-webkit-repeat1/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/grosse-sauvegarde-Grosse-s-7ac58-tes-sur-un-autre-identiques-iphone-13-webkit-repeat1/error-context.md
+  3) [iphone-13-webkit] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques 
+    Error: expect(locator).toBeVisible() failed
+    Locator: locator('.home-grid .tile-talk')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" locator('.home-grid .tile-talk') with timeout 5000ms
+      - waiting for locator('.home-grid .tile-talk')
+      38 |   }, FILMS);
+      39 |   const avant = await cartes(page); expect(Object.keys(avant)).toHaveLength(FILMS);
+    > 40 |   await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await reglages(page);
+         |                                                                   ^
+      41 |   const panneau = page.locator('#backup-panel');
+      42 |   await page.locator('#export').click(); const oui = panneau.locator('.backup-actions .btn').first(); await expect(oui).toBeVisible(); await page.waitForTimeout(DOUBLE); await oui.click();
+      43 |   await expect(page.locator('#backup-save')).toBeVisible(long); await page.waitForTimeout(DOUBLE);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/grosse-sauvegarde-Grosse-s-7ac58-tes-sur-un-autre-identiques-iphone-13-webkit-repeat2/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/grosse-sauvegarde-Grosse-s-7ac58-tes-sur-un-autre-identiques-iphone-13-webkit-repeat2/error-context.md
+  3 failed
+    [iphone-13-webkit] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques 
+    [iphone-13-webkit] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques 
+    [iphone-13-webkit] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques 
