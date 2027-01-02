@@ -177,11 +177,11 @@ await partie('chiffree', 'avec un mot de passe : lue par morceaux aussi, même p
 });
 
 await partie('application', 'dans l’application, un gros fichier est écrit en entier, et un fichier incomplet n’est jamais dit « gardé »', async () => {
-  const { nativeSaveFile } = await mod('modules/native-bridge.js'); const ecrits = new Map(); const gestes = []; let perdre = 0; let lent = 0; let plusLong = 0;
+  const { nativeSaveFile } = await mod('modules/native-bridge.js'); const ecrits = new Map(); const gestes = []; const donnes = []; let perdre = 0; let lent = 0; let plusLong = 0;
   // Le rangement du téléphone : les octets vraiment écrits (@capacitor/filesystem 9.0.0 : un ajout se met à la fin, le contenu est du base64).
-  globalThis.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', isPluginAvailable: () => true, nativePromise: async (plugin, methode, { path: ou, data }) => {
-    gestes.push(methode); plusLong = Math.max(plusLong, data?.length || 0); if (lent) await attendre(lent); if (plugin === 'Share') return {};
-    if (methode === 'stat') return { size: ecrits.get(ou).reduce((t, b) => t + b.length, 0) };
+  globalThis.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', isPluginAvailable: () => true, nativePromise: async (plugin, methode, { path: ou, data, files: ou2 }) => {
+    gestes.push(methode); plusLong = Math.max(plusLong, data?.length || 0); if (lent) await attendre(lent); if (plugin === 'Share') { donnes.push(ou2[0].slice(14)); return {}; }
+    if (methode === 'deleteFile') { ecrits.delete(ou); return {}; } if (methode === 'stat') return { size: ecrits.get(ou).reduce((t, b) => t + b.length, 0) };
     const octets = Buffer.from(data, 'base64'); ecrits.set(ou, [...(methode === 'appendFile' ? ecrits.get(ou) : []), perdre > 0 && methode === 'appendFile' ? octets.subarray(perdre) : octets, ...(perdre < 0 ? [Buffer.from('x')] : [])]); return { uri: `file:///cache/${ou}` };
   } };
   // Ce que fait Chrome au-delà de sa limite (402 Mo, ici 45) : un texte vide, et aucune erreur.
@@ -189,13 +189,16 @@ await partie('application', 'dans l’application, un gros fichier est écrit en
   try {
     const petit = new File([alea(4e6)], 'petit.json'); pareil([await nativeSaveFile(petit), gestes.splice(0)], ['shared', ['writeFile', 'share']], 'un petit fichier : comme avant, en une fois'); pareil(await empreinte(new Blob(ecrits.get('petit.json'))), await empreinte(petit), 'le petit est entier');
     const gros = new File([alea(6.1e7)], 'gros.json'); // au-delà de la limite imitée
-    gestes.length = 0; pareil(await nativeSaveFile(gros), 'shared', 'le gros est gardé'); pareil(await empreinte(new Blob(ecrits.get('gros.json'))), await empreinte(gros), 'le gros est entier, octet par octet');
+    gestes.length = 0; pareil(await nativeSaveFile(gros), 'shared', 'le gros est gardé'); const placeDuGros = donnes.at(-1); vrai(/^envoi-\d+-\d+\/gros\.json$/.test(placeDuGros), `le nom visible ne change pas (${placeDuGros})`); pareil(await empreinte(new Blob(ecrits.get(placeDuGros))), await empreinte(gros), 'le gros est entier, octet par octet');
     const moyen = new File([alea(2.2e7)], 'moyen.json'); plusLong = 0; await nativeSaveFile(moyen); vrai(plusLong < 1e7 && gestes.splice(0).includes('appendFile'), `dès 20 Mo, jamais un long texte : la mémoire de Java d’un téléphone modeste ne le tient pas (${plusLong})`);
-    // Deux touchers pendant l'écriture : une seule écriture, et un fichier juste. Un autre fichier du même nom attend son tour.
-    const feuilles = []; lent = 2; const autre = new File([alea(2.6e7)], 'gros.json'); const [a, b, c] = [nativeSaveFile(gros, { onFeuille: () => feuilles.push(gestes.filter((g) => g === 'writeFile').length) }), nativeSaveFile(gros), nativeSaveFile(autre)];
-    pareil(await Promise.all([a, b]), ['shared', 'shared'], 'les deux réponses'); pareil(feuilles, [1], 'une seule écriture pour deux touchers'); pareil(await c, 'shared', 'l’autre fichier aussi'); pareil(gestes.filter((g) => g === 'writeFile').length, 2, 'l’autre est écrit après'); pareil(await empreinte(new Blob(ecrits.get('gros.json'))), await empreinte(autre), 'sans se mélanger'); lent = 0;
-    perdre = -1; pareil(await nativeSaveFile(gros), 'failed', 'un fichier plus long que prévu est refusé aussi');
-    gestes.length = 0; perdre = 1; pareil(await nativeSaveFile(gros), 'failed', 'un octet manque : l’écran ne dira pas que c’est fait'); vrai(!gestes.includes('share'), 'et le fichier incomplet n’est pas donné');
+    // Deux envois ensemble, du même fichier ou d'un autre du même nom : chacun son dossier, rien ne se mélange. Un fichier donné n'est plus jamais touché.
+    lent = 2; donnes.length = 0; const autre = new File([alea(2.6e7)], 'gros.json'); const encore = new File([gros], 'gros.json'); pareil(await Promise.all([nativeSaveFile(encore), nativeSaveFile(encore), nativeSaveFile(autre)]), ['shared', 'shared', 'shared'], 'les trois réponses'); lent = 0;
+    pareil(new Set(donnes).size, 3, 'trois dossiers'); pareil((await Promise.all(donnes.map(async (ou) => empreinte(new Blob(ecrits.get(ou)))))).sort(), (await Promise.all([gros, gros, autre].map(empreinte))).sort(), 'trois fichiers justes');
+    gestes.length = 0; pareil(await nativeSaveFile(gros), 'shared', 'redonné'); pareil([gestes, donnes.at(-1)], [['stat', 'share'], placeDuGros], 'le même, sans le réécrire');
+    gestes.length = 0; const avantAnnuler = ecrits.size; let restent = 3; pareil(await nativeSaveFile(new File([gros], 'gros.json'), { encore: () => (restent -= 1) > 0 }), 'cancelled', 'annulé pendant l’écriture'); pareil([gestes, ecrits.size], [['writeFile', 'appendFile', 'appendFile', 'deleteFile'], avantAnnuler], 'l’écriture s’arrête, la feuille ne s’ouvre pas, et la place est rendue');
+    gestes.length = 0; pareil([await nativeSaveFile(new File(['{}'], 'petit.json'), { encore: () => false }), gestes], ['cancelled', ['writeFile']], 'un petit aussi');
+    perdre = -1; pareil(await nativeSaveFile(new File([gros], 'gros.json')), 'failed', 'un fichier plus long que prévu est refusé aussi');
+    gestes.length = 0; perdre = 1; pareil(await nativeSaveFile(new File([gros], 'gros.json')), 'failed', 'un octet manque : l’écran ne dira pas que c’est fait'); vrai(!gestes.includes('share'), 'et le fichier incomplet n’est pas donné');
   } finally { globalThis.FileReader = lecteur; delete globalThis.Capacitor; }
 });
 

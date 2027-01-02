@@ -97,40 +97,52 @@ function blobToBase64(blob) {
 // 02/01/2027 : au-delà de 20 Mo, le fichier est écrit par morceaux. En un seul texte, l'application Android se fermait d'un coup (mémoire de Java,
 // mesuré à 105 Mo sur un téléphone simulé), et au-delà de 402 Mo Chrome rend un texte VIDE, sans erreur : le téléphone pouvait garder un fichier vide,
 // et l'écran disait « Sauvegarde faite ». À la fin, la taille écrite est comparée à celle du fichier.
+// Chaque envoi a son propre dossier : un fichier déjà donné n'est jamais réécrit. Drive ou Fichiers peut encore le lire, et recevrait un fichier coupé.
+// « Recommencer » redonne le même fichier, s'il est toujours là en entier.
 const EN_UNE_FOIS = 2e7;
-const MORCEAU = 6291456; // un multiple de 3 : aucun « = » au milieu du base64
-async function ecrire(file, path) {
-  const ajouter = async (methode, bout, plus = {}) => call('Filesystem', methode, { path, data: await blobToBase64(bout), directory: 'CACHE', ...plus });
-  if (file.size <= EN_UNE_FOIS) return ajouter('writeFile', file, { recursive: true });
-  const ecrit = await ajouter('writeFile', file.slice(0, MORCEAU), { recursive: true });
-  for (let de = MORCEAU; de < file.size; de += MORCEAU) await ajouter('appendFile', file.slice(de, de + MORCEAU));
-  const { size } = await call('Filesystem', 'stat', { path, directory: 'CACHE' });
-  if (Number(size) !== file.size) throw new Error('size');
-  return ecrit;
-}
-
-// Une seule écriture à la fois dans un même fichier. Deux ensemble mélangeaient leurs morceaux, et le total pouvait faire la bonne taille par hasard.
-const enEcriture = new Map(); // nom → { file, fin }
-function ecrireSeul(file, path) {
-  const avant = enEcriture.get(path);
-  if (avant?.file === file) return avant.fin; // le même fichier, touché deux fois : la même écriture
-  const fin = avant ? avant.fin.then(() => ecrire(file, path), () => ecrire(file, path)) : ecrire(file, path);
-  const fiche = { file, fin };
-  enEcriture.set(path, fiche);
-  const oublier = () => { if (enEcriture.get(path) === fiche) enEcriture.delete(path); };
-  fin.then(oublier, oublier);
-  return fin;
+const MORCEAU = 6291456;
+const ecrits = new WeakMap(); // gros fichier → { path, uri } écrit en entier
+let envois = 0;
+const entier = async (path, taille) => Number((await call('Filesystem', 'stat', { path, directory: 'CACHE' })).size) === taille;
+// Un fichier pas fini n'a été donné à personne : il est effacé, sinon un téléphone plein le resterait à l'essai suivant.
+const effacer = (path) => { void call('Filesystem', 'deleteFile', { path, directory: 'CACHE' }).catch(() => {}); };
+async function ecrire(file, nom, onAvance, encore) {
+  const ajouter = async (methode, path, bout, plus = {}) => call('Filesystem', methode, { path, data: await blobToBase64(bout), directory: 'CACHE', ...plus });
+  if (file.size <= EN_UNE_FOIS) return ajouter('writeFile', nom, file, { recursive: true });
+  const deja = ecrits.get(file);
+  if (deja && await entier(deja.path, file.size).catch(() => false)) return deja;
+  envois += 1;
+  const path = `envoi-${Date.now()}-${envois}/${nom}`;
+  try {
+    const { uri } = await ajouter('writeFile', path, file.slice(0, MORCEAU), { recursive: true });
+    for (let de = MORCEAU; de < file.size && encore(); de += MORCEAU) {
+      onAvance();
+      await ajouter('appendFile', path, file.slice(de, de + MORCEAU));
+    }
+    if (encore()) {
+      if (!await entier(path, file.size)) throw new Error('size');
+      ecrits.set(file, { path, uri });
+      return { uri };
+    }
+  } catch (error) {
+    effacer(path);
+    throw error;
+  }
+  effacer(path);
+  return null;
 }
 
 const safeName = (name) => String(name || 'kalimati.json').replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 96) || 'kalimati.json';
 
 // Renvoie 'shared', 'cancelled' ou 'failed'. Le fichier reste dans le cache de l'application
-// (jamais dans un dossier partagé) jusqu'à ce que le téléphone le nettoie. `onFeuille` : le fichier est écrit, la feuille de partage s'ouvre.
-export async function nativeSaveFile(file, { title = 'Kalimati', onFeuille = () => {} } = {}) {
+// (jamais dans un dossier partagé) jusqu'à ce que le téléphone le nettoie. `onAvance` : appelée à chaque morceau écrit, puis quand la feuille de partage
+// s'ouvre. `encore` : faux si l'adulte a annulé ou recommencé pendant l'écriture ; la feuille ne s'ouvre pas.
+export async function nativeSaveFile(file, { title = 'Kalimati', onAvance = () => {}, encore = () => true } = {}) {
   if (!hasPlugin('Filesystem') || !hasPlugin('Share')) return 'failed';
   try {
-    const written = await ecrireSeul(file, safeName(file.name));
-    onFeuille();
+    const written = await ecrire(file, safeName(file.name), onAvance, encore);
+    if (!written || !encore()) return 'cancelled';
+    onAvance();
     await call('Share', 'share', { title, files: [written.uri], dialogTitle: title });
     return 'shared';
   } catch (error) {

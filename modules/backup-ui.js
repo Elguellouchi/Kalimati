@@ -459,17 +459,22 @@ export function createBackupUi(app) {
     }
     async function garder(copie) {
       if (ouverte !== copie || (copie.enRoute && Date.now() - copie.enRoute < SANS_REPONSE)) return;
-      copie.enRoute = Infinity; // 02/01/2027 : tant que le fichier s'écrit, le bouton attend. Les cinq secondes partent de la feuille de partage.
+      // 02/01/2027 : un gros fichier s'écrit morceau par morceau avant la feuille de partage. Les cinq secondes partent du dernier signe de vie. Un essai
+      // remplacé par un autre, annulé, ou dont le cadenas s'est refermé, n'ouvre plus sa feuille.
+      const essai = {};
+      copie.essai = essai;
+      copie.enRoute = Date.now();
+      const lePlusRecent = () => copie.essai === essai;
       let result;
       try {
-        result = await deliverBackup(copie.fichier, { onFeuille: () => { copie.enRoute = Date.now(); } });
+        result = await deliverBackup(copie.fichier, { encore: () => ouverte === copie && lePlusRecent() && state.parent, onAvance: () => { if (lePlusRecent()) copie.enRoute = Date.now(); } });
       } catch (error) {
         failed('backup_save_failed');
-        if (ouverte === copie) aGarder(copie, () => `⚠️ L’enregistrement n’a pas marché. Réessayez. (${reason(error)})`);
+        if (ouverte === copie && lePlusRecent()) aGarder(copie, () => `⚠️ L’enregistrement n’a pas marché. Réessayez. (${reason(error)})`);
         return;
-      } finally { copie.enRoute = 0; }
+      } finally { if (lePlusRecent()) copie.enRoute = 0; }
       if (ouverte !== copie) return; // annulée, ou refaite, pendant que la feuille était ouverte
-      if (result === 'cancelled') { aGarder(copie, () => msg('copie_annule_partage')); return; }
+      if (result === 'cancelled') { if (lePlusRecent()) aGarder(copie, () => msg('copie_annule_partage')); return; }
       copie.application = result === 'shared';
       ecrireFiche(copie, 'donnee'); // avant la date : si elle ne s'écrit pas, on saura au retour que le fichier est parti
       if (copie.application && partageProuve()) { await finir(copie); return; }
