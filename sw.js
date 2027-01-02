@@ -61,7 +61,7 @@ const FILES = [
   './modules/clinique.js', './modules/clinic-i18n.js', './modules/clinic-i18n-dr.js', './modules/clinic-brief.js',
   // v10.16 : espace thérapeute et fiches de suivi pseudonymisées (100 % locales)
   './modules/messages-adultes.js', './modules/fichier-recu.js', './modules/fichier-donne.js', './modules/cadenas-referme.js', './modules/etat-sauvegarde.js', // Lot 1 (11.18)
-  './modules/messages-copie.js', './modules/etapes-copie.js', // 01/01/2027 : la sauvegarde, étape par étape
+  './modules/messages-copie.js', './modules/etapes-copie.js', './modules/lecture-par-morceaux.js', // 01/01/2027 : la sauvegarde, étape par étape
   './modules/cabinet.js', './modules/meme-enfant.js', './modules/cabinet-patient.js', './modules/cabinet-charts.js', './modules/followup.js', './modules/followup-schema.js',
   // v10.68 : Lot Pro — comptes praticiens et super-admin (réseau seulement sur action explicite)
   './modules/pro-auth.js', './modules/pro-backend.js', './modules/pro-fiches.js', './modules/pro-cabinet.js', './modules/admin-dashboard.js',

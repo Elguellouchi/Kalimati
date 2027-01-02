@@ -12,6 +12,7 @@ import { estFichier, estSon, fichierDuSon, fusionnerReglage, phrasesPropres, ran
 import { GRID_SIZES } from './modules/grid-layout.js';
 import { dayKey } from './modules/util.js';
 import { dateHeure } from './modules/nom-fichier.js';
+import { GROS_FICHIER, estListe, lireParMorceaux, octetsDuTexte, ouvrirJson } from './modules/lecture-par-morceaux.js'; // 02/01/2027 : une sauvegarde de n'importe quelle taille
 
 // v10.21 (Lot 1) : les voix se gardent par langue dans card.audios[code] ; photo et vidéo gardent leur champ.
 const BLOB_FIELDS = ['photo', 'video'];
@@ -470,8 +471,8 @@ async function openEncrypted(parsed, passphrase) {
     const salt = b64ToBytes(parsed.salt);
     const iv = b64ToBytes(parsed.iv);
     const key = await deriveBackupKey(passphrase, salt, iterations);
-    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, b64ToBytes(parsed.ciphertext));
-    return JSON.parse(new TextDecoder().decode(plain));
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, (await octetsDuTexte(parsed.ciphertext)) || b64ToBytes(parsed.ciphertext));
+    return plain.byteLength > GROS_FICHIER ? await lireParMorceaux(new Blob([plain])) : JSON.parse(new TextDecoder().decode(plain));
   } catch {
     const error = new Error('Mot de passe incorrect ou sauvegarde chiffrée abîmée. Vérifiez le mot de passe et le fichier.');
     // Lot 11 (L11-05, LSec-14) : l'appelant sait qu'il faut redemander le mot de passe.
@@ -534,9 +535,16 @@ async function readSounds(value, lost) {
 const isSchedule = (record) => isPlain(record) && shortId(record.id)
   && (record.id !== 'routines' || (Array.isArray(record.routines) && record.routines.every((r) => isPlain(r) && shortId(r.id) && Array.isArray(r.steps))));
 
+// Chaque élément d'une liste, à son tour. Dans un très gros fichier, il est lu maintenant : abîmé, tout le fichier est refusé, comme pour un petit.
+async function* chaque(liste) {
+  if (Array.isArray(liste)) { yield* liste; return; }
+  if (!estListe(liste)) return;
+  try { yield* liste; } catch { throw new Error(NOT_A_BACKUP); }
+}
+
 async function readPhotos(list, idField, lost) {
   const out = [];
-  for (const raw of Array.isArray(list) ? list : []) {
+  for await (const raw of chaque(list)) {
     const id = cleanKey(raw && raw[idField]);
     const blob = id ? await textToMedia(raw.data, 'image', lost) : null;
     if (blob) out.push({ raw, id, blob });
@@ -549,10 +557,10 @@ async function readPhotos(list, idField, lost) {
 export async function parseBackup(parsed) {
   const version = /^kalimati-backup-v(\d+)$/.exec(String(parsed?.format || ''));
   if (version && !FORMATS.includes(parsed.format)) throw new Error('Cette sauvegarde vient d’une version plus récente de Kalimati. Mettez l’application à jour, puis réessayez.');
-  if (!version || !Array.isArray(parsed.cards)) throw new Error(NOT_A_BACKUP);
+  if (!version || !estListe(parsed.cards)) throw new Error(NOT_A_BACKUP);
   const lost = { count: 0 };
   const cards = [];
-  for (const raw of parsed.cards.filter(isValidCard)) cards.push(await readCard(raw, lost));
+  for await (const raw of chaque(parsed.cards)) if (isValidCard(raw)) cards.push(await readCard(raw, lost));
   const settings = withoutSecrets(reglagesValides(parsed.settings));
   delete settings.installCount; // Lot T : le compteur d'installations reste propre à chaque téléphone
   if (settings.stories) settings.stories = await readStories(settings.stories, lost);
@@ -586,7 +594,7 @@ export async function parseBackup(parsed) {
 // Rend le fichier ouvert (déchiffré si besoin), sans le contrôler : parseBackup s'en charge.
 export async function openBackup(file, passphrase = '') {
   let parsed;
-  try { parsed = JSON.parse(await file.text()); } catch { throw new Error(NOT_A_BACKUP); }
+  try { parsed = await ouvrirJson(file); } catch { throw new Error(NOT_A_BACKUP); }
   return parsed && parsed.format === ENCRYPTED_FORMAT ? openEncrypted(parsed, passphrase) : parsed;
 }
 
