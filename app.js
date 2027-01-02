@@ -360,7 +360,8 @@ async function renderToiletCount() {
   const span = $('#toilet span');
   // Lot I (E01) : une seule ligne, comme la maquette. Le mot darija n'est plus empilé dessous.
   if (span) span.textContent = word;
-  $('#toilet').setAttribute('aria-label', state.parent ? `${word}. Demandes aujourd'hui : ${count}` : word);
+  const demandes = `Demandes aujourd'hui : ${count}`;
+  $('#toilet').setAttribute('aria-label', state.parent ? `${word} · ${demandes}` : word);
 }
 
 function setupToilet() {

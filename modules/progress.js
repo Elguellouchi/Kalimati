@@ -278,16 +278,16 @@ export const TROP_PEU = 'Trop peu de notes pour comparer.';
 export const passagesNotes = (stats) => `Cette semaine : ${stats.passages.notes} passages notés sur ${stats.passages.rappels} rappels.`;
 
 // Lot AL (A16-15) : une première semaine sans accident se dit, une hausse s'écrit « hausse », et une vieille semaine n'est pas « cette semaine ».
-export function accidentSentence(stats) {
-  const compte = stats.passages ? `${passagesNotes(stats)} ` : '';
-  if (!stats.comparable) return `${compte}${TROP_PEU}`;
-  const first = `${compte}Semaine 1 : ${stats.baseline ? `${stats.baseline.toFixed(1)} accident/jour` : 'aucun accident'}`;
+function comparaison(stats) {
+  if (!stats.comparable) return TROP_PEU;
+  const first = `Semaine 1 : ${stats.baseline ? `${stats.baseline.toFixed(1)} accident/jour` : 'aucun accident'}`;
   if (stats.comparees < 2) return first;
   const last = `${stats.thisWeek ? 'cette semaine' : 'dernière semaine notée'} : ${stats.current.toFixed(1)}`;
   if (!stats.baseline) return `${first} · ${last} accident/jour`;
   const change = Math.round(stats.reduction);
   return `${first} · ${last} · ${change < 0 ? 'hausse' : 'baisse'} ${Math.abs(change)} %`;
 }
+export const accidentSentence = (stats) => [stats.passages ? passagesNotes(stats) : '', comparaison(stats)].filter(Boolean).join(' ');
 
 // A.2 : efficacité de chaque renforçateur = taux de réussite des essais faits pendant qu'il était actif.
 export function reinforcerStats(allTrials) {

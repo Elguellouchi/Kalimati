@@ -42,8 +42,8 @@ export function createBandeauRappel(app) {
   let lecture = 0;
 
   const carteDe = (id) => carteOuOrigine(state.cards, id);
-  const entete = (texte) => h('div', { class: 'reminder-tete' }, h('span', { class: 'reminder-dessin', 'aria-hidden': 'true' }, app.cardVisual(carteDe(TOILET_CARD_ID))), h('strong', {}, texte));
-  const titre = () => entete(ui('toiletTime', state.lang));
+  const entete = (texte, suite = null) => h('div', { class: 'reminder-tete' }, h('span', { class: 'reminder-dessin', 'aria-hidden': 'true' }, app.cardVisual(carteDe(TOILET_CARD_ID))), h('strong', {}, texte), suite);
+  const titre = () => ui('toiletTime', state.lang);
 
   // ---------- Ce que fait chaque bouton ----------
   async function agir(action) {
@@ -75,20 +75,19 @@ export function createBandeauRappel(app) {
   };
 
   // ---------- Les quatre visages du bandeau ----------
-  const pourAdulte = (...contenu) => h('div', { class: 'reminder-adulte rating-adult' }, ...contenu);
-  const VUES = {
-    enfant: () => [titre(), h('div', { class: 'reminder-cartes', 'data-scan-scope': 'rappel', 'data-scan-last': '1' }, REPONSES.map(carteReponse))],
-    adulte: () => [pourAdulte(titre(), h('div', { class: 'reminder-boutons' }, resultats(false), bouton(ui('toiletSnooze', state.lang), 'ghost', () => remettreADixMinutes(lu))))],
-    attente: () => {
-      const { heure, mot } = enAttente(lu, Date.now());
-      const passage = new Date(heure);
-      const [h24, minutes] = [passage.getHours(), String(passage.getMinutes()).padStart(2, '0')];
-      return [pourAdulte(entete(mot === 'non' ? `${h24} h ${minutes}, l'enfant a touché « Non ». À noter :` : `${h24} h ${minutes}, l'enfant a touché « Fini ». À noter :`),
-        h('div', { class: 'reminder-boutons' }, resultats(true), bouton('Ne rien noter', 'ghost', () => neRienNoter(lu))))];
-    },
-    note: () => [pourAdulte(h('div', { class: 'reminder-tete' }, h('span', { class: 'reminder-dessin', 'aria-hidden': 'true' }, app.cardVisual(carteDe(TOILET_CARD_ID))), h('strong', {}, 'Noté ✔'),
-      bouton('Annuler', 'ghost reminder-annuler', async () => { const fait = note; if (fait) await annulerPassage(fait); note = null; })))],
+  const pourAdulte = (...contenu) => [h('div', { class: 'reminder-adulte rating-adult' }, ...contenu)];
+  const rangee = (...boutons) => h('div', { class: 'reminder-boutons' }, ...boutons);
+  const vueEnfant = () => [entete(titre()), h('div', { class: 'reminder-cartes', 'data-scan-scope': 'rappel', 'data-scan-last': '1' }, REPONSES.map(carteReponse))];
+  const vueAdulte = () => pourAdulte(entete(titre()), rangee(resultats(false), bouton(ui('toiletSnooze', state.lang), 'ghost', () => remettreADixMinutes(lu))));
+  const vueAttente = () => {
+    const { heure, mot } = enAttente(lu, Date.now());
+    const passage = new Date(heure);
+    const [h24, minutes] = [passage.getHours(), String(passage.getMinutes()).padStart(2, '0')];
+    return pourAdulte(entete(mot === 'non' ? `${h24} h ${minutes}, l'enfant a touché « Non ». À noter :` : `${h24} h ${minutes}, l'enfant a touché « Fini ». À noter :`),
+      rangee(resultats(true), bouton('Ne rien noter', 'ghost', () => neRienNoter(lu))));
   };
+  const vueNotee = () => pourAdulte(entete('Noté ✔', bouton('Annuler', 'ghost reminder-annuler', async () => { const fait = note; if (fait) await annulerPassage(fait); note = null; })));
+  const VUES = { enfant: vueEnfant, adulte: vueAdulte, attente: vueAttente, note: vueNotee };
 
   function peindre() {
     const bandeau = document.getElementById('reminder');
