@@ -25,13 +25,27 @@ Partie de la 11.21 préparée (1cc24cd8). Quatre sons neufs, acceptés par Aziz 
 
 **2. Deux jeux avec internet (défaut n° 52).**
 - « En vrai » (C.3) et « Nomme » (Q.1) existent maintenant avec internet comme sans, cadenas ouvert ou fermé, dans toutes les langues.
-- Les notes comptent pareil dans les deux versions : pour l'objectif, l'étoile et le niveau.
+- Les notes comptent pareil dans les deux versions, pour l'objectif et l'étoile. Depuis la partie 1 du lot, elles ne touchent plus le niveau.
 - Un objectif déjà atteint le reste, avec sa date. L'adulte peut lire « à consolider » si l'enfant ne nomme pas encore.
 - Une montée de niveau ne chasse plus l'adulte de son onglet. Ce défaut existait aussi sans internet.
 
 **Une faute faite en chemin, trouvée par la relecture.** Une traduction écrite pour le bouton avait fait perdre sa voix acceptée à la carte « Je ne sais pas » de l'enfant. Elle est retirée. Un contrôle neuf compare maintenant la voix de chaque mot du lexique.
 
 **À savoir.** En lettres latines, « livre » s'écrit « ktab » partout. Aziz avait accepté « kteb » (n° 61) ; un mot de lui le remet.
+
+## Partie 1 du lot : les lettres et les consignes « En vrai »
+**Défaut n° 61, réparé hors ligne.** Avant, trois « pas encore » de l'adulte, juste après une montée, faisaient retomber le jeu de l'enfant du niveau 11 au niveau 1. Et deux bonnes séances de lettres devenaient 0 sur 3.
+
+**Ce qui change pour l'enfant.**
+- Lettres (Q.1, « Nomme ») et consignes à deux mots (C.3, « En vrai ») : la note de l'adulte ne touche plus le niveau du jeu, ni ce que le jeu sait de chaque image. Chaque réussite garde son étoile.
+- L'objectif des lettres ne recule plus quand l'enfant montre bien mais ne nomme pas encore.
+- Les cas semblables sont réparés aussi : soins du visage, des mains et des dents, toilettes, « Bonjour », compter et chanter, deux mots qui vont ensemble (W.1 à W.4, X.2, L.1, H.2, H.3). Là, une réussite fait avancer comme avant ; « pas encore » ne fait plus retomber.
+- Une image apprise il y a longtemps n'est plus oubliée quand l'adulte annule ou corrige une note. Une image ratée ne devient pas « apprise » par erreur.
+- À l'écran, rien ne change : trois erreurs de l'enfant juste après une montée le ramènent, comme avant.
+
+**Laissé exprès.** Syllabes (Q.3) et gestes (D.1) : la note de l'adulte y est celle du jeu lui-même. Si c'est trop dur, « pas encore » doit rendre le jeu plus facile.
+
+**À savoir.** Un enfant qui fait seulement « Nomme » ou « En vrai » ne monte plus de niveau dans le jeu de l'écran. Il garde ses étoiles, et son objectif avance.
 
 ## Ce qui change pour l'adulte
 - Une des cinq fiches « Que faire à chaud ? » est cachée, pas effacée : « Auto-agression ou mise en danger ».
@@ -57,7 +71,12 @@ Le moteur 16.4 essayé sur ordinateur ne connaît pas encore cette écriture : c
 **Pas prouvé :** un vrai vieil iPhone. Les deux outils pour iOS 15.0 à 15.3 sont essayés en simulation seulement, car le moteur 15.0 les avait déjà. L'application de l'App Store demande iOS 16.0 au moins ; elle n'a pas été construite ici.
 
 ## Comment c'est vérifié
-- **Dernier code, 85b4cf5b : 172 contrôles sur 172. Navigateurs de GitHub : 1 380 essais bons, 0 rouge, sept groupes sur sept (passage 53197281352).** Quatre vieux moteurs de Safari : 134 jeux sur 134 (passage 53191505620 ; le code de l'application n'a pas changé depuis, seulement deux contrôles et un commentaire).
+- **Dernier code, 371ce1b4 (partie 1 du lot) : 173 contrôles sur 173. Navigateurs de GitHub : 1 380 essais bons, 0 rouge, sept groupes sur sept (passage 53238267159).**
+- `tools/test-note-de-l-adulte.mjs`, neuf : 43 essais, sur les vrais écrans. Sur le code d'avant, il est rouge. Environ soixante fautes faites exprès, toutes vues à la fin.
+- Cinq relectures par des personnes qui n'avaient pas codé. Les quatre premières ont trouvé des défauts ; tous sont corrigés ; la dernière donne son accord. Elle a rejoué 1 400 histoires de familles, sur trois versions de suite.
+- Un essai ancien du journal des mots, `utterance-log.spec.mjs:646`, a été rouge une fois : il tournait à minuit pile. Bon en le relançant. Essai fragile ; l'application n'est pas en cause.
+- Les vieux moteurs de Safari n'ont pas été relancés sur ce code. Aucune écriture neuve pour eux, d'après le contrôle prévu pour cela.
+- **Code du 1er janvier au soir, 85b4cf5b : 172 contrôles sur 172. Navigateurs de GitHub : 1 380 essais bons, 0 rouge, sept groupes sur sept (passage 53197281352).** Quatre vieux moteurs de Safari : 134 jeux sur 134 (passage 53191505620 ; le code de l'application n'a pas changé depuis, seulement deux contrôles et un commentaire).
 - `tools/test-jeux-deux-versions.mjs`, neuf, compare les deux versions des quinze jeux : 10 essais. Sur le code d'avant, il est rouge. `tools/test-voix-du-lexique.mjs`, neuf, compare la voix des 1 028 mots du lexique.
 - Trois relectures et une vérification, par des personnes qui n'avaient pas codé. Les deux premières et la troisième ont refusé ; tout est corrigé ; la dernière donne son accord. Leurs fautes faites exprès sont vues, sauf une, sans effet pour l'enfant : chaque question relit déjà le niveau.
 - Les lignes qui suivent parlent des codes d'avant.
@@ -70,8 +89,8 @@ Le moteur 16.4 essayé sur ordinateur ne connaît pas encore cette écriture : c
 - Contrôle du design : aucun nombre ne monte.
 - Relectures par des personnes qui n'avaient pas codé : six de la nuit, puis sept le 1er janvier : quatre pour le code, trois pour l'enfant. Les refus sont levés. Ces « personnes » sont Claude, pas des professionnels de santé.
 
-## Défauts connus qui restent : 63
-**Réparés hors ligne : les n° 1 à 3, 38, 52, 53 et 54.** Les n° 37 à 51 sont écrits dans l'exemplaire d'Aziz, les n° 52 à 70 plus bas.
+## Défauts connus qui restent : 67
+**Réparés hors ligne : les n° 1 à 3, 38, 52, 53, 54 et 61.** Les n° 37 à 51 sont écrits dans l'exemplaire d'Aziz, les n° 52 à 75 plus bas.
 
 
 **Les numéros 4 à 36 étaient déjà connus cette nuit :**
@@ -117,10 +136,9 @@ Le moteur 16.4 essayé sur ordinateur ne connaît pas encore cette écriture : c
 57. C.1, en lettres latines, petit téléphone : la liste coupe « Donne la main pour traverser ». « Texte pour l'adulte » la montre en entier.
 58. Carnet : une case cochée par erreur et retouchée en moins de 0,6 seconde reste cochée.
 
-**Trouvés ou précisés pendant les deux réparations du soir, 12 :**
+**Trouvés ou précisés pendant les deux réparations du soir, 11 (le n° 61 est réparé) :**
 59. Carnet : une note déjà écrite avec « Douleur » ou « Maladie » garde sa raison, peut-être devinée par Kalimati. Le professionnel la lit. Si on rouvre la note, l'écran dit « Kalimati ne propose pas de raison » au-dessus d'elle. Ancien.
 60. Avec internet, cinq jeux perdent un choix de l'adulte : B.2 (choisir le puzzle), B.3 (choisir la tour ou la suite de formes), R.1 (choisir le nombre à compter), T.2 et T.3 (choisir le mot). Ancien.
-61. Q.1, objectif pas encore atteint : si l'enfant montre bien les lettres mais ne les nomme pas encore, chaque « pas encore » dans « Nomme » compte. L'objectif peut reculer de 2 séances sur 3 à 0. C'est l'ancienne règle sans internet ; elle touche maintenant aussi les familles avec internet. *Vient de cette réparation.*
 62. Carnet : « Je ne sais pas » n'est pas gardé dans la note. Si on la rouvre, aucun bouton n'est allumé. Le professionnel ne sait pas que la famille a répondu cela. *Vient de cette réparation.*
 63. Carnet : une raison proposée que personne n'a touchée est encore lue par le professionnel comme « Impression de la famille ». Ancien.
 64. En darija, « À toi » et « Neuf » (le nombre) sont dits par la voix du téléphone. Leurs sons acceptés existent, mais une autre traduction les cache. Ancien.
@@ -130,6 +148,13 @@ Le moteur 16.4 essayé sur ordinateur ne connaît pas encore cette écriture : c
 68. Q.1 : en darija, les noms des onglets sont en arabe de l'école (« نشير », « نسمي »). Dans d'autres langues, ils restent en français. Ancien, mais visible maintenant avec internet.
 69. C.3 et Q.1, avec internet : les onglets font descendre les images d'une ligne, comme sans internet. Sur un petit écran, l'enfant en voit un peu moins. *Vient de cette réparation.*
 70. C.3 et Q.1 : la question n'est pas écrite pareil avec et sans internet (« Montre d'abord l'image « policier », puis « bol » » et « Montre d'abord le chat, puis montre la pomme »). Ancien.
+
+**Trouvés pendant la partie 1 du lot, 5, chacun avec sa solution :**
+71. Aux portes des grandes étapes (niveau 50, par exemple), un seul « pas encore » en vrai par jour retient encore l'enfant. Il ne retombe pas. Ancien. Solution : compter seulement les réponses de l'écran à cette porte.
+72. H.2 et H.3 : choisir la bonne image ne fait pas monter de niveau, parce que l'image aide. Ancien. Solution : une demi-étoile d'avance, à montrer d'abord en image.
+73. Si le téléphone ne peut pas lire les anciennes notes à l'ouverture, les vieilles réussites d'une image ne sont pas reprises. Rare. Solution : réessayer à l'ouverture suivante.
+74. Lettres et consignes : si l'adulte a noté avant et après la mise à jour, annuler une fausse réussite peut laisser l'image « apprise ». L'aide vient alors un peu plus tard. *Vient de cette réparation ; réparé dans la partie 2.*
+75. Les « pas encore » écrits par la version d'avant pour « Je dis le mot » et le vrai brossage peuvent encore coûter un niveau les premiers jours. Ancien. *Réparé dans la partie 2.*
 
 Cette liste n'est pas complète : elle contient ce que les relectures ont trouvé autour de ces réparations. Le reste de l'application n'a pas été relu ici.
 
