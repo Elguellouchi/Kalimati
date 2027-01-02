@@ -1,0 +1,80 @@
+{
+ "infos": {
+  "disque": "/dev/block/dm-46  23G 691M   23G   3% /mnt/pass_through/0/emulated",
+  "telephone": "sdk_gphone64_x86_64",
+  "android": "15",
+  "webview": "124.0.6367.219",
+  "memoire": "MemTotal:        4014408 kB",
+  "memoireJava": "96m / 576m"
+ },
+ "essais": [
+  {
+   "version": "avant",
+   "combien": 1,
+   "videos": 1,
+   "fabrique": "2 s",
+   "ecriture": "2 s",
+   "gestes": "Filesystem.writeFile + Share.share",
+   "plusLongTexte": 28002020,
+   "ecran": "La sauvegarde n’est pas encore finie : il reste une étape.Kalimati a donné ce fichier à l’application choisie : kalimati-sauvegarde-2027-01-02-05h00m30.jsonOuvrez l’application où vous l’avez mis, et ",
+   "fichier": "21001515",
+   "fini": true,
+   "dansLeFichier": "1 sur 1",
+   "restent": 0,
+   "retour": "✅ Sauvegarde ajoutée. Cartes ajoutées ou complétées : 1. Les photos et les voix du fichier sont revenues. Kalimati se rouvre.",
+   "revenues": "1 sur 1",
+   "journal": [],
+   "vivante": true
+  },
+  {
+   "version": "apres",
+   "combien": 1,
+   "videos": 1,
+   "fabrique": "1 s",
+   "ecriture": "1 s",
+   "gestes": "Filesystem.writeFile + Filesystem.appendFile + Filesystem.stat + Share.share",
+   "plusLongTexte": 8388608,
+   "ecran": "La sauvegarde n’est pas encore finie : il reste une étape.Kalimati a donné ce fichier à l’application choisie : kalimati-sauvegarde-2027-01-02-05h01m18.jsonOuvrez l’application où vous l’avez mis, et ",
+   "fichier": "21001515",
+   "fini": true,
+   "dansLeFichier": "1 sur 1",
+   "restent": 0,
+   "retour": "✅ Sauvegarde ajoutée. Cartes ajoutées ou complétées : 1. Les photos et les voix du fichier sont revenues. Kalimati se rouvre.",
+   "revenues": "1 sur 1",
+   "journal": [],
+   "vivante": true
+  },
+  {
+   "version": "avant",
+   "combien": 2,
+   "videos": 2,
+   "fabrique": "2 s",
+   "arret": "page.evaluate: Target page, context or browser has been closed",
+   "journal": [
+    "01-02 05:02:05.789  7166  7166 W ma.kalimati.app: Throwing OutOfMemoryError \"Failed to allocate a 55964408 byte allocation with 25165824 free bytes and 38MB until OOM, target footprint 85524656, growt",
+    "01-02 05:02:05.815  7166  7166 W ma.kalimati.app: Throwing OutOfMemoryError \"Failed to allocate a 55964408 byte allocation with 25165824 free bytes and 38MB until OOM, target footprint 85524656, growt",
+    "01-02 05:02:05.816  7166  7166 E AndroidRuntime: FATAL EXCEPTION: main",
+    "01-02 05:02:05.816  7166  7166 E AndroidRuntime: java.lang.OutOfMemoryError: Failed to allocate a 55964408 byte allocation with 25165824 free bytes and 38MB until OOM, target footprint 85524656, growt"
+   ],
+   "vivante": false
+  },
+  {
+   "version": "apres",
+   "combien": 2,
+   "videos": 2,
+   "fabrique": "1 s",
+   "ecriture": "2 s",
+   "gestes": "Filesystem.writeFile + Filesystem.appendFile + Filesystem.stat + Share.share",
+   "plusLongTexte": 8388608,
+   "ecran": "La sauvegarde n’est pas encore finie : il reste une étape.Kalimati a donné ce fichier à l’application choisie : kalimati-sauvegarde-2027-01-02-05h02m36.jsonOuvrez l’application où vous l’avez mis, et ",
+   "fichier": "41973289",
+   "fini": true,
+   "dansLeFichier": "2 sur 2",
+   "restent": 0,
+   "retour": "✅ Sauvegarde ajoutée. Cartes ajoutées ou complétées : 2. Les photos et les voix du fichier sont revenues. Kalimati se rouvre.",
+   "revenues": "2 sur 2",
+   "journal": [],
+   "vivante": true
+  }
+ ]
+}
