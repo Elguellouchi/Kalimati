@@ -1,0 +1,61 @@
+
+Running 18 tests using 2 workers
+
+  ✓   1 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 1 rappel enfant fr (12.1s)
+  ✓   2 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 2 rappel adulte fr (13.8s)
+  ✓   3 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 3 listes fr (8.6s)
+  ✓   4 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 4 carnet fr (53.7s)
+  ✓   6 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 9 conseil photo fr (7.1s)
+  ✓   7 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 1 rappel enfant dr (9.9s)
+  ✓   5 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 5 jeux de l’enfant fr (1.2m)
+  ✓   8 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 2 rappel adulte dr (11.6s)
+  ✓   9 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 3 listes dr (8.7s)
+  ✓  10 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 4 carnet dr (54.0s)
+  ✓  12 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 9 conseil photo dr (7.5s)
+  ✓  13 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 1 rappel enfant dl (10.1s)
+  ✓  11 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 5 jeux de l’enfant dr (1.2m)
+  ✓  14 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 2 rappel adulte dl (11.7s)
+  ✓  15 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 3 listes dl (9.0s)
+  ✘  17 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 5 jeux de l’enfant dl (35.9s)
+  ✓  18 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 9 conseil photo dl (7.4s)
+  ✘  16 [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 4 carnet dl (50.0s)
+
+
+  1) [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 4 carnet dl ────────────────────────────
+
+    Error: A.2 « Ykoun 3endna tanawwo3 f l-7wayj lli kay3ejbouna : 3 m3a l-kbar w 3 7wayj kanchedouhoum b yeddina » introuvable
+
+      51 |       await jeux(page);
+      52 |     }
+    > 53 |     throw new Error(`${id} « ${titre} » introuvable`);
+         |           ^
+      54 |   };
+      55 |   const jour = (page) => page.evaluate(async () => (await import('/modules/util.js')).dayKey(new Date()));
+      56 |
+        at jeu (/home/runner/work/Kalimati/Kalimati/tools/controle-lot/partie-2.spec.mjs:53:11)
+        at /home/runner/work/Kalimati/Kalimati/tools/controle-lot/partie-2.spec.mjs:75:157
+        at /home/runner/work/Kalimati/Kalimati/tools/controle-lot/partie-2.spec.mjs:38:101
+
+    Error Context: ../../../../../tmp/sortie-tests/partie-2-4-carnet-dl-grand/error-context.md
+
+  2) [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 5 jeux de l’enfant dl ──────────────────
+
+    Error: A.2 « Ykoun 3endna tanawwo3 f l-7wayj lli kay3ejbouna : 3 m3a l-kbar w 3 7wayj kanchedouhoum b yeddina » introuvable
+
+      51 |       await jeux(page);
+      52 |     }
+    > 53 |     throw new Error(`${id} « ${titre} » introuvable`);
+         |           ^
+      54 |   };
+      55 |   const jour = (page) => page.evaluate(async () => (await import('/modules/util.js')).dayKey(new Date()));
+      56 |
+        at jeu (/home/runner/work/Kalimati/Kalimati/tools/controle-lot/partie-2.spec.mjs:53:11)
+        at /home/runner/work/Kalimati/Kalimati/tools/controle-lot/partie-2.spec.mjs:78:131
+        at /home/runner/work/Kalimati/Kalimati/tools/controle-lot/partie-2.spec.mjs:38:101
+
+    Error Context: ../../../../../tmp/sortie-tests/partie-2-5-jeux-de-l’enfant-dl-grand/error-context.md
+
+  2 failed
+    [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 4 carnet dl ─────────────────────────────
+    [grand] › tools/controle-lot/partie-2.spec.mjs:38:27 › 5 jeux de l’enfant dl ───────────────────
+  16 passed (3.8m)
