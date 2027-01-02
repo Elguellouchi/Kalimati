@@ -1,0 +1,77 @@
+{
+ "nom": "avant-pw1.28.0",
+ "moteur": "16.4",
+ "langues": {
+  "fr": {
+   "etapes": [
+    [
+     "fabriqué",
+     "hors de l’écran (881 à 945 sur 568)",
+     "✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder.Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix.Jama",
+     "✅ Dernière sauvegarde : il y a 2 jours.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "Kalimati a donné ce fichier au téléphone : kalimati-sauvegarde-2027-01-02.jsonVérifiez qu’il est bien là : cherchez-le dans « Téléchargements » ou « Fichiers ».Les photos et les voix ne sont pas dedans.Je l’ai trouvéJe n",
+     "✅ Dernière sauvegarde : il y a 2 jours.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ Sauvegarde faite. Gardez aussi une copie ailleurs que sur ce téléphone.Les photos et les voix ne sont pas dedans.",
+     "✅ Dernière sauvegarde : aujourd’hui. Photos et voix : il y a 2 jours.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-02.json",
+   "note": {
+    "contenu": {
+     "at": 1798855321155,
+     "medias": false,
+     "mediasAt": 1798682509740
+    }
+   },
+   "stockage": "🎬Appuyer encore pour confirmer1 vidéo sera retirée pour toujours. Sauvegardez-la d’abord. Les images et les voix restent.",
+   "stockageFin": "1 vidéo retirée. Les images et les voix sont restées."
+  },
+  "dr": {
+   "etapes": [
+    [
+     "fabriqué",
+     "hors de l’écran (793 à 857 sur 568)",
+     "✅ النسخة الاحتياطية جاهزة (29 كيلو، بدون صور ولا أصوات). اضغطوا على « حفظ الملف » للاحتفاظ بها.بلا تصاور، بلا أصوات، بلا فيديوات وبلا الورقة « عليا ». باش تخليوهم، علّمو على الخانة ديال التصاور والأصوات.لا توجد أبدا في ا",
+     "✅ آخر نسخة: هادي يوماين.",
+     "dépasse de 0"
+    ],
+    [
+     "téléchargé",
+     "sous les yeux",
+     "كلماتي عطات هاد الملف للتيليفون: kalimati-sauvegarde-2027-01-02.jsonتأكدو أنه كاين: قلبو عليه ف « التنزيلات » ولا « الملفات ».التصاور والأصوات ما كاينينش فيه.لقيتوما لقيتوش، نعاودو",
+     "✅ آخر نسخة: هادي يوماين.",
+     "dépasse de 0"
+    ],
+    [
+     "fini",
+     "sous les yeux",
+     "✅ النسخة واجدة. خليو حتى نسخة فبلاصة أخرى، ماشي غير فهاد التيليفون.التصاور والأصوات ما كاينينش فيه.",
+     "✅ آخر نسخة: اليوم. التصاور والأصوات: هادي يوماين.",
+     "dépasse de 0"
+    ]
+   ],
+   "fichier": "kalimati-sauvegarde-2027-01-02.json",
+   "note": {
+    "contenu": {
+     "at": 1798855338601,
+     "medias": false,
+     "mediasAt": 1798682526662
+    }
+   },
+   "stockage": "🎬اضغطوا مرة أخرى للتأكيدسيُحذف فيديو واحد نهائيا. احفظوه أولا في نسخة احتياطية. الصور والأصوات تبقى.",
+   "stockageFin": "الفيديوهات التي أُزيلت: 1. الصور والأصوات بقيت."
+  }
+ },
+ "erreurs": []
+}
