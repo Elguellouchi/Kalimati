@@ -240,6 +240,10 @@ const RULES = {
 // qui ne note plus que les accidents voyait la moyenne monter toute seule, et un seul passage noté par jour la faisait baisser jusqu'à « atteint ».
 // Une semaine avec rappel se juge donc seulement si au moins 8 rappels sur 10 ont leur note (meta.rappel), et se divise par les jours où il y a eu un rappel.
 // Un jour sans rappel mais noté à la main compte aussi, avec ses accidents (rappel arrêté le mercredi, ou seulement en semaine) : rien de noté n'est oublié.
+// Si ce jour-là n'a que des accidents, sans un seul passage sec, la famille ne note plus que les accidents : les jours sans accident ne se voient pas, et cette
+// semaine ne se compare pas (« trop peu de notes »).
+// Mais le nombre de ces jours peut changer d'une semaine à l'autre, et la moyenne avec lui (week-end noté sec à partir de la semaine 2 : « baisse 52 % » pour 3
+// accidents puis 2). On mesure donc aussi les accidents sur sept jours (parJour), et on garde la mesure la plus prudente : celle qui baisse le moins.
 // Les deux sortes de semaines ne se comparent jamais entre elles : la semaine 1 est la première semaine assez notée de la même sorte que la dernière.
 // day : les rappels des jours d'après ne sont pas encore arrivés (chercher la date d'un objectif atteint).
 // Rend, en plus :
@@ -269,18 +273,22 @@ export function accidentStats(trials, { rappels = rappelsConnus(), day = null } 
     const jours = new Set([...sonnes.values(), ...liste.map(jourDe)]);
     const notes = new Set(liste.map((t) => t.meta.rappel).filter((id) => sonnes.has(id))).size;
     const nombre = new Set(accidents.map((t) => t.meta.rappel || t.id)).size;
-    return { index, genre: 'rappel', assez: notes * ASSEZ.rappels >= sonnes.size * ASSEZ.notes, taux: nombre / jours.size, parJour: nombre / joursDeLa(index), passages: { notes, rappels: sonnes.size } };
+    const surs = new Set([...sonnes.values(), ...liste.filter((t) => t.meta.kind !== 'accident').map(jourDe)]);
+    const accidentsSeuls = accidents.some((t) => !surs.has(jourDe(t)));
+    return { index, genre: 'rappel', assez: !accidentsSeuls && notes * ASSEZ.rappels >= sonnes.size * ASSEZ.notes, taux: nombre / jours.size, parJour: nombre / joursDeLa(index), passages: { notes, rappels: sonnes.size } };
   });
   const derniere = semaines[semaines.length - 1];
   const comparees = semaines.filter((s) => s.genre === derniere.genre && s.assez);
-  const baisse = (liste) => (liste[0]?.taux > 0 ? (100 * (liste[0].taux - liste[liste.length - 1].taux)) / liste[0].taux : 0);
-  const baseline = comparees[0]?.taux || 0;
-  const current = comparees[comparees.length - 1]?.taux || 0;
+  const baisse = (liste, mesure) => (liste[0]?.[mesure] > 0 ? (100 * (liste[0][mesure] - liste[liste.length - 1][mesure])) / liste[0][mesure] : 0);
+  const prudente = (liste) => (derniere.genre === 'rappel' && baisse(liste, 'parJour') < baisse(liste, 'taux') - 1e-6 ? 'parJour' : 'taux');
+  const mesure = prudente(comparees);
+  const baseline = comparees[0]?.[mesure] || 0;
+  const current = comparees[comparees.length - 1]?.[mesure] || 0;
   const enCours = mondayIndex(day && day < dayKey() ? addDays(day, 1) : dayKey()); // un jour passé est fini, aujourd'hui non
   const finies = comparees.filter((s) => s.index < enCours);
   const thisWeek = derniere.index === mondayIndex(dayKey());
   return {
-    baseline, current, reduction: baisse(comparees), finies: { comparees: finies.length, reduction: baisse(finies) }, weeks: semaines.length, comparees: comparees.length,
+    baseline, current, reduction: baisse(comparees, mesure), finies: { comparees: finies.length, reduction: baisse(finies, prudente(finies)) }, weeks: semaines.length, comparees: comparees.length,
     comparable: derniere.assez, genre: derniere.genre, passages: (thisWeek && derniere.passages) || null, thisWeek, semaines, enCours,
   };
 }
@@ -295,7 +303,8 @@ export function aRecule(rule, trials, jour) {
   if (!fin?.assez || passees.filter((s) => s.assez && s.genre === fin.genre).length < 4) return false;
   const semaine1 = (genre) => semaines.find((s) => s.assez && s.genre === genre);
   const assezBas = (taux, depart) => taux <= depart * (1 - rule.pct / 100);
-  if (assezBas(fin.taux, semaine1(fin.genre).taux)) return false;
+  const ici = semaine1(fin.genre);
+  if (assezBas(fin.taux, ici.taux) || (fin.genre === 'rappel' && assezBas(fin.parJour, ici.parJour))) return false;
   const alors = semaines.filter((s) => s.assez && s.index < mondayIndex(addDays(jour, 1))).pop(); // la dernière semaine finie ce jour-là
   if (!alors) return false; // ses notes ont été effacées du téléphone : on ne sait plus
   return alors.genre === fin.genre || !assezBas(fin.parJour, semaine1(alors.genre).parJour);
