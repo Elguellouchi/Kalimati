@@ -218,8 +218,11 @@ await check('Réponse 37 : dans les vrais jeux (B.10, G.1, G.4, T.3, T.4, E.4), 
   assert.equal(ct.getTrialState('B.10').actives?.length, 12, 'B.10 : 12 questions');
   // G.1 : un tour = 15 images, et le tour suivant reprend les mêmes
   L.setLevel('G.1', 160);
+  // 02/01/2027 (partie 2) : « Pas de mot » est une note de l'adulte, caché à l'enfant ; il ouvre le cadenas pour noter.
+  document.body.classList.add('parent');
   const tour = async () => { const el = ouvrir('G.1'); const vues = []; for (let i = 0; i < 15; i += 1) { vues.push(image(el)); avance += 2000; bouton(el, /Pas de mot/).click(); assert.ok(await jusque(() => (i < 14 ? new RegExp(`Image ${i + 2}/15`).test(el.textContent) : bouton(el, /Recommencer/)), 3000), `image ${i + 2}`); } await quitter(); return vues.sort(); };
   const premier = await tour(); assert.equal(new Set(premier).size, 15); assert.deepEqual(await tour(), premier);
+  document.body.classList.remove('parent');
 });
 
 // ---------- 39 : le rond vert ----------
