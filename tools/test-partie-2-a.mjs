@@ -332,10 +332,13 @@ await essai('6', 'un objectif déjà atteint le reste, et n’est pas dit « à 
   // Assez de notes, et vraiment remonté : là, « à consolider » est vrai.
   await vider(); await semaines((s, j, i) => (i === 2 && (s === 3 || TROIS(j, i)) ? 'accident' : 'dry')); P.garder('goalsReached', { v: 1, depuis: 1, vus: 0, jour: jourDe(Date.now()), lus: 999, atteints: { 'X.3': { jour: '2027-01-20' } } }); assert.ok(!(await lire()).r.aConsolider, 'la quatrième semaine n’est pas finie'); lendemain(); assert.equal((await lire()).r.aConsolider, true);
 });
-await essai('6', 'le rappel arrêté le lundi, puis un accident par jour noté à la main : jamais « baisse », jamais « atteint »', async () => {
-  for (const jourDArret of [0, 3]) { await vider(); await semaines((s, j, i) => (s < 3 || j <= jourDArret ? (s < 3 && TROIS(j, i) ? 'accident' : 'dry') : i ? null : 'accident'), { rappels: (s, j) => (s < 3 || j <= jourDArret ? 5 : 0) }); const n = 5 * (jourDArret + 1); pasDeComparaison(await lire(), n, n, `arrêté le jour ${jourDArret}`); lendemain(); const { r, pro } = await lire(); assert.notEqual(r.status, 'done'); assert.doesNotMatch(`${r.detail} ${pro}`, MOYENNE); }
-  // Un passage sec noté un jour sans rappel ne cache rien : la semaine se compare.
-  await vider(); await semaines((s, j, i) => (TROIS(j, i) && !s ? 'accident' : 'dry'), { rappels: (s, j) => (j === 6 ? 0 : 5) }); assert.match((await lire()).pro, /baisse 100 %/);
+await essai('6', 'le rappel arrêté au milieu de la semaine, ou seulement du lundi au vendredi : les jours notés à la main comptent aussi, secs ou non', async () => {
+  // Arrêté le lundi ou le jeudi, puis un accident par jour : une hausse, jamais « baisse » ni « atteint ».
+  for (const [arret, hausse] of [[0, 100], [3, 0]]) { await vider(); await semaines((s, j, i) => (s < 3 || j <= arret ? (s < 3 && TROIS(j, i) ? 'accident' : 'dry') : i ? null : 'accident'), { rappels: (s, j) => (s < 3 || j <= arret ? 5 : 0) }); lendemain(); const { r, pro } = await lire(); assert.notEqual(r.status, 'done'); assert.match(pro, hausse ? /hausse 100 %$/ : /baisse 0 %$/, pro); }
+  // Un accident le mardi, le rappel arrêté le mercredi, la suite notée sèche : un accident sur sept jours (−67 %), pas un sur deux (« hausse 17 % »).
+  await vider(); await semaines((s, j, i) => ((!s && TROIS(j, i)) || (s === 3 && j === 1 && i === 2) ? 'accident' : 'dry'), { rappels: (s, j) => (s < 3 || j < 2 ? 5 : 0) }); lendemain(); const { r, pro } = await lire(); assert.match(pro, /baisse 67 %$/); assert.equal(r.status, 'done');
+  // Rappel du lundi au vendredi ; quatre accidents le week-end, notés à la main.
+  await vider(); await semaines((s, j, i) => (j > 4 ? (s === 3 && i < 2 ? 'accident' : 'dry') : !s && TROIS(j, i) ? 'accident' : 'dry'), { rappels: (s, j) => (j > 4 ? 0 : 5) }); lendemain(); assert.match((await lire()).pro, /hausse 100 %$/);
 });
 await essai('6', 'atteint avec l’ancienne version, puis le rappel commence : zéro accident, ou un par semaine, n’est jamais « à consolider » ; le retour au début, si', async () => {
   const garder = (jour) => P.garder('goalsReached', { v: 1, depuis: 1, vus: 0, jour: jourDe(Date.now()), lus: 9999, atteints: { 'X.3': { jour } } });

@@ -239,8 +239,8 @@ const RULES = {
 // Sans rappel, la famille note quand elle veut : on divise par les jours notés, comme toujours. Avec des rappels (01/01/2027), ce calcul mentait : une famille
 // qui ne note plus que les accidents voyait la moyenne monter toute seule, et un seul passage noté par jour la faisait baisser jusqu'à « atteint ».
 // Une semaine avec rappel se juge donc seulement si au moins 8 rappels sur 10 ont leur note (meta.rappel), et se divise par les jours où il y a eu un rappel.
+// Un jour sans rappel mais noté à la main compte aussi, avec ses accidents (rappel arrêté le mercredi, ou seulement en semaine) : rien de noté n'est oublié.
 // Les deux sortes de semaines ne se comparent jamais entre elles : la semaine 1 est la première semaine assez notée de la même sorte que la dernière.
-// Un accident noté un jour sans rappel (le rappel vient d'être arrêté, ou commence au milieu de la semaine) : le calcul l'oublierait. Cette semaine-là ne se compare pas.
 // day : les rappels des jours d'après ne sont pas encore arrivés (chercher la date d'un objectif atteint).
 // Rend, en plus :
 //   weeks      : semaines qui ont des notes ou des rappels. comparees : celles qui comptent dans les « 4 semaines ». genre : 'rappel' ou 'notes'.
@@ -266,11 +266,10 @@ export function accidentStats(trials, { rappels = rappelsConnus(), day = null } 
     const sonnes = new Map(rappelsDe.get(index) || []);
     const accidents = liste.filter((t) => t.meta.kind === 'accident');
     if (!sonnes.size) return { index, genre: 'notes', assez: true, taux: accidents.length / new Set(liste.map((t) => t.day)).size, parJour: accidents.length / joursDeLa(index) };
-    const jours = new Set(sonnes.values());
+    const jours = new Set([...sonnes.values(), ...liste.map(jourDe)]);
     const notes = new Set(liste.map((t) => t.meta.rappel).filter((id) => sonnes.has(id))).size;
-    const horsRappel = accidents.some((t) => !jours.has(jourDe(t)));
     const nombre = new Set(accidents.map((t) => t.meta.rappel || t.id)).size;
-    return { index, genre: 'rappel', assez: !horsRappel && notes * ASSEZ.rappels >= sonnes.size * ASSEZ.notes, taux: nombre / jours.size, parJour: nombre / joursDeLa(index), passages: { notes, rappels: sonnes.size } };
+    return { index, genre: 'rappel', assez: notes * ASSEZ.rappels >= sonnes.size * ASSEZ.notes, taux: nombre / jours.size, parJour: nombre / joursDeLa(index), passages: { notes, rappels: sonnes.size } };
   });
   const derniere = semaines[semaines.length - 1];
   const comparees = semaines.filter((s) => s.genre === derniere.genre && s.assez);
