@@ -1,0 +1,33 @@
+1-rappel-enfant | rien
+1-rappel-enfant-ecran | rien
+1-apres-non | rien
+2-apres-non-adulte | rien
+3-je-fais-seul | rien
+3-avec-les-autres | rien
+2-a-l-heure | rien
+2-plus-tard | rien
+3-je-fais-seul-adulte | rien
+2-note | rien
+5-enfant-L2 | rien
+4-adulte-X3 | rien
+5-enfant-A1 | petits : btn ghost « ↺ » 43x64
+4-adulte-X1 | rien
+5-enfant-A4 | petits : btn ghost « ↺ » 43x64
+4-adulte-X4 | rien
+5-enfant-X2 | petits : btn ghost tiny « 🔊 » 36x44
+4-adulte-P1 | rien
+5-enfant-E3 | rien
+4-adulte-G3 | rien
+5-enfant-M1 | petits : btn ghost « ↺ » 43x64
+4-adulte-Z1 | rien
+5-enfant-M2 | petits : btn ghost « ↺ » 43x64
+4-adulte-L2 | rien
+5-enfant-M3 | petits : btn ghost « ↺ » 43x64
+4-adulte-Y2 | petits : btn ghost « ↺ » 43x64
+5-enfant-M4 | petits : btn ghost « ↺ » 43x64
+4-adulte-A1 | petits : btn ghost « ↺ » 43x64
+4-adulte-A4 | petits : btn ghost « ↺ » 43x64
+4-adulte-E3 | rien
+4-adulte-X2 | petits : btn ghost tiny « 🔊 » 36x44 ; btn ghost tiny voix-btn « 🎙️ » 36x44
+9-carte-toilettes | rien
+4-adulte-M1 | petits : btn ghost « ↺ » 43x64
