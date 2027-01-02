@@ -1,0 +1,28 @@
+Unable to find image 'mcr.microsoft.com/playwright:v1.25.0-focal' locally
+v1.25.0-focal: Pulling from playwright
+3b65ec22a9e9: Pulling fs layer
+43ab87a94364: Pulling fs layer
+8d5cd7262e89: Pulling fs layer
+561647d1a96d: Pulling fs layer
+8d5cd7262e89: Download complete
+3b65ec22a9e9: Verifying Checksum
+3b65ec22a9e9: Download complete
+43ab87a94364: Verifying Checksum
+43ab87a94364: Download complete
+3b65ec22a9e9: Pull complete
+43ab87a94364: Pull complete
+8d5cd7262e89: Pull complete
+561647d1a96d: Verifying Checksum
+561647d1a96d: Download complete
+561647d1a96d: Pull complete
+Digest: sha256:b9f45da0e102e5e40c206fc48f65035999e74f6e73b8e5f191f73c1159fbc14e
+Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.25.0-focal
+npm notice 
+npm notice New major version of npm available! 8.11.0 -> 12.2.3
+npm notice Changelog: <https://github.com/npm/cli/releases/tag/v12.2.3>
+npm notice Run `npm install -g npm@12.2.3` to update!
+npm notice 
+{"nom":"avant-webkit-pw1.25.0","moteur":"webkit","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 27 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés.","✅ Sauvegarde ajoutée. Cartes ajoutées ou complétées : 27. Les photos et les voix du fichier sont revenues. Kalimati se rouvre."],"erreurs":[],"version":"16.0","taille":566236083,"enUnSeulTexte":"566235651 lettres","secondes":21.4,"identiques":"27 sur 27"}
+{"nom":"apres-webkit-pw1.25.0","moteur":"webkit","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 27 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés.","✅ Sauvegarde ajoutée. Cartes ajoutées ou complétées : 27. Les photos et les voix du fichier sont revenues. Kalimati se rouvre."],"erreurs":[],"version":"16.0","taille":566236083,"enUnSeulTexte":"566235651 lettres","secondes":20.8,"identiques":"27 sur 27"}
+{"nom":"avant-chromium-pw1.25.0","moteur":"chromium","dits":["C’est bien une sauvegarde, mais elle est coupée ou abîmée. Essayez une autre sauvegarde. Rien n’a changé sur ce téléphone. Rien n’a été changé sur ce téléphone."],"erreurs":[],"version":"105.0.5195.19","taille":566236083,"enUnSeulTexte":"0 lettres","secondes":2.4,"identiques":"0 sur 27"}
+{"nom":"apres-chromium-pw1.25.0","moteur":"chromium","dits":["Cette sauvegarde ne dit pas le prénom de l’enfant. Faite le 02/01/2027. Ajouter 27 cartes de la sauvegarde ? Les photos et les voix des cartes sont dedans. Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés.","✅ Sauvegarde ajoutée. Cartes ajoutées ou complétées : 27. Les photos et les voix du fichier sont revenues. Kalimati se rouvre."],"erreurs":[],"version":"105.0.5195.19","taille":566236083,"enUnSeulTexte":"0 lettres","secondes":38.3,"identiques":"27 sur 27"}
