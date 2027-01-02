@@ -182,6 +182,13 @@ await essai('A', 'annuler ou corriger une note refait la mémoire avec les même
     assert.deepEqual(await jouer(false), geste === 'adulte' ? null : await jouer(true), `${id}, ${sorte}, ${geste} : comme si la note avait toujours été juste`);
   }
 });
+await essai('A', 'une vraie correction compte encore : deux erreurs de suite à l’écran, dont une corrigée par l’adulte, et l’image n’est plus « apprise »', async () => {
+  for (const [id] of DEUX) {
+    await vider(); for (let i = 0; i < 4; i += 1) await db.addTrial(note(id, 'plus', 'M', ECRAN[id], -60 * JOUR)); await oublier(); await images.loadTrialState(id);
+    for (const erred of [false, true]) await rateFromOutcome(id, { erred, helped: false }, { item: 'M', meta: ECRAN[id] }); await attendre(2); assert.equal(images.getTrialState(id).targets.M.acquired, true);
+    await aba.corrigerEssai((await essais(id)).filter((t) => t.item === 'M').at(-2), 'minus'); await attendre(10); assert.equal(images.getTrialState(id).targets.M.acquired, false, id);
+  }
+});
 await essai('A', 'la toute première note d’un jeu, prise avant que sa mémoire soit lue, compte une fois, pas deux', async () => {
   for (const [id] of DEUX) { await vider(); await images.resetChoiceTrialCache(); await rateFromOutcome(id, { erred: false, helped: false }, { item: 'M', meta: ECRAN[id] }); await attendre(10); const { presentations, aloneStreak } = images.getTrialState(id).targets.M; assert.deepEqual([presentations, aloneStreak], [1, 1], id); }
 });
