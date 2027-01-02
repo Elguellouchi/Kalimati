@@ -238,6 +238,21 @@ await essai('4', 'une demande spontanée pendant que le rappel sonne ne le range
   }
 });
 
+await essai('4', 'les notes du soir : cinq rappels répondus, le dernier noté au bandeau, les quatre autres dans X.3 ; chacune va à son rappel, et le suivant ne bouge pas', async () => {
+  regler(9, 0); for (let i = 0; i < 5; i += 1) { await sonner(); await toucher(carte('c-base-fini')); if (i < 4) avancer(80 * MIN); } const ids = comptes(); assert.equal(ids.length, 5); const suivant = rappel().next;
+  cadenas(true); await repos(); await toucher(bouton(/^Passage sec$/)); const corps = await X3(); const dernier = () => essais('X.3').at(-1); const attendre = async () => { avancer(2000); await P.dodo(620); }; await toucher(bouton(/^Demande spontanée$/, corps)); assert.ok(!('rappel' in dernier().meta)); assert.equal(rappel().next, suivant, 'une demande ne relance rien tant qu’un rappel reste sans note');
+  for (let i = 3; i >= 0; i -= 1) { await attendre(); await toucher(bouton(i === 1 ? /^Accident/ : /^Passage sec/, corps)); assert.equal(dernier().meta.rappel, ids[i], `le rappel ${i + 1}`); assert.equal(rappel().next, suivant, 'rien n’est relancé'); }
+  assert.match(lu(corps), /5 passages notés sur 5 rappels/); await toucher(bouton(/^Annuler$/, corps)); assert.equal(rappel().next, suivant); await attendre(); await toucher(bouton(/^Passage sec/, corps)); assert.equal(dernier().meta.rappel, ids[0], '« Annuler » rend sa place au rappel');
+  await attendre(); await toucher(bouton(/^Passage sec/, corps)); assert.ok(!('rappel' in dernier().meta), 'un sixième passage n’a plus de rappel'); assert.ok(rappel().next > suivant, 'et là, le rappel repart');
+  // « Attends », puis le rappel est arrêté : il compte, et peut encore recevoir sa note.
+  await vider(); await sonner(); const remis = comptes()[0]; await toucher(carte('c-base-attends')); const { toiletReminder } = await M('modules/rappel-toilettes.js'); await toiletReminder.stop(); await repos(); await toucher(bouton(/^Accident/, await X3())); assert.equal(essais('X.3')[0].meta.rappel, remis); assert.equal(rappel().next, 0, 'toujours arrêté');
+  // Hier est oublié : une note d'aujourd'hui ne va pas à un rappel d'hier.
+  await vider(); P.garder('toiletRappels', { v: 1, jours: { '2027-01-30': [Date.now() - JOUR] } }); await toucher(bouton(/^Passage sec/, await X3())); assert.ok(!('rappel' in essais('X.3')[0].meta));
+});
+await essai('4', 'un deuxième toucher, juste avant que le bandeau ne se redessine, n’écrit pas la note deux fois', async () => {
+  for (const mot of [/^Accident$/, /^Passage sec$/]) { await vider(); await sonner(); await toucher(carte('c-base-fini')); cadenas(true); await repos(); const b = bouton(mot); for (let i = 0; i < 400 && b.isConnected; i += 1) { b.click(); await (i % 3 ? Promise.resolve() : tour()); } await repos(); assert.ok(!b.isConnected); assert.equal(essais('X.3').length, 1, String(mot)); }
+});
+
 await essai('4', 'le téléphone refuse d’écrire : l’adulte le lit, rien ne dit « Noté », et le rappel attend toujours', async () => {
   cadenas(true); await sonner(); const avant = rappel(); refuser = true;
   try { await toucher(bouton(/^Accident$/)); assert.match(lu(bandeau()), /refuse l'écriture/); assert.doesNotMatch(lu(bandeau()), /Noté/); assert.ok(bouton(/^Accident$/)); assert.deepEqual(rappel(), avant); cadenas(false); assert.doesNotMatch(lu(bandeau()), /refuse/, 'pas devant l’enfant'); avancer(1500); await toucher(carte('c-base-fini')); assert.ok(carte('c-base-fini'), 'l’enfant garde ses trois réponses'); } finally { refuser = false; }
@@ -312,7 +327,24 @@ await essai('6', 'un objectif déjà atteint le reste, et n’est pas dit « à 
   // Atteint sans rappel, puis la famille commence le rappel : ses quatre semaines recommencent. On ne sait pas encore.
   await vider(); await semaines((s, j, i) => (s < 3 ? (i === 0 ? (s === 0 ? 'accident' : 'dry') : null) : TROIS(j, i) ? 'accident' : 'dry'), { rappels: (s) => (s < 3 ? 0 : 5) }); P.garder('goalsReached', { v: 1, depuis: 1, vus: 0, jour: jourDe(Date.now()), lus: 999, atteints: { 'X.3': { jour: '2027-01-20' } } }); const neuf = (await lire()).r; assert.deepEqual([neuf.status, Boolean(neuf.aConsolider)], ['done', false]); assert.match(neuf.detail, /Semaine 1 : 0\.4 accident\/jour/);
   // Assez de notes, et vraiment remonté : là, « à consolider » est vrai.
-  await vider(); await semaines((s, j, i) => (i === 2 && (s === 3 || TROIS(j, i)) ? 'accident' : 'dry')); P.garder('goalsReached', { v: 1, depuis: 1, vus: 0, jour: jourDe(Date.now()), lus: 999, atteints: { 'X.3': { jour: '2027-01-20' } } }); assert.equal((await lire()).r.aConsolider, true);
+  await vider(); await semaines((s, j, i) => (i === 2 && (s === 3 || TROIS(j, i)) ? 'accident' : 'dry')); P.garder('goalsReached', { v: 1, depuis: 1, vus: 0, jour: jourDe(Date.now()), lus: 999, atteints: { 'X.3': { jour: '2027-01-20' } } }); assert.ok(!(await lire()).r.aConsolider, 'la quatrième semaine n’est pas finie'); lendemain(); assert.equal((await lire()).r.aConsolider, true);
+});
+await essai('6', 'le rappel arrêté le lundi, puis un accident par jour noté à la main : jamais « baisse », jamais « atteint »', async () => {
+  for (const jourDArret of [0, 3]) { await vider(); await semaines((s, j, i) => (s < 3 || j <= jourDArret ? (s < 3 && TROIS(j, i) ? 'accident' : 'dry') : i ? null : 'accident'), { rappels: (s, j) => (s < 3 || j <= jourDArret ? 5 : 0) }); const n = 5 * (jourDArret + 1); pasDeComparaison(await lire(), n, n, `arrêté le jour ${jourDArret}`); lendemain(); const { r, pro } = await lire(); assert.notEqual(r.status, 'done'); assert.doesNotMatch(`${r.detail} ${pro}`, MOYENNE); }
+  // Un passage sec noté un jour sans rappel ne cache rien : la semaine se compare.
+  await vider(); await semaines((s, j, i) => (TROIS(j, i) && !s ? 'accident' : 'dry'), { rappels: (s, j) => (j === 6 ? 0 : 5) }); assert.match((await lire()).pro, /baisse 100 %/);
+});
+await essai('6', 'atteint avec l’ancienne version, puis le rappel commence : zéro accident, ou un par semaine, n’est jamais « à consolider » ; le retour au début, si', async () => {
+  const garder = (jour) => P.garder('goalsReached', { v: 1, depuis: 1, vus: 0, jour: jourDe(Date.now()), lus: 9999, atteints: { 'X.3': { jour } } });
+  for (const [nom, accident, attendu] of [['zéro accident', () => false, false], ['un par semaine', (j, i) => i === 2 && j === 3, false], ['comme au début', TROIS, true]]) {
+    await vider(); await semaines((s, j, i) => ((s ? s > 4 && accident(j, i) : TROIS(j, i)) ? 'accident' : 'dry'), { nombre: 9, rappels: (s) => (s < 5 ? 0 : 5) }); garder('2026-12-31'); assert.ok(!(await lire()).r.aConsolider, `${nom}, le dimanche`); lendemain(); const { r } = await lire(); assert.equal(r.status, 'done', nom); assert.equal(r.day, '2026-12-31'); assert.equal(Boolean(r.aConsolider), attendu, `${nom} : ${r.detail}`);
+  }
+  // Atteint par l'ancienne version dès le mardi de la quatrième semaine : rien à redire avant que cette semaine soit finie.
+  await vider(); await semaines((s, j, i) => (s === 3 && j > 1 ? null : !s && TROIS(j, i) ? 'accident' : 'dry'), { rappels: () => 0 }); garder('2027-01-25'); assert.deepEqual([(await lire()).r.status, Boolean((await lire()).r.aConsolider)], ['done', false]);
+});
+await essai('6', 'trop peu de notes : la fiche envoyée au professionnel le dit ; avec assez de notes, elle ne change pas', async () => {
+  const { buildFollowupCard } = await M('modules/followup.js'); const { normalizeFollowup } = await M('modules/followup-schema.js'); const but = async () => normalizeFollowup(JSON.parse(JSON.stringify(await buildFollowupCard()))).goals.find((g) => g.id === 'X.3');
+  await semaines((s, j, i) => (s === 3 && i ? null : TROIS(j, i) && !s ? 'accident' : 'dry')); assert.equal((await but()).sansTaux, true); await vider(); await semaines((s, j, i) => (TROIS(j, i) && !s ? 'accident' : 'dry')); const assez = await but(); assert.ok(!('sansTaux' in assez)); assert.equal(assez.pct, 75);
 });
 await essai('6', 'une famille qui note sans rappel : mêmes phrases, même état qu’avant ; sans aucune note, « Notez chaque passage… » reste', async () => {
   await semaines((s, j, i) => (i < 2 ? (i === 0 && (s === 0 || j === 0) ? 'accident' : 'dry') : null), { rappels: () => 0 }); P.garder('toiletRappels', undefined); const { r, ligne, pro } = await lire(); assert.match(ligne, /^Semaine 1 : 1\.0 accident\/jour · cette semaine : 0\.1 · baisse : 86 % \(but : 50 %\)$/); assert.equal(pro, 'Semaine 1 : 1.0 accident/jour · cette semaine : 0.1 · baisse 86 %'); assert.notEqual(r.status, 'done'); lendemain(); assert.equal((await lire()).r.status, 'done');

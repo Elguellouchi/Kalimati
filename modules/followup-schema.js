@@ -76,7 +76,7 @@ function normalizeGoals(list) {
     if (!g || typeof g !== 'object' || typeof g.id !== 'string' || !GOAL_ID_RE.test(g.id)) return [];
     const status = STATUSES.has(g.status) ? g.status : 'todo';
     const atteint = status === 'done' ? { ...(dayOrNull(g.day) ? { day: g.day } : {}), ...(g.consolider === true ? { consolider: true } : {}) } : {}; // facultatifs : une fiche d'avant n'en a pas
-    return [{ id: g.id, status, pct: pct(g.pct) ?? 0, count: int(g.count), ...atteint, ...(g.avant === true ? { avant: true } : {}) }]; // avant : des notes d'avant le cadenas (anciennes-notes.js), facultatif
+    return [{ id: g.id, status, pct: pct(g.pct) ?? 0, count: int(g.count), ...atteint, ...(g.avant === true ? { avant: true } : {}), ...(g.sansTaux === true ? { sansTaux: true } : {}) }]; // sansTaux : X.3, trop peu de notes, facultatif. avant : des notes d'avant le cadenas (anciennes-notes.js), facultatif
   }) : [];
 }
 
@@ -296,7 +296,7 @@ export function sectionAverages(card) {
     const section = goal.id.split('.')[0];
     if (!map.has(section)) map.set(section, { worked: 0, scored: 0, done: 0 });
     const entry = map.get(section);
-    const compte = aUnTaux(goal.id) && (goal.count > 0 || goal.pct > 0);
+    const compte = aUnTaux(goal.id) && !goal.sansTaux && (goal.count > 0 || goal.pct > 0);
     entry.worked += 1;
     entry.scored += compte ? 1 : 0;
     entry.done += goal.status === 'done' ? 1 : 0;

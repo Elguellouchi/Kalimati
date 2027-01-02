@@ -89,6 +89,23 @@ await essai('1', 'les 134 jeux, cadenas fermé, avec et sans internet, tous les 
   assert.deepEqual([...fautes].map(([id, quoi]) => `${id} → ${[...quoi].join(' ; ')}`), [], 'un enfant seul');
 });
 
+// Le site, en mode équipe, avec la voix en ligne : la page d'essai n'a pas ce micro, et quatre jeux disaient encore « l'adulte note lui-même » (relecture du 02/01/2027).
+await essai('1', 'voix en ligne allumée par l’adulte : la phrase sur Google, et « à valider par l’adulte », restent pour lui ; l’enfant garde son micro', async () => {
+  const reseau = await M('modules/network-policy.js'); const avant = globalThis.webkitSpeechRecognition; let reponse = 'bateau';
+  globalThis.webkitSpeechRecognition = class { start() { setTimeout(() => { if (reponse) this.onresult?.({ results: [Object.assign([{ transcript: reponse, confidence: 0.9 }], { isFinal: true })], resultIndex: 0 }); this.onend?.(); }, 0); } stop() {} abort() {} };
+  try {
+    await reseau.setTeamMode(true); speech.setCloudSpeechAllowed(true); assert.equal(speech.canRecognizeSpeech(), true, 'le micro est là');
+    const voirMots = (id, quoi) => { for (const t of phrasesVues(corps())) { assert.doesNotMatch(t, MOTS_D_ADULTE, `${id}${quoi}`); assert.doesNotMatch(t, /Google/, `${id}${quoi}`); } };
+    for (const l of ['fr', 'dr']) { await langue(l); for (const id of ['E.1', 'E.4', 'H.2', 'H.3']) for (const enLigne of [false, true]) {
+      await ouvrir(id, { enLigne }); for (let o = 0; o < Math.max(1, onglets().length); o += 1) { if (onglets().length && o) await toucher(onglets()[o]); voirMots(id, `, ${l}, onglet ${o}`); }
+    } }
+    await langue('fr'); for (const r of ['bateau', '']) { reponse = r; await ouvrir('E.4'); const micro = bouton(/Parler \(auto\)/); assert.ok(micro && visible(micro), 'l’enfant a son micro'); await toucher(micro); await attendre(30); voirMots('E.4', `, entendu « ${r} »`); const dit = r ? /à valider par l.adulte/ : /notez ci-dessous/; assert.ok(corps().querySelectorAll('.rating-adult').some((n) => dit.test(n.textContent)), 'l’adulte le lit'); }
+  } finally { speech.setCloudSpeechAllowed(false); await reseau.setTeamMode(false); globalThis.webkitSpeechRecognition = avant; }
+});
+await essai('1', 'L.1, Z.3 et les soins : le titre des notes de l’adulte et la référence des étapes sont pour lui', async () => {
+  for (const [id, re] of [['L.1', /Dans la vraie vie/], ['Z.3', /Avec de vraies perles/], ['W.1', /étapes/i]]) { await ouvrir(id); assert.doesNotMatch(texteVu(corps()), re, id); assert.ok(corps().querySelectorAll('.rating-adult').some((n) => re.test(n.textContent)), `${id}, l’adulte`); }
+});
+
 // ==================== 2. Les listes de l'enfant ====================
 const TUILES = { '👀': 'BC', '🙌': 'DEYZ', '🗣️': 'FGH', '🍽️': 'UVWX', '🤝': 'AKLMNP', '🔤': 'QRST' };
 const titresDe = () => vue.querySelectorAll('.goal-row .goal-title').map((x) => x.textContent); const lignes = () => vue.querySelectorAll('.goal-row'); const parties2 = () => vue.querySelectorAll('.phase-title').map((x) => x.textContent);
@@ -219,6 +236,7 @@ await essai('5', 'petit écran : le bouton par lequel l’enfant commence est am
   const vus = []; const avant = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function voirLe(o) { vus.push([this.textContent, o?.block]); };
   try {
     for (const id of ['Y.2', 'A.1', 'A.4', 'M.1', 'M.2', 'M.3', 'M.4']) for (const parent of [false, true]) { vus.length = 0; await ouvrir(id, { parent }); await attendre(40); assert.deepEqual(vus, parent ? [] : [[id === 'Y.2' ? 'On compte' : corps().querySelector('.timer .btn.primary').textContent, 'nearest']], `${id}, ${parent ? 'adulte' : 'enfant'}`); }
+    for (const id of ['Y.2', 'A.1', 'A.4', 'M.1', 'M.4']) { await ouvrir(id, { parent: true }); await attendre(40); vus.length = 0; cadenas(false); await attendre(40); assert.equal(vus.length, 1, `${id} : le cadenas fermé sur place`); cadenas(true); await attendre(40); assert.equal(vus.length, 1, `${id} : pas pour l’adulte`); }
     for (const id of ['B.1', 'V.1', 'L.2', 'X.2']) { vus.length = 0; await ouvrir(id); await attendre(40); assert.deepEqual(vus, [], `${id} : l’écran ne bouge pas`); }
   } finally { Element.prototype.scrollIntoView = avant; }
 });

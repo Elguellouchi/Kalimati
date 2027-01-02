@@ -219,7 +219,7 @@ function e1(ctx) {
         rateFromOutcome('E.1', { erred: false, helped: false }, { item: mot.id, meta: { autoSpeech: r.transcript, micro: true } })
           .catch(() => { noteErreur('caught_echo_essai_non_ecrit', 'error'); status.textContent = ESSAI_PERDU; });
       }, 'ghost tiny') : null),
-    canRecognizeSpeech() ? h('p', { class: 'note' }, SPEECH_CLOUD_NOTE) : null,
+    canRecognizeSpeech() ? h('p', { class: 'note rating-adult' }, SPEECH_CLOUD_NOTE) : null,
     status, otter,
     ratingPanel('E.1', { item: () => word.id, withPrompts: false, labels: { plus: 'Intelligible ✅', prompt: 'Approximatif 👉', minus: 'Pas encore 🌱' } }));
   return root;

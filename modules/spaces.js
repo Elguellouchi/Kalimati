@@ -343,7 +343,7 @@ export function createNavigator(app) {
       surCadenas.forEach((fn) => fn());
       if (!ferme) return;
       if (screen?.pourAdulte?.(affiche)) show(screen);
-      else affiche.querySelectorAll('.clinic-bar, .photo-hint').forEach((el) => el.remove());
+      else { affiche.querySelectorAll('.clinic-bar, .photo-hint').forEach((el) => el.remove()); montrerPremierGeste(); }
     });
   }
   // Lot AL (A18-17) : « Fini » ramène à l'écran d'avant (la liste des jeux). Le jeu, et l'essai suivant qu'il préparait, s'arrêtent.

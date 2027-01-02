@@ -617,7 +617,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         h('summary', {}, `${section.emoji} ${section.id}. ${section.name}`, h('small', {}, ` · ${cardsById.size} travaillé${cardsById.size > 1 ? 's' : ''}, ${done} atteint${done > 1 ? 's' : ''}`)),
         shown.map((goal) => {
           const result = cardsById.get(goal.id) || { status: 'todo', pct: 0, count: 0 };
-          const taux = aUnTaux(goal.id); // F.3 : ni pourcentage, ni barre
+          const taux = aUnTaux(goal.id) && !result.sansTaux; // F.3, ou X.3 avec trop peu de notes : ni pourcentage, ni barre
           const label = goalStateText(result, taux ? `${result.pct} %` : undefined);
           return h('div', { class: 'cab-goal-row' },
             h('strong', {}, goal.id),
@@ -772,7 +772,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
           h('thead', {}, h('tr', {}, h('th', {}, 'Code'), h('th', {}, 'Statut'), h('th', {}, 'Progression'), h('th', {}, 'Essais'))),
           h('tbody', {}, goals.map((goal) => {
             const title = GOALS.find((entry) => entry.id === goal.id)?.title || '';
-            return h('tr', {}, h('td', {}, goal.id), h('td', {}, `${title} — ${goalStateText(goal)}`, goal.avant ? ` · ${ANCIENNES_NOTES}` : null), h('td', {}, aUnTaux(goal.id) ? `${goal.pct} %` : '—'), h('td', {}, aUnTaux(goal.id) ? String(goal.count) : nombreDit(goal.id, goal.count)));
+            return h('tr', {}, h('td', {}, goal.id), h('td', {}, `${title} — ${goalStateText(goal)}`, goal.avant ? ` · ${ANCIENNES_NOTES}` : null), h('td', {}, aUnTaux(goal.id) && !goal.sansTaux ? `${goal.pct} %` : '—'), h('td', {}, aUnTaux(goal.id) ? String(goal.count) : nombreDit(goal.id, goal.count)));
           }))) : h('p', {}, 'Aucun objectif travaillé.'),
         latest ? h('p', { class: 'print-note' }, `Accompagnement : ${latest.intervenants.map((row) => `${roleName(row.id)} ${row.autonomy === null ? '—' : `${row.autonomy} %`}`).join(' · ') || '—'}. Routines : ${latest.routines.autonomous}/${latest.routines.logs} réussies sans aide.`) : null,
       ];

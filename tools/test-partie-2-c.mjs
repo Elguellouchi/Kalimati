@@ -206,6 +206,14 @@ await essai('C', 'chez le professionnel, une famille qui ne joue qu’à F.3 : �
   // Une famille qui joue aussi à autre chose : ses essais, comme avant.
   await vider(); await garder([...VINGT(), note('B.1', 'plus', { item: 'a' })]); const deux = await cabinet([await buildFollowupCard()]); assert.match(deux.pages.join('\n'), /1 essai/); feuilles.length = 0; await toucher(await deux.onglet(() => bouton(/Fiche de suivi/, deux.cab))); await voir(() => feuilles.length === 1, 'sa feuille'); assert.equal(cases(feuilles[0], 'B.1').at(-1), '1');
 });
+await essai('C', 'X.3, trop peu de passages notés : ni « % » ni barre chez le professionnel, à l’écran et sur sa feuille ; une fiche d’avant se lit comme avant', async () => {
+  const { buildFollowupCard } = await M('modules/followup.js'); const { normalizeFollowup, sectionAverages } = await M('modules/followup-schema.js'); await garder([note('B.1', 'plus', { item: 'a' })]); const base = await buildFollowupCard();
+  for (const sansTaux of [true, false]) {
+    const fiche = normalizeFollowup(JSON.parse(JSON.stringify({ ...base, goals: [...base.goals, { id: 'X.3', status: 'progress', pct: 75, count: 7, ...(sansTaux ? { sansTaux } : {}) }] }))); assert.equal(sectionAverages(fiche).get('X')?.scored || 0, sansTaux ? 0 : 1);
+    const { cab, onglet, but } = await cabinet([fiche]); await onglet(() => but('X.3')); const ligne = but('X.3'); const mot = ligne.querySelector('.chip').textContent; assert.equal(mot, sansTaux ? 'En cours' : '75 %'); assert.equal(Boolean(ligne.querySelector('.progress-bar')), !sansTaux);
+    feuilles.length = 0; await toucher(await onglet(() => bouton(/Fiche de suivi/, cab))); await voir(() => feuilles.length === 1, 'la feuille'); assert.equal(cases(feuilles[0], 'X.3')[2], sansTaux ? '—' : '75 %');
+  }
+});
 await essai('C', 'la liste des jeux et l’écran du jeu, cadenas ouvert : aucun « 0 essai » pour F.3 ; « échanges » se lit en arabe et en darija', async () => {
   await garder(VINGT()); await ouvrir('F.3'); assert.doesNotMatch(vue.textContent, /(?<!\d)0 essai|aucun essai/i);
   // La séance du jour, puis la liste des demandes, où est F.3.

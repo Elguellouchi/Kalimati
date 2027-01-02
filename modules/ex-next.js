@@ -388,9 +388,9 @@ const e4 = coachGame('E.4', (rand, p, tour) => {
       autoMic.disabled = true;
       playClap(); speak(w.fr); speak('Bravo !'); status.textContent = `Entendu : « ${res.transcript} » ✅`;
       tour.dejaNote(rateFromOutcome('E.4', { erred: false, helped: false }, { item: w.id, meta: { autoSpeech: res.transcript, micro: true } }));
-    } else status.textContent = res.transcript ? `Entendu : « ${res.transcript} » (à valider par l’adulte)` : 'Pas bien entendu — réessaie ou notez ci-dessous.';
+    } else status.replaceChildren(h('span', { class: 'rating-adult' }, res.transcript ? `Entendu : « ${res.transcript} » (à valider par l’adulte)` : 'Pas bien entendu — réessaie ou notez ci-dessous.')); // l'enfant voit seulement que l'écoute est finie
   }, 'ghost') : null;
-  return { item: w.id, body: [pills, h('div', { class: 'row center' }, model, autoMic), status, autoMic ? h('p', { class: 'note' }, SPEECH_CLOUD_NOTE) : null], labels: { plus: 'Répété clairement ✅', prompt: 'Approximatif 👉' } };
+  return { item: w.id, body: [pills, h('div', { class: 'row center' }, model, autoMic), status, autoMic ? h('p', { class: 'note rating-adult' }, SPEECH_CLOUD_NOTE) : null], labels: { plus: 'Répété clairement ✅', prompt: 'Approximatif 👉' } };
 });
 const e5 = coachGame('E.5', (rand, p) => {
   const ph = { ...rPick(rand, visibles(LONG_PHRASES())) };

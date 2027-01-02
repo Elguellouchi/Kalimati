@@ -503,7 +503,7 @@ export function hygieneRoutineView(routineId, ctx = {}, extraGame = null) {
   return h('div', { class: 'stack' },
     h('div', { class: 'card-box' },
       h('h3', {}, `${routine.emoji} ${routineTitle(routine, c.lang)}`),
-      h('p', { class: 'note' }, routine.sub),
+      h('p', { class: 'note rating-adult' }, routine.sub),
       // === [DEBUT MODIF v10.5 : 4.19 · F05 — Conseil sensoriel adulte replié en mode enfant] ===
       // 02/01/2027 (partie 2) : sous le cadenas, et il suit le cadenas sur place.
       h('div', { class: 'rating-adult' },

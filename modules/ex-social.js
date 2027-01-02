@@ -118,7 +118,7 @@ function l1(ctx) {
   return h('div', { class: 'stack' },
     h('p', { class: 'note' }, 'Qui dit bonjour ?'), picker,
     btn('▶ Dire bonjour', start, 'primary'), stage,
-    h('h3', {}, 'Dans la vraie vie (quelqu’un dit bonjour)'),
+    h('h3', { class: 'rating-adult' }, 'Dans la vraie vie (quelqu’un dit bonjour)'),
     ratingPanel('L.1', { item: () => who.id, meta: { mode: 'reel' }, labels: { plus: 'A répondu ✅' } }));
 }
 
