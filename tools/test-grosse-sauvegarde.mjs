@@ -4,7 +4,7 @@
  * navigateur sait garder : la famille lisait « Ce fichier n'est pas une sauvegarde Kalimati » après « ✅ Sauvegarde faite ».
  * Tout est inventé : aucun enfant réel. Dans de vrais navigateurs : tools/e2e/grosse-sauvegarde.spec.mjs.
  *   node tools/test-grosse-sauvegarde.mjs vrai chiffree                 seulement ces parties
- *   KALIMATI_DOSSIER=/chemin/ancien node tools/test-grosse-sauvegarde.mjs   sur le code d'avant (a982202) : « vrai » et « chiffree » y échouent
+ *   KALIMATI_DOSSIER=/chemin/ancien node tools/test-grosse-sauvegarde.mjs   sur le code d'avant (a982202) : « vrai », « chiffree » et « application » y échouent
  */
 import assert from 'node:assert/strict';
 import { constants } from 'node:buffer';
@@ -52,10 +52,12 @@ async function toutLire(fichier, pas) {
 }
 const essayer = async (faire) => { try { return { lu: await faire() }; } catch { return { refuse: true }; } };
 // Le plus long morceau changé en texte pendant une lecture.
+// `ensemble` : combien de vidéos sont en texte en même temps, avant d'être redevenues de vrais fichiers.
 async function plusLongTexte(faire) {
-  let long = 0; const [lire, texte] = [TextDecoder.prototype.decode, Blob.prototype.text];
-  TextDecoder.prototype.decode = function decode(o, ...a) { long = Math.max(long, o?.byteLength || 0); return lire.call(this, o, ...a); }; Blob.prototype.text = function text() { long = Math.max(long, this.size); return texte.call(this); };
-  try { return [await faire(), long]; } finally { TextDecoder.prototype.decode = lire; Blob.prototype.text = texte; }
+  let long = 0; let attente = 0; let ensemble = 0; const [lire, texte, Vrai] = [TextDecoder.prototype.decode, Blob.prototype.text, Blob]; const voir = (n) => { long = Math.max(long, n); if (n > 1.5e7) { attente += 1; ensemble = Math.max(ensemble, attente); } };
+  TextDecoder.prototype.decode = function decode(o, ...a) { voir(o?.byteLength || 0); return lire.call(this, o, ...a); }; Blob.prototype.text = function text() { voir(this.size); return texte.call(this); };
+  globalThis.Blob = new Proxy(Vrai, { construct(_, a) { if (/^video/.test(a[1]?.type || '')) attente -= 1; return new Vrai(...a); } });
+  try { return [await faire(), long, ensemble]; } finally { TextDecoder.prototype.decode = lire; Blob.prototype.text = texte; globalThis.Blob = Vrai; }
 }
 // Du vide devant rend un petit fichier plus gros que le seuil, sans rien y changer.
 const BLANC = new Blob([new Uint8Array(L.GROS_FICHIER + 1).fill(0x20)]);
@@ -151,18 +153,32 @@ await partie('chiffree', 'avec un mot de passe : lue par morceaux aussi, même p
   const MOT = 'balancoire-verte-2026'; const sauvegarde = await famille(); const petit = await aPlat((await B.readBackup(new File([sauvegarde], 'a.json'))).cards);
   const films = Array.from({ length: 4 }, (_, i) => ({ id: `c-film-${i}`, cat: 'jouer', fr: 'Mot é', dr: '😀', video: new Blob([alea(15 * 1024 * 1024)], { type: 'video/mp4' }), audios: {} })); const attendu = await aPlat(films.map((c) => c.video));
   const clairement = await B.buildBackupFile({ cards: films, includeMedia: true }); const chiffre = await B.encryptBackupFile(clairement, MOT); vrai(clairement.size > L.GROS_FICHIER, 'un gros fichier chiffré');
-  for (const f of [clairement, chiffre]) { const [lu, plusLong] = await plusLongTexte(() => B.readBackup(f, MOT)); pareil(await aPlat(lu.cards.map((c) => c.video)), attendu, 'les vidéos reviennent'); vrai(plusLong < 2.2e7, `jamais plus d’une vidéo à la fois en un texte (${plusLong})`); }
+  for (const f of [clairement, chiffre]) { const [lu, plusLong, ensemble] = await plusLongTexte(() => B.readBackup(f, MOT)); pareil(await aPlat(lu.cards.map((c) => c.video)), attendu, 'les vidéos reviennent'); vrai(plusLong < 2.2e7, `jamais plus d’une vidéo dans un texte (${plusLong})`); pareil(ensemble, 1, 'une vidéo à la fois : la suivante attend que celle-ci soit redevenue un fichier'); }
   const faute = (p) => p.then(() => null, (e) => e);
   for (const mot of ['', 'mauvais-mot-2026']) vrai((await faute(B.readBackup(chiffre, mot)))?.needsPassphrase === true, `« ${mot} » : le mot de passe est redemandé`);
   const octets = await chiffre.slice(3e7, 3e7 + 8).text(); const abime = new File([chiffre.slice(0, 3e7), octets === 'AAAAAAAA' ? 'BBBBBBBB' : 'AAAAAAAA', chiffre.slice(3e7 + 8)], 'b.json');
   vrai(/Mot de passe incorrect ou sauvegarde chiffrée abîmée/.test((await faute(B.readBackup(abime, MOT)))?.message), 'abîmée : la phrase d’aujourd’hui'); vrai((await faute(B.readBackup(chiffre.slice(0, -9), MOT)))?.message === PAS_UNE_SAUVEGARDE, 'coupée : la phrase d’aujourd’hui');
-  // Un iPhone sait écrire un texte plus long que Chrome. Son fichier doit se rouvrir aussi sur un Android.
-  const [sel, iv] = [alea(16), alea(12)]; const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(MOT), 'PBKDF2', false, ['deriveKey']);
-  const cle = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sel, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
-  const clair = new Uint8Array(41e7).fill(0x20); clair.set(new TextEncoder().encode(sauvegarde)); const code = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cle, clair)); const b64 = (o) => Buffer.from(o.buffer, o.byteOffset, o.length).toString('base64');
-  const bouts = []; for (let i = 0; i < code.length; i += 3e7) bouts.push(b64(code.subarray(i, i + 3e7)));
-  const long = new File([JSON.stringify({ format: 'kalimati-backup-encrypted-v1', iterations: 310000, salt: b64(sel), iv: b64(iv), ciphertext: '' }).replace('"ciphertext":""}', '"ciphertext":"'), ...bouts, '"}'], 'c.json');
+  // Le contenu chiffré est plus long que la limite : il s'écrit et se relit en plusieurs textes.
+  const clair = new File([sauvegarde, new Blob([new Uint8Array(41e7).fill(0x20)])], 'kalimati-sauvegarde.json'); const long = await B.encryptBackupFile(clair, MOT);
   vrai(long.size > LIMITE, `plus long que la limite : ${long.size}`); pareil(await aPlat((await B.readBackup(long, MOT)).cards), petit, 'les cartes reviennent');
+  const court = JSON.parse(await (await B.encryptBackupFile(new File([sauvegarde], 'a.json'), MOT)).text()); pareil(Object.keys(court), ['format', 'cipher', 'kdf', 'iterations', 'exportedAt', 'originalName', 'salt', 'iv', 'ciphertext'], 'un petit fichier chiffré est écrit comme avant');
+});
+
+await partie('application', 'dans l’application, un gros fichier est écrit en entier, et un fichier incomplet n’est jamais dit « gardé »', async () => {
+  const { nativeSaveFile } = await mod('modules/native-bridge.js'); const ecrits = new Map(); const gestes = []; let perdre = 0;
+  // Le rangement du téléphone : les octets vraiment écrits (@capacitor/filesystem 9.0.0 : un ajout se met à la fin, le contenu est du base64).
+  globalThis.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', isPluginAvailable: () => true, nativePromise: async (plugin, methode, { path: ou, data }) => {
+    gestes.push(methode); if (plugin === 'Share') return {};
+    if (methode === 'stat') return { size: ecrits.get(ou).reduce((t, b) => t + b.length, 0) };
+    const octets = Buffer.from(data, 'base64'); ecrits.set(ou, [...(methode === 'appendFile' ? ecrits.get(ou) : []), perdre && methode === 'appendFile' ? octets.subarray(perdre) : octets]); return { uri: `file:///cache/${ou}` };
+  } };
+  // Ce que fait Chrome au-delà de sa limite (402 Mo, ici 45) : un texte vide, et aucune erreur.
+  const lecteur = globalThis.FileReader; globalThis.FileReader = class extends lecteur { readAsDataURL(blob) { if (blob.size > 4.5e7) { this.result = ''; setTimeout(() => this.onload(), 1); } else super.readAsDataURL(blob); } };
+  try {
+    const petit = new File([alea(4e6)], 'petit.json'); pareil([await nativeSaveFile(petit), gestes.splice(0)], ['shared', ['writeFile', 'share']], 'un petit fichier : comme avant, en une fois'); pareil(await empreinte(new Blob(ecrits.get('petit.json'))), await empreinte(petit), 'le petit est entier');
+    const gros = new File([alea(6.1e7)], 'gros.json'); pareil(await nativeSaveFile(gros), 'shared', 'le gros est gardé'); pareil(await empreinte(new Blob(ecrits.get('gros.json'))), await empreinte(gros), 'le gros est entier, octet par octet');
+    gestes.length = 0; perdre = 1; pareil(await nativeSaveFile(gros), 'failed', 'un octet manque : l’écran ne dira pas que c’est fait'); vrai(!gestes.includes('share'), 'et le fichier incomplet n’est pas donné');
+  } finally { globalThis.FileReader = lecteur; delete globalThis.Capacitor; }
 });
 
 await partie('vrai', 'une vraie sauvegarde de 27 vidéos, plus grosse que la limite : relue en entier, carte par carte', async () => {

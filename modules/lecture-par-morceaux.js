@@ -1,6 +1,8 @@
-// lecture-par-morceaux.js — Rouvre une sauvegarde de n'importe quelle taille (02/01/2027).
-// Rôle : un navigateur ne garde pas un texte de plus de 536 millions de lettres (268 sur un Android 32 bits). Une sauvegarde de 27 vidéos le
-//   dépasse. Le fichier était bon, et la famille lisait « Ce fichier n'est pas une sauvegarde ». Ici, le fichier n'est jamais un seul texte.
+// lecture-par-morceaux.js — Rouvre une très grosse sauvegarde (02/01/2027).
+// Rôle : Chrome ne garde pas un texte de plus de 536 millions de lettres (268 sur un Android 32 bits) : il rend un texte vide, sans erreur. Une
+//   sauvegarde de 27 vidéos le dépasse. Le fichier était bon, et la famille lisait « elle est coupée ou abîmée ». Safari va plus loin, mais un seul
+//   texte lui demande beaucoup de mémoire. Ici, le fichier n'est jamais un seul texte.
+// Limite : la lecture garde peu de chose à la fois, mais l'écriture (db.restoreAll) prépare encore toutes les vidéos ensemble.
 // Comment : on parcourt les octets une fois pour trouver où commence et où finit chaque carte, chaque photo et chaque image de scène. Le reste du
 //   fichier, ces listes vidées, est lu par JSON.parse. Chaque élément l'est à son tour, quand parseBackup le demande : sa vidéo redevient un vrai
 //   fichier, puis son texte est oublié. Un fichier coupé ou abîmé est donc refusé comme avant, et avant toute écriture.

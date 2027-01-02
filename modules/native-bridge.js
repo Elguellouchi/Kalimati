@@ -7,14 +7,15 @@
 //        - une sauvegarde ou un export CSV est écrit dans le cache de l'application puis proposé
 //          par la feuille de partage du téléphone (les liens « download » ne marchent pas en WebView).
 // Version : v10.91 (Lot V).
-// Dépendances : error-log.js (journal sans donnée personnelle).
+// Dépendances : error-log.js (journal sans donnée personnelle), lecture-par-morceaux.js (à partir de quelle taille un fichier est gros).
 // API exportée : isNativeApp, nativePlatform, nativeTtsAvailable, nativeSpeak, nativeStopSpeaking,
 //   nativeTapFeedback (Lot AB), nativeSaveFile, installNativeBridge.
 // État partagé : aucun. Le pont n'utilise que window.Capacitor, injecté par la coque native :
 //   aucune bibliothèque chargée dans la page, aucune requête réseau.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : mobile/scripts/test-mobile.mjs, tools/test-lot-v.mjs.
+// Tests : mobile/scripts/test-mobile.mjs, tools/test-lot-v.mjs, tools/test-grosse-sauvegarde.mjs.
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { GROS_FICHIER } from './lecture-par-morceaux.js';
 
 const cap = () => globalThis.Capacitor || null;
 
@@ -94,6 +95,19 @@ function blobToBase64(blob) {
   });
 }
 
+// 02/01/2027 : au-delà de 50 Mo, le fichier est écrit par morceaux. En un seul texte, Chrome rend un texte VIDE au-delà de sa limite, sans erreur :
+// le téléphone gardait un fichier vide, et l'écran disait « Sauvegarde faite ». À la fin, la taille écrite est comparée à celle du fichier.
+const MORCEAU = 6291456; // un multiple de 3 : chaque morceau se lit seul en base64
+async function ecrire(file, path) {
+  const ajouter = async (methode, bout, plus = {}) => call('Filesystem', methode, { path, data: await blobToBase64(bout), directory: 'CACHE', ...plus });
+  if (file.size <= GROS_FICHIER) return ajouter('writeFile', file, { recursive: true });
+  const ecrit = await ajouter('writeFile', file.slice(0, MORCEAU), { recursive: true });
+  for (let de = MORCEAU; de < file.size; de += MORCEAU) await ajouter('appendFile', file.slice(de, de + MORCEAU));
+  const { size } = await call('Filesystem', 'stat', { path, directory: 'CACHE' });
+  if (Number(size) !== file.size) throw new Error('size');
+  return ecrit;
+}
+
 const safeName = (name) => String(name || 'kalimati.json').replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 96) || 'kalimati.json';
 
 // Renvoie 'shared', 'cancelled' ou 'failed'. Le fichier reste dans le cache de l'application
@@ -101,8 +115,7 @@ const safeName = (name) => String(name || 'kalimati.json').replace(/[^A-Za-z0-9.
 export async function nativeSaveFile(file, { title = 'Kalimati' } = {}) {
   if (!hasPlugin('Filesystem') || !hasPlugin('Share')) return 'failed';
   try {
-    const data = await blobToBase64(file);
-    const written = await call('Filesystem', 'writeFile', { path: safeName(file.name), data, directory: 'CACHE', recursive: true });
+    const written = await ecrire(file, safeName(file.name));
     await call('Share', 'share', { title, files: [written.uri], dialogTitle: title });
     return 'shared';
   } catch (error) {
