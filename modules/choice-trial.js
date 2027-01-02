@@ -244,7 +244,8 @@ export async function rebuildTarget(goalId, trial, { removed = false } = {}) {
     if (!loaded.has(id)) return;
     // Une note qui n'est jamais entrée dans la mémoire n'en est pas décomptée ; une ancienne y était entrée (avant le 01/01/2027) : elle en sort.
     const entree = (state) => resteEnMemoire(trial) || state.recentOutcomes.some((o) => o && o.ts === trial.ts);
-    changeState(id, (state) => replayTarget(state, trial, trials, { removed: removed && entree(state) }));
+    // Elle ne fait pas revenir non plus une image sortie de la mémoire.
+    changeState(id, (state) => (entree(state) || state.targets[trialTargetId(trial)] ? replayTarget(state, trial, trials, { removed: removed && entree(state) }) : state));
     persistState(id);
   } catch {
     noter('caught_correction_memoire_image');

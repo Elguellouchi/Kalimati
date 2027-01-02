@@ -735,7 +735,8 @@ export function stepDown(recentTrials, ctx = {}) {
 
 // Lot AL (A10-12) : après la correction ou l'annulation d'un essai, la mémoire de SON image est refaite à partir des
 // essais enregistrés du jeu (`trials`, déjà corrigés ou sans l'essai annulé). Fonction pure.
-// Seuls les essais du moteur R1 comptent : la mémoire par image n'existait pas avant lui.
+// 02/01/2027 : tous les essais enregistrés de l'image comptent, aussi ceux d'avant le moteur R1. Depuis la 11.07, la mémoire d'une image part aussi de ces
+// anciens essais (choice-trial.js, completerMemoire). Les laisser de côté ici faisait oublier une image apprise, rien qu'en annulant ou en corrigeant une note.
 // L'affichage « sans erreur » (errorless) ne vient pas des essais : il est gardé tel quel.
 export function replayTarget(state, trial, trials, { removed = false } = {}) {
   const s = normalizeTrialState(state);
@@ -743,14 +744,14 @@ export function replayTarget(state, trial, trials, { removed = false } = {}) {
   const genre = (t) => (t.meta && t.meta.kind) || 'target';
   const difficile = (t) => Boolean(t.meta && t.meta.hardDay === true);
   const notes = (Array.isArray(trials) ? trials : [])
-    .filter((t) => t && t.meta && t.meta.engine === 'R1' && ['plus', 'prompt', 'minus'].includes(t.result))
+    .filter((t) => t && ['plus', 'prompt', 'minus'].includes(t.result) && (t.day || (t.meta && t.meta.engine === 'R1')))
     .sort((a, b) => (a.ts || 0) - (b.ts || 0));
   const id = trialTargetId(trial);
   if (id) {
     const siens = notes.filter((t) => trialTargetId(t) === id);
     const errorless = s.targets[id] ? s.targets[id].errorless : 0;
     const neuf = siens.reduce((acc, t) => applyTrial(acc, {
-      targetId: id, result: t.result, day: t.day, kind: genre(t), stage: t.meta.stage, form: t.meta.form || null, hardDay: difficile(t),
+      targetId: id, result: t.result, day: t.day, kind: genre(t), stage: t.meta?.stage, form: t.meta?.form || null, hardDay: difficile(t),
     }).state, defaultTrialState()).targets[id];
     if (neuf || errorless) {
       ensureTarget(s, id);

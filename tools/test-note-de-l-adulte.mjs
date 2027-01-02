@@ -156,6 +156,51 @@ await essai('A', 'une ancienne note de l’adulte, entrée dans la mémoire des 
   }
 });
 
+// Deuxième relecture, 02/01/2027 : une lettre apprise avant le moteur R1 était oubliée dès qu'on annulait ou corrigeait une note sur elle.
+await essai('A', 'une image apprise il y a longtemps (notes sans la marque du moteur) : annuler ou corriger une note, de l’adulte ou de l’écran, ne la fait pas oublier', async () => {
+  for (const [id, , mode] of DEUX) for (const geste of ['annuler', 'corriger', 'écran']) {
+    await vider(); for (let i = 0; i < 4; i += 1) await db.addTrial(note(id, 'plus', 'apprise', { ...ECRAN[id], auto: true }, -30 * JOUR)); await oublier(); await images.loadTrialState(id);
+    const avant = JSON.parse(JSON.stringify(images.getTrialState(id).targets.apprise)); assert.equal(avant.acquired, true, `${id} : apprise au départ`);
+    if (geste === 'écran') { await rateFromOutcome(id, { erred: true, helped: false }, { item: 'apprise', meta: ECRAN[id] }); await attendre(2); await aba.removeTrial((await essais(id)).at(-1)); } else {
+      const t = await aba.recordTrial(id, 'minus', { item: 'apprise', meta: { mode, target: 'apprise' } }); if (geste === 'annuler') await aba.removeTrial(t); else await aba.corrigerEssai(t, 'plus'); }
+    await attendre(10); assert.deepEqual(JSON.parse(JSON.stringify(images.getTrialState(id).targets.apprise)), avant, `${id}, ${geste}`);
+  }
+});
+await essai('A', 'une image sortie de la mémoire du jeu n’y revient pas parce qu’une note de l’adulte est annulée', async () => {
+  for (const [id, , mode] of DEUX) {
+    await vider(); await db.addTrial(note(id, 'plus', 'sortie', { ...ECRAN[id], engine: 'R1', target: 'sortie' }, -30 * JOUR)); await ecran(id, 2); const garde = JSON.parse(JSON.stringify(images.getTrialState(id)));
+    delete garde.targets.sortie; garde.targetOrder = garde.targetOrder.filter((x) => x !== 'sortie'); garde.actives = garde.actives || []; await db.setSetting(`trialState:${id}`, garde); await oublier(); await images.loadTrialState(id); assert.ok(!images.getTrialState(id).targets.sortie);
+    await aba.removeTrial(await aba.recordTrial(id, 'minus', { item: 'sortie', meta: { mode, target: 'sortie' } })); await attendre(10); assert.ok(!images.getTrialState(id).targets.sortie, id);
+  }
+});
+await essai('A', 'une ancienne note annulée sort aussi des derniers essais, du compte des essais et de la séance du jour', async () => {
+  for (const [id, , mode] of DEUX) {
+    await vider(); const v = note(id, 'minus', 'M', { mode, engine: 'R1', target: 'M' }); await db.addTrial(v);
+    await db.setSetting(`trialState:${id}`, { actives: [], trialCount: 1, recentOutcomes: [{ ts: v.ts, result: 'minus', targetId: 'M', day: v.day }], session: { day: v.day, n: 1 } }); await oublier(); await images.loadTrialState(id);
+    await aba.removeTrial(v); await attendre(10); const e = images.getTrialState(id); assert.deepEqual([e.trialCount, e.recentOutcomes.length, e.session.n], [0, 0, 0], id);
+  }
+});
+// Le tirage : chaque note de l'adulte l'avance d'un cran, en direct comme après une réouverture, et jamais deux fois.
+await essai('A', 'le tirage avance avec chaque note de l’adulte, sans fermer l’application, et l’ouvrir deux fois ne le change pas', async () => {
+  for (const [id, , mode] of DEUX) {
+    await vider(); await images.loadTrialState(id); const tirer = async () => { await niveaux.setLevel(id, 5); return niveaux.nextTrialRandom(id)(); }; // changer de niveau fait repartir le tirage
+    const debut = await tirer(); for (let i = 0; i < 4; i += 1) await aba.recordTrial(id, 'minus', { item: 'x', meta: { mode } }); await attendre(2);
+    const apres = await tirer(); assert.notEqual(apres, debut, `${id} : quatre notes plus tard, d’autres questions`);
+    await niveaux.loadLevels(); await niveaux.loadLevels(); assert.equal(await tirer(), apres, `${id} : les notes relues ne sont pas comptées deux fois`);
+  }
+});
+// Trois erreurs à l'écran corrigées en réussites : le niveau revient, aussi après un saut de l'adulte ce jour-là, et aussi quand la seule note de l'adulte est vieille.
+await essai('A', 'corriger trois erreurs de l’écran rend le niveau, après un saut fait par l’adulte avec des notes « pas encore », et le jour de la mise à jour s’il n’y a que de vieilles notes', async () => {
+  for (const [id, , mode] of DEUX) for (const cas of ['saut', 'mise à jour']) {
+    await vider(); await niveaux.setLevel(id, 20); await attendre(3);
+    if (cas === 'saut') await aba.recordTrial(id, 'minus', { item: 'x', meta: { mode } }); else await db.addTrial(note(id, 'plus', 'v', { mode }, -30 * JOUR));
+    await ecran(id, 10); await ecran(id, 3, { erred: true }); await attendre(5); const bas = niveau(id);
+    if (cas === 'mise à jour') { const l = JSON.parse(JSON.stringify(await db.getSetting('levels'))); delete l[id].debutJour.regle; await db.setSetting('levels', l); await oublier(); }
+    const erreurs = (await essais(id)).filter((t) => t.result === 'minus' && t.meta.mode !== mode && t.item !== 'vieux'); assert.equal(erreurs.length, 3);
+    for (const t of erreurs) { await aba.corrigerEssai(t, 'plus'); await attendre(10); } assert.ok(niveau(id) > bas, `${id}, ${cas} : ${bas} puis ${niveau(id)}`);
+  }
+});
+
 // ==================== B. L'objectif des lettres ====================
 const Q1 = GOALS.find((g) => g.id === 'Q.1'); const LETTRES = ['A', 'M', 'S', 'I', 'R', 'O', 'L', 'U', 'F', 'N', 'B', 'D', 'E'];
 const montre = (x, jour, result = 'plus') => note('Q.1', result, x, { mode: 'receptif', auto: true }, -jour * JOUR); const nomme = (x, jour, result) => note('Q.1', result, x, { mode: 'expressif' }, -jour * JOUR);
@@ -297,6 +342,14 @@ await essai('C', 'pour changer d’étape (neuf réussites sur dix, chaque jour)
 });
 await essai('C', 'à l’écran, rien n’a changé : trois erreurs juste après une montée ramènent, dans chacun de ces jeux', async () => {
   for (const id of aEssayer) { await vider(); await ecran(id, 10); assert.equal(niveau(id), 11, id); await ecran(id, 3, { erred: true }); assert.equal(niveau(id), 1, id); }
+});
+
+await essai('C', 'un autre téléphone : « pas encore » dit après quatre réussites, l’image reste apprise ; et une « bonne image » corrigée en « pas encore » redevient une erreur qui fait retomber', async () => {
+  await vider(); for (let i = 0; i < 4; i += 1) await db.addTrial(note('H.3', 'plus', 'pain', { mode: 'expressif' }, -2000)); for (let i = 0; i < 2; i += 1) await db.addTrial(note('H.3', 'minus', 'pain', { mode: 'expressif' }, -1000));
+  await oublier(); await images.loadTrialState('H.3'); assert.equal(images.getTrialState('H.3').targets.pain?.acquired, true);
+  await vider(); await ecran('H.3', 10); assert.equal(niveau('H.3'), 11);
+  for (let i = 0; i < 3; i += 1) { const t = await aba.recordTrial('H.3', 'prompt', { item: `c${i}`, meta: { aide: 'choix-visuel', first: true } }); assert.equal(niveau('H.3'), 11); await aba.corrigerEssai(t, 'minus'); await attendre(10); }
+  assert.equal(niveau('H.3'), 1);
 });
 
 // ==================== D. Tous les jeux ====================
