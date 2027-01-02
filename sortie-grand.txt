@@ -1,0 +1,23 @@
+
+Running 18 tests using 2 workers
+
+  ✓   1 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 1 rappel enfant fr (13.8s)
+  ✓   2 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 2 rappel adulte fr (15.3s)
+  ✓   3 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 3 listes fr (10.5s)
+  ✓   4 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 4 carnet fr (1.0m)
+  ✓   6 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 9 conseil photo fr (7.5s)
+  ✓   7 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 1 rappel enfant dr (11.4s)
+  ✓   5 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 5 jeux de l’enfant fr (1.3m)
+  ✓   8 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 2 rappel adulte dr (13.3s)
+  ✓   9 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 3 listes dr (10.5s)
+  ✓  10 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 4 carnet dr (1.0m)
+  ✓  12 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 9 conseil photo dr (7.7s)
+  ✓  13 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 1 rappel enfant dl (11.4s)
+  ✓  11 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 5 jeux de l’enfant dr (1.3m)
+  ✓  15 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 3 listes dl (10.6s)
+  ✓  14 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 2 rappel adulte dl (13.2s)
+  ✓  16 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 4 carnet dl (1.0m)
+  ✓  18 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 9 conseil photo dl (7.8s)
+  ✓  17 [grand] › tools/controle-lot/partie-2.spec.mjs:49:27 › 5 jeux de l’enfant dl (1.3m)
+
+  18 passed (4.7m)
