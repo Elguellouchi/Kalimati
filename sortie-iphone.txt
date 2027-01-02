@@ -1,0 +1,23 @@
+
+Running 18 tests using 2 workers
+
+  ✓   1 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 1 rappel enfant fr (13.8s)
+  ✓   2 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 2 rappel adulte fr (16.2s)
+  ✓   3 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 3 listes fr (11.4s)
+  ✓   4 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 4 carnet fr (1.1m)
+  ✓   6 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 9 conseil photo fr (7.9s)
+  ✓   7 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 1 rappel enfant dr (12.4s)
+  ✓   5 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 5 jeux de l’enfant fr (1.4m)
+  ✓   8 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 2 rappel adulte dr (14.1s)
+  ✓   9 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 3 listes dr (11.7s)
+  ✓  10 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 4 carnet dr (1.1m)
+  ✓  12 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 9 conseil photo dr (8.5s)
+  ✓  13 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 1 rappel enfant dl (12.3s)
+  ✓  11 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 5 jeux de l’enfant dr (1.4m)
+  ✓  15 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 3 listes dl (11.9s)
+  ✓  14 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 2 rappel adulte dl (14.7s)
+  ✓  16 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 4 carnet dl (1.1m)
+  ✓  18 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 9 conseil photo dl (8.3s)
+  ✓  17 [iphone] › tools/controle-lot/partie-2.spec.mjs:49:27 › 5 jeux de l’enfant dl (1.4m)
+
+  18 passed (5.0m)

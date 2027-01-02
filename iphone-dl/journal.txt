@@ -1,0 +1,96 @@
+1-rappel-enfant | à la vue : rien à chercher
+1-rappel-enfant | rien
+1-rappel-enfant-ecran | à la vue : rien à chercher
+1-rappel-enfant-ecran | rien
+1-apres-non | à la vue : rien à chercher
+1-apres-non | rien
+2-apres-non-adulte | à la vue : rien à chercher
+2-apres-non-adulte | rien
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-trampoline.mp3?h=1ffa667a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-ballon.mp3?h=3c4a4123 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-tablette.mp3?h=2312264b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-dessin-anime.mp3?h=2c9a39ce due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-poupee.mp3?h=42c3f504 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-musique.mp3?h=bd8dc56e due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-jouer-balancoire.mp3?h=79703a71 due to access control checks.
+3-je-fais-seul | à la vue : rien à chercher
+3-je-fais-seul | rien
+3-avec-les-autres | à la vue : rien à chercher
+3-avec-les-autres | rien
+2-a-l-heure | à la vue : rien à chercher
+2-a-l-heure | rien
+3-je-fais-seul-adulte | à la vue : rien à chercher
+2-plus-tard | à la vue : rien à chercher
+3-je-fais-seul-adulte | rien
+2-plus-tard | rien
+2-note | à la vue : rien à chercher
+2-note | rien
+5-enfant-L2 | à la vue : « Aji nl3bou! » de 520 à 558, l’écran finit à 590 : oui
+5-enfant-L2 | rien
+4-adulte-X3 | à la vue : rien à chercher
+4-adulte-X3 | rien
+5-enfant-A1 | à la vue : « ▶ Nbdaw » de 526 à 590, l’écran finit à 590 : oui
+5-enfant-A1 | petits : btn ghost « ↺ » 43x64
+4-adulte-X1 | à la vue : rien à chercher
+4-adulte-X1 | rien
+5-enfant-A4 | à la vue : « ▶ Nbdaw » de 526 à 590, l’écran finit à 590 : oui
+4-adulte-X4 | à la vue : rien à chercher
+5-enfant-A4 | petits : btn ghost « ↺ » 43x64
+4-adulte-X4 | rien
+5-enfant-X2 | à la vue : rien à chercher
+5-enfant-X2 | petits : btn ghost tiny « 🔊 » 36x44
+4-adulte-P1 | à la vue : rien à chercher
+4-adulte-P1 | rien
+5-enfant-E3 | à la vue : rien à chercher
+5-enfant-E3 | rien
+4-adulte-G3 | à la vue : rien à chercher
+4-adulte-G3 | rien
+5-enfant-M1 | à la vue : « ▶ Nbdaw » de 526 à 590, l’écran finit à 590 : oui
+4-adulte-Z1 | à la vue : rien à chercher
+5-enfant-M1 | petits : btn ghost « ↺ » 43x64
+4-adulte-Z1 | rien
+5-enfant-M2 | à la vue : « ▶ Nbdaw » de 526 à 590, l’écran finit à 590 : oui
+5-enfant-M2 | petits : btn ghost « ↺ » 43x64
+4-adulte-L2 | à la vue : « Aji nl3bou! » de 1066 à 1103, l’écran finit à 590 : NON
+4-adulte-L2 | rien
+4-adulte-Y2 | à la vue : rien à chercher
+5-enfant-M3 | à la vue : « ▶ Nbdaw » de 526 à 590, l’écran finit à 590 : oui
+4-adulte-Y2 | petits : btn ghost « ↺ » 43x64
+5-enfant-M3 | petits : btn ghost « ↺ » 43x64
+4-adulte-A1 | à la vue : « ▶ Nbdaw » de 1110 à 1174, l’écran finit à 590 : NON
+5-enfant-M4 | à la vue : « ▶ Nbdaw » de 526 à 590, l’écran finit à 590 : oui
+4-adulte-A1 | petits : btn ghost « ↺ » 43x64
+5-enfant-M4 | petits : btn ghost « ↺ » 43x64
+4-adulte-A4 | à la vue : « ▶ Nbdaw » de 1133 à 1197, l’écran finit à 590 : NON
+5-enfant-A2 | à la vue : rien à chercher
+4-adulte-A4 | petits : btn ghost « ↺ » 43x64
+5-enfant-A2 | rien
+4-adulte-E3 | à la vue : rien à chercher
+4-adulte-E3 | rien
+5-enfant-V1 | à la vue : rien à chercher
+5-enfant-V1 | petits : btn ghost « ↺ » 43x64
+4-adulte-X2 | à la vue : rien à chercher
+4-adulte-X2 | petits : btn ghost tiny « 🔊 » 36x44 ; btn ghost tiny voix-btn « 🎙️ » 36x44
+5-enfant-W1 | à la vue : rien à chercher
+5-enfant-W1 | petits : order-slot « 1 » 34x34 ; order-slot « 2 » 34x34 ; order-slot « 3 » 34x34 ; order-slot « 4 » 34x34 ; order-slot « 5 » 34x34 ; order-slot « 6 » 34x34 ; order-slot « 7 » 34x34
+4-adulte-M1 | à la vue : « ▶ Nbdaw » de 1086 à 1150, l’écran finit à 590 : NON
+5-enfant-W3 | à la vue : rien à chercher
+4-adulte-M1 | petits : btn ghost « ↺ » 43x64
+5-enfant-W3 | petits : btn ghost « ⏹ » 38x64
+5-enfant-H1 | à la vue : rien à chercher
+5-enfant-H1 | petits : btn ghost tiny « 🔊 » 36x44
+4-adulte-A2 | à la vue : rien à chercher
+4-adulte-A2 | rien
+5-enfant-K2 | à la vue : rien à chercher
+4-adulte-F3 | à la vue : rien à chercher
+5-enfant-K2 | petits : btn ghost tiny « 🔊 » 36x44
+4-adulte-F3 | rien
+6-ballon-3 | à la vue : « N7esbou » de 493 à 589, l’écran finit à 590 : oui
+6-ballon-3 | rien
+9-carte-toilettes | à la vue : rien à chercher
+9-carte-toilettes | rien
+6-ballon-10 | à la vue : « N7esbou » de 472 à 568, l’écran finit à 590 : oui
+6-ballon-10 | rien
+L.2, le cadenas s'ouvre sur l'écran : 1 bouton(s) puis 2
+5-L2-cadenas-ouvert-sur-place | à la vue : « Aji nl3bou! » de 1066 à 1103, l’écran finit à 590 : NON
+5-L2-cadenas-ouvert-sur-place | rien
