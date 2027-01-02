@@ -1,10 +1,10 @@
 // ex-social.js — Sections K, L, M, N, P : jeu, interaction sociale, groupe, routines de classe et généralisation.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, speech.js, aba.js, widgets.js, visuals.js, timer.js…
+// Dépendances : db.js, util.js, speech.js, aba.js, widgets.js, visuals.js, timer.js, cadenas-referme.js…
 // API exportée : sequenceExercise, boutonObservation, matrixTable, ECRITURE_REFUSEE, EXERCISES.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-al-a13.mjs et e2e généraux.
+// Tests : tools/test-lot-al-a13.mjs, tools/test-partie-2-b2.mjs (M.1 à M.3) et e2e généraux.
 // Sections K, L, M, N, P : jeu, interaction sociale, groupe, routines de classe et généralisation.
 import * as db from '../db.js';
 import { h, btn, weekKey } from './util.js';
@@ -18,8 +18,9 @@ import { renderVisual } from './visuals.js';
 import { visualTimer, hourglass } from './timer.js';
 import { competencesParLieu, matrix } from './progress.js';
 import { GOALS } from './goals.js';
-import { goalTitle, getActiveLang } from './section-i18n.js';
+import { goalTitle, getActiveLang, tx } from './section-i18n.js';
 import { SEQUENCES } from './content.js';
+import { adulteOuvert } from './cadenas-referme.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_${code}:${error?.name || 'error'}`, { module: 'modules/ex-social.js', sev: 'warn' });
@@ -167,18 +168,19 @@ function l3() {
 }
 
 // M : regroupement & classe — timer de 5 min avec la loutre assise + compteurs M.1, M.2, M.3.
+// Partie 2 : l'enfant garde le sablier. Les titres, les notes et la question de la fin sont à l'adulte : il les trouve en ouvrant le cadenas.
 function groupMode(ctx) {
-  const m2 = h('div');
+  const m2 = h('div', { class: 'rating-adult' });
   const timer = visualTimer({ minutes: 5, choices: [3, 5, 8, 10], pose: 'sit', onEnd: (secondes) => {
     const min = Math.round(secondes / 60); // Lot AL (A13-50) : la durée vraiment réglée sur le sablier
-    speak('Le regroupement est fini.');
+    speak(adulteOuvert() ? 'Le regroupement est fini.' : tx('sessionDoneSpeak', getActiveLang())); // cadenas fermé : merci, comme les autres sabliers
     m2.replaceChildren(h('p', { class: 'ask' }, `L’enfant est-il resté assis et attentif ${min} minutes ?`), ratingPanel('M.2', { item: `regroupement-${min}min`, labels: { plus: 'Reste en place et écoute ✅', minus: 'Se lève 🌱' } }));
   } });
   ctx?.onCleanup?.(timer.stop); // Lot AL (A13-28)
   return h('div', { class: 'stack' }, timer.element, m2,
-    h('h3', {}, 'M.1 Consigne collective (sans dire son prénom)'), ratingPanel('M.1', { item: 'collectif', labels: { plus: 'A suivi avec le groupe ✅' } }),
-    h('h3', {}, 'M.3 Imiter un pair modèle'), ratingPanel('M.3', { item: 'pair', labels: { plus: 'A imité le pair ✅' } }),
-    h('details', {}, h('summary', {}, 'Noter M.2 sans le timer'), ratingPanel('M.2', { item: 'regroupement' })));
+    h('h3', { class: 'rating-adult' }, 'M.1 Consigne collective (sans dire son prénom)'), ratingPanel('M.1', { item: 'collectif', labels: { plus: 'A suivi avec le groupe ✅' } }),
+    h('h3', { class: 'rating-adult' }, 'M.3 Imiter un pair modèle'), ratingPanel('M.3', { item: 'pair', labels: { plus: 'A imité le pair ✅' } }),
+    h('details', { class: 'rating-adult' }, h('summary', {}, 'Noter M.2 sans le timer'), ratingPanel('M.2', { item: 'regroupement' })));
 }
 
 // N.2 : carte plein écran « Je lève la main et j'attends » + sablier de 4 s.

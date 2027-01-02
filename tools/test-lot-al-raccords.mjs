@@ -328,11 +328,16 @@ await check('A15-23 : les voix de l’enfant s’écoutent ; en mode parent seul
   const parent = voixDeLEnfant('ortho:lait', { parent: true });
   await parent.montrer();
   const poubelle = tousLes(parent.element, 'btn').find((b) => /🗑/.test(b.text));
+  assert.match(poubelle.className, /rating-adult/, 'partie 2 : cachée dès que le cadenas se ferme');
+  for (let i = 0; i < 2; i += 1) { await poubelle.onclick({ target: poubelle }); await pause(700); }
+  assert.equal((await db.getRecordingsOf('ortho:lait')).length, 6, 'cadenas fermé, rien ne s’efface');
+  const fermee = document.body.classList; document.body.classList = { ...fermee, contains: (c) => c === 'parent' }; // l'adulte ouvre le cadenas
   await poubelle.onclick({ target: poubelle });
   assert.equal((await db.getRecordingsOf('ortho:lait')).length, 6, 'un seul toucher n’efface rien');
   await pause(700);
   await poubelle.onclick({ target: poubelle });
   assert.deepEqual((await db.getRecordingsOf('ortho:lait')).map((r) => r.id).sort(), ['v0', 'v1', 'v2', 'v3', 'v4']);
+  document.body.classList = fermee;
   for (const nom of ['ex-imitation.js', 'ex-ortho.js']) assert.match(source(`modules/${nom}`), /voixDeLEnfant\(/, nom);
 });
 

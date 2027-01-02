@@ -2,9 +2,9 @@
 // Rôle : quitter les deux espaces réservés à l'adulte (Progrès et le cabinet), et fermer les fenêtres d'adulte restées ouvertes.
 //   Avant, l'enfant restait devant une phrase pour adulte (« Le suivi du PEI… réservés aux adultes »), sans savoir où toucher.
 // Dépendances : aucune.
-// API exportée : ESPACES_ADULTE, versLEnfant, fermerAvecLeCadenas.
+// API exportée : ESPACES_ADULTE, versLEnfant, fermerAvecLeCadenas, adulteOuvert.
 // État partagé : state.space (écrit seulement au moment où le cadenas se referme). Journal erreurs : aucun.
-// Tests : tools/test-lot-1-reparations.mjs, tools/e2e/lot-1-reparations.spec.mjs.
+// Tests : tools/test-lot-1-reparations.mjs, tools/test-partie-2-b2.mjs (adulteOuvert), tools/e2e/lot-1-reparations.spec.mjs.
 // Les autres espaces ne bougent pas : un jeu, une routine ou l'atelier en cours continuent, et redessinent eux-mêmes leur partie d'adulte.
 export const ESPACES_ADULTE = ['progress', 'cabinet'];
 
@@ -24,3 +24,7 @@ export function fermerAvecLeCadenas(fermer) {
   document.addEventListener('kalimati-parent', ecouter);
   return arreter;
 }
+
+// Partie 2 : le cadenas au moment du toucher, pas à l'ouverture du jeu. style.css cache les boutons de l'adulte (rating-adult) ; un toucher parti juste avant
+// la fermeture n'écrit rien non plus.
+export const adulteOuvert = () => document.body.classList.contains('parent');

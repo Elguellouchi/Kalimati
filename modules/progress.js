@@ -5,12 +5,13 @@
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a16.mjs (un essai chiffré par règle), tools/test-reponses-m.mjs (réponses d'Aziz 44, 46, 47 et 50),
-//   tools/test-securite-enfant.mjs (F.3), tools/test-note-de-l-adulte.mjs (montrer et nommer les lettres, n° 61), tools/test-partie-2-a.mjs (X.3).
+//   tools/test-securite-enfant.mjs (F.3), tools/test-note-de-l-adulte.mjs (montrer et nommer les lettres, n° 61),
+//   tools/test-partie-2-b2.mjs (le sablier fini d'A.1 et A.4), tools/test-partie-2-a.mjs (X.3).
 // Calcule l'état de chaque objectif du PEI à partir des essais notés (critères de réussite du PEI).
 import { REINFORCERS } from './content.js';
 import { INTERVENANTS, ENVIRONMENTS } from './aba.js';
 import { addDays, dayKey, percent } from './util.js';
-import { aUnTaux, compteAuBut, dansUnTaux, horsEcran, noteParAdulte } from './essais-comptes.js';
+import { aUnTaux, compteAuBut, dansUnTaux, horsEcran, noteParAdulte, sablierFini } from './essais-comptes.js';
 import { rappelsConnus } from './rappel-toilettes.js';
 
 const isScored = (t) => t.result === 'plus' || t.result === 'prompt' || t.result === 'minus';
@@ -331,7 +332,8 @@ export function matrix(allTrials) {
 }
 
 // day : le jour où l'on se place (aujourd'hui, ou un jour passé pour retrouver la date d'un objectif atteint).
-export function evaluate(goal, goalTrials, allTrials, { day = dayKey() } = {}) {
+export function evaluate(goal, toutesLesNotes, allTrials, { day = dayKey() } = {}) {
+  const goalTrials = toutesLesNotes.filter((t) => !sablierFini(t)); // un sablier fini sans note n'est pas un essai : ni compté, ni « en cours »
   const trials = goalTrials.filter((t) => t && t.day).sort(byTime); // un essai abîmé, sans jour, ne bloque plus tout le calcul
   let result;
   if (goal.rule.type === 'reinforcers') {

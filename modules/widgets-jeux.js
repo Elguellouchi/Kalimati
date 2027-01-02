@@ -1,10 +1,11 @@
 // widgets-jeux.js — Jetons, jeux de tri, compteur, vidéo modèle et onglets d'un jeu.
 // Lot AL : sorti de widgets.js (plafond de 800 lignes), qui continue de les exporter : aucun appelant ne change.
-// Dépendances : db.js, util.js, speech.js, media.js, drag.js, visuals.js, sans-vraie-photo.js, catalog.js, section-i18n.js, jeux-langues.js, ecran-arabe.js, deux-touchers.js, error-log.js.
+// Dépendances : db.js, util.js, speech.js, media.js, drag.js, visuals.js, sans-vraie-photo.js, catalog.js, section-i18n.js, jeux-langues.js, ecran-arabe.js, deux-touchers.js, cadenas-referme.js, error-log.js.
 // API exportée : tokenBoard, sorter, counter, videoModel, libererVideos, modeTabs, ongletsEcranEtAdulte, voixDeLEnfant, seulOuAide.
+// Partie 2 : filmer, enlever une vidéo ou effacer une voix est à l'adulte ; ces boutons suivent le cadenas en direct (rating-adult, style.css).
 // État partagé : les vidéos modèles ouvertes (leur adresse en mémoire est rendue à la fermeture du jeu).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-al-a11.mjs et e2e généraux.
+// Tests : tools/test-lot-al-a11.mjs, tools/test-partie-2-b2.mjs (les boutons de l'adulte) et e2e généraux.
 import * as db from '../db.js';
 import { h, btn, shuffle, uid } from './util.js';
 import { speak, stopSpeaking, sayWordIn, playBlob } from '../speech.js';
@@ -17,6 +18,7 @@ import { tx, getActiveLang } from './section-i18n.js';
 import { texteJeu } from './jeux-langues.js';
 import { texteEcran } from './ecran-arabe.js';
 import { deuxTouchers } from './deux-touchers.js';
+import { adulteOuvert } from './cadenas-referme.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const noter = (code, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/widgets-jeux.js', sev });
@@ -160,7 +162,7 @@ export function videoModel(key, emoji, { canEdit = false } = {}) {
       window.alert(texteEcran('Suppression impossible : le stockage du téléphone refuse l’écriture.'));
     }
     montrer();
-  }, 'ghost');
+  }, 'ghost rating-adult');
   if (canEdit) {
     const input = h('input', { type: 'file', accept: 'video/*', capture: 'user', hidden: true });
     input.onchange = async () => {
@@ -183,7 +185,7 @@ export function videoModel(key, emoji, { canEdit = false } = {}) {
       await Promise.all(anciennes.map((r) => db.deleteRecording(r.id).catch(() => noter('caught_ancienne_video_non_effacee'))));
       await montrer();
     };
-    if (!sansPhoto) controls.append(h('label', { class: 'btn ghost' }, texteJeu('📹 Filmer le modèle'), input));
+    if (!sansPhoto) controls.append(h('label', { class: 'btn ghost rating-adult' }, texteJeu('📹 Filmer le modèle'), input));
   }
   box.append(controls);
   montrer();
@@ -228,6 +230,7 @@ export function voixDeLEnfant(key, { parent = false, avis = null } = {}) {
   const effacer = (r) => {
     const garde = deuxTouchers();
     return btn('🗑️', async (e) => {
+      if (!adulteOuvert()) return;
       const b = e.target;
       if (!garde.confirme({ montrer: () => { b.textContent = 'Confirmer 🗑 ?'; }, cacher: () => { b.textContent = '🗑️'; } })) return;
       try { await db.deleteRecording(r.id); } catch {
@@ -235,7 +238,7 @@ export function voixDeLEnfant(key, { parent = false, avis = null } = {}) {
         if (avis) avis.textContent = 'Rien n’a été effacé. Réessayez.';
       }
       await montrer();
-    }, 'ghost tiny');
+    }, 'ghost tiny rating-adult');
   };
   const montrer = async () => {
     try {

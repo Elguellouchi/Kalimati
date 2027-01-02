@@ -4,7 +4,7 @@
 // API exportée : loadContext, onTrial, recordTrial, todayTrials, clinicBar, ratingPanel, INTERVENANTS, ENVIRONMENTS, PROMPTS, clinic…
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-n1.mjs, tools/test-lot-al-a10.mjs, tools/test-lot-al-a16.mjs et e2e généraux.
+// Tests : tools/test-lot-n1.mjs, tools/test-lot-al-a10.mjs, tools/test-lot-al-a16.mjs, tools/test-partie-2-b2.mjs (cadenas fermé, note qui remplace) et e2e généraux.
 // Collecte de données ABA : intervenant, lieu, renforçateur actif, cotation rapide de chaque essai.
 // Machine à états de la cotation : idle → (👉) choix de la guidance → idle. Chaque essai est daté et rangé par jour.
 import * as db from '../db.js';
@@ -143,7 +143,9 @@ export async function corrigerEssai(trial, result, meta = {}, { prompt = null } 
 // Lot N1 : skipOutcome = true quand la cotation vient déjà d'un résultat de jeu mesuré
 // (modules/auto-rating.js). L'aide en attente n'est alors pas relue, donc jamais deux fois la même aide.
 // quand (01/01/2027) : l'heure de ce qui est noté, si l'adulte le note après coup (le passage aux toilettes de 14 h 10, noté à 15 h 35).
-export async function recordTrial(goalId, result, { item = null, prompt = null, meta = {}, skipOutcome = false, quand = null } = {}) {
+// Partie 2 : remplace = le sablier fini (un simple passage) que cette note remplace. Même identifiant et même heure, donc un seul essai, en une seule
+// écriture ; pour tout le reste, c'est une note neuve : elle fait avancer comme les autres. updatedAt : la synchro garde la note, pas le sablier.
+export async function recordTrial(goalId, result, { item = null, prompt = null, meta = {}, skipOutcome = false, quand = null, remplace = null } = {}) {
   // v10.9 : réussite après l'aide visuelle (avant toute erreur) = « avec aide » ('prompt'), jamais « premier coup ».
   const outcome = skipOutcome ? null : consumeLastChoiceOutcome(goalId);
   if (outcome && outcome.helped && !outcome.erred) {
@@ -151,7 +153,8 @@ export async function recordTrial(goalId, result, { item = null, prompt = null, 
     prompt = prompt || 'aide-visuelle';
     meta = { ...meta, aide: 'avec_aide', score: 0.5 };
   }
-  const now = quand ? new Date(quand) : new Date();
+  const quandNote = remplace ? remplace.ts : quand;
+  const now = quandNote ? new Date(quandNote) : new Date();
   const day = dayKey(now);
   // Lot R (L R-01) : méta complètes de l'essai (cible, position, latence, aide, séance, jour difficile).
   const bm = consumeBoardMeta(goalId) || {};
@@ -176,10 +179,12 @@ export async function recordTrial(goalId, result, { item = null, prompt = null, 
     firstOfDay: sm.firstOfDay,
   };
   if (hd) mergedMeta.hardDay = true;
+  if (remplace) mergedMeta.corrigeLe = Date.now(); // gardé par la sauvegarde, qui ne garde pas updatedAt
   const trial = {
-    id: uid('t'), goalId, ts: now.getTime(), day, week: weekKey(now),
+    id: remplace ? remplace.id : uid('t'), goalId, ts: now.getTime(), day, week: weekKey(now),
     result, prompt, item, meta: mergedMeta,
     intervenant: clinic.intervenant, environment: clinic.environment, reinforcer: clinic.reinforcer,
+    ...(remplace ? { updatedAt: Math.max(Date.now(), remplace.ts + 1) } : {}),
   };
   // État de la cible et célébration calculés tout de suite (avant l'attente de la base).
   observeRecordedTrial(trial);
@@ -266,9 +271,11 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   let latestTrial = null; // dernier essai du jour, noté par l'adulte OU par le jeu
   let panneau = null;
   let occupe = false;
+  // Partie 2 : style.css cache ce panneau quand le cadenas est fermé. Un toucher parti juste avant la fermeture n'écrit, n'annule et ne corrige rien.
+  const cache = () => typeof getComputedStyle === 'function' && getComputedStyle(panneau).display === 'none';
   const unSeulGeste = (geste, action) => async (...args) => {
     const heure = performance.now();
-    if (occupe || heure - dernierToucher[geste] < DOUBLE_TOUCHER_MS) return;
+    if (cache() || occupe || heure - dernierToucher[geste] < DOUBLE_TOUCHER_MS) return;
     dernierToucher[geste] = heure;
     occupe = true;
     try { await action(...args); } finally { occupe = false; }
@@ -343,6 +350,7 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   // Lot AL (A16-02) : toujours le dernier essai du jour. Avant, un essai corrigé restait la cible : l'essai suivant,
   // noté par le jeu, gardait son erreur et l'ancien changeait encore.
   const corriger = async (choisir) => {
+    if (cache()) return;
     try {
       const jour = await essaisDuJour();
       const target = jour[jour.length - 1];

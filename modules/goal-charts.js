@@ -7,7 +7,7 @@
 // État partagé : aucun.
 
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { compteAuBut, dansUnTaux } from './essais-comptes.js';
+import { compteAuBut, dansUnTaux, sablierFini } from './essais-comptes.js';
 
 // Ajoute des jours à une clé AAAA-MM-JJ (même calcul local que util.js, sans dépendre du DOM).
 function addDays(key, delta) {
@@ -104,7 +104,7 @@ export function goalChartData(trials, goalId, { days = 14, environment = null, i
     return { day, plus, prompt, minus, total, accuracy, hardDay, probes, revues };
   });
   // Jour où le moteur R1 a commencé à écrire les méta (ligne verticale demandée par L R-23).
-  const r1Day = trials.filter((t) => t && t.meta && t.meta.engine === 'R1' && (!goalId || t.goalId === goalId))
+  const r1Day = trials.filter((t) => t && t.meta && t.meta.engine === 'R1' && !sablierFini(t) && (!goalId || t.goalId === goalId))
     .map((t) => t.day).filter(Boolean).sort()[0] || null;
   const probeCounts = { maintien: zeroCounts(), generalisation: zeroCounts(), total: 0 };
   list.forEach((d) => {
