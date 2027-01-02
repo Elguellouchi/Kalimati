@@ -535,9 +535,9 @@ export async function exportEncryptedBackup({ zone = h('div', {}), montrer = nul
     const aGarder = (avis = () => '') => poser(() => etapeGarder({ copie, notes, avis: avis(), onGarder: donner, onAnnuler: annuler }), { copie });
     const donner = async () => {
       if (copie.enRoute && Date.now() - copie.enRoute < 5000) return; // une feuille de partage muette : le bouton remarche après cinq secondes
-      copie.enRoute = Date.now();
+      copie.enRoute = Infinity; // tant que le fichier s'écrit, le bouton attend : les cinq secondes partent de la feuille de partage
       let result;
-      try { result = await deliverBackup(file); } catch (err) {
+      try { result = await deliverBackup(file, { onFeuille: () => { copie.enRoute = Date.now(); } }); } catch (err) {
         note('encrypted_backup_failed', 'error');
         if (!annulee && !copie.finie) aGarder(() => `⚠️ L’enregistrement n’a pas marché. Réessayez. (${err?.message || 'erreur inconnue'})`);
         return;

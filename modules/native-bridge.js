@@ -109,14 +109,28 @@ async function ecrire(file, path) {
   return ecrit;
 }
 
+// Une seule écriture à la fois dans un même fichier. Deux ensemble mélangeaient leurs morceaux, et le total pouvait faire la bonne taille par hasard.
+const enEcriture = new Map(); // nom → { file, fin }
+function ecrireSeul(file, path) {
+  const avant = enEcriture.get(path);
+  if (avant?.file === file) return avant.fin; // le même fichier, touché deux fois : la même écriture
+  const fin = avant ? avant.fin.then(() => ecrire(file, path), () => ecrire(file, path)) : ecrire(file, path);
+  const fiche = { file, fin };
+  enEcriture.set(path, fiche);
+  const oublier = () => { if (enEcriture.get(path) === fiche) enEcriture.delete(path); };
+  fin.then(oublier, oublier);
+  return fin;
+}
+
 const safeName = (name) => String(name || 'kalimati.json').replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 96) || 'kalimati.json';
 
 // Renvoie 'shared', 'cancelled' ou 'failed'. Le fichier reste dans le cache de l'application
-// (jamais dans un dossier partagé) jusqu'à ce que le téléphone le nettoie.
-export async function nativeSaveFile(file, { title = 'Kalimati' } = {}) {
+// (jamais dans un dossier partagé) jusqu'à ce que le téléphone le nettoie. `onFeuille` : le fichier est écrit, la feuille de partage s'ouvre.
+export async function nativeSaveFile(file, { title = 'Kalimati', onFeuille = () => {} } = {}) {
   if (!hasPlugin('Filesystem') || !hasPlugin('Share')) return 'failed';
   try {
-    const written = await ecrire(file, safeName(file.name));
+    const written = await ecrireSeul(file, safeName(file.name));
+    onFeuille();
     await call('Share', 'share', { title, files: [written.uri], dialogTitle: title });
     return 'shared';
   } catch (error) {

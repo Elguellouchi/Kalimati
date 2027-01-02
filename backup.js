@@ -232,14 +232,16 @@ export const partageProuve = () => (isNativeApp() ? nativePlatform() !== 'androi
 
 // Renvoie 'shared', 'downloaded' ou 'cancelled'. Doit être appelée juste après un toucher du parent.
 // Lève une erreur si l'application installée n'a pas pu créer le fichier : jamais un faux « réussi » (Lot AL, A02-52).
-export async function deliverBackup(file, { title = 'Sauvegarde Kalimati' } = {}) {
+// `onFeuille` : appelée quand le téléphone prend la main (feuille de partage, téléchargement). Avant, le fichier s'écrit encore.
+export async function deliverBackup(file, { title = 'Sauvegarde Kalimati', onFeuille = () => {} } = {}) {
   // Lot V : dans l'application installée depuis un store, les téléchargements de page ne marchent pas.
   // Le fichier part par la feuille de partage du téléphone (Fichiers, Drive, e-mail…).
   if (isNativeApp()) {
-    const outcome = await nativeSaveFile(file, { title });
+    const outcome = await nativeSaveFile(file, { title, onFeuille });
     if (outcome === 'failed') throw new Error('Le téléphone n’a pas pu créer le fichier. Libérez de la place puis réessayez.');
     return outcome === 'shared' ? 'shared' : 'cancelled';
   }
+  onFeuille();
   if (moyenDeGarder(file) === 'partage') {
     try {
       await navigator.share({ files: [file], title });
