@@ -9,9 +9,12 @@ import { createHash } from 'node:crypto';
 const PKG = 'ma.kalimati.app'; const SORTIE = process.env.SORTIE; fs.mkdirSync(SORTIE, { recursive: true }); const R = [];
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 28 }).trim(); const doux = (...a) => { try { return adb(...a); } catch (e) { return `(${String(e.message).slice(0, 80)})`; } }; const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const photo = (nom) => { try { fs.writeFileSync(`${SORTIE}/${nom}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 26 })); } catch { /* écran occupé */ } };
+// TAS : la mémoire de Java d'un téléphone modeste (par exemple 96m). L'image de Google le permet, puis le téléphone se rouvre.
+if (process.env.TAS) { doux('root'); await pause(4000); doux('shell', 'setprop', 'dalvik.vm.heapgrowthlimit', process.env.TAS); doux('shell', 'stop'); await pause(4000); doux('shell', 'start'); for (let i = 0; i < 90 && doux('shell', 'getprop', 'sys.boot_completed') !== '1'; i += 1) await pause(2000); await pause(40000); }
 const [device] = await android.devices(); let page; const dits = [];
-const infos = { telephone: device.model(), android: adb('shell', 'getprop', 'ro.build.version.release'), webview: adb('shell', 'dumpsys', 'package', 'com.google.android.webview').match(/versionName=(\S+)/)?.[1], memoire: adb('shell', 'cat', '/proc/meminfo').split('\n')[0], memoireJava: `${doux('shell', 'getprop', 'dalvik.vm.heapgrowthlimit')} / ${doux('shell', 'getprop', 'dalvik.vm.heapsize')}` }; console.log(JSON.stringify(infos));
-async function ouvrir() {
+const infos = { disque: doux('shell', 'df', '-h', '/data').split('\n').at(-1), telephone: device.model(), android: adb('shell', 'getprop', 'ro.build.version.release'), webview: adb('shell', 'dumpsys', 'package', 'com.google.android.webview').match(/versionName=(\S+)/)?.[1], memoire: adb('shell', 'cat', '/proc/meminfo').split('\n')[0], memoireJava: `${doux('shell', 'getprop', 'dalvik.vm.heapgrowthlimit')} / ${doux('shell', 'getprop', 'dalvik.vm.heapsize')}` }; console.log(JSON.stringify(infos));
+async function ouvrir() { for (let i = 0; ; i += 1) { try { await ouvrirUneFois(); return; } catch (e) { if (i > 2) throw e; console.log(`réouverture : ${String(e.message).slice(0, 90)}`); await pause(4000); } } }
+async function ouvrirUneFois() {
   adb('shell', 'am', 'force-stop', PKG); await pause(1000); let vue = null;
   for (let i = 0; i < 4 && !vue; i += 1) { doux('shell', 'am', 'start', '-W', '-n', `${PKG}/.MainActivity`); vue = await device.webView({ pkg: PKG }, { timeout: 60_000 }).catch(() => null); }
   if (!vue) throw new Error('la page ne vient pas'); page = await vue.page(); page.setDefaultTimeout(40_000); page.on('dialog', (d) => { dits.push(d.message().replace(/\s+/g, ' ')); d.accept().catch(() => {}); }); await page.waitForLoadState('domcontentloaded');
@@ -40,8 +43,8 @@ async function essai(version, combien) {
       r.dansLeFichier = `${bons} sur ${combien}`; fs.rmSync(sortie);
       // Le retour : les cartes partent du téléphone, puis reviennent du fichier.
       await page.evaluate(async (liste) => { const db = await import(new URL('db.js', location.href).href); for (const id of liste) await db.deleteCard(id); await db.writesDone(); }, ids); r.restent = Object.keys(await sommesDuTelephone(ids)).length; dits.length = 0;
-      const uri = await page.evaluate(async (n) => (await window.Capacitor.nativePromise('Filesystem', 'getUri', { path: n, directory: 'CACHE' })).uri, nomFichier);
-      page.evaluate(async ({ u, n }) => { const b = await (await fetch(window.Capacitor.convertFileSrc(u))).blob(); window.__taille = b.size; document.querySelector('#import').onchange({ target: { files: [new File([b], n, { type: 'application/json' })], value: '' } }); }, { u: uri, n: nomFichier }).catch((e) => { r.lecture = String(e.message).slice(0, 120); });
+      // Le fichier est donné par son adresse sur le téléphone, comme quand l'adulte le choisit : il n'est pas recopié dans la page.
+      const cdp = await page.context().newCDPSession(page); const { result } = await cdp.send('Runtime.evaluate', { expression: "document.querySelector('#import')" }); await cdp.send('DOM.setFileInputFiles', { files: [`/data/data/${PKG}/cache/${nomFichier}`], objectId: result.objectId });
       for (let i = 0; i < 300 && !dits.some((d) => /Sauvegarde ajoutée|Rien n’a été changé/.test(d)); i += 1) await pause(1000);
       r.retour = (dits.at(-1) || 'rien').slice(0, 160); photo(`${nom}-retour`); await pause(4000); await accueil(); const apres = await sommesDuTelephone(ids); r.revenues = `${ids.filter((id) => apres[id] && apres[id] === avant[id]).length} sur ${combien}`;
     }

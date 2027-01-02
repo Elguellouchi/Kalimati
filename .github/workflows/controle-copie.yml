@@ -57,7 +57,7 @@ jobs:
     # L'application Android, fabriquée ici (« debug », inspection de la page allumée pour l'essai seulement), sur un téléphone simulé.
     runs-on: ubuntu-latest
     timeout-minutes: 75
-    strategy: { fail-fast: false, matrix: { tailles: ['2,5', '10', '22', '27'] } }
+    strategy: { fail-fast: false, matrix: { include: [{ tailles: '2,5', tas: '' }, { tailles: '1,2', tas: 96m }, { tailles: '10', tas: '' }, { tailles: '16', tas: '' }, { tailles: '22', tas: '' }, { tailles: '27', tas: '' }] } }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -71,7 +71,7 @@ jobs:
           git worktree add -q --detach ../avant "$AVANT"
           fabriquer() { ( cd "$1/mobile"; sed -i 's/"webContentsDebuggingEnabled": false/"webContentsDebuggingEnabled": true/' capacitor.config.json; grep -q '"webContentsDebuggingEnabled": true' capacitor.config.json; npm ci --no-audit --no-fund; npm run build:www; npx cap sync android; cd android && ./gradlew assembleDebug --no-daemon -q ); cp "$1/mobile/android/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/$2.apk"; }
           fabriquer ../avant avant; fabriquer . apres; ls -l "$RUNNER_TEMP"/*.apk
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund; df -h / | tail -1
       - name: Allumer KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -84,19 +84,46 @@ jobs:
           APK_APRES: ${{ runner.temp }}/apres.apk
           SORTIE: /tmp/out
           TAILLES: ${{ matrix.tailles }}
+          TAS: ${{ matrix.tas }}
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_6
           ram-size: 4096M
-          disk-size: 12G
+          disk-size: 24G
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: node tools/controle-copie/android-gros.mjs 2>&1 | tee /tmp/sortie-android.txt
       - name: Ranger
         if: always()
-        run: mkdir -p /tmp/out; cp /tmp/sortie-android.txt /tmp/out/ 2>/dev/null || true; n=$(echo "${{ matrix.tailles }}" | tr , -); sh tools/controle-copie/ranger.sh /tmp/out preuves-copie-gros-android-$n-${{ github.run_number }}
+        run: mkdir -p /tmp/out; cp /tmp/sortie-android.txt /tmp/out/ 2>/dev/null || true; n=$(echo "${{ matrix.tailles }}" | tr , -); sh tools/controle-copie/ranger.sh /tmp/out preuves-copie-gros-android-$n${{ matrix.tas }}-${{ github.run_number }}
+  iphone:
+    # L'application iPhone, construite sans signature, sur un iPhone simulé d'Apple. Aucun envoi à Apple.
+    runs-on: macos-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - name: Les deux codes
+        run: |
+          git worktree add -q --detach ../avant "$AVANT"; (cd mobile && npm ci)
+          (cd mobile && npm run build:www); cp -R mobile/www /tmp/www-apres; (cd ../avant/mobile && ln -s "$GITHUB_WORKSPACE/mobile/node_modules" node_modules && npm run build:www); cp -R ../avant/mobile/www /tmp/www-avant
+          for c in avant apres; do cat tools/controle-copie/ios-page.js >> /tmp/www-$c/app.js; done
+          (cd mobile && npx cap sync ios); cp mobile/ios/App/App/public/cordova*.js /tmp/www-avant/ 2>/dev/null; cp mobile/ios/App/App/public/cordova*.js /tmp/www-apres/ 2>/dev/null || true
+      - name: Construire pour le simulateur, sans signature
+        working-directory: mobile/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/construit CODE_SIGNING_ALLOWED=NO build | tail -5
+      - continue-on-error: true
+        run: mkdir -p /tmp/out; bash tools/controle-copie/ios.sh "$(find /tmp/construit/Build/Products -maxdepth 2 -name 'App.app' | head -1)" 2>&1 | tee /tmp/out/sortie-iphone.txt
+      - if: always()
+        run: sh tools/controle-copie/ranger.sh /tmp/out preuves-copie-gros-iphone-${{ github.run_number }}
   peu-de-memoire:
     # Un téléphone qui a peu de mémoire, imité : tout le navigateur tient dans une boîte de 3 Go ou 2 Go. Ce n'est pas un vrai téléphone.
     runs-on: ubuntu-latest
