@@ -1,0 +1,44 @@
+1-rappel-enfant | rien
+1-rappel-enfant-ecran | rien
+1-apres-non | rien
+2-apres-non-adulte | petits : space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+3-je-fais-seul | rien
+3-avec-les-autres | rien
+2-a-l-heure | petits : space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+2-plus-tard | petits : space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+3-je-fais-seul-adulte | petits : space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+2-note | petits : space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-manger.mp3?h=c91c4f71 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-boire.mp3?h=e67de640 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-jouer.mp3?h=2865f09a due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-courir.mp3?h=6f09e8dc due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-couper.mp3?h=7ab72e1d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-sauter.mp3?h=abd3c4df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-laver.mp3?h=e07270d2 due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-dessiner.mp3?h=1de2f6df due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ouvrir.mp3?h=f67ef57d due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-lire.mp3?h=16b7a95b due to access control checks.
+ERREUR DE PAGE /127.0.0.1:4173/voix/fr/c-actions-ecrire.mp3?h=efa56a87 due to access control checks.
+5-enfant-L2 | rien
+4-adulte-X3 | petits : space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+5-enfant-A1 | petits : btn ghost « ↺ » 43x64
+4-adulte-X1 | petits : space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+5-enfant-A4 | petits : btn ghost « ↺ » 43x64
+4-adulte-X4 | petits : space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+5-enfant-X2 | petits : btn ghost tiny « 🔊 » 36x44
+5-enfant-E3 | rien
+4-adulte-P1 | petits : space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+4-adulte-G3 | petits : space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+5-enfant-M1 | petits : btn ghost « ↺ » 43x64
+4-adulte-Z1 | petits : space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+5-enfant-M2 | petits : btn ghost « ↺ » 43x64
+4-adulte-L2 | petits : space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+5-enfant-M3 | petits : btn ghost « ↺ » 43x64
+4-adulte-Y2 | petits : btn ghost « ↺ » 43x64 ; space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+5-enfant-M4 | petits : btn ghost « ↺ » 43x64
+4-adulte-A1 | petits : btn ghost « ↺ » 43x64 ; space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+4-adulte-A4 | petits : btn ghost « ↺ » 43x64 ; space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+4-adulte-E3 | petits : space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+4-adulte-X2 | petits : btn ghost tiny « 🔊 » 36x44 ; btn ghost tiny voix-btn « 🎙️ » 36x44 ; space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61
+9-carte-toilettes | rien
+4-adulte-M1 | petits : btn ghost « ↺ » 43x64 ; space-btn « Dar » 42x61 ; space-btn « Nhder » 42x61 ; space-btn active « L3ab » 42x61 ; space-btn « Nhari » 42x61 ; space-btn « Ihsas » 42x61

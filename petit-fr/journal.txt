@@ -1,0 +1,45 @@
+1-rappel-enfant | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+1-rappel-enfant-ecran | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+1-apres-non | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+2-a-l-heure | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+2-apres-non-adulte | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+2-plus-tard | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+2-note | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+3-je-fais-seul | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+3-avec-les-autres | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+3-je-fais-seul-adulte | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+4-adulte-X3 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+4-adulte-X1 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-L2 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+4-adulte-X4 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-A1 | petits : btn ghost « ↺ » 43x64 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+4-adulte-P1 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-A4 | petits : btn ghost « ↺ » 43x64 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+4-adulte-G3 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-X2 | petits : btn ghost tiny « 🔊 » 36x44 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+4-adulte-Z1 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-E3 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+4-adulte-L2 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-M1 | petits : btn ghost « ↺ » 43x64 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+4-adulte-Y2 | petits : btn ghost « ↺ » 43x64 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-M2 | petits : btn ghost « ↺ » 43x64 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+4-adulte-A1 | petits : btn ghost « ↺ » 43x64 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-M3 | petits : btn ghost « ↺ » 43x64 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+4-adulte-A4 | petits : btn ghost « ↺ » 43x64 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-M4 | petits : btn ghost « ↺ » 43x64 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+4-adulte-E3 | petits : btn ghost tiny rating-adult « Net » 41x44 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-A2 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+4-adulte-X2 | petits : btn ghost tiny « 🔊 » 36x44 ; btn ghost tiny voix-btn « 🎙️ » 36x44 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-V1 | petits : btn ghost « ↺ » 43x64 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+4-adulte-M1 | petits : btn ghost « ↺ » 43x64 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-W1 | petits : order-slot « 1 » 34x34 ; order-slot « 2 » 34x34 ; order-slot « 3 » 34x34 ; order-slot « 4 » 34x34 ; order-slot « 5 » 34x34 ; order-slot « 6 » 34x34 ; order-slot « 7 » 34x34 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+4-adulte-A2 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-W3 | petits : btn ghost « ⏹ » 38x64 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+4-adulte-F3 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
+5-enfant-H1 | petits : btn ghost tiny « 🔊 » 36x44 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+5-enfant-K2 | petits : btn ghost tiny « 🔊 » 36x44 ; space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+9-carte-toilettes | rien
+6-ballon-3 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+6-ballon-10 | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61
+L.2, le cadenas s'ouvre sur l'écran : 1 bouton(s) puis 2
+5-L2-cadenas-ouvert-sur-place | petits : space-btn « Accueil » 43x61 ; space-btn « Parler » 43x61 ; space-btn active « Jeux » 43x61 ; space-btn « Ma journée » 43x61 ; space-btn « Progrès » 43x61
