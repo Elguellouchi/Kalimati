@@ -1,0 +1,68 @@
+{
+ "infos": {
+  "disque": "/dev/block/dm-46  23G 723M   23G   4% /mnt/pass_through/0/emulated",
+  "telephone": "sdk_gphone64_x86_64",
+  "android": "15",
+  "webview": "124.0.6367.219",
+  "memoire": "MemTotal:        4014392 kB",
+  "memoireJava": "96m / 576m"
+ },
+ "essais": [
+  {
+   "version": "avant",
+   "combien": 1,
+   "videos": 1,
+   "fabrique": "1 s",
+   "ecriture": "1 s",
+   "gestes": "Filesystem.writeFile + Share.share",
+   "plusLongTexte": 28002020,
+   "ecran": "La sauvegarde n’est pas encore finie : il reste une étape.Kalimati a donné ce fichier à l’application choisie : kalimati-sauvegarde-2027-01-02-05h44m07.jsonOuvrez l’application où vous l’avez mis, et ",
+   "place": "",
+   "fichier": "absent",
+   "journal": [],
+   "vivante": true
+  },
+  {
+   "version": "apres",
+   "combien": 1,
+   "videos": 1,
+   "fabrique": "1 s",
+   "ecriture": "1 s",
+   "gestes": "Filesystem.writeFile + Filesystem.deleteFile",
+   "plusLongTexte": 8388608,
+   "ecran": "La sauvegarde n’est pas encore finie : il reste deux étapes. Après la première, revenez dans Kalimati.Aucun endroit n’a été choisi : le fichier n’est pas gardé.Touchez « Choisir où garder le fichier »",
+   "place": "",
+   "fichier": "absent",
+   "journal": [],
+   "vivante": true
+  },
+  {
+   "version": "avant",
+   "combien": 2,
+   "videos": 2,
+   "fabrique": "1 s",
+   "arret": "page.evaluate: Target page, context or browser has been closed",
+   "journal": [
+    "01-02 05:45:08.120  7283  7283 W ma.kalimati.app: Throwing OutOfMemoryError \"Failed to allocate a 55964408 byte allocation with 25165824 free bytes and 38MB until OOM, target footprint 85528752, growt",
+    "01-02 05:45:08.139  7283  7283 W ma.kalimati.app: Throwing OutOfMemoryError \"Failed to allocate a 55964408 byte allocation with 25165824 free bytes and 38MB until OOM, target footprint 85528752, growt",
+    "01-02 05:45:08.140  7283  7283 E AndroidRuntime: FATAL EXCEPTION: main",
+    "01-02 05:45:08.140  7283  7283 E AndroidRuntime: java.lang.OutOfMemoryError: Failed to allocate a 55964408 byte allocation with 25165824 free bytes and 38MB until OOM, target footprint 85528752, growt"
+   ],
+   "vivante": false
+  },
+  {
+   "version": "apres",
+   "combien": 2,
+   "videos": 2,
+   "fabrique": "2 s",
+   "ecriture": "1 s",
+   "gestes": "Filesystem.writeFile + Filesystem.deleteFile",
+   "plusLongTexte": 8388608,
+   "ecran": "La sauvegarde n’est pas encore finie : il reste deux étapes. Après la première, revenez dans Kalimati.Aucun endroit n’a été choisi : le fichier n’est pas gardé.Touchez « Choisir où garder le fichier »",
+   "place": "",
+   "fichier": "absent",
+   "journal": [],
+   "vivante": true
+  }
+ ]
+}
