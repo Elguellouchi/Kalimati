@@ -45,6 +45,7 @@ const restes = (page, zone = 'body') => page.evaluate((selecteur) => {
 }, zone);
 
 // Les 134 jeux, en quatre parts : le vrai écran, la vraie peinture, un toucher sur 🔊 puis sur deux boutons.
+// Partie 2 (02/01/2027) : cadenas fermé, puis ouvert. L'enfant et l'adulte ne lisent plus les mêmes mots ; neuf écrans n'existent que pour l'adulte.
 for (const part of [0, 1, 2, 3]) {
   test(`jeux, part ${part + 1} sur 4 : la darija écrite et dite, jamais du français`, async ({ page }, testInfo) => {
     test.skip(!['iphone-13-webkit', 'pixel-5-chromium'].includes(testInfo.project.name), 'un iPhone et un Android suffisent pour ouvrir tous les jeux');
@@ -55,24 +56,28 @@ for (const part of [0, 1, 2, 3]) {
       return Object.keys({ ...REGISTRY, ...NEXT_EXERCISES }).filter((_, i) => i % 4 === p);
     }, part);
     expect(jeux.length).toBeGreaterThan(30);
-    const francais = []; let entendus = 0;
-    for (const id of jeux) {
-      await page.evaluate(async (jeu) => {
+    const francais = []; let entendus = 0; let reserves = 0;
+    for (const id of jeux) for (const adulte of [false, true]) {
+      const ouvert = await page.evaluate(async ([jeu, adulte]) => {
         const spaces = await import('/modules/spaces.js'); const db = await import('/db.js');
         (await import('/modules/widgets.js')).markGameDemoSeen(jeu, { persist: false });
         document.getElementById('essai')?.remove(); window.dits.length = 0; window.sons.length = 0;
         const boite = document.createElement('div'); boite.id = 'essai'; boite.style.cssText = 'position:fixed;inset:0;overflow:auto;z-index:900;background:#fff'; document.body.append(boite);
-        window.cartes ||= await db.getAllCards();
-        spaces.createNavigator({ container: boite, state: { lang: 'dr', parent: false, cards: window.cartes, onlyReviewed: false }, goHome() {}, renderAll() {}, renderAllTalk() {} }).openGoal(jeu);
-      }, id);
+        window.cartes ||= await db.getAllCards(); document.body.classList.toggle('parent', adulte);
+        spaces.createNavigator({ container: boite, state: { lang: 'dr', parent: adulte, cards: window.cartes, onlyReviewed: false }, goHome() {}, renderAll() {}, renderAllTalk() {} }).openGoal(jeu);
+        return (await import('/modules/ecrans-adulte.js')).ouvertA(jeu, adulte);
+      }, [id, adulte]);
+      if (!ouvert) { reserves += 1; continue; }
+      const qui = `${id}, cadenas ${adulte ? 'ouvert' : 'fermé'}`;
       await page.waitForTimeout(250);
       for (const quoi of ['🔊', '', '']) {
         await page.evaluate((signe) => { const liste = [...document.querySelectorAll('#essai button')].filter((b) => b.offsetParent && !b.disabled && !/🎙|⏭|←|→|⚙/.test(b.textContent)); (signe ? liste.find((b) => b.textContent.includes(signe)) : liste.filter((b) => !b.textContent.includes('🔊'))[Math.floor(liste.length / 2)] || liste[0])?.click(); }, quoi);
         await page.waitForTimeout(120);
       }
       const { dits, sons } = await page.evaluate(() => ({ dits: [...window.dits], sons: [...window.sons] })); entendus += sons.length;
-      francais.push(...(await restes(page, '#essai')).map((t) => `${id} écrit : ${t}`), ...dits.filter((t) => /\| .*[A-Za-z\u00C0-\u024F]{2}/.test(t)).map((t) => `${id} dit : ${t}`), ...sons.filter((t) => t.includes('voix/fr/')).map((t) => `${id} son : ${t}`));
+      francais.push(...(await restes(page, '#essai')).map((t) => `${qui} écrit : ${t}`), ...dits.filter((t) => /\| .*[A-Za-z\u00C0-\u024F]{2}/.test(t)).map((t) => `${qui} dit : ${t}`), ...sons.filter((t) => t.includes('voix/fr/')).map((t) => `${qui} son : ${t}`));
     }
+    expect(reserves, 'les écrans de l’adulte ne sont pas tous oubliés').toBeLessThan(jeux.length / 4);
     expect(entendus, 'les jeux parlent vraiment').toBeGreaterThan(jeux.length / 2);
     expect(francais).toEqual([]);
   });

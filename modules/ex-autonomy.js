@@ -191,7 +191,8 @@ function toiletPlan(ctx) {
     if (!essais) return;
     const s = accidentStats(essais);
     if (!s.weeks) { stats.textContent = 'Notez chaque passage : la semaine 1 sert de point de départ.'; return; }
-    const comparaison = `Semaine 1 : ${s.baseline.toFixed(1)} accident/jour · cette semaine : ${s.current.toFixed(1)} · ${s.reduction < 0 ? 'hausse' : 'baisse'} : ${Math.abs(Math.round(s.reduction))} % (but : 50 %)`;
+    const [avant, ici, ecart] = [s.baseline.toFixed(1), s.current.toFixed(1), Math.abs(Math.round(s.reduction))]; // deux phrases entières : chacune a sa traduction
+    const comparaison = s.reduction < 0 ? `Semaine 1 : ${avant} accident/jour · cette semaine : ${ici} · hausse : ${ecart} % (but : 50 %)` : `Semaine 1 : ${avant} accident/jour · cette semaine : ${ici} · baisse : ${ecart} % (but : 50 %)`;
     // Avec des rappels : combien de passages sont notés, puis la comparaison seulement si elle est vraie. Chaque phrase a son morceau : l'écran les traduit à part.
     stats.replaceChildren(...(s.genre === 'rappel' ? [s.passages ? h('span', {}, passagesNotes(s)) : null, ' ', h('span', {}, !s.comparable ? TROP_PEU : s.comparees < 2 ? accidentSentence({ ...s, passages: null }) : comparaison)] : [comparaison]));
   };
@@ -231,7 +232,7 @@ function x1() {
   };
   draw();
   return ecranAdulte(
-    h('p', { class: 'note' }, 'Chaque appui sur le bouton 🚽 en haut de l’écran compte une demande spontanée.'),
+    h('p', { class: 'note' }, 'Cadenas fermé, chaque appui sur le bouton 🚽 en haut de l’écran compte une demande spontanée.'),
     status,
     // Lot AL (A13-52) : une note par toucher, et « Annuler » juste après.
     observation('Demande spontanée observée (sans le téléphone)', 'primary wide', statut, () => recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'observee' } }), draw),

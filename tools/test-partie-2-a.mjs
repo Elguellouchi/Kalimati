@@ -84,9 +84,9 @@ async function essai(partie, nom, fn) {
 
 // ==================== Dans les autres langues : les mots du bandeau ====================
 const MOTS = {
-  'dr-arabe': { titre: 'وقت الطواليط', cartes: ['صافي', 'تسنى', 'لا'], sec: 'بقى ناشف', accident: 'الحادثة', dix: 'ف 10 دقايق', fini: '14:10، الطفل ضغط على « صافي ». شنو نسجلو؟', non: '14:10، الطفل ضغط على « لا ». شنو نسجلو؟', rien: 'ما نسجلو والو', compte: 'هاد السيمانة: 1 مرات مسجلة من 3 تذكير. الملاحظات قليلة جدا للمقارنة.' },
+  'dr-arabe': { titre: 'وقت الطواليط', cartes: ['صافي', 'تسنى', 'لا'], sec: 'بقى ناشف', accident: 'الحادثة', dix: 'ف 10 دقايق', fini: '14:10، الطفل ضغط على « صافي ». شنو نسجلو؟', non: '14:10، الطفل ضغط على « لا ». شنو نسجلو؟', rien: 'ما نسجلو والو', compte: 'هاد السيمانة: 2 مرات مسجلة من 3 تذكير. الملاحظات قليلة جدا للمقارنة.' },
   'dr-latin': { titre: 'W9t twalit', cartes: ['Safi', 'Tsenna', 'La'], sec: 'B9a nachef', accident: 'L7adssa', dix: 'F 10 d9ayq' },
-  ar: { titre: 'وقت المرحاض', cartes: ['انتهى', 'انتظر', 'لا'], sec: 'بقي جافا', accident: 'حادث', dix: 'بعد 10 دقائق', fini: '14:10، لمس الطفل « انتهى ». ماذا نسجل؟', non: '14:10، لمس الطفل « لا ». ماذا نسجل؟', rien: 'لا نسجل شيئا', compte: 'هذا الأسبوع: 1 مرات مسجلة من 3 تذكيرا. الملاحظات قليلة جدا للمقارنة.' },
+  ar: { titre: 'وقت المرحاض', cartes: ['انتهى', 'انتظر', 'لا'], sec: 'بقي جافا', accident: 'حادث', dix: 'بعد 10 دقائق', fini: '14:10، لمس الطفل « انتهى ». ماذا نسجل؟', non: '14:10، لمس الطفل « لا ». ماذا نسجل؟', rien: 'لا نسجل شيئا', compte: 'هذا الأسبوع: 2 مرات مسجلة من 3 تذكيرا. الملاحظات قليلة جدا للمقارنة.' },
 }[ecriture];
 if (MOTS) {
   const ecran = (t) => E.texteEcran(t).replace(/\u2060/g, '');
@@ -100,7 +100,7 @@ if (MOTS) {
   });
   await essai('6', `${ecriture} : la ligne des passages notés et « trop peu de notes »`, async () => {
     const { accidentStats, accidentSentence } = await M('modules/progress.js'); const t = Date.now(); P.garder('toiletRappels', { v: 1, jours: { [jourDe(t)]: [t, t + 1, t + 2] } });
-    await db.addTrial({ id: 'n1', goalId: 'X.3', result: 'log', item: 'dry', ts: t, day: jourDe(t), week: '2027-W04', meta: { kind: 'dry', rappel: t } }); const corps = await X3(); const ligne = corps.querySelectorAll('.note').map((n) => textes(n).map(ecran).join(' ')).find((x) => /3/.test(x)) || '';
+    for (const i of [0, 1]) await db.addTrial({ id: `n${i}`, goalId: 'X.3', result: 'log', item: 'dry', ts: t + i, day: jourDe(t), week: '2027-W04', meta: { kind: 'dry', rappel: t + i } }); const corps = await X3(); const ligne = corps.querySelectorAll('.note').map((n) => textes(n).map(ecran).join(' ')).find((x) => /3/.test(x)) || '';
     const phrase = ecran(accidentSentence(accidentStats(essais('X.3')))); if (MOTS.compte) { assert.equal(ligne, MOTS.compte, 'X.3'); assert.equal(phrase, MOTS.compte, 'là où le professionnel lit la moyenne'); } else { assert.doesNotMatch(`${ligne} ${phrase}`, /passages|rappels|peu de notes/); assert.doesNotMatch(phrase, /[\u0600-\u06FF]/); }
     const mots = boutons(corps).map((b) => ecran(b.textContent).replace(/-/g, '')); assert.ok(mots.includes(MOTS.accident), `« ${MOTS.accident} », le même mot que sur le rappel : ${mots.join(' / ')}`);
   });
@@ -299,10 +299,16 @@ await essai('6', 'un lundi matin sans accident ne suffit pas : « atteint » se 
     await vider(); await semaines((s, j, i) => (s === 3 && (j || i > 1) ? null : TROIS(j, i) ? 'accident' : 'dry'), { rappels: (s, j) => (!avec || (s === 3 && j) ? 0 : s === 3 ? 2 : 5) }); avancer(-6 * JOUR); const { r, ligne } = await lire(); assert.match(ligne, /cette semaine : 0\.0 · baisse : 100 %/); assert.notEqual(r.status, 'done', `${avec ? 'avec' : 'sans'} rappel : ${r.detail}`); assert.equal(P.regle('goalsReached')?.atteints?.['X.3'], undefined, 'aucune date');
   }
   await vider(); await semaines((s, j, i) => (i === 2 && (s === 0 || j === 1) ? 'accident' : 'dry')); assert.notEqual((await lire()).r.status, 'done'); lendemain(); const ts = Date.now(); const jours = P.regle('toiletRappels'); P.garder('toiletRappels', { ...jours, jours: { ...jours.jours, [jourDe(ts)]: [ts] } });
-  const { r, ligne } = await lire(); assert.equal(r.status, 'done', r.detail); assert.match(ligne, /0 passages notés sur 1 rappels/);
+  const { r, ligne } = await lire(); assert.equal(r.status, 'done', r.detail); assert.match(ligne, /^Cette semaine : 0 passage noté sur 1 rappel\./);
+});
+await essai('6', 'la phrase n° 706 s’accorde : 0 et 1 au singulier, dans les trois écritures (n° 642 et 643)', async () => {
+  const { passagesNotes } = await M('modules/progress.js'); const dire = (notes, rappels) => passagesNotes({ passages: { notes, rappels } });
+  assert.deepEqual([dire(0, 1), dire(1, 1), dire(1, 12), dire(2, 12)], ['Cette semaine : 0 passage noté sur 1 rappel.', 'Cette semaine : 1 passage noté sur 1 rappel.', 'Cette semaine : 1 passage noté sur 12 rappels.', 'Cette semaine : 2 passages notés sur 12 rappels.']);
+  const { toArabic, loadArabicTexts } = await M('modules/texte-arabe.js'); await loadArabicTexts('dr');
+  for (const l of ['dr', 'ar']) for (const t of [dire(0, 1), dire(1, 12), dire(1, 1).slice(0, -1), dire(1, 12).slice(0, -1)]) assert.doesNotMatch(toArabic(t, l), /[A-Za-z]/, `${l} : ${t}`);
 });
 await essai('6', 'le compte se fait tout seul : un rappel affiché compte une fois, « Fini » sans note reste sans note, et une demande spontanée n’y entre pas', async () => {
-  await sonner(); await toucher(carte('c-base-non')); await sonner(); cadenas(true); await repos(); await toucher(bouton(/^Passage sec$/)); const corps = await X3(); await toucher(bouton(/^Demande spontanée$/, corps)); assert.equal(comptes().length, 2); assert.match(lu(corps), /Cette semaine : 1 passages notés sur 2 rappels\. Trop peu de notes pour comparer\./); assert.equal(essais().filter((t) => t.goalId !== 'X.1').length, 2, 'rien d’autre ne s’écrit dans les notes');
+  await sonner(); await toucher(carte('c-base-non')); await sonner(); cadenas(true); await repos(); await toucher(bouton(/^Passage sec$/)); const corps = await X3(); await toucher(bouton(/^Demande spontanée$/, corps)); assert.equal(comptes().length, 2); assert.match(lu(corps), /Cette semaine : 1 passage noté sur 2 rappels\. Trop peu de notes pour comparer\./); assert.equal(essais().filter((t) => t.goalId !== 'X.1').length, 2, 'rien d’autre ne s’écrit dans les notes');
 });
 
 // ==================== 10. Le bouton « Toilettes » du haut ====================

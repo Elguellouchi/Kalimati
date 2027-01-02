@@ -112,7 +112,6 @@ export const TEXTES = [
   ["Passage sec ✅","بقي جافا ✅","بقى ناشف ✅"], // 11.07 (réponse 18)
   ["Demande spontanée","طلب من تلقاء نفسه"],
   ["Accident ⚠️","حادث صغير ⚠️"],
-  ["Chaque appui sur le bouton 🚽 en haut de l'écran compte une demande spontanée.","كل ضغطة على زر 🚽 في أعلى الشاشة تحسب طلبا من تلقاء نفس الطفل."],
   ["Demande spontanée observée (sans le téléphone)","طلب الطفل من تلقاء نفسه (بدون الهاتف)"],
   ["Demande après rappel de l'adulte","طلب بعد تذكير من الشخص الكبير"],
   ["Dix passes, bravo !","عشر رميات، أحسنت!"],

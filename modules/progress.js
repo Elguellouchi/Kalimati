@@ -280,7 +280,9 @@ export function accidentStats(trials, { rappels = rappelsConnus(), day = null } 
 
 // n° 706 et la phrase du cabinet : les mêmes dans X.3, dans Progrès et dans le bilan.
 export const TROP_PEU = 'Trop peu de notes pour comparer.';
-export const passagesNotes = (stats) => `Cette semaine : ${stats.passages.notes} passages notés sur ${stats.passages.rappels} rappels.`;
+// Au singulier jusqu'à 1 (« 0 passage noté », « 1 passage noté sur 1 rappel »). Jamais plus de passages que de rappels : 2 passages veut dire 2 rappels au moins.
+export const passagesNotes = ({ passages: { notes, rappels } }) => (notes > 1 ? `Cette semaine : ${notes} passages notés sur ${rappels} rappels.`
+  : rappels > 1 ? `Cette semaine : ${notes} passage noté sur ${rappels} rappels.` : `Cette semaine : ${notes} passage noté sur ${rappels} rappel.`);
 
 // Lot AL (A16-15) : une première semaine sans accident se dit, une hausse s'écrit « hausse », et une vieille semaine n'est pas « cette semaine ».
 function comparaison(stats) {

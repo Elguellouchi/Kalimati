@@ -95,7 +95,7 @@ export const TEXTES = [
   ["Redire","إعادة"],
   ["Raccourci {0}","الاختصار {0}"],
   ["🧩 Raccourcis de l'enfant (trois choix)","🧩 اختصارات الطفل (ثلاثة اختيارات)"],
-  ["Ces trois raccourcis restent au même endroit, en haut de l'écran. Le compteur Toilettes 0/4 reste réservé au parent.","تبقى هذه الاختصارات الثلاثة في نفس المكان، أعلى الشاشة. عداد المرحاض 0/4 يبقى خاصا بالوالدين.","تبقى هذه الاختصارات الثلاثة في نفس المكان، أعلى الشاشة. عداد الطواليط 0/4 يبقى خاصا بالوالدين."],
+  ["Ces trois raccourcis restent au même endroit, en haut de l'écran. Le compteur Toilettes reste réservé au parent.","تبقى هذه الاختصارات الثلاثة في نفس المكان، أعلى الشاشة. عداد المرحاض يبقى خاصا بالوالدين.","تبقى هذه الاختصارات الثلاثة في نفس المكان، أعلى الشاشة. عداد الطواليط يبقى خاصا بالوالدين."],
   ["Raccourcis enregistrés ✅","تم حفظ الاختصارات ✅"],
   ["Enregistrer les raccourcis","حفظ الاختصارات"],
   ["Coin calme reste toujours accessible en un toucher depuis la carte Pause.","يمكن دائما فتح ركن الهدوء بلمسة واحدة من بطاقة الاستراحة."],

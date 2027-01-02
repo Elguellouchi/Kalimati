@@ -267,7 +267,7 @@ export function kidShortcutsSettingsBox(app) {
   return h('details', { class: 'card-box', id: 'kid-shortcuts-settings' },
     h('summary', {}, '🧩 Raccourcis de l’enfant (trois choix)'),
     h('div', { class: 'stack' },
-      h('p', { class: 'note' }, 'Ces trois raccourcis restent au même endroit, en haut de l’écran. Le compteur Toilettes 0/4 reste réservé au parent.'),
+      h('p', { class: 'note' }, 'Ces trois raccourcis restent au même endroit, en haut de l’écran. Le compteur Toilettes reste réservé au parent.'),
       h('div', { class: 'row wrap' }, selects),
       h('div', { class: 'row' },
         h('button', {
