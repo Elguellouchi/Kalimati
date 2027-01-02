@@ -64,12 +64,12 @@ export async function collectBackup({ includeMedia = false, journal = false } = 
 }
 
 // Ce que le fichier contient en plus des cartes, et ce qu'il ne contient pas : dit en clair, avant que le parent compte dessus (A02-08).
-// `manque` : 'rien' pour une famille sans photo ni voix à elle. Lui dire qu'elles n'y sont pas l'inquiétait.
+// `manque` : 'medias' si cette famille a des photos ou des voix à elle. Aux autres, dire qu'elles n'y sont pas faisait peur pour rien.
 export function backupNotes({ includeMedia, followups = [], motsEnRetard = false }, unreadable = 0, manque = 'medias') {
   const n = followups.length;
   return [
     n ? `Dossiers du cabinet dans ce fichier : ${n}. Gardez-le en lieu sûr.` : '',
-    includeMedia ? msg('sauv_note_avec') : manque === 'rien' ? '' : msg('sauv_note_sans'),
+    includeMedia ? msg('sauv_note_avec') : manque === 'medias' ? msg('sauv_note_sans') : '',
     NOTE_JAMAIS,
     motsEnRetard ? 'Les derniers mots dits ne sont pas encore écrits dans le téléphone.' : '',
     includeMedia && unreadable ? noteIllisibles(unreadable) : '',

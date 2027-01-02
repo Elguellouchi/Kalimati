@@ -226,7 +226,7 @@ await check('A02-07, A02-08, A02-15, A02-40, A02-46 : le fichier contient tout e
     scheduleConfigs: [{ id: 'routines', routines: [{ id: 'm', steps: [{ id: 'a', audioFr: voice('R') }] }] }], scheduleLogs: [{ id: 'l', ts: 1 }], followups: [{ code: 'KALI-ABCD', snapshots: [] }] };
   const made = await B.buildBackupFile(data);
   const { dayKey } = await load('modules/util.js');
-  assert.equal(made.name, `kalimati-sauvegarde-${dayKey()}.json`);
+  assert.match(made.name, new RegExp(`^kalimati-sauvegarde-${dayKey()}-\\d\\dh\\d\\dm\\d\\d\\.json$`)); // 02/01/2027 : l'heure aussi
   assert.equal((await made.text()).includes('SECRET'), false, 'aucune clé dans le fichier');
   const back = await B.readBackup(made);
   assert.equal(back.mediasRefuses, 0);

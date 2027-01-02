@@ -69,7 +69,11 @@ export function storageScreen(nav, state = {}) {
   let armed = null; // action en attente d'un second appui
   let armedAt = 0;
   let desarmer = () => {};
+  let menage = false; // un nettoyage est en cours : rien d'autre ne part
   const arm = (button, action, lignes) => {
+    // L'écran s'est redessiné pendant qu'on lisait : cette ligne n'est plus visible. L'armer ferait du toucher suivant une confirmation, sans que
+    // l'adulte ait rien lu.
+    if (menage || !button.isConnected) return true;
     if (armed === action && Date.now() - armedAt < DOUBLE_TAP_MS) return true;
     if (armed === action) { desarmer(); return false; }
     desarmer();
@@ -101,7 +105,7 @@ export function storageScreen(nav, state = {}) {
     return tri;
   }
   // Pourquoi on prévient : jamais sauvegardé, absent du dernier fichier (compté), ou on ne sait pas.
-  const doute = (connu, quoi, n) => (connu?.jamais ? '⚠️ Jamais sauvegardé sur ce téléphone.' : msg(connu?.[quoi].sait ? `stock_absent_${quoi}` : `stock_inconnu_${quoi}`, nombre(n)));
+  const doute = (connu, quoi, n, illisible = false) => (connu?.jamais ? '⚠️ Jamais sauvegardé sur ce téléphone.' : msg(connu?.[quoi].sait && !illisible ? `stock_absent_${quoi}` : `stock_inconnu_${quoi}`, nombre(n)));
 
   // `annoncees` : carte → empreinte, exactement les vidéos que l'avertissement a comptées. Une vidéo remplacée ou arrivée depuis reste. Chaque carte est
   // relue dans la transaction qui l'écrit : changée au même moment, elle reste comme elle est.
@@ -131,9 +135,12 @@ export function storageScreen(nav, state = {}) {
   // Un échec est dit et noté : jamais « 0 vidéo retirée » (A02-44).
   async function clean(work, done) {
     let count = 0;
+    menage = true;
+    dire('⏳');
     try { count = await work(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'storage_clean_failed', { module: 'modules/storage-screen.js', sev: 'error' }); }
+    await paint().catch(() => {});
+    menage = false;
     dire(count ? done(count) : CLEAN_FAILED);
-    await paint();
     mettreEnVue(body.querySelector('.storage-note')); // le résultat est tout en bas
   }
 
@@ -148,6 +155,10 @@ export function storageScreen(nav, state = {}) {
   };
   document.addEventListener('kalimati-sauvegarde-faite', finie);
 
+  // Le premier appui peut attendre la lecture des vidéos : la ligne le montre.
+  const lire = async (button, lecture) => { button.setAttribute('aria-busy', 'true'); try { return await lecture; } finally { button.removeAttribute('aria-busy'); } };
+
+  let restantes = 0; // les vidéos que les cartes ont encore
   let tour = 0;
 
   async function paint() {
@@ -164,6 +175,7 @@ export function storageScreen(nav, state = {}) {
     const percent = percentOf(estimate);
     const nearlyFull = isStorageNearlyFull(estimate);
     const videoCards = cards.filter((card) => card.video).length;
+    restantes = videoCards;
     const anciens = oldTrialsOf(trials);
     const oldTrials = anciens.length;
     const note = h('p', { class: 'note storage-note', role: 'status' }, ...phrases(dernier));
@@ -174,19 +186,18 @@ export function storageScreen(nav, state = {}) {
       icon: '🎬', title: 'Retirer les vidéos des cartes', sub: videoCards ? `${videoCards} vidéo${videoCards > 1 ? 's' : ''} · les images et les voix restent` : 'Aucune vidéo sur les cartes',
       onPress: async () => {
         if (!videoCards) return;
-        const { garde: connu, dedans, reste } = await tri;
+        const { garde: connu, dedans, reste } = await lire(videoRow, tri);
         // D'abord celles qu'un fichier a déjà. Les autres restent : elles ne partent jamais dans le même geste.
         const partent = dedans.size ? dedans : reste;
         const n = partent.size;
-        const restent = dedans.size && reste.size ? msg('stock_restent', nombre(reste.size)) : '';
         // Lot AL (A02-20) : la vidéo est supprimée pour toujours, il faut le savoir avant.
         const lignes = dedans.size
-          ? [msg('stock_videos', { ...nombre(n), quand: quand(connu.videos.jours) }), restent, connu.videos.motDePasse ? NOTE_MOT_DE_PASSE : '']
-          : [doute(connu, 'videos', n), n > 1
+          ? [msg('stock_videos', { ...nombre(n), quand: quand(connu.jours()) }), reste.size ? msg('stock_restent', nombre(reste.size)) : '', connu.motDePasse ? NOTE_MOT_DE_PASSE : '']
+          : [doute(connu, 'videos', n, [...reste.values()].includes(null)), n > 1
             ? `${n} vidéos seront retirées pour toujours. Sauvegardez-les d’abord. Les images et les voix restent.`
             : '1 vidéo sera retirée pour toujours. Sauvegardez-la d’abord. Les images et les voix restent.'];
         if (arm(videoRow, 'videos', lignes.filter(Boolean))) return;
-        await clean(() => removeCardVideos(partent), (count) => [`${count} vidéo${count > 1 ? 's' : ''} retirée${count > 1 ? 's' : ''}. Les images et les voix sont restées.`, restent]);
+        await clean(() => removeCardVideos(partent), (count) => [`${count} vidéo${count > 1 ? 's' : ''} retirée${count > 1 ? 's' : ''}. Les images et les voix sont restées.`, dedans.size && restantes ? msg('stock_restent', nombre(restantes)) : '']); // comptées après : une vidéo a pu arriver entre-temps
       },
     });
     videoRow.classList.toggle('is-empty', !videoCards);
@@ -208,13 +219,13 @@ export function storageScreen(nav, state = {}) {
       icon: '🗑️', title: 'Vider les anciens essais', sub: oldTrials ? `${oldTrials} essai${oldTrials > 1 ? 's' : ''} de plus de six mois · rien d’autre n’est touché` : 'Aucun essai de plus de six mois',
       onPress: async () => {
         if (!oldTrials) return;
-        const connu = await garde();
+        const connu = await lire(trialsRow, garde());
         const absents = anciens.filter((trial) => !connu?.essais.a(trial.id)).length;
         const lignes = absents
           ? [doute(connu, 'essais', absents), oldTrials > 1
             ? `${oldTrials} essais seront supprimés pour toujours. Ils manqueront dans les courbes. Sauvegardez d’abord.`
             : '1 essai sera supprimé pour toujours. Il manquera dans les courbes. Sauvegardez d’abord.']
-          : [msg('stock_essais', { ...nombre(oldTrials), quand: quand(connu.essais.jours) }), connu.essais.motDePasse ? NOTE_MOT_DE_PASSE : ''];
+          : [msg('stock_essais', { ...nombre(oldTrials), quand: quand(connu.jours()) }), connu.motDePasse ? NOTE_MOT_DE_PASSE : ''];
         if (arm(trialsRow, 'trials', lignes.filter(Boolean))) return;
         const annonces = new Set(anciens.map((trial) => trial.id));
         await clean(() => clearOldTrials(annonces), (count) => `${count} ancien${count > 1 ? 's' : ''} essai${count > 1 ? 's' : ''} supprimé${count > 1 ? 's' : ''}.`);
