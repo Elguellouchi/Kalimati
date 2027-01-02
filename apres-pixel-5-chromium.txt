@@ -1,0 +1,14 @@
+Running 3 tests using 1 worker
+ouverture : navigation 72 ms, accueil 879 ms, toucher 65 ms, grille 8 ms
+ouverture : navigation 68 ms, accueil 831 ms, toucher 72 ms, grille 11 ms
+pixel-5-chromium : 566265638 octets, retour en 13 s, 2 fenêtres
+  ✓  1 [pixel-5-chromium] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques (1.0m)
+ouverture : navigation 73 ms, accueil 861 ms, toucher 69 ms, grille 12 ms
+ouverture : navigation 68 ms, accueil 831 ms, toucher 61 ms, grille 17 ms
+pixel-5-chromium : 566265638 octets, retour en 13 s, 2 fenêtres
+  ✓  2 [pixel-5-chromium] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques (1.0m)
+ouverture : navigation 67 ms, accueil 871 ms, toucher 66 ms, grille 11 ms
+ouverture : navigation 68 ms, accueil 831 ms, toucher 67 ms, grille 12 ms
+pixel-5-chromium : 566265638 octets, retour en 13 s, 2 fenêtres
+  ✓  3 [pixel-5-chromium] › tools/e2e/grosse-sauvegarde.spec.mjs:28:1 › Grosse sauvegarde — 27 vidéos sortent du téléphone et reviennent toutes sur un autre, identiques (1.0m)
+  3 passed (3.2m)
