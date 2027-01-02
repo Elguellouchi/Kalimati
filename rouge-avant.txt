@@ -1,0 +1,400 @@
+      84 | });
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--8c8fd--se-finit-dans-les-réglages-chromium-sans-caches/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--8c8fd--se-finit-dans-les-réglages-chromium-sans-caches/error-context.md
+  35) [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:87:1 › Copie claire f — « Sauvegarder » retouché : l’étape reste, mais un ajout demande un autre fichier 
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: "donnee"
+    Received: undefined
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+      88 |   await openTalkGrid(page); await famille(page); await revenir(page); const avant = await reglage(page, 'lastBackupAt'); const exporter = page.locator('#export');
+      89 |   await exporter.click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(DOUBLE); const premier = page.waitForEvent('download'); await suivant(page).dblclick(); await premier; await expect(trouve(page)).toBeVisible();
+    > 90 |   await page.waitForTimeout(DOUBLE); await expect(panneau(page), 'un double toucher ne dit pas « trouvé »').not.toContainText('✅'); expect(await reglage(page, 'lastBackupAt')).toBe(avant); await expect.poll(async () => (await reglage(page, 'backupPe
+         |                                                                                                                                                                                                                                                          
+      91 |   await exporter.click(); await page.waitForTimeout(400); await expect(trouve(page), 'retouché tout de suite').toBeVisible(); await expect.poll(() => sousLesYeux(trouve(page)), 'et sous les yeux').toBe(true); expect((await reglage(page, 'backupPendi
+      92 |   await page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); const eau = (await db.getAllCards()).find((c) => c.id === 'c-boire-eau'); await db.putCard({ ...eau, audios: { fr: new Blob(['voix inventée'], { type:
+      93 |   await page.waitForTimeout(DOUBLE); await exporter.click(); const reponses = panneau(page).locator('.backup-actions .btn'); await expect(reponses, 'deux réponses ; finir l’ancienne n’est plus proposé').toHaveCount(2); await expect.poll(() => sousLe
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--a34db-ut-demande-un-autre-fichier-chromium-sans-caches/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--a34db-ut-demande-un-autre-fichier-chromium-sans-caches/error-context.md
+  36) [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — français : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    Error: expect(locator).toBeVisible() failed
+    Locator: locator('#backup-save')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" locator('#backup-save') with timeout 5000ms
+      - waiting for locator('#backup-save')
+      105 |   test(`Copie claire g — ${nom} : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit`, async ({ page }) => {
+      106 |     await page.addInitScript(presquePlein); await openTalkGrid(page); await famille(page, { langue: [lang, script] }); await filmer(page, [0, 1]); await revenir(page);
+    > 107 |     await page.locator('#export').click(); await panneau(page).locator('.backup-actions .btn').first().click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(DOUBLE); const attente = page.waitForEvent('download'); await suiva
+          |                                                                                                                                             ^
+      108 |     await filmer(page, [2]); await page.waitForTimeout(DOUBLE); await trouve(page).click(); await expect(panneau(page)).toContainText('✅'); // ajoutée trop tard : pas dans ce fichier
+      109 |     await ouvrirStockage(page); const ligne = page.locator('.storage-row').first(); const note = page.locator('.storage-note');
+      110 |     const avertit = async (quoi, dit) => { await ligne.click(); await expect(ligne).toHaveAttribute('data-armed', 'true'); for (const l of await ligne.locator('.storage-line').all()) await expect.poll(() => sousLesYeux(l), `${quoi} : chaque phrase 
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--3971e-ans-aucun-fichier-et-le-dit-chromium-sans-caches/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--3971e-ans-aucun-fichier-et-le-dit-chromium-sans-caches/error-context.md
+  37) [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — darija : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    Error: expect(locator).toBeVisible() failed
+    Locator: locator('#backup-save')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" locator('#backup-save') with timeout 5000ms
+      - waiting for locator('#backup-save')
+      105 |   test(`Copie claire g — ${nom} : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit`, async ({ page }) => {
+      106 |     await page.addInitScript(presquePlein); await openTalkGrid(page); await famille(page, { langue: [lang, script] }); await filmer(page, [0, 1]); await revenir(page);
+    > 107 |     await page.locator('#export').click(); await panneau(page).locator('.backup-actions .btn').first().click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(DOUBLE); const attente = page.waitForEvent('download'); await suiva
+          |                                                                                                                                             ^
+      108 |     await filmer(page, [2]); await page.waitForTimeout(DOUBLE); await trouve(page).click(); await expect(panneau(page)).toContainText('✅'); // ajoutée trop tard : pas dans ce fichier
+      109 |     await ouvrirStockage(page); const ligne = page.locator('.storage-row').first(); const note = page.locator('.storage-note');
+      110 |     const avertit = async (quoi, dit) => { await ligne.click(); await expect(ligne).toHaveAttribute('data-armed', 'true'); for (const l of await ligne.locator('.storage-line').all()) await expect.poll(() => sousLesYeux(l), `${quoi} : chaque phrase 
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--cd724-ans-aucun-fichier-et-le-dit-chromium-sans-caches/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--cd724-ans-aucun-fichier-et-le-dit-chromium-sans-caches/error-context.md
+  38) [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — arabe : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    Error: expect(locator).toBeVisible() failed
+    Locator: locator('#backup-save')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" locator('#backup-save') with timeout 5000ms
+      - waiting for locator('#backup-save')
+      105 |   test(`Copie claire g — ${nom} : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit`, async ({ page }) => {
+      106 |     await page.addInitScript(presquePlein); await openTalkGrid(page); await famille(page, { langue: [lang, script] }); await filmer(page, [0, 1]); await revenir(page);
+    > 107 |     await page.locator('#export').click(); await panneau(page).locator('.backup-actions .btn').first().click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(DOUBLE); const attente = page.waitForEvent('download'); await suiva
+          |                                                                                                                                             ^
+      108 |     await filmer(page, [2]); await page.waitForTimeout(DOUBLE); await trouve(page).click(); await expect(panneau(page)).toContainText('✅'); // ajoutée trop tard : pas dans ce fichier
+      109 |     await ouvrirStockage(page); const ligne = page.locator('.storage-row').first(); const note = page.locator('.storage-note');
+      110 |     const avertit = async (quoi, dit) => { await ligne.click(); await expect(ligne).toHaveAttribute('data-armed', 'true'); for (const l of await ligne.locator('.storage-line').all()) await expect.poll(() => sousLesYeux(l), `${quoi} : chaque phrase 
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--c42f0-ans-aucun-fichier-et-le-dit-chromium-sans-caches/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--c42f0-ans-aucun-fichier-et-le-dit-chromium-sans-caches/error-context.md
+  39) [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:120:1 › Copie claire h — une famille sans photo ni voix à elle ne lit pas qu’elles manquent 
+    Error: fabriqué
+    expect(received).not.toMatch(expected)
+    Expected pattern: not /ans les photos/
+    Received string:      "✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder.Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix.Jamais dans le fi
+      119 |
+      120 | test('Copie claire h — une famille sans photo ni voix à elle ne lit pas qu’elles manquent', async ({ page }) => {
+    > 121 |   await openTalkGrid(page); await famille(page); await revenir(page); const sans = async (quoi) => expect(await panneau(page).textContent(), quoi).not.toMatch(/ans les photos/);
+          |                                                                                                                                                        ^
+      122 |   await page.locator('#export').click(); await expect(suivant(page)).toBeVisible(); await sans('fabriqué'); await page.waitForTimeout(DOUBLE); const attente = page.waitForEvent('download'); await suivant(page).click(); await attente; await expect(t
+      123 | });
+      124 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--9bca7-e-lit-pas-qu’elles-manquent-chromium-sans-caches/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--9bca7-e-lit-pas-qu’elles-manquent-chromium-sans-caches/error-context.md
+  40) [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — français : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    Error: la question des photos : sous les yeux
+    la question des photos : sous les yeux
+    expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+      35 |   test(`Copie claire a — ${nom} : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin`, async ({ page }) => {
+      36 |     await openTalkGrid(page); await famille(page, { avecPhoto: true, langue: [lang, script] }); await revenir(page);
+    > 37 |     const vu = async (bouton, quoi) => { await expect(bouton, quoi).toBeVisible(); await expect.poll(() => sousLesYeux(bouton), `${quoi} : sous les yeux`).toBe(true); await largeur(page, quoi); await pasDeRouge(page, '#backup-panel'); const t = (awa
+         |                                                                                                                                                            ^
+      38 |     await page.locator('#export').click();
+      39 |     const reponses = panneau(page).locator('.backup-actions .btn'); await vu(reponses.first(), 'la question des photos'); await expect(reponses).toHaveCount(2); await vu(reponses.last(), 'la seconde réponse');
+      40 |     await page.waitForTimeout(DOUBLE); await reponses.first().click();
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--62872--✅-vient-seulement-à-la-fin-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--62872--✅-vient-seulement-à-la-fin-iphone-13-safari-reel/error-context.md
+  41) [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — darija : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    Error: la question des photos : sous les yeux
+    la question des photos : sous les yeux
+    expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+      35 |   test(`Copie claire a — ${nom} : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin`, async ({ page }) => {
+      36 |     await openTalkGrid(page); await famille(page, { avecPhoto: true, langue: [lang, script] }); await revenir(page);
+    > 37 |     const vu = async (bouton, quoi) => { await expect(bouton, quoi).toBeVisible(); await expect.poll(() => sousLesYeux(bouton), `${quoi} : sous les yeux`).toBe(true); await largeur(page, quoi); await pasDeRouge(page, '#backup-panel'); const t = (awa
+         |                                                                                                                                                            ^
+      38 |     await page.locator('#export').click();
+      39 |     const reponses = panneau(page).locator('.backup-actions .btn'); await vu(reponses.first(), 'la question des photos'); await expect(reponses).toHaveCount(2); await vu(reponses.last(), 'la seconde réponse');
+      40 |     await page.waitForTimeout(DOUBLE); await reponses.first().click();
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--e0274--✅-vient-seulement-à-la-fin-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--e0274--✅-vient-seulement-à-la-fin-iphone-13-safari-reel/error-context.md
+  42) [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — arabe : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    Error: la question des photos : sous les yeux
+    la question des photos : sous les yeux
+    expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+      35 |   test(`Copie claire a — ${nom} : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin`, async ({ page }) => {
+      36 |     await openTalkGrid(page); await famille(page, { avecPhoto: true, langue: [lang, script] }); await revenir(page);
+    > 37 |     const vu = async (bouton, quoi) => { await expect(bouton, quoi).toBeVisible(); await expect.poll(() => sousLesYeux(bouton), `${quoi} : sous les yeux`).toBe(true); await largeur(page, quoi); await pasDeRouge(page, '#backup-panel'); const t = (awa
+         |                                                                                                                                                            ^
+      38 |     await page.locator('#export').click();
+      39 |     const reponses = panneau(page).locator('.backup-actions .btn'); await vu(reponses.first(), 'la question des photos'); await expect(reponses).toHaveCount(2); await vu(reponses.last(), 'la seconde réponse');
+      40 |     await page.waitForTimeout(DOUBLE); await reponses.first().click();
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--2b4dc--✅-vient-seulement-à-la-fin-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--2b4dc--✅-vient-seulement-à-la-fin-iphone-13-safari-reel/error-context.md
+  43) [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — darija en lettres latines : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    Error: la question des photos : sous les yeux
+    la question des photos : sous les yeux
+    expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+      35 |   test(`Copie claire a — ${nom} : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin`, async ({ page }) => {
+      36 |     await openTalkGrid(page); await famille(page, { avecPhoto: true, langue: [lang, script] }); await revenir(page);
+    > 37 |     const vu = async (bouton, quoi) => { await expect(bouton, quoi).toBeVisible(); await expect.poll(() => sousLesYeux(bouton), `${quoi} : sous les yeux`).toBe(true); await largeur(page, quoi); await pasDeRouge(page, '#backup-panel'); const t = (awa
+         |                                                                                                                                                            ^
+      38 |     await page.locator('#export').click();
+      39 |     const reponses = panneau(page).locator('.backup-actions .btn'); await vu(reponses.first(), 'la question des photos'); await expect(reponses).toHaveCount(2); await vu(reponses.last(), 'la seconde réponse');
+      40 |     await page.waitForTimeout(DOUBLE); await reponses.first().click();
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--3c325--✅-vient-seulement-à-la-fin-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--3c325--✅-vient-seulement-à-la-fin-iphone-13-safari-reel/error-context.md
+  44) [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:49:1 › Copie claire b — l’adulte part avant la fin : en revenant, Kalimati montre ce qui reste 
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: "donnee"
+    Received: undefined
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+      49 | test('Copie claire b — l’adulte part avant la fin : en revenant, Kalimati montre ce qui reste', async ({ page }) => {
+      50 |   await openTalkGrid(page); await famille(page); await revenir(page); const avant = await reglage(page, 'lastBackupAt');
+    > 51 |   await page.locator('#export').click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(DOUBLE); const attente = page.waitForEvent('download'); await suivant(page).click(); const nom = (await attente).suggestedFilename(); await
+         |                                                                                                                                                                                                                                                          
+      52 |   await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); await expect(page.locator('#backup-reminder'), 'côté enfant : rien').toHaveCount(0);
+      53 |   await unlockParent(page); await expect(page.locator('#backup-pill-label')).toHaveText('Sauvegarde · à finir'); await reglages(page);
+      54 |   const rappel = page.locator('#backup-reminder'); await expect(rappel).toContainText('Une sauvegarde est commencée, pas finie.'); await largeur(page, 'le rappel'); await rappel.getByRole('button', { name: 'Finir la sauvegarde' }).click();
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--de5f3-alimati-montre-ce-qui-reste-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--de5f3-alimati-montre-ce-qui-reste-iphone-13-safari-reel/error-context.md
+  45) [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:59:1 › Copie claire c — sur un iPhone, fermer la feuille de partage n’est pas une sauvegarde, et l’écran le dit 
+    Error: expect(locator).toHaveText(expected) failed
+    Locator:  locator('#backup-save')
+    Expected: "Choisir où garder le fichier"
+    Received: "📤 Enregistrer le fichier"
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveText" locator('#backup-save') with timeout 5000ms
+      - waiting for locator('#backup-save')
+        9 × locator resolved to <button type="button" id="backup-save" class="btn primary">📤 Enregistrer le fichier</button>
+          - unexpected value "📤 Enregistrer le fichier"
+      64 |   });
+      65 |   await openTalkGrid(page); await famille(page); await revenir(page); const avant = await reglage(page, 'lastBackupAt');
+    > 66 |   await page.locator('#export').click(); await expect(suivant(page)).toHaveText('Choisir où garder le fichier'); await page.waitForTimeout(DOUBLE); await suivant(page).click();
+         |                                                                      ^
+      67 |   await expect(panneau(page)).toContainText('Aucun endroit n’a été choisi'); await expect(panneau(page)).not.toContainText('✅'); await expect.poll(() => sousLesYeux(suivant(page)), 'le bouton pour recommencer est sous les yeux').toBe(true); expect(a
+      68 |   await page.evaluate(() => { window.feuilleGardee = true; }); await page.waitForTimeout(DOUBLE); await suivant(page).click(); await expect(panneau(page)).toContainText('✅'); await expect.poll(() => reglage(page, 'lastBackupAt')).toBeGreaterThan(ava
+      69 | });
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--104c5-auvegarde-et-l’écran-le-dit-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--104c5-auvegarde-et-l’écran-le-dit-iphone-13-safari-reel/error-context.md
+  46) [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:71:1 › Copie claire d — commencée hier, jamais gardée : recommencer ou annuler, et l’explication sous la date 
+    Error: expect(locator).toContainText(expected) failed
+    Locator: locator('#backup-panel')
+    Expected substring: "ne sait pas si le fichier est gardé"
+    Received string:    ""
+    Timeout: 5000ms
+    Call log:
+      - Expect "toContainText" locator('#backup-panel') with timeout 5000ms
+      - waiting for locator('#backup-panel')
+        14 × locator resolved to <div hidden="" role="status" id="backup-panel" aria-live="polite" class="backup-panel"></div>
+           - unexpected value ""
+      71 | test('Copie claire d — commencée hier, jamais gardée : recommencer ou annuler, et l’explication sous la date', async ({ page }) => {
+      72 |   await openTalkGrid(page); await famille(page, { enAttente: { avant: 86400000, nom: 'kalimati-sauvegarde-essai.json', etape: 'prete', medias: false, illisibles: 0 } }); await revenir(page);
+    > 73 |   await page.locator('.hub-sauvegarde').evaluate((el) => { el.open = true; }); await expect(panneau(page)).toContainText('ne sait pas si le fichier est gardé'); const explique = page.locator('#backup-explique'); await expect(explique).toContainText(
+         |                                                                                                            ^
+      74 |   const avant = await reglage(page, 'lastBackupAt'); await panneau(page).getByRole('button', { name: 'Annuler cette sauvegarde' }).click(); await expect(panneau(page)).toContainText('Rien n’est effacé'); await expect(page.locator('#backup-reminder')
+      75 | });
+      76 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--6e44b--l’explication-sous-la-date-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--6e44b--l’explication-sous-la-date-iphone-13-safari-reel/error-context.md
+  47) [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:78:1 › Copie claire e — la chiffrée quittée en route se finit dans les réglages 
+    Error: dans Progrès aussi, le bouton est sous les yeux
+    dans Progrès aussi, le bouton est sous les yeux
+    expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+      79 |   page.on('dialog', async (d) => { if (d.type() === 'prompt') await d.accept('balancoire-verte-2026'); else await d.accept(); });
+      80 |   await openTalkGrid(page); await famille(page); await revenir(page); await page.locator('#pb-toggle').click(); await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click();
+    > 81 |   const attente = page.waitForEvent('download'); await page.locator('.beta-parent-box').getByRole('button', { name: /Exporter la sauvegarde chiffrée/ }).click(); await attente; const dansProgres = page.locator('.beta-parent-box .fichier-trouve'); aw
+         |                                                                                                                                                                                                                                                          
+      82 |   await page.locator('#spaces [data-space="home"]').click(); await page.locator('#backup-pill').click(); await expect.poll(() => sousLesYeux(trouve(page)), 'la pastille mène au geste qui reste').toBe(true); await expect(panneau(page)).toContainText(
+      83 |   await page.waitForTimeout(DOUBLE); await trouve(page).click(); await expect(panneau(page)).toContainText('✅'); await expect.poll(() => reglage(page, 'backupPending')).toBeNull();
+      84 | });
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--8c8fd--se-finit-dans-les-réglages-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--8c8fd--se-finit-dans-les-réglages-iphone-13-safari-reel/error-context.md
+  48) [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:87:1 › Copie claire f — « Sauvegarder » retouché : l’étape reste, mais un ajout demande un autre fichier 
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: "donnee"
+    Received: undefined
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+      88 |   await openTalkGrid(page); await famille(page); await revenir(page); const avant = await reglage(page, 'lastBackupAt'); const exporter = page.locator('#export');
+      89 |   await exporter.click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(DOUBLE); const premier = page.waitForEvent('download'); await suivant(page).dblclick(); await premier; await expect(trouve(page)).toBeVisible();
+    > 90 |   await page.waitForTimeout(DOUBLE); await expect(panneau(page), 'un double toucher ne dit pas « trouvé »').not.toContainText('✅'); expect(await reglage(page, 'lastBackupAt')).toBe(avant); await expect.poll(async () => (await reglage(page, 'backupPe
+         |                                                                                                                                                                                                                                                          
+      91 |   await exporter.click(); await page.waitForTimeout(400); await expect(trouve(page), 'retouché tout de suite').toBeVisible(); await expect.poll(() => sousLesYeux(trouve(page)), 'et sous les yeux').toBe(true); expect((await reglage(page, 'backupPendi
+      92 |   await page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); const eau = (await db.getAllCards()).find((c) => c.id === 'c-boire-eau'); await db.putCard({ ...eau, audios: { fr: new Blob(['voix inventée'], { type:
+      93 |   await page.waitForTimeout(DOUBLE); await exporter.click(); const reponses = panneau(page).locator('.backup-actions .btn'); await expect(reponses, 'deux réponses ; finir l’ancienne n’est plus proposé').toHaveCount(2); await expect.poll(() => sousLe
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--a34db-ut-demande-un-autre-fichier-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--a34db-ut-demande-un-autre-fichier-iphone-13-safari-reel/error-context.md
+  49) [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — français : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    Error: expect(locator).toBeVisible() failed
+    Locator: locator('#backup-save')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" locator('#backup-save') with timeout 5000ms
+      - waiting for locator('#backup-save')
+      105 |   test(`Copie claire g — ${nom} : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit`, async ({ page }) => {
+      106 |     await page.addInitScript(presquePlein); await openTalkGrid(page); await famille(page, { langue: [lang, script] }); await filmer(page, [0, 1]); await revenir(page);
+    > 107 |     await page.locator('#export').click(); await panneau(page).locator('.backup-actions .btn').first().click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(DOUBLE); const attente = page.waitForEvent('download'); await suiva
+          |                                                                                                                                             ^
+      108 |     await filmer(page, [2]); await page.waitForTimeout(DOUBLE); await trouve(page).click(); await expect(panneau(page)).toContainText('✅'); // ajoutée trop tard : pas dans ce fichier
+      109 |     await ouvrirStockage(page); const ligne = page.locator('.storage-row').first(); const note = page.locator('.storage-note');
+      110 |     const avertit = async (quoi, dit) => { await ligne.click(); await expect(ligne).toHaveAttribute('data-armed', 'true'); for (const l of await ligne.locator('.storage-line').all()) await expect.poll(() => sousLesYeux(l), `${quoi} : chaque phrase 
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--3971e-ans-aucun-fichier-et-le-dit-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--3971e-ans-aucun-fichier-et-le-dit-iphone-13-safari-reel/error-context.md
+  50) [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — darija : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    Error: expect(locator).toBeVisible() failed
+    Locator: locator('#backup-save')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" locator('#backup-save') with timeout 5000ms
+      - waiting for locator('#backup-save')
+      105 |   test(`Copie claire g — ${nom} : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit`, async ({ page }) => {
+      106 |     await page.addInitScript(presquePlein); await openTalkGrid(page); await famille(page, { langue: [lang, script] }); await filmer(page, [0, 1]); await revenir(page);
+    > 107 |     await page.locator('#export').click(); await panneau(page).locator('.backup-actions .btn').first().click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(DOUBLE); const attente = page.waitForEvent('download'); await suiva
+          |                                                                                                                                             ^
+      108 |     await filmer(page, [2]); await page.waitForTimeout(DOUBLE); await trouve(page).click(); await expect(panneau(page)).toContainText('✅'); // ajoutée trop tard : pas dans ce fichier
+      109 |     await ouvrirStockage(page); const ligne = page.locator('.storage-row').first(); const note = page.locator('.storage-note');
+      110 |     const avertit = async (quoi, dit) => { await ligne.click(); await expect(ligne).toHaveAttribute('data-armed', 'true'); for (const l of await ligne.locator('.storage-line').all()) await expect.poll(() => sousLesYeux(l), `${quoi} : chaque phrase 
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--cd724-ans-aucun-fichier-et-le-dit-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--cd724-ans-aucun-fichier-et-le-dit-iphone-13-safari-reel/error-context.md
+  51) [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — arabe : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    Error: expect(locator).toBeVisible() failed
+    Locator: locator('#backup-save')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" locator('#backup-save') with timeout 5000ms
+      - waiting for locator('#backup-save')
+      105 |   test(`Copie claire g — ${nom} : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit`, async ({ page }) => {
+      106 |     await page.addInitScript(presquePlein); await openTalkGrid(page); await famille(page, { langue: [lang, script] }); await filmer(page, [0, 1]); await revenir(page);
+    > 107 |     await page.locator('#export').click(); await panneau(page).locator('.backup-actions .btn').first().click(); await expect(suivant(page)).toBeVisible(); await page.waitForTimeout(DOUBLE); const attente = page.waitForEvent('download'); await suiva
+          |                                                                                                                                             ^
+      108 |     await filmer(page, [2]); await page.waitForTimeout(DOUBLE); await trouve(page).click(); await expect(panneau(page)).toContainText('✅'); // ajoutée trop tard : pas dans ce fichier
+      109 |     await ouvrirStockage(page); const ligne = page.locator('.storage-row').first(); const note = page.locator('.storage-note');
+      110 |     const avertit = async (quoi, dit) => { await ligne.click(); await expect(ligne).toHaveAttribute('data-armed', 'true'); for (const l of await ligne.locator('.storage-line').all()) await expect.poll(() => sousLesYeux(l), `${quoi} : chaque phrase 
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--c42f0-ans-aucun-fichier-et-le-dit-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--c42f0-ans-aucun-fichier-et-le-dit-iphone-13-safari-reel/error-context.md
+  52) [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:120:1 › Copie claire h — une famille sans photo ni voix à elle ne lit pas qu’elles manquent 
+    Error: fabriqué
+    expect(received).not.toMatch(expected)
+    Expected pattern: not /ans les photos/
+    Received string:      "✅ Sauvegarde prête (29 Ko, sans photo ni voix). Touchez « Enregistrer le fichier » pour la garder.Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez la case des photos et des voix.Jamais dans le fi
+      119 |
+      120 | test('Copie claire h — une famille sans photo ni voix à elle ne lit pas qu’elles manquent', async ({ page }) => {
+    > 121 |   await openTalkGrid(page); await famille(page); await revenir(page); const sans = async (quoi) => expect(await panneau(page).textContent(), quoi).not.toMatch(/ans les photos/);
+          |                                                                                                                                                        ^
+      122 |   await page.locator('#export').click(); await expect(suivant(page)).toBeVisible(); await sans('fabriqué'); await page.waitForTimeout(DOUBLE); const attente = page.waitForEvent('download'); await suivant(page).click(); await attente; await expect(t
+      123 | });
+      124 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/copie-claire-Copie-claire--9bca7-e-lit-pas-qu’elles-manquent-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/copie-claire-Copie-claire--9bca7-e-lit-pas-qu’elles-manquent-iphone-13-safari-reel/error-context.md
+  52 failed
+    [iphone-13-webkit] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — français : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [iphone-13-webkit] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — darija : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [iphone-13-webkit] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — arabe : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [iphone-13-webkit] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — darija en lettres latines : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [iphone-13-webkit] › tools/e2e/copie-claire.spec.mjs:49:1 › Copie claire b — l’adulte part avant la fin : en revenant, Kalimati montre ce qui reste 
+    [iphone-13-webkit] › tools/e2e/copie-claire.spec.mjs:59:1 › Copie claire c — sur un iPhone, fermer la feuille de partage n’est pas une sauvegarde, et l’écran le dit 
+    [iphone-13-webkit] › tools/e2e/copie-claire.spec.mjs:71:1 › Copie claire d — commencée hier, jamais gardée : recommencer ou annuler, et l’explication sous la date 
+    [iphone-13-webkit] › tools/e2e/copie-claire.spec.mjs:78:1 › Copie claire e — la chiffrée quittée en route se finit dans les réglages 
+    [iphone-13-webkit] › tools/e2e/copie-claire.spec.mjs:87:1 › Copie claire f — « Sauvegarder » retouché : l’étape reste, mais un ajout demande un autre fichier 
+    [iphone-13-webkit] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — français : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    [iphone-13-webkit] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — darija : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    [iphone-13-webkit] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — arabe : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    [iphone-13-webkit] › tools/e2e/copie-claire.spec.mjs:120:1 › Copie claire h — une famille sans photo ni voix à elle ne lit pas qu’elles manquent 
+    [pixel-5-chromium] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — français : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [pixel-5-chromium] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — darija : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [pixel-5-chromium] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — arabe : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [pixel-5-chromium] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — darija en lettres latines : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [pixel-5-chromium] › tools/e2e/copie-claire.spec.mjs:49:1 › Copie claire b — l’adulte part avant la fin : en revenant, Kalimati montre ce qui reste 
+    [pixel-5-chromium] › tools/e2e/copie-claire.spec.mjs:59:1 › Copie claire c — sur un iPhone, fermer la feuille de partage n’est pas une sauvegarde, et l’écran le dit 
+    [pixel-5-chromium] › tools/e2e/copie-claire.spec.mjs:71:1 › Copie claire d — commencée hier, jamais gardée : recommencer ou annuler, et l’explication sous la date 
+    [pixel-5-chromium] › tools/e2e/copie-claire.spec.mjs:78:1 › Copie claire e — la chiffrée quittée en route se finit dans les réglages 
+    [pixel-5-chromium] › tools/e2e/copie-claire.spec.mjs:87:1 › Copie claire f — « Sauvegarder » retouché : l’étape reste, mais un ajout demande un autre fichier 
+    [pixel-5-chromium] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — français : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    [pixel-5-chromium] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — darija : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    [pixel-5-chromium] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — arabe : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    [pixel-5-chromium] › tools/e2e/copie-claire.spec.mjs:120:1 › Copie claire h — une famille sans photo ni voix à elle ne lit pas qu’elles manquent 
+    [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — français : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — darija : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — arabe : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — darija en lettres latines : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:49:1 › Copie claire b — l’adulte part avant la fin : en revenant, Kalimati montre ce qui reste 
+    [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:59:1 › Copie claire c — sur un iPhone, fermer la feuille de partage n’est pas une sauvegarde, et l’écran le dit 
+    [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:71:1 › Copie claire d — commencée hier, jamais gardée : recommencer ou annuler, et l’explication sous la date 
+    [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:78:1 › Copie claire e — la chiffrée quittée en route se finit dans les réglages 
+    [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:87:1 › Copie claire f — « Sauvegarder » retouché : l’étape reste, mais un ajout demande un autre fichier 
+    [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — français : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — darija : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — arabe : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    [chromium-sans-caches] › tools/e2e/copie-claire.spec.mjs:120:1 › Copie claire h — une famille sans photo ni voix à elle ne lit pas qu’elles manquent 
+    [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — français : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — darija : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — arabe : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:35:3 › Copie claire a — darija en lettres latines : chaque bouton à toucher est sous les yeux, et le ✅ vient seulement à la fin 
+    [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:49:1 › Copie claire b — l’adulte part avant la fin : en revenant, Kalimati montre ce qui reste 
+    [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:59:1 › Copie claire c — sur un iPhone, fermer la feuille de partage n’est pas une sauvegarde, et l’écran le dit 
+    [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:71:1 › Copie claire d — commencée hier, jamais gardée : recommencer ou annuler, et l’explication sous la date 
+    [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:78:1 › Copie claire e — la chiffrée quittée en route se finit dans les réglages 
+    [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:87:1 › Copie claire f — « Sauvegarder » retouché : l’étape reste, mais un ajout demande un autre fichier 
+    [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — français : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — darija : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:105:3 › Copie claire g — arabe : « Stockage » garde la vidéo qui n’est dans aucun fichier, et le dit 
+    [iphone-13-safari-reel] › tools/e2e/copie-claire.spec.mjs:120:1 › Copie claire h — une famille sans photo ni voix à elle ne lit pas qu’elles manquent 
