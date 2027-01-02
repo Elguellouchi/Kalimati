@@ -147,7 +147,7 @@ export const MOTS_LATINS = [
   'جلسة jelsa|جلوس jolous|جلولة jelloula|جماعة jma3a|جماعية jama3iya|جمع jam3|جمل jmel|جملا jomalan|جملة jomla|جملتك jomltek|جملته jomlatoh|جملتها jomltha|جملتي jomlti|جملكم jomalkoum|جميع jami3',
   'جميل jamil|جميلة jamila|جميملة jmimla|جناب jnab|جناحان jana7an|جنينة jnina|جنينتي jninti|جهات jihat|جهاز jihaz|جهازان jihazan|جهة jiha|جهز jehhez|جو jew|جواب jawab|جوابه jawaboh|جوابي jawabi',
   'جوارب jawarib|جوج jouj|جوجل Google|جورب jawrab|جوز joz|جوع jou3|جيب jib|جيد jayyid|جيدا jayyidan|جيدة jayyida|جيغا giga|جيل jel|جيلي jili|جيم jim|حاء 7a2|حائط 7a2it|حاجات 7ajat|حاجة 7aja',
-  'حادث 7adit|حادثة 7adita|حار 7arr|حارس 7ares|حاسوب 7assoub|حاسوبكم 7assoubikoum|حاضر 7ader|حافلة 7afila|حالات 7alat|حالة 7ala|حالي 7ali|حاليا 7aliyan|حالية 7alia|حامض 7amd|حاملة 7amila',
+  'حادث 7adit|حادثة 7adssa|حار 7arr|حارس 7ares|حاسوب 7assoub|حاسوبكم 7assoubikoum|حاضر 7ader|حافلة 7afila|حالات 7alat|حالة 7ala|حالي 7ali|حاليا 7aliyan|حالية 7alia|حامض 7amd|حاملة 7amila',
   'حان 7ana|حانوت 7anout|حاولوا 7awlou|حب 7obb|حبار 7abbar|حبس 7bess|حبل 7bel|حتاج 7taj|حتى 7tta|حجر 7jer|حجم 7ajm|حجمه 7ajmoh|حجيرة 7jira|حد 7edd|حدا 7da|حداش 7dach|حداه 7dah|حدة 7idda',
   'حدث 7adat|حدثوا 7additou|حددتم 7addadtom|حددوا 7eddedou|حديث 7adit|حديثة 7adita|حديقة 7adi9a|حديقتك 7adi9atik|حديقتي 7adi9ati|حذاء 7ida2|حذاؤه 7ida2oh|حذائي 7ida2i|حذف 7adf|حذفت 7adaft',
   'حذفها 7adfha|حر 7orr|حرارة 7arara|حرباء 7irba2|حرة 7orra|حررت 7orrirat|حرف 7erf|حرفا 7arfan|حرفة 7irfa|حرفين 7arfayn|حركات 7arakat|حركة 7araka|حركتان 7arakatan|حركتين 7arakatayn|حركي 7araki',

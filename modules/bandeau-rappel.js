@@ -2,7 +2,7 @@
 // Cadenas fermé : trois cartes de Parler, « Fini », « Attends » et « Non ». Mêmes dessins, mêmes mots, mêmes sons. Aucune note, aucune étoile, aucun mot du jour :
 //   « Non » gonflerait les refus, et « Attends » les messages. On n'affiche jamais un compte de « Non » : il servirait à gronder.
 // Cadenas ouvert : la note de l'adulte, à l'heure ou plus tard si l'enfant a touché « Fini » ou « Non ».
-// Dépendances : data.js, speech.js, util.js, languages.js, tap-engine.js, db-fallback.js, rappel-toilettes.js, ex-social.js, error-log.js.
+// Dépendances : data.js, speech.js, util.js, languages.js, tap-engine.js, donnees-famille.js, db-fallback.js, rappel-toilettes.js, ex-social.js, error-log.js.
 // API exportée : createBandeauRappel, carteOuOrigine.
 // État partagé : aucun ; ce que le bandeau montre reste dans createBandeauRappel.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
@@ -12,6 +12,7 @@ import { sayCard, speak, stopSpeaking } from '../speech.js';
 import { h } from './util.js';
 import { getDarijaScript, spokenUi, ui } from './languages.js';
 import { bindTap, tapFeedback } from './tap-engine.js';
+import { pareil } from './donnees-famille.js';
 import { isFallbackMode } from './db-fallback.js';
 import { ECRITURE_REFUSEE } from './ex-social.js';
 import { annulerPassage, enAttente, identite, montrerRappel, neRienNoter, NOTE_VISIBLE_MS, noterPassage, PREMIERE_SECONDE_MS, RAPPEL_CHANGE, remettreADixMinutes, repondreAuRappel, sonne, toiletReminder, vueDuBandeau } from './rappel-toilettes.js';
@@ -98,7 +99,7 @@ export function createBandeauRappel(app) {
     if (note && maintenant >= note.fin) note = null;
     const attente = vue === 'attente' ? enAttente(lu, maintenant) : null;
     const neuf = vue ? [vue, identite(lu), attente?.id, attente?.heure, note, refus, state.lang, getDarijaScript(), state.amazighScript, ...[TOILET_CARD_ID, ...REPONSES].map(carteDe)] : [''];
-    if (neuf.length === peint.length && neuf.every((x, i) => x === peint[i])) return;
+    if (neuf.length === peint.length && neuf.every((x, i) => pareil(x, peint[i]))) return; // une synchro relit toutes les cartes : mêmes cartes, rien à redessiner
     peint = neuf;
     bandeau.hidden = !vue;
     bandeau.replaceChildren(...(vue ? VUES[vue]() : []), refus ? h('p', { class: 'note rating-adult' }, ECRITURE_REFUSEE) : null);

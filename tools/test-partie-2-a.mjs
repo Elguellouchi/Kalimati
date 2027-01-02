@@ -102,7 +102,7 @@ if (MOTS) {
     const { accidentStats, accidentSentence } = await M('modules/progress.js'); const t = Date.now(); P.garder('toiletRappels', { v: 1, jours: { [jourDe(t)]: [t, t + 1, t + 2] } });
     await db.addTrial({ id: 'n1', goalId: 'X.3', result: 'log', item: 'dry', ts: t, day: jourDe(t), week: '2027-W04', meta: { kind: 'dry', rappel: t } }); const corps = await X3(); const ligne = corps.querySelectorAll('.note').map((n) => textes(n).map(ecran).join(' ')).find((x) => /3/.test(x)) || '';
     const phrase = ecran(accidentSentence(accidentStats(essais('X.3')))); if (MOTS.compte) { assert.equal(ligne, MOTS.compte, 'X.3'); assert.equal(phrase, MOTS.compte, 'là où le professionnel lit la moyenne'); } else { assert.doesNotMatch(`${ligne} ${phrase}`, /passages|rappels|peu de notes/); assert.doesNotMatch(phrase, /[\u0600-\u06FF]/); }
-    const mots = boutons(corps).map((b) => ecran(b.textContent)); if (script === 'arabe') assert.ok(mots.includes(MOTS.accident), `« ${MOTS.accident} », le même mot que sur le rappel : ${mots.join(' / ')}`);
+    const mots = boutons(corps).map((b) => ecran(b.textContent).replace(/-/g, '')); assert.ok(mots.includes(MOTS.accident), `« ${MOTS.accident} », le même mot que sur le rappel : ${mots.join(' / ')}`);
   });
   fin();
 }
@@ -153,7 +153,20 @@ await essai('3', 'la carte changée par la famille garde son mot et son dessin ;
 });
 
 await essai('3', 'toutes les trente secondes, le bandeau n’est pas redessiné sous le doigt si rien n’a changé', async () => {
-  await sonner(); const avant = carte('c-base-fini'); assert.ok(avant); for (let i = 0; i < 3; i += 1) { avancer(30000); await battre(); app.renderAll(); } assert.equal(carte('c-base-fini'), avant, 'la même carte'); assert.equal(dits().length, 1, 'et la phrase n’est pas redite');
+  await sonner(); const avant = carte('c-base-fini'); assert.ok(avant); for (let i = 0; i < 3; i += 1) { avancer(30000); await battre(); app.renderAll(); } document.dispatchEvent({ type: 'kalimati-data-updated' }); await repos(); await app.refreshAfterDataUpdate(); assert.equal(carte('c-base-fini'), avant, 'la même carte, même après une synchro'); assert.equal(dits().length, 1, 'et la phrase n’est pas redite');
+});
+
+await essai('3', 'un enfant au contacteur atteint les trois réponses, après les cartes de son écran ; un enfant au regard aussi', async () => {
+  const touche = async (key) => { dispatchEvent({ type: 'keydown', key, code: '', target: document.body, preventDefault() {}, stopPropagation() {} }); await repos(); }; const entoure = () => document.body.querySelector('.scan-focus')?.dataset.cardId;
+  app.openSpace('talk'); await sonner(); P.garder('switchScan', { enabled: true, switches: 2, delayMs: 2500 }); document.dispatchEvent({ type: 'kalimati-data-updated' }); await jusque(() => entoure(), 'l’anneau avance'); const vus = [entoure()];
+  try { for (let i = 0; i < 60 && vus.at(-1) !== 'c-base-non'; i += 1) { await touche('F1'); vus.push(document.body.querySelector('.scan-focus')?.classList.contains('reminder-carte') || entoure() !== 'c-base-non' ? entoure() : 'parler'); } assert.ok(vus.length > 5, 'les cartes de Parler d’abord'); assert.deepEqual(vus.slice(-3), ['c-base-fini', 'c-base-attends', 'c-base-non']); P.entendu.length = 0; await touche('F2'); assert.deepEqual(dits(), ['Non']); assert.equal(bandeau().hidden, true); }
+  finally { P.garder('switchScan', { enabled: false }); document.dispatchEvent({ type: 'kalimati-data-updated' }); await jusque(() => !entoure()); await repos(); }
+  assert.match(P.lire('modules/eye-and-packs.js'), /const ZONES = '[^']*#reminder/, 'le regard');
+});
+
+await essai('3', 'le style : des cartes d’au moins 56 points de haut, trois colonnes égales, aucun côté nommé, aucun rouge, rien d’adulte sans « rating-adult »', async () => {
+  const css = P.lire('style.css'); const bloc = css.slice(css.indexOf('.reminder {'), css.indexOf('/* ---------- Mode parent')); const hauteurs = [...bloc.matchAll(/reminder-cartes \.card\.small \{[^}]*min-height: (\d+)px/g)].map((m) => Number(m[1])); assert.equal(hauteurs.length, 2, 'écran ordinaire et écran bas'); assert.ok(hauteurs.every((x) => x >= 56), hauteurs.join()); assert.match(bloc, /repeat\(3, minmax\(0, 1fr\)\)/); assert.doesNotMatch(bloc, /\b(?:left|right)\b|#[fF][0-4]{2}|red\b/);
+  cadenas(true); await sonner(); assert.ok([...bandeau().children].every((n) => n.classList.contains('rating-adult')), 'la feuille de style cache tout dès que le cadenas se ferme'); assert.match(css, /body:not\(\.parent\) \.rating-adult \{ display: none !important; \}/);
 });
 
 await essai('3', 'l’adulte, à l’heure : « Passage sec », « Accident » et « Dans 10 min » ; les deux résultats ont le même bouton ; rien n’attend une seconde', async () => {
