@@ -14,7 +14,7 @@ const M = (f) => import(path.join(ROOT, f));
 const db = await M('db.js'); const aba = await M('modules/aba.js'); const niveaux = await M('modules/levels.js'); const images = await M('modules/choice-trial.js');
 const W = await M('modules/widgets.js'); const speech = await M('speech.js'); const S = await M('modules/section-i18n.js'); const { defaultCards } = await M('data.js');
 const { createNavigator, evaluateAll } = await M('modules/spaces.js'); const { h } = await M('modules/util.js'); const { rateFromOutcome } = await M('modules/auto-rating.js');
-const { evaluate } = await M('modules/progress.js'); const { GOALS } = await M('modules/goals.js'); const soins = await M('modules/ex-hygiene.js');
+const { applyTrial, defaultTrialState } = await M('modules/trial-engine.js'); const { evaluate } = await M('modules/progress.js'); const { GOALS } = await M('modules/goals.js'); const soins = await M('modules/ex-hygiene.js');
 const recompenses = await M('modules/rewards-kids.js'); const { perChildKey } = await M('modules/child-profiles.js'); const { TOILET_STEPS, RHYMES, ASSOCIATIONS } = await M('modules/content.js');
 const cards = defaultCards(); speech.setCardCatalog(cards); await aba.loadContext(); await niveaux.loadLevels(); S.setActiveLang('fr');
 const vue = h('main', {}); document.body.append(vue);
@@ -189,8 +189,20 @@ await essai('A', 'une vraie correction compte encore : deux erreurs de suite à 
     await aba.corrigerEssai((await essais(id)).filter((t) => t.item === 'M').at(-2), 'minus'); await attendre(10); assert.equal(images.getTrialState(id).targets.M.acquired, false, id);
   }
 });
-await essai('A', 'la toute première note d’un jeu, prise avant que sa mémoire soit lue, compte une fois, pas deux', async () => {
-  for (const [id] of DEUX) { await vider(); await images.resetChoiceTrialCache(); await rateFromOutcome(id, { erred: false, helped: false }, { item: 'M', meta: ECRAN[id] }); await attendre(10); const { presentations, aloneStreak } = images.getTrialState(id).targets.M; assert.deepEqual([presentations, aloneStreak], [1, 1], id); }
+await essai('A', 'les toutes premières notes d’un jeu, prises avant que sa mémoire soit lue, comptent une fois, pas deux', async () => {
+  for (const [id] of DEUX) for (const n of [1, 3]) { await vider(); images.resetChoiceTrialCache(); for (let i = 0; i < n; i += 1) await rateFromOutcome(id, { erred: false, helped: false }, { item: 'M', meta: ECRAN[id] }); await attendre(10); const { presentations, aloneStreak } = images.getTrialState(id).targets.M; assert.deepEqual([presentations, aloneStreak], [n, n], `${id}, ${n} notes`); }
+});
+await essai('A', 'une famille avec d’anciennes notes de l’adulte dans la mémoire : retirer une réussite ou baisser une note ne rend pas une image « apprise »', async () => {
+  for (const [id, , mode] of DEUX) for (const marque of [false, true]) {
+    await vider(); const M1 = marque ? { engine: 'R1', target: 'M' } : {}; const avec = (r, m, j) => db.addTrial(note(id, r, 'M', { ...m, ...M1 }, j * JOUR));
+    for (const [i, r] of ['plus', 'plus', 'minus', 'plus'].entries()) await avec(r, ECRAN[id], -60 + i); await avec('minus', { mode }, -50); await avec('plus', ECRAN[id], -40); await avec('minus', { mode }, -30); await avec('plus', ECRAN[id], -20);
+    const liste = (await essais(id)).filter((t) => t.item === 'M'); // la mémoire écrite par l'ancienne version, avec les notes de l'adulte dedans
+    const ancienne = liste.reduce((e, t) => applyTrial(e, { targetId: 'M', result: t.result, day: t.day, kind: 'target', ts: t.ts }).state, defaultTrialState()); await db.setSetting(`trialState:${id}`, { ...ancienne, actives: [] });
+    await oublier(); await images.loadTrialState(id); assert.equal(images.getTrialState(id).targets.M.acquired, false); await rateFromOutcome(id, { erred: false, helped: true }, { item: 'M', meta: ECRAN[id] }); await attendre(2);
+    const derniere = async () => (await essais(id)).filter((t) => t.item === 'M').at(-1); const avant = JSON.parse(JSON.stringify(images.getTrialState(id).targets.M));
+    await aba.corrigerEssai(await derniere(), 'minus'); await attendre(10); const apres = images.getTrialState(id).targets.M; assert.equal(apres.acquired, false, `${id} : corrigée`); assert.equal(apres.presentations, avant.presentations, `${id} : les mêmes essais`); assert.equal(apres.errorStreak, avant.errorStreak + 1, `${id} : l’erreur est comptée`);
+    await aba.removeTrial(await derniere()); await attendre(10); assert.equal(images.getTrialState(id).targets.M.acquired, false, `${id} : annulée`); await aba.removeTrial(await derniere()); await attendre(10); assert.equal(images.getTrialState(id).targets.M.acquired, false, `${id} : une réussite de moins`);
+  }
 });
 await essai('A', 'les vieux essais effacés depuis l’écran du stockage : une image apprise reste apprise quand une note est annulée ou corrigée', async () => {
   for (const [id] of DEUX) for (const geste of ['annuler', 'corriger']) {
