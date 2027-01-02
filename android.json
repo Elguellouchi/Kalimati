@@ -1,0 +1,38 @@
+{
+ "infos": {
+  "disque": "/dev/block/dm-46  23G 624M   23G   3% /data/user/0",
+  "telephone": "sdk_gphone64_x86_64",
+  "android": "15",
+  "webview": "124.0.6367.219",
+  "memoire": "MemTotal:        4014392 kB",
+  "memoireJava": "192m / 576m"
+ },
+ "essais": [
+  {
+   "version": "avant",
+   "combien": 16,
+   "videos": 16,
+   "fabrique": "8 s",
+   "arret": "page.evaluate: Target page, context or browser has been closed",
+   "journal": [
+    "01-02 05:43:43.238  4566  4566 E chromium: [ERROR:aw_browser_terminator.cc(154)] Renderer process (4634) crash detected (code -1).",
+    "01-02 05:43:43.244  4566  4566 E chromium: [ERROR:aw_browser_terminator.cc(110)] Render process (4634) kill (OOM or update) wasn't handed by all associated webviews, killing application."
+   ],
+   "vivante": false
+  },
+  {
+   "version": "apres",
+   "combien": 16,
+   "videos": 16,
+   "fabrique": "7 s",
+   "ecriture": "1 s",
+   "gestes": "Filesystem.writeFile + Filesystem.deleteFile",
+   "plusLongTexte": 8388608,
+   "ecran": "La sauvegarde n’est pas encore finie : il reste deux étapes. Après la première, revenez dans Kalimati.Aucun endroit n’a été choisi : le fichier n’est pas gardé.Touchez « Choisir où garder le fichier »",
+   "place": "",
+   "fichier": "absent",
+   "journal": [],
+   "vivante": true
+  }
+ ]
+}
